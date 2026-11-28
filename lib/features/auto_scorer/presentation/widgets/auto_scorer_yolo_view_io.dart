@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dart_lodge/core/feedback/community_link.dart';
 import 'package:dart_lodge/core/game/capture_correction_sink.dart';
 import 'package:dart_lodge/core/providers/auto_scorer_providers.dart';
 import 'package:dart_lodge/core/utils/stat_formatter.dart';
@@ -464,6 +465,7 @@ class _AutoScorerYoloAimViewState extends ConsumerState<AutoScorerYoloAimView> {
                         onKeepAiming: () =>
                             setState(() => _keepAiming = true),
                         onEnableRecording: _enableRecording,
+                        onOpenCommunity: () => openCommunityPage(context),
                       ),
                     ] else
                       AimStatusBanner(

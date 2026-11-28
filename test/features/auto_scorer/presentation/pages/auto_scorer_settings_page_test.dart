@@ -366,9 +366,18 @@ void main() {
     // The detection controls below it are unaffected — they tune the live
     // camera, which does not need a store.
     expect(find.textContaining('Calibration confidence'), findsOneWidget);
+    // So is the community link: it only opens a page.
+    expect(find.text('Auto-scoring: status and news (beta)'), findsOneWidget);
     // ...and the master-switch notice must not point at an export and a counter
     // that this very gating just removed from the page.
     expect(find.textContaining('export'), findsNothing);
+  });
+
+  testWidgets('links the community page, labelled beta', (tester) async {
+    SharedPreferences.setMockInitialValues(const {});
+    await pump(tester);
+    expect(find.text('Auto-scoring: status and news (beta)'), findsOneWidget);
+    expect(find.textContaining('how to reach the project'), findsOneWidget);
   });
 
   SegmentedButton<BoardClearWait> clearWaitButton(WidgetTester tester) =>

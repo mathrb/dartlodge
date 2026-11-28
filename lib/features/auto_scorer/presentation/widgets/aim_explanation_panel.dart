@@ -20,6 +20,7 @@ class AimExplanationPanel extends StatelessWidget {
     required this.onPlayAnyway,
     required this.onKeepAiming,
     required this.onEnableRecording,
+    required this.onOpenCommunity,
   });
 
   /// Whether photos are actually being kept. With it off the panel offers to
@@ -36,6 +37,12 @@ class AimExplanationPanel extends StatelessWidget {
   /// Turn recording on from here. Declining must still let the player proceed,
   /// so this is never a precondition of [onPlayAnyway].
   final VoidCallback onEnableRecording;
+
+  /// Open the project's community page. The player whose board is never
+  /// recognised is the one worth hearing from, and the page says where camera
+  /// assist stands and how to reach the project. A tertiary action: it sits in
+  /// the prose, never beside the two pinned ways out.
+  final VoidCallback onOpenCommunity;
 
   @override
   Widget build(BuildContext context) {
@@ -100,6 +107,15 @@ class AimExplanationPanel extends StatelessWidget {
                           ),
                         ),
                       ],
+                      const SizedBox(height: 4),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: onOpenCommunity,
+                          icon: const Icon(Icons.open_in_new, size: 18),
+                          label: Text(l10n.autoScorerCommunityTitle),
+                        ),
+                      ),
                     ],
                   ),
                 ),

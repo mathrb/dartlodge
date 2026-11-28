@@ -1,3 +1,4 @@
+import 'package:dart_lodge/core/feedback/community_link.dart';
 import 'package:dart_lodge/core/persistence/database_provider.dart';
 import 'package:dart_lodge/core/providers/auto_scorer_providers.dart';
 import 'package:dart_lodge/core/utils/stat_formatter.dart';
@@ -212,6 +213,15 @@ class _AutoScorerSettingsPageState
             onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(
                 builder: (_) =>
                     const AutoScorerSetupTipsView(reviewOnly: true))),
+          ),
+          // Where camera assist stands and how to reach the project. Outside the
+          // storage block below: it only opens a page, so every platform gets it.
+          ListTile(
+            leading: const Icon(Icons.forum_outlined),
+            title: Text(l10n.autoScorerCommunityTitle),
+            subtitle: Text(l10n.autoScorerCommunitySubtitle),
+            trailing: const Icon(Icons.open_in_new),
+            onTap: () => openCommunityPage(context),
           ),
           const Divider(),
           SwitchListTile(

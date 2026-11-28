@@ -656,5 +656,8 @@
   "gameMultiplierTriple": "Triple",
   "gameTurnBust": "BUST",
   "gameTurnCheckout": "CHECKOUT",
-  "gameCheckoutBandLabel": "CHECKOUT"
+  "gameCheckoutBandLabel": "CHECKOUT",
+  "autoScorerCommunityTitle": "Puntuación automática: estado y novedades (beta)",
+  "autoScorerCommunitySubtitle": "En qué punto está la puntuación automática, qué se ha publicado y cómo contactar con el proyecto. Se abre en tu navegador.",
+  "communityLinkCopied": "No se pudo abrir un navegador. Enlace copiado."
 }

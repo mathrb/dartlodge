@@ -656,5 +656,8 @@
   "gameMultiplierTriple": "Triple",
   "gameTurnBust": "BUST",
   "gameTurnCheckout": "CHECKOUT",
-  "gameCheckoutBandLabel": "CHECKOUT"
+  "gameCheckoutBandLabel": "CHECKOUT",
+  "autoScorerCommunityTitle": "Automatische Zählung: Stand und Neuigkeiten (beta)",
+  "autoScorerCommunitySubtitle": "Wo die automatische Zählung steht, was neu ist und wie du das Projekt erreichst. Öffnet sich im Browser.",
+  "communityLinkCopied": "Kein Browser konnte geöffnet werden. Link kopiert."
 }

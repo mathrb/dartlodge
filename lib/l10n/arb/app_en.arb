@@ -2658,5 +2658,17 @@
   "gameCheckoutBandLabel": "CHECKOUT",
   "@gameCheckoutBandLabel": {
     "description": "Label of the X01 board band that shows the suggested checkout route"
+  },
+  "autoScorerCommunityTitle": "Auto-scoring: status and news (beta)",
+  "@autoScorerCommunityTitle": {
+    "description": "Link to the project's community page from the camera surfaces (escalation panel, pre-send screen, auto-scorer settings); keeps the beta label"
+  },
+  "autoScorerCommunitySubtitle": "Where auto-scoring stands, what shipped, and how to reach the project. Opens in your browser.",
+  "@autoScorerCommunitySubtitle": {
+    "description": "Auto-scorer settings: what the community page holds; it opens in the browser"
+  },
+  "communityLinkCopied": "Couldn't open a browser. Link copied.",
+  "@communityLinkCopied": {
+    "description": "Snackbar: no browser could open the community page, so its URL was copied"
   }
 }

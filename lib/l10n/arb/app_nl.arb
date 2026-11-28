@@ -656,5 +656,8 @@
   "gameMultiplierTriple": "Triple",
   "gameTurnBust": "BUST",
   "gameTurnCheckout": "CHECKOUT",
-  "gameCheckoutBandLabel": "CHECKOUT"
+  "gameCheckoutBandLabel": "CHECKOUT",
+  "autoScorerCommunityTitle": "Automatisch scoren: status en nieuws (beta)",
+  "autoScorerCommunitySubtitle": "Hoe het automatisch scoren ervoor staat, wat er nieuw is en hoe je het project bereikt. Opent in je browser.",
+  "communityLinkCopied": "Kon geen browser openen. Link gekopieerd."
 }

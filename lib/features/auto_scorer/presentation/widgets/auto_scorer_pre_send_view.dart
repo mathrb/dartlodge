@@ -1,4 +1,6 @@
+import 'package:dart_lodge/core/feedback/community_link.dart';
 import 'package:dart_lodge/core/feedback/contact_email.dart';
+import 'package:dart_lodge/core/feedback/contact_us.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -30,6 +32,7 @@ class AutoScorerPreSendView extends StatefulWidget {
     required this.photoCount,
     required this.sessionCount,
     required this.sizeLabel,
+    @visibleForTesting this.communityLauncher,
   });
 
   /// Training photos in the zip.
@@ -41,6 +44,10 @@ class AutoScorerPreSendView extends StatefulWidget {
   /// Pre-formatted size of the zip (the caller formats it, so this stays a
   /// pure widget).
   final String sizeLabel;
+
+  /// Opens the community page; null uses the platform browser. Tests inject a
+  /// fake so they never reach the platform channel.
+  final UriLauncher? communityLauncher;
 
   @override
   State<AutoScorerPreSendView> createState() => _AutoScorerPreSendViewState();
@@ -56,6 +63,13 @@ class _AutoScorerPreSendViewState extends State<AutoScorerPreSendView> {
         const ClipboardData(text: kDartLodgeContactEmail));
     messenger.showSnackBar(
         SnackBar(content: Text(l10n.autoScorerPreSendAddressCopied)));
+  }
+
+  Future<void> _openCommunity() {
+    final launcher = widget.communityLauncher;
+    return launcher == null
+        ? openCommunityPage(context)
+        : openCommunityPage(context, launcher: launcher);
   }
 
   Widget _section(BuildContext context, String title, List<Widget> children) {
@@ -123,6 +137,16 @@ class _AutoScorerPreSendViewState extends State<AutoScorerPreSendView> {
           ]),
           _section(context, l10n.autoScorerPreSendNextTitle, [
             Text(l10n.autoScorerPreSendNextBody, style: body),
+            // "It reaches the app" leaves the sender with no way to hear when
+            // it does: the community page is where that is announced.
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: _openCommunity,
+                icon: const Icon(Icons.open_in_new, size: 18),
+                label: Text(l10n.autoScorerCommunityTitle),
+              ),
+            ),
           ]),
           const SizedBox(height: 8),
         ],

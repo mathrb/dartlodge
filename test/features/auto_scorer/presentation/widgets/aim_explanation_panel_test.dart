@@ -18,6 +18,7 @@ void main() {
           onPlayAnyway: () => fired.add('play'),
           onKeepAiming: () => fired.add('keep'),
           onEnableRecording: () => fired.add('enable'),
+          onOpenCommunity: () => fired.add('community'),
         ),
       ),
     ));
@@ -77,5 +78,19 @@ void main() {
     await tester.tap(find.text('Play anyway'));
     await tester.tap(find.text('Keep aiming'));
     expect(fired, ['play', 'keep']);
+  });
+
+  testWidgets('links the community page with recording on or off, as beta',
+      (tester) async {
+    const label = 'Auto-scoring: status and news (beta)';
+    for (final recordingOn in [true, false]) {
+      await pump(tester, recordingOn: recordingOn);
+      expect(find.text(label), findsOneWidget);
+      // A tertiary action in the scrolling prose, not one of the pinned two.
+      await tester.ensureVisible(find.text(label));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      expect(fired, ['community']);
+    }
   });
 }
