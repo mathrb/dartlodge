@@ -6,7 +6,7 @@ camera assist stands, announces what shipped, and says how to reach the project.
 **Non-scope:** the in-app entry points (escalation panel, pre-send screen,
 auto-scorer settings), any Discord or other community-platform setup, and the
 `url_launcher` question. Those follow in their own sessions.
-**Ticket:** #748 (related: epic #736, `docs/plans/2026-08-28-auto-assist-ux-design.md`).
+**Ticket:** #748 (since withdrawn from GitHub; the follow-up work is tracked outside the repo, and the page itself now hosts the Discord and tester links) (related: epic #736, `docs/plans/2026-08-28-auto-assist-ux-design.md`).
 
 ---
 
