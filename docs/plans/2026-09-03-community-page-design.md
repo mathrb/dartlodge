@@ -122,6 +122,12 @@ alongside Play in browser / GitHub / Privacy / Trademark.
 The in-app entry points are **out of scope here**. #748 requires a `/plan`
 re-analysis against the current code before that work starts.
 
+Shipped later: the camera surfaces (the escalation panel, the pre-send screen
+and the auto-scorer settings) link this page through `kDartLodgeCommunityUrl`
+in `lib/core/feedback/community_link.dart`, labelled "(beta)". They link only
+to the frozen URL; `test/core/feedback/community_link_test.dart` pins it and
+fails on any platform invite in `lib/`.
+
 ## 7. Verification
 
 - Serve `web_extra/landing/` locally (`python3 -m http.server`) and capture the page

@@ -1,4 +1,6 @@
+import 'package:dart_lodge/core/feedback/community_link.dart';
 import 'package:dart_lodge/core/feedback/contact_email.dart';
+import 'package:dart_lodge/core/feedback/contact_us.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/auto_scorer_pre_send_view.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
@@ -13,6 +15,7 @@ Future<void> open(
   int photos = 12,
   int sessions = 2,
   String size = '34.5 MB',
+  UriLauncher? communityLauncher,
 }) async {
   // Same width as the default test window, three times the height: the screen
   // is a scrolling ListView, and with the sessions section (#763) the default
@@ -38,6 +41,7 @@ Future<void> open(
                             photoCount: photos,
                             sessionCount: sessions,
                             sizeLabel: size,
+                            communityLauncher: communityLauncher,
                           ))));
             },
             child: const Text('open'),
@@ -156,5 +160,24 @@ void main() {
     await tester.tap(find.text('Open the share sheet'));
     await tester.pumpAndSettle();
     expect(choice, (send: true, dontShowAgain: true));
+  });
+
+  testWidgets('links the community page, labelled beta', (tester) async {
+    final launched = <Uri>[];
+    await open(tester, (_) {}, communityLauncher: (uri) async {
+      launched.add(uri);
+      return true;
+    });
+
+    const label = 'Auto-scoring: status and news (beta)';
+    expect(find.text(label), findsOneWidget);
+    await tester.ensureVisible(find.text(label));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(label));
+    await tester.pumpAndSettle();
+
+    expect(launched, [Uri.parse(kDartLodgeCommunityUrl)]);
+    // Opening the page does not leave the pre-send screen.
+    expect(find.text('Open the share sheet'), findsOneWidget);
   });
 }
