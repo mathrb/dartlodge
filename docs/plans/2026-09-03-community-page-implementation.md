@@ -9,7 +9,7 @@
 **Tech Stack:** Static HTML + inline CSS. Self-hosted Space Grotesk woff2. No JavaScript, no build step, no dependencies. Deployed by `.github/workflows/pages.yml` on push to `main`.
 
 **Design doc:** `docs/plans/2026-09-03-community-page-design.md`
-**Ticket:** #748
+**Ticket:** #748 (since withdrawn from GitHub; the follow-up work is tracked outside the repo, and the page itself now hosts the Discord and tester links)
 
 ## Global Constraints
 

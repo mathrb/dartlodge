@@ -4,7 +4,7 @@
   https://mathrb.github.io/dartlodge/community.html
 
   THIS URL IS FROZEN. It is baked into shipped APKs, which can never be
-  corrected. Never rename or move this file. See #748 and
+  corrected. Never rename or move this file. See
   docs/plans/2026-09-03-community-page-design.md.
 
   KEEP IN SYNC:
@@ -13,6 +13,10 @@
     camera assist stands".
   - Privacy wording must never go further than web_extra/privacy.html
     § "Camera and auto-scoring (optional, beta)".
+  - The Discord invite (discord.gg/hjwafNngus, set to never expire) lives
+    ONLY on this page, never in the app: if it ever changes, this page is
+    the one place to update. Same for the Google Group and Play opt-in links
+    in "Become a tester".
 
   Visual source of truth is landing/index.html. The CSS below is a deliberate
   subset of it. There is no shared stylesheet on purpose: two branded pages do
@@ -25,9 +29,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="index, follow" />
   <title>DartLodge — Community</title>
-  <meta name="description" content="Where DartLodge's camera assist stands, what shipped recently, and how to reach the project." />
+  <meta name="description" content="Become a DartLodge tester, see where camera assist stands, what shipped recently, and how to reach the project." />
   <meta property="og:title" content="DartLodge — Community" />
-  <meta property="og:description" content="Where camera assist stands, what shipped recently, and how to reach the project." />
+  <meta property="og:description" content="Become a tester, see where camera assist stands, what shipped recently, and how to reach the project." />
   <meta property="og:type" content="website" />
   <link rel="icon" href="favicon.png" />
   <style>
@@ -141,6 +145,11 @@
 
     /* ---- Contact routes ---- */
     .routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    /* ---- Tester steps ---- */
+    .steps { margin: 4px 0 0 1.2em; display: grid; gap: 10px; color: var(--muted); font-size: 0.98rem; }
+    .steps li::marker { color: var(--neon); font-weight: 700; }
+    .steps strong { color: var(--text); font-weight: 600; }
+
     .note { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); color: #8f9391; font-size: 0.88rem; }
 
     /* ---- Footer ---- */
@@ -166,10 +175,40 @@
 
   <main class="wrap">
     <div class="page-head">
-      <div class="sec-tag">Camera assist &amp; contact</div>
+      <div class="sec-tag">Testers, camera assist &amp; contact</div>
       <h1>Community</h1>
-      <p class="lede">Where the camera feature stands, what shipped recently, and how to reach the project.</p>
+      <p class="lede">How to become a tester, where the camera feature stands, what shipped recently, and how to reach the project.</p>
     </div>
+
+    <section id="testers">
+      <div class="sec-head">
+        <div class="sec-tag">Android · closed test</div>
+        <h2>Become a tester</h2>
+        <p class="prose">DartLodge is in a closed test on Google Play before its public release. Four steps, about five minutes. Instructions in English and in French.</p>
+      </div>
+      <div class="routes">
+        <div class="card" lang="en">
+          <h3>🇬🇧 How to join</h3>
+          <ol class="steps">
+            <li><strong>Join the testers group</strong> with the Google account you use on the Play Store: <a href="https://groups.google.com/g/dartlodge-testers" target="_blank" rel="noopener">groups.google.com/g/dartlodge-testers</a>. Only the maintainer can see members' addresses, and only the maintainer posts.</li>
+            <li><strong>Opt in to the test</strong> with that same account: <a href="https://play.google.com/apps/testing/app.dartlodge" target="_blank" rel="noopener">play.google.com/apps/testing/app.dartlodge</a>, then tap “Become a tester”.</li>
+            <li><strong>Install DartLodge</strong> from the link on that page. The Play Store can take a few minutes to show it after you opt in.</li>
+            <li><strong>Play a few games a week for 14 days</strong>, and keep the app installed until the end. Your usage is what lets the app go public.</li>
+          </ol>
+          <p class="note">Found a bug or have an idea? Post it in #feedback on <a href="https://discord.gg/hjwafNngus" target="_blank" rel="noopener">Discord</a>, or use <strong>Settings → Report a Bug</strong> in the app.</p>
+        </div>
+        <div class="card" lang="fr">
+          <h3>🇫🇷 Comment participer</h3>
+          <ol class="steps">
+            <li><strong>Rejoignez le groupe des testeurs</strong> avec le compte Google de votre Play Store&nbsp;: <a href="https://groups.google.com/g/dartlodge-testers" target="_blank" rel="noopener">groups.google.com/g/dartlodge-testers</a>. Seul le mainteneur voit les adresses des membres, et lui seul publie.</li>
+            <li><strong>Inscrivez-vous au test</strong> avec ce même compte&nbsp;: <a href="https://play.google.com/apps/testing/app.dartlodge" target="_blank" rel="noopener">play.google.com/apps/testing/app.dartlodge</a>, puis touchez «&nbsp;Devenir testeur&nbsp;».</li>
+            <li><strong>Installez DartLodge</strong> depuis le lien de cette page. Le Play Store peut mettre quelques minutes à l'afficher après l'inscription.</li>
+            <li><strong>Jouez quelques parties par semaine pendant 14 jours</strong> et gardez l'app installée jusqu'au bout. C'est votre utilisation qui permet de publier l'app.</li>
+          </ol>
+          <p class="note">Un bug ou une idée&nbsp;? Postez-le dans #feedback sur <a href="https://discord.gg/hjwafNngus" target="_blank" rel="noopener">Discord</a>, ou passez par <strong>Paramètres → Signaler un bug</strong> dans l'app.</p>
+        </div>
+      </div>
+    </section>
 
     <section>
       <div class="sec-head">
@@ -201,6 +240,11 @@
       </div>
       <div class="journal">
         <article class="entry">
+          <time datetime="2026-10-29">29 October 2026</time>
+          <h3>Detection model round 27</h3>
+          <p>The model that ships in the app today. It comes bundled with new versions of the app, and on Android an existing install receives it over the air.</p>
+        </article>
+        <article class="entry">
           <time datetime="2026-09-01">1 September 2026</time>
           <h3>Camera assist explains itself</h3>
           <p>A pass over everything the camera path was doing silently: a recognition halo and four marker pips instead of a bare marker count, a plain preview by default with the raw detection labels moved behind a technical setting, a dartboard diagram in the setup tips, a counter for the frames you have contributed, and camera bar actions that say what they do.</p>
@@ -208,7 +252,7 @@
         <article class="entry">
           <time datetime="2026-06-26">26 June 2026</time>
           <h3>Detection model round 25</h3>
-          <p>The model that ships in the app today. It adds the calibration markers to the detection itself, so the board can be located without asking you to place anything by hand.</p>
+          <p>The first model to add the calibration markers to the detection itself, so the board can be located without asking you to place anything by hand.</p>
         </article>
       </div>
     </section>
@@ -217,7 +261,7 @@
       <div class="sec-head">
         <div class="sec-tag">Contact</div>
         <h2>Reach the project</h2>
-        <p class="prose">Two ways, and the catch on each one stated up front.</p>
+        <p class="prose">Three ways, and the catch on each one stated up front.</p>
       </div>
       <div class="routes">
         <div class="card">
@@ -229,6 +273,11 @@
           <h3>Open an issue on GitHub</h3>
           <p>Best for something reproducible, or anything you want to follow to a conclusion. This is also where the code and every release live.</p>
           <p class="note">Needs a GitHub account. <a href="https://github.com/mathrb/dartlodge/issues" target="_blank" rel="noopener">github.com/mathrb/dartlodge/issues</a></p>
+        </div>
+        <div class="card">
+          <h3>Chat on Discord</h3>
+          <p>Ask a question, post a bug or an idea in #feedback, and follow releases in #announcements. English or French.</p>
+          <p class="note">Needs a Discord account. <a href="https://discord.gg/hjwafNngus" target="_blank" rel="noopener">discord.gg/hjwafNngus</a></p>
         </div>
       </div>
     </section>
