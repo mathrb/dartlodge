@@ -63,7 +63,7 @@ Four workflows in `.github/workflows/`:
 | Workflow | Trigger | What it does |
 |---|---|---|
 | `test.yml` | PR + push to `main` | `flutter analyze` + `flutter test --coverage`. Matrix is ubuntu-only on PRs; ubuntu + macos on push to main. Codecov upload on push only. |
-| `build-apk.yml` | PR + push to `main` + manual | PRs build a debug APK as a compile check (no upload). Push to main builds a release APK and uploads it as a 7-day artifact for internal testing. |
+| `build-apk.yml` | PR + push to `main` + manual | PRs build a debug APK as a compile check (no upload). Push to main builds a release APK signed with the upload key and uploads it as a 7-day artifact for internal testing. |
 | `auto-rc.yml` | `Test` run on a push to `main` completes | If that run passed, creates tag `v<pubspec-version>-rc<N>` (N = next-available rc number for the current version) on the tested merge commit and dispatches `release.yml` to publish a pre-release. |
 | `release.yml` | Tag push `v*` + manual | Pre-release tag (`v1.0.0-rc5`): builds a signed APK **and AAB**, publishes both as a GitHub pre-release, uploads the AAB to the Play closed testing track with generated release notes. Stable tag (`v1.0.0`): builds nothing; checks the curated release notes, republishes the APK + AAB of the RC on the same commit as the stable GitHub release and promotes that RC's versionCode to Play production with those notes. See "Google Play tracks". |
 
@@ -291,12 +291,13 @@ Keys registered for `app.dartlodge` (Play Console → Android developer verifica
 | Key | Signs | How it was registered |
 |---|---|---|
 | Play app signing key (Google's) | The Play install | Automatically, through Play App Signing |
-| Upload key (`release.keystore`, alias `dartlodge`) | The AAB uploaded to Play, and the sideloaded APK from GitHub Releases | Manually: its SHA-256 fingerprint added to the package |
+| Upload key (`release.keystore`, alias `dartlodge`) | The AAB uploaded to Play, the sideloaded APK from GitHub Releases, and the push-to-main `build-apk.yml` APK | Manually: its SHA-256 fingerprint added to the package |
 
 Rules:
 
 - **A new upload key, or a rotated keystore, must be registered before the next GitHub release.** Get its fingerprint with `keytool -list -v -keystore release.keystore -alias dartlodge` (the `SHA256:` line) and add it to the package in the Play Console. Otherwise the sideloaded APK stops installing and updating once enforcement reaches the device.
-- **Debug-key builds are not registered.** Local builds and every `build-apk.yml` artifact are signed with a debug keystore: the PR debug APK, and also the push-to-main "release" APK, which runs no signing setup. After the rollout they install only over ADB or through the advanced flow. Only `release.yml` signs with the upload key.
+- **The push-to-main APK is upload-key signed, but for quick checks only.** `build-apk.yml` runs `tools/configure-android-signing.sh` before its push-to-main release build, so that artifact is covered by the registration. Its `versionCode` comes from `pubspec.yaml`, not from `release.yml`'s run number, so it does not install over a GitHub Releases APK (Android sees a downgrade) without an uninstall. Testers install the RC APKs that `auto-rc.yml` builds from every merge.
+- **Debug-key builds are not registered.** Local builds and the PR debug APK from `build-apk.yml` are signed with a debug keystore. After the rollout they install only over ADB or through the advanced flow.
 
 ---
 

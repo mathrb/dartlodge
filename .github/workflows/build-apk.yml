@@ -86,8 +86,20 @@ jobs:
           retention-days: 7
 
       # Push to main produces a release-mode APK as a 7-day artifact for
-      # internal testing. Release tagging produces the publishable, signed
-      # build via release.yml.
+      # internal testing, signed with the upload key (like release.yml) so it
+      # is covered by Android developer verification (see docs/RELEASES.md).
+      # Release tagging produces the publishable build
+      # via release.yml. PRs stay debug-signed: secrets are not available to
+      # every PR, and their artifact is for quick device checks.
+      - name: Configure release signing (push to main)
+        if: github.event_name != 'pull_request'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: bash tools/configure-android-signing.sh
+
       - name: Build release APK (push to main)
         if: github.event_name != 'pull_request'
         env:
