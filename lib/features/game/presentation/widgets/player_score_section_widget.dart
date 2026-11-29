@@ -6,6 +6,7 @@ import '../../domain/models/game_config.dart';
 import '../../domain/models/game_state.dart';
 import 'legs_won_label.dart';
 import 'live_average.dart';
+import 'x01_turn_total.dart';
 
 class PlayerScoreSectionWidget extends StatelessWidget {
   const PlayerScoreSectionWidget({
@@ -124,6 +125,8 @@ class PlayerScoreSectionWidget extends StatelessWidget {
 
   int _roundSum(CompetitorState cs, bool isActive) {
     if (!isActive) return 0;
+    // A busted X01 visit scored 0 — show 0, not the raw sum of its darts.
+    if (x01TurnScoredZero(gameState)) return 0;
     final n = gameState.dartsThrownInTurn;
     if (n == 0) return 0;
     final darts = cs.dartThrows.length < n

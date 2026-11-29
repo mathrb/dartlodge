@@ -32,6 +32,7 @@ import '../widgets/player_score_section_widget.dart';
 import '../widgets/prominent_dart_band_widget.dart';
 import '../widgets/pulsing_next_button_widget.dart';
 import '../widgets/x01_other_players_strip_widget.dart';
+import '../widgets/x01_turn_total.dart';
 
 /// Trailing-menu actions on the active-game board (#331). End Game keeps
 /// the original gear-icon behaviour; Settings is a new sibling so users
@@ -330,6 +331,7 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
                     roundInLeg: roundInLeg,
                     totalRounds: gameState.x01TotalRounds,
                     currentTurnDarts: currentTurnDarts,
+                    turnBusted: x01TurnScoredZero(gameState),
                     // Manual mode: tap a thrown dart to correct it (#376).
                     // Camera-first (#443) hides the darts here — they move to
                     // the prominent dart band below.
