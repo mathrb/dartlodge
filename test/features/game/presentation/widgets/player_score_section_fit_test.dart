@@ -125,6 +125,35 @@ void main() {
     }
   }
 
+  // "4" is Space Grotesk's widest digit, so a 444 is the tightest 3-digit
+  // case: a token picked within the card border's 2 px of the limit clips
+  // it. Scan phone widths for every player count.
+  testWidgets('444 for every player fits at every width from 300 to 480 dp', (
+    tester,
+  ) async {
+    for (var players = 1; players <= 6; players++) {
+      final state = _state(players).copyWith(
+        competitors: [
+          for (final c in _state(players).competitors) c.copyWith(score: 444),
+        ],
+      );
+      for (var width = 300.0; width <= 480; width += 1) {
+        await _pump(tester, state, width);
+        final paragraphs = tester.renderObjectList<RenderParagraph>(
+          find.descendant(
+            of: find.text('444'),
+            matching: find.byType(RichText),
+          ),
+        );
+        expect(paragraphs, hasLength(players));
+        for (final p in paragraphs) {
+          _expectNotClipped(p, '$players players at $width dp (444)');
+        }
+      }
+    }
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('1 and 2 players keep the design tokens at 360 dp', (
     tester,
   ) async {

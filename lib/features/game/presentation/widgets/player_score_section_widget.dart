@@ -23,9 +23,10 @@ class PlayerScoreSectionWidget extends StatelessWidget {
   static const double _sidePadding = 16;
   static const double _gap = 12;
 
-  /// Card padding left and right of the content. Rows of 3+ cards use 8
-  /// so a 3-digit `scoreSmall` numeral fits a quarter of a 412 dp screen.
-  static double _cardHorizontalPadding(int count) => count <= 2 ? 12 : 8;
+  /// Card padding left and right of the content. Rows of 3+ cards use 6
+  /// (still clear of the 4 dp active accent bar) so a 3-digit `scoreSmall`
+  /// numeral fits a quarter of a 412 dp screen.
+  static double _cardHorizontalPadding(int count) => count <= 2 ? 12 : 6;
 
   /// Score tokens from largest to smallest (DESIGN_SYSTEM.md §3.2). A card
   /// starts at the token the player count asks for and steps down this
@@ -96,11 +97,14 @@ class PlayerScoreSectionWidget extends StatelessWidget {
   }
 
   /// Width left for the numeral in each card when [perRow] cards share a
-  /// row of [rowWidth].
+  /// row of [rowWidth]: the card minus its padding and its 1 dp border
+  /// (a decorated Container insets its child by the border width).
   double _contentWidth(double rowWidth, int perRow) {
     final card = (rowWidth - _gap * (perRow - 1)) / perRow;
     return card -
-        2 * _cardHorizontalPadding(gameState.competitors.length);
+        2 *
+            (_cardHorizontalPadding(gameState.competitors.length) +
+                _PlayerCard.borderWidth);
   }
 
   /// The largest token, at most [preferred], whose [sample] fits [width];
@@ -237,6 +241,9 @@ class _PlayerCard extends StatelessWidget {
   final String? legsWon;
   final Animation<double> bustFlashAnim;
 
+  /// Width of the card's border, which insets its content.
+  static const double borderWidth = 1;
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -249,6 +256,7 @@ class _PlayerCard extends StatelessWidget {
           color: isActive
               ? cs.primaryFixed.withValues(alpha: AppTheme.opacityGhostBorderStrong)
               : cs.outlineVariant.withValues(alpha: AppTheme.opacityGhostBorderLight),
+          width: borderWidth,
         ),
         boxShadow: isActive
             ? [
