@@ -38,7 +38,7 @@ void main() {
     expect(find.text('First 180'), findsOneWidget);
     expect(find.textContaining('Unlocked on'), findsOneWidget);
     expect(find.text('10,000 Darts'), findsOneWidget);
-    expect(find.text('6320 / 10000'), findsOneWidget);
+    expect(find.text('6,320 / 10,000'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsWidgets);
   });
 

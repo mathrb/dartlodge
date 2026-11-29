@@ -70,6 +70,6 @@ void main() {
     final bar = tester.widget<LinearProgressIndicator>(
         find.byType(LinearProgressIndicator));
     expect(bar.value, closeTo(0.632, 1e-6));
-    expect(find.text('6320 / 10000'), findsOneWidget);
+    expect(find.text('6,320 / 10,000'), findsOneWidget);
   });
 }

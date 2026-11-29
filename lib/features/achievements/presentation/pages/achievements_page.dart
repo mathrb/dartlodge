@@ -13,15 +13,18 @@ import 'package:dart_lodge/features/achievements/presentation/providers/unlocked
 import 'package:dart_lodge/features/achievements/presentation/widgets/achievement_card.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
-/// Grid of the player's achievements (#526): unlocked (trophy + date) first,
+/// List of the player's achievements (#526): unlocked (trophy + date) first,
 /// then locked by proximity to threshold. Watches the metric bundle (drives the
-/// grid) + the reactive unlocked-dates map (lights up unlock state).
+/// list) + the reactive unlocked-dates map (lights up unlock state).
 class AchievementsPage extends ConsumerWidget {
   const AchievementsPage({super.key, required this.playerId});
 
   final String playerId;
 
   static const _evaluator = AchievementEvaluator();
+
+  /// Width cap of the card list on tablets and desktop.
+  static const double _maxContentWidth = 640;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -76,29 +79,29 @@ class AchievementsPage extends ConsumerWidget {
                     _evaluator.evaluateAll(metrics),
                     unlocked,
                   );
-                  return GridView.builder(
-                    padding: const EdgeInsets.all(AppSpacing.space4),
-                    gridDelegate:
-                        const SliverGridDelegateWithMaxCrossAxisExtent(
-                      // Fixed-ish card width → responsive column count (2 on a
-                      // phone, more on wide screens) instead of 2 giant columns.
-                      maxCrossAxisExtent: 200,
-                      mainAxisSpacing: AppSpacing.space3,
-                      crossAxisSpacing: AppSpacing.space3,
-                      // Cells taller than wide: headroom for a 2-line title +
-                      // 1-line description + footer (date / progress) so cards
-                      // don't RenderFlex-overflow on narrow phones, incl. longer
-                      // translations (#526 review).
-                      childAspectRatio: 0.78,
+                  // One full-width card per row: each card is as tall as
+                  // its content, so descriptions and dates wrap at any text
+                  // scale (a fixed-ratio grid cut them, #526 follow-up).
+                  // Capped width keeps lines readable on wide screens.
+                  return Align(
+                    alignment: Alignment.topCenter,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                          maxWidth: _maxContentWidth),
+                      child: ListView.separated(
+                        padding: const EdgeInsets.all(AppSpacing.space4),
+                        itemCount: ordered.length,
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(height: AppSpacing.space3),
+                        itemBuilder: (context, i) {
+                          final s = ordered[i];
+                          return AchievementCard(
+                            status: s,
+                            unlockedAt: unlocked[s.achievement.id],
+                          );
+                        },
+                      ),
                     ),
-                    itemCount: ordered.length,
-                    itemBuilder: (context, i) {
-                      final s = ordered[i];
-                      return AchievementCard(
-                        status: s,
-                        unlockedAt: unlocked[s.achievement.id],
-                      );
-                    },
                   );
                 },
               ),

@@ -152,6 +152,14 @@ abstract final class AppTheme {
           ? AppColorsDark.award
           : AppColors.award;
 
+  /// `awardForeground` — award-coloured TEXT on plain surfaces (the
+  /// achievement unlock date). Light resolves to a darker amber (AA as small
+  /// text); dark is the same gold as [award]. Icons keep [award].
+  static Color awardForeground(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+          ? AppColorsDark.awardForeground
+          : AppColors.awardForeground;
+
   /// `onAward` — text/icon color on `award` fills.
   static Color onAward(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark

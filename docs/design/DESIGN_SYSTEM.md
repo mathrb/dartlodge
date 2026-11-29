@@ -151,13 +151,14 @@ These aliases exist in `AppColors` / `AppColorsDark` but game board widgets ofte
 | `accentForeground` | `primary` (`#006D45`) | `primaryFixed` (optionally dimmed) | Accent text / icons on plain surfaces: post-game hero emphasised stat and badge icon, breakdown winner column, selected stats tab label, section titles such as the impact heatmap title, the variant page's LATEST PLAYED over-line and selected variant title, the player setup NEW PLAYER link, empty-roster button and active HCP chip text. Same rule as `boardAccent` (which delegates to it); neon fills (pills, accent bars, tab indicators) stay `primaryFixed` |
 | `win` | `primary` | `primary` | Win banner, end-game highlight |
 | `winContainer` | `surfaceContainerLow` | `surfaceContainerLow` | Win screen card background |
-| `award` | `#B58A00` | `#FFC957` | Trophy / medal / 1st-place accent — game history winner icons, podium badges |
+| `award` | `#B58A00` | `#FFC957` | Trophy / medal / 1st-place accent for icons and badges — game history winner icons, podium badges, achievement trophies. 3:1 on the light surfaces (enough for icons), not 4.5:1, so never use it for text in light |
+| `awardForeground` | `#805F00` | `#FFC957` (= `award`) | Award-coloured TEXT on plain surfaces — the achievement unlock date. AA (≥ 4.5:1) on every light and dark surface |
 | `onAward` | `#1E1500` | `#2A1F00` | Text / icon color on `award` fills |
 | `success` | `#2E7D32` | `#66BB6A` | Positive-outcome accent — ATC "best segment" rates, OK indicators |
 | `onSuccess` | `#FFFFFF` | `#002106` | Text / icon color on `success` fills |
 
-`award`, `success`, `accentForeground` and `boardAccent` are brightness-aware. Reach them through the
-`AppTheme.award(context)` / `AppTheme.success(context)` / `AppTheme.accentForeground(context)` / `AppTheme.boardAccent(context)` helpers so the
+`award`, `awardForeground`, `success`, `accentForeground` and `boardAccent` are brightness-aware. Reach them through the
+`AppTheme.award(context)` / `AppTheme.awardForeground(context)` / `AppTheme.success(context)` / `AppTheme.accentForeground(context)` / `AppTheme.boardAccent(context)` helpers so the
 correct value resolves from the active theme at call time.
 
 ### 2.7 Identity Palette (formalized exception)
@@ -719,6 +720,7 @@ All icons at 24dp visual size, 48dp touch target. Icon-only buttons must have a 
   - Narrow tap-entry labels (the Cricket S/D/T and MISS cells, the X01 keypad cells and its 48 px bull keys) scale down on one line (`FittedBox(scaleDown)`). They are not score numerals.
   - In the game status bar, the config/round/leg metadata scales down first, so the dart badges (the correction entry point) stay on screen.
   - Player stats page: the tab row keeps equal-width tabs while every label fits its share and scrolls (start-aligned) otherwise; the summary cards stack full-width when a card cannot fit its share without breaking a label word; time-range segment labels and stats-table value cells (headers and values) scale down on one line, with a `space2` gap between value columns.
+  - Achievements page: one full-width card per row, sized to its content; the title, description and unlock date wrap (no line cap), so nothing is cut at any text scale.
   - Settings and game setup: the theme selector's segment labels and the config sheet title scale down on one line; the setup config chip wraps its summary to at most two lines and always keeps its edit icon on screen.
 
 ---
