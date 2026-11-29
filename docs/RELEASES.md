@@ -282,6 +282,22 @@ After both the keystore is backed up and these secrets are set, `release.yml` wo
 
 The signing config is regenerated every CI run since `android/` is gitignored.
 
+### Android developer verification
+
+From January 2027, Google rolls out [Android developer verification](https://developer.android.com/developer-verification) to all countries. Certified Android devices will then block installs and updates of APKs whose package name and signing key are not registered to a verified developer. The only ways around it are ADB or the "advanced flow" (developer mode, a restart, a one-day wait, then a warning on every install).
+
+Keys registered for `app.dartlodge` (Play Console → Android developer verification, verified 2026-11-29):
+
+| Key | Signs | How it was registered |
+|---|---|---|
+| Play app signing key (Google's) | The Play install | Automatically, through Play App Signing |
+| Upload key (`release.keystore`, alias `dartlodge`) | The AAB uploaded to Play, and the sideloaded APK from GitHub Releases | Manually: its SHA-256 fingerprint added to the package |
+
+Rules:
+
+- **A new upload key, or a rotated keystore, must be registered before the next GitHub release.** Get its fingerprint with `keytool -list -v -keystore release.keystore -alias dartlodge` (the `SHA256:` line) and add it to the package in the Play Console. Otherwise the sideloaded APK stops installing and updating once enforcement reaches the device.
+- **Debug-key builds are not registered.** Local builds and every `build-apk.yml` artifact are signed with a debug keystore: the PR debug APK, and also the push-to-main "release" APK, which runs no signing setup. After the rollout they install only over ADB or through the advanced flow. Only `release.yml` signs with the upload key.
+
 ---
 
 ## Quick reference
