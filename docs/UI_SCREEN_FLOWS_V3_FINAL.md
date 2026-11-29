@@ -385,6 +385,8 @@ Edits an existing player's name. Reached from Player Detail (the name is the edi
 ┌─────────────────────────────┐
 │  [←]                     🏆 │  ← AppHeader: back + trophy → Achievements
 │  ALICE                      │
+│  🏆 Achievements          › │  ← achievements row → Achievements
+│     3 / 15 unlocked · Latest: First Win
 ├─────────────────────────────┤
 │  [X01] [Cricket] [Practice] │  ← 3 game-type tabs
 ├─────────────────────────────┤
@@ -408,6 +410,7 @@ Edits an existing player's name. Reached from Player Detail (the name is the edi
 - **Headline first:** X01 opens on the 3-dart average (PPR) and checkout %; Cricket on MPR and hit rate; a line below gives legs won / played and the game count. Practice keeps its three per-drill cards.
 - **No games for the selection:** the headline, trend, table and heatmap give way to one line ("No Cricket games to show"); the selectors stay so the filter can be widened. Win % shows "—" without games and has no BEST value.
 - **Achievements trophy** (🏆) in the AppHeader trailing action → `/achievements/:playerId` (Screen 14a).
+- **Achievements row** under the player name: "Achievements", "3 / 15 unlocked · Latest: First Win" and a chevron; tapping it pushes `/achievements/:playerId` (Screen 14a). It shows "0 / 15 unlocked" when nothing is unlocked yet, so new players see that achievements exist. The statistics feature renders it through the `playerAchievementsEntryBuilder` core seam, wired in `main.dart`.
 - **All-time impact heatmap** (`StatsHeatmapSectionWidget`) at the bottom of the X01 / Cricket / Practice tabs — see "Heatmap surfaces" below. It is **aggregated all-time per gameType** and explicitly **ignores** the Last 10 / Last 100 / All time-range selector. Auto-hidden when the player has no located darts for that gameType.
 - Reached from the Home Statistics row (via the `/stats` player picker) or "VIEW STATISTICS" on Player Detail.
 
@@ -415,7 +418,9 @@ Edits an existing player's name. Reached from Player Detail (the name is the edi
 
 ### 14a. Achievements (`/achievements/:playerId`)
 
-`AchievementsPage`. Reached from the trophy action in the Player Statistics AppHeader. Lists the player's unlocked / locked achievements (epic #521) as one full-width card per row (trophy, title, full description, then the unlock date or the counter progress), unlocked first. Back returns to Player Statistics.
+`AchievementsPage`. Reached from the achievements row or the trophy action on Player Statistics, or from the "View" action of an unlock toast. The header names the player and counts the unlocks ("ALICE · 3 / 15 UNLOCKED"). Lists the player's unlocked / locked achievements (epic #521) as one full-width card per row (trophy, title, full description, then the unlock date or the counter progress), unlocked first. Back returns to the previous screen.
+
+**Unlock toast.** When a completed game unlocks achievements, each player who unlocked something gets one toast that names them and every achievement they unlocked ("🏆 Sam unlocked First 180", or "🏆 Sam unlocked 3 achievements: First 180, First Win, Nine-Darter"). Its "View" action pushes that player's `/achievements/:playerId`. The toast still dismisses itself after 4 s (`persist: false`); toasts for several players queue one at a time.
 
 ---
 

@@ -21,7 +21,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app/app.dart';
 import 'core/debug/auto_scorer_sim_bridge.dart';
 import 'core/providers/board_camera_preview_provider.dart';
+import 'core/providers/player_achievements_entry_provider.dart';
 import 'core/sound/sound_port_provider.dart';
+import 'features/achievements/presentation/widgets/achievements_entry_widget.dart';
 import 'features/auto_scorer/presentation/widgets/auto_scorer_board_overlay.dart';
 import 'features/settings/presentation/providers/crash_reporting_provider.dart';
 import 'features/sound/data/audioplayers_sound_player.dart';
@@ -51,6 +53,11 @@ Future<void> main() async {
       // fills what they give it (#760).
       boardCameraPreviewBuilderProvider.overrideWithValue(
         (context, gameId) => AutoScorerBoardOverlay(gameId: gameId),
+      ),
+      // Composition root wires the achievements summary row into the core
+      // seam, so the statistics page shows it without importing achievements.
+      playerAchievementsEntryBuilderProvider.overrideWithValue(
+        (context, playerId) => AchievementsEntryWidget(playerId: playerId),
       ),
       // Composition root wires the real audio impl into the core sound
       // seam, so the game feature plays sounds without importing the sound

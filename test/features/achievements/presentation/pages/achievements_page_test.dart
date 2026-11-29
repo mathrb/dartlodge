@@ -3,21 +3,24 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:dart_lodge/core/providers/players_providers.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/widgets/error_retry_widget.dart';
 import 'package:dart_lodge/core/widgets/loading_spinner_widget.dart';
 import 'package:dart_lodge/features/achievements/domain/achievement_metrics.dart';
+import 'package:dart_lodge/features/achievements/domain/achievements_registry.dart';
 import 'package:dart_lodge/features/achievements/presentation/pages/achievements_page.dart';
 import 'package:dart_lodge/features/achievements/presentation/providers/achievement_metrics_provider.dart';
 import 'package:dart_lodge/features/achievements/presentation/providers/unlocked_achievements_provider.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
+import 'package:dart_lodge/features/players/domain/entities/player.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
 
 void main() {
-  MaterialApp page() => MaterialApp(
+  MaterialApp page({Locale locale = const Locale('en')}) => MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: kSupportedLocales,
-        locale: const Locale('en'),
+        locale: locale,
         theme: AppTheme.light(),
         home: const AchievementsPage(playerId: 'p1'),
       );
@@ -89,5 +92,57 @@ void main() {
     ));
     await tester.pumpAndSettle();
     expect(find.byType(ErrorRetryWidget), findsOneWidget);
+  });
+
+  group('header', () {
+    final total = kAchievements.length;
+    final sam = Player(
+      playerId: 'p1',
+      name: 'Sam',
+      createdAt: DateTime(2026),
+      lastActive: DateTime(2026),
+    );
+
+    Future<void> pumpHeader(
+      WidgetTester tester, {
+      Player? player,
+      Map<String, DateTime> unlocked = const {},
+      Locale locale = const Locale('en'),
+    }) async {
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          playerProvider('p1').overrideWith((ref) async => player),
+          achievementMetricsProvider('p1').overrideWith(
+              (ref) async => const AchievementMetrics(total180s: 1)),
+          unlockedAchievementsProvider('p1')
+              .overrideWith((ref) => Stream.value(unlocked)),
+        ],
+        child: page(locale: locale),
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('names the player and counts the unlocked achievements',
+        (tester) async {
+      await pumpHeader(tester, player: sam, unlocked: {
+        'first_180': DateTime(2026, 1, 2),
+        'first_win': DateTime(2026, 1, 3),
+      });
+      expect(find.text('SAM · 2 / $total UNLOCKED'), findsOneWidget);
+    });
+
+    testWidgets('an unknown player falls back to the page title',
+        (tester) async {
+      await pumpHeader(tester);
+      expect(find.text('ACHIEVEMENTS · 0 / $total UNLOCKED'), findsOneWidget);
+    });
+
+    testWidgets('reads in the app locale (fr)', (tester) async {
+      await pumpHeader(tester,
+          player: sam,
+          unlocked: {'first_180': DateTime(2026, 1, 2)},
+          locale: const Locale('fr'));
+      expect(find.text('SAM · 1 / $total DÉBLOQUÉS'), findsOneWidget);
+    });
   });
 }

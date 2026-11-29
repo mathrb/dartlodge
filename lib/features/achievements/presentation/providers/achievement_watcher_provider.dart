@@ -50,11 +50,16 @@ class AchievementWatcher extends _$AchievementWatcher {
         if (!_processed.add(game.gameId)) continue;
         try {
           final competitors = await gameRepo.getCompetitors(game.gameId);
-          final playerIds = <String>{
-            for (final c in competitors)
-              for (final p in c.players) p.playerId,
-          };
-          for (final playerId in playerIds) {
+          // Player id → display name. A solo competitor carries the player's
+          // name; the first competitor wins if a player appears twice.
+          final playerNames = <String, String>{};
+          for (final c in competitors) {
+            for (final p in c.players) {
+              playerNames.putIfAbsent(p.playerId, () => c.name);
+            }
+          }
+          for (final MapEntry(key: playerId, value: playerName)
+              in playerNames.entries) {
             final data = await statsRepo.achievementMetricsForPlayer(playerId);
             final metrics = AchievementMetrics(
               total180s: data.total180s,
@@ -81,6 +86,7 @@ class AchievementWatcher extends _$AchievementWatcher {
               unlocked.add(UnlockedAchievement(
                 achievement: s.achievement,
                 playerId: playerId,
+                playerName: playerName,
                 gameId: game.gameId,
               ));
             }

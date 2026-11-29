@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:dart_lodge/app/app_router.dart';
+import 'package:dart_lodge/core/providers/player_achievements_entry_provider.dart';
 import 'package:dart_lodge/core/providers/players_providers.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
@@ -98,6 +99,7 @@ Future<void> _pumpPage(
   PlayerStats cricket = _cricket,
   PlayerStats? practice,
   List<PlayerLegSnapshot> cricketHistory = const [],
+  PlayerAchievementsEntryBuilder? achievementsEntry,
 }) async {
   tester.view.physicalSize = const Size(412, 3000);
   tester.view.devicePixelRatio = 1.0;
@@ -125,6 +127,9 @@ Future<void> _pumpPage(
         dartHeatmapProvider.overrideWith(
           (ref, filter) => const <DartPosition>[],
         ),
+        if (achievementsEntry != null)
+          playerAchievementsEntryBuilderProvider
+              .overrideWithValue(achievementsEntry),
       ],
       child: MaterialApp(
         locale: locale,
@@ -158,6 +163,29 @@ List<String> _rowTexts(WidgetTester tester, String label) {
 }
 
 void main() {
+  group('PlayerStatsPage achievements entry', () {
+    testWidgets('renders the seam row for this player, above the tabs',
+        (tester) async {
+      final asked = <String>[];
+      await _pumpPage(tester, achievementsEntry: (context, playerId) {
+        asked.add(playerId);
+        return const Text('ACHIEVEMENTS ENTRY');
+      });
+      expect(asked, isNotEmpty);
+      expect(asked.toSet(), {'p1'});
+      expect(
+        tester.getRect(find.text('ACHIEVEMENTS ENTRY')).bottom,
+        lessThanOrEqualTo(tester.getRect(find.byType(TabBar)).top),
+      );
+    });
+
+    testWidgets('without the seam wired there is no row', (tester) async {
+      await _pumpPage(tester);
+      expect(find.text('ACHIEVEMENTS ENTRY'), findsNothing);
+      expect(find.byType(TabBar), findsOneWidget);
+    });
+  });
+
   group('PlayerStatsPage headline row', () {
     testWidgets('X01 leads with PPR, checkout % and legs won / played',
         (tester) async {

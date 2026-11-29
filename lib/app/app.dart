@@ -71,6 +71,10 @@ class DartsApp extends ConsumerWidget {
           // keepAlive watcher for the app lifetime (#525/#527).
           builder: (context, child) => AchievementNotificationHost(
             messengerKey: _achievementMessengerKey,
+            // The toast's "View" action. The host sits above the router's
+            // navigator, so it navigates through the router itself.
+            onViewAchievements: (playerId) =>
+                router.push(GameRoutes.achievements(playerId)),
             // Nested host (#715): kicks off the one-time launch check for an OTA
             // auto-scorer model update (gated on the master switch + unmetered).
             child: AutoScorerModelUpdateHost(

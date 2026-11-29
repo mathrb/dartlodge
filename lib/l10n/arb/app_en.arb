@@ -2555,14 +2555,72 @@
       }
     }
   },
-  "achievementUnlockedBanner": "🏆 Achievement unlocked: {title}",
-  "@achievementUnlockedBanner": {
-    "description": "Toast shown when an achievement is unlocked",
+  "achievementsEntrySummary": "{unlocked} / {total} unlocked",
+  "@achievementsEntrySummary": {
+    "description": "Statistics page achievements row: unlocked count over catalogue size",
+    "placeholders": {
+      "unlocked": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "achievementsEntryLatest": "Latest: {title}",
+  "@achievementsEntryLatest": {
+    "description": "Statistics page achievements row: the most recently unlocked achievement",
     "placeholders": {
       "title": {
         "type": "String"
       }
     }
+  },
+  "achievementsPageHeader": "{player} · {unlocked} / {total} unlocked",
+  "@achievementsPageHeader": {
+    "description": "Achievements page header: player name and unlocked count",
+    "placeholders": {
+      "player": {
+        "type": "String"
+      },
+      "unlocked": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "achievementUnlockedToast": "🏆 {player} unlocked {title}",
+  "@achievementUnlockedToast": {
+    "description": "Toast shown when a player unlocks one achievement",
+    "placeholders": {
+      "player": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "achievementUnlockedToastMany": "🏆 {player} unlocked {count} achievements: {titles}",
+  "@achievementUnlockedToastMany": {
+    "description": "Toast shown when a player unlocks several achievements in one game (count is 2 or more); titles is a comma-separated list",
+    "placeholders": {
+      "player": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      },
+      "titles": {
+        "type": "String"
+      }
+    }
+  },
+  "achievementToastView": "View",
+  "@achievementToastView": {
+    "description": "Achievement toast action that opens the player's achievements page"
   },
   "glossaryPprTitle": "PPR: Points Per Round",
   "@glossaryPprTitle": {
