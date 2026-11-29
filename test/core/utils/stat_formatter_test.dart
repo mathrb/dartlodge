@@ -151,4 +151,21 @@ void main() {
       expect(StatFormatter.fmtInt(-3), '-3');
     });
   });
+
+  group('StatFormatter.fmtIntGrouped', () {
+    test('null returns the em-dash placeholder', () {
+      expect(StatFormatter.fmtIntGrouped(null, 'en'), '—');
+    });
+
+    test('groups thousands with the locale separator', () {
+      expect(StatFormatter.fmtIntGrouped(10000, 'en'), '10,000');
+      expect(StatFormatter.fmtIntGrouped(1078, 'en'), '1,078');
+      expect(StatFormatter.fmtIntGrouped(10000, 'de'), '10.000');
+    });
+
+    test('small numbers are unchanged', () {
+      expect(StatFormatter.fmtIntGrouped(0, 'en'), '0');
+      expect(StatFormatter.fmtIntGrouped(170, 'de'), '170');
+    });
+  });
 }

@@ -83,7 +83,10 @@ abstract final class AppColors {
   // Status / accent semantic tokens (light)
   // `award`: trophy / medal / 1st-place accent — themable amber/gold.
   // `success`: positive outcomes ("best segment" highlights, OK indicators).
-  static const award            = Color(0xFFB58A00); // accessible amber on light
+  // `award` passes 3:1 for icons on light surfaces but not 4.5:1 for text
+  // (2.79:1 on surfaceContainer); TEXT uses `awardForeground`.
+  static const award            = Color(0xFFB58A00); // amber for icons on light
+  static const awardForeground  = Color(0xFF805F00); // award text, AA on light
   static const onAward          = Color(0xFF1E1500);
   static const success          = Color(0xFF2E7D32); // green 800 (AA on surface)
   static const onSuccess        = Color(0xFFFFFFFF);
@@ -154,6 +157,7 @@ abstract final class AppColorsDark {
   // `award`: trophy / medal / 1st-place accent — themable amber/gold.
   // `success`: positive outcomes ("best segment" highlights, OK indicators).
   static const award            = Color(0xFFFFC957); // brighter on dark surface
+  static const awardForeground  = award; // already AA as text on dark
   static const onAward          = Color(0xFF2A1F00);
   static const success          = Color(0xFF66BB6A); // green 400 (AA on dark)
   static const onSuccess        = Color(0xFF002106);

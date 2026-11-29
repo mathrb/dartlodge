@@ -415,7 +415,7 @@ Edits an existing player's name. Reached from Player Detail (the name is the edi
 
 ### 14a. Achievements (`/achievements/:playerId`)
 
-`AchievementsPage`. Reached from the trophy action in the Player Statistics AppHeader. Lists the player's unlocked / locked achievements (epic #521). Back returns to Player Statistics.
+`AchievementsPage`. Reached from the trophy action in the Player Statistics AppHeader. Lists the player's unlocked / locked achievements (epic #521) as one full-width card per row (trophy, title, full description, then the unlock date or the counter progress), unlocked first. Back returns to Player Statistics.
 
 ---
 

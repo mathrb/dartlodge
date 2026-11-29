@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 class StatFormatter {
   static String _stripTrailingZeros(String s) {
     if (!s.contains('.')) return s;
@@ -19,6 +21,11 @@ class StatFormatter {
           : '—';
 
   static String fmtInt(int? v) => v != null ? v.toString() : '—';
+
+  /// [fmtInt] with the [locale]'s thousands separator (`10,000` in en,
+  /// `10.000` in de), for counts that can reach five digits.
+  static String fmtIntGrouped(int? v, String locale) =>
+      v != null ? NumberFormat.decimalPattern(locale).format(v) : '—';
 
   static String fmtPerLeg(int total, int legsPlayed) => legsPlayed == 0
       ? '—'

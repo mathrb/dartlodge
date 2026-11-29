@@ -9,9 +9,12 @@ import 'package:dart_lodge/features/achievements/domain/achievement_status.dart'
 import 'package:dart_lodge/features/achievements/presentation/achievement_l10n.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
-/// A single achievement card (#526): a trophy + title + description, plus the
-/// unlock date when unlocked, or a `current/target` progress bar for a still-
-/// locked counter.
+/// A single achievement card (#526): a trophy beside the title and the full
+/// description, then the unlock date when unlocked, or a `current/target`
+/// progress bar for a still-locked counter.
+///
+/// The card is a full-width row whose height follows its content, so the
+/// description and the date wrap at any text scale instead of being cut.
 class AchievementCard extends StatelessWidget {
   const AchievementCard({
     super.key,
@@ -43,42 +46,47 @@ class AchievementCard extends StatelessWidget {
         color: cs.surfaceContainer,
         borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
       ),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
             _unlocked ? Icons.emoji_events : Icons.emoji_events_outlined,
             color: iconColor,
             size: 24,
           ),
-          const SizedBox(height: AppSpacing.space2),
-          Text(
-            achievementTitle(l10n, a),
-            style: tt.labelLarge?.copyWith(color: titleColor),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+          const SizedBox(width: AppSpacing.space3),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  achievementTitle(l10n, a),
+                  style: tt.labelLarge?.copyWith(color: titleColor),
+                ),
+                const SizedBox(height: AppSpacing.space1),
+                Text(
+                  achievementDescription(l10n, a),
+                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
+                if (_unlocked) ...[
+                  const SizedBox(height: AppSpacing.space2),
+                  Text(
+                    l10n.achievementUnlockedOn(
+                      DateFormat.yMMMd(
+                              Localizations.localeOf(context).toLanguageTag())
+                          .format(unlockedAt!),
+                    ),
+                    style: tt.labelSmall
+                        ?.copyWith(color: AppTheme.awardForeground(context)),
+                  ),
+                ] else if (a.kind == AchievementKind.counter) ...[
+                  const SizedBox(height: AppSpacing.space2),
+                  _CounterProgress(status: status),
+                ],
+              ],
+            ),
           ),
-          const SizedBox(height: AppSpacing.space1),
-          Text(
-            achievementDescription(l10n, a),
-            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: AppSpacing.space2),
-          if (_unlocked)
-            Text(
-              l10n.achievementUnlockedOn(
-                DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag())
-                    .format(unlockedAt!),
-              ),
-              style: tt.labelSmall?.copyWith(color: AppTheme.award(context)),
-            )
-          else if (a.kind == AchievementKind.counter)
-            _CounterProgress(status: status)
-          else
-            const SizedBox.shrink(),
         ],
       ),
     );
@@ -95,6 +103,7 @@ class _CounterProgress extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -110,8 +119,8 @@ class _CounterProgress extends StatelessWidget {
         const SizedBox(height: AppSpacing.space1),
         Text(
           l10n.achievementProgress(
-            StatFormatter.fmtInt(status.current),
-            StatFormatter.fmtInt(status.target),
+            StatFormatter.fmtIntGrouped(status.current, locale),
+            StatFormatter.fmtIntGrouped(status.target, locale),
           ),
           style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant),
         ),
