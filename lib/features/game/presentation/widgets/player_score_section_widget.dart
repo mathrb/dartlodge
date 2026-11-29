@@ -20,7 +20,26 @@ class PlayerScoreSectionWidget extends StatelessWidget {
   // Live PPR shared with the camera-first layout (#696, #246/#247).
   String _pprDisplay(CompetitorState cs) => x01LivePprDisplay(cs);
 
-  TextStyle _activeScoreStyle(BuildContext context) {
+  static const double _sidePadding = 16;
+  static const double _gap = 12;
+
+  /// Card padding left and right of the content. Rows of 3+ cards use 8
+  /// so a 3-digit `scoreSmall` numeral fits a quarter of a 412 dp screen.
+  static double _cardHorizontalPadding(int count) => count <= 2 ? 12 : 8;
+
+  /// Score tokens from largest to smallest (DESIGN_SYSTEM.md §3.2). A card
+  /// starts at the token the player count asks for and steps down this
+  /// ladder until its widest numeral fits the card.
+  static final List<TextStyle> _ladder = [
+    AppTextStyles.scoreActive,
+    AppTextStyles.scoreLarge,
+    AppTextStyles.scoreInactive,
+    AppTextStyles.scoreMedium,
+    AppTextStyles.scoreSmall,
+    AppTextStyles.scoreCompact,
+  ];
+
+  TextStyle _preferredActiveStyle() {
     final n = gameState.competitors.length;
     if (n == 1) return AppTextStyles.scoreActive;
     if (n == 2) return AppTextStyles.scoreLarge;
@@ -28,11 +47,75 @@ class PlayerScoreSectionWidget extends StatelessWidget {
     return AppTextStyles.scoreSmall;
   }
 
-  TextStyle _inactiveScoreStyle(BuildContext context) {
+  TextStyle _preferredInactiveStyle() {
     final n = gameState.competitors.length;
     if (n == 1) return AppTextStyles.scoreInactive;
     if (n == 2) return AppTextStyles.scoreMedium;
     return AppTextStyles.scoreSmall;
+  }
+
+  /// The widest numeral any card in this game shows: its widest digit,
+  /// repeated at least 3 times, more when a score or a starting score is
+  /// longer (1001, Count-Up past 999). Every card measures the same sample,
+  /// so cards of the same kind keep the same size, and the size does not
+  /// jump as a score drops below 100.
+  String _widestNumeral(BuildContext context) {
+    var digits = 3;
+    for (final c in gameState.competitors) {
+      for (final v in [c.score, c.startingScore]) {
+        final len = '${v.abs()}'.length;
+        if (len > digits) digits = len;
+      }
+    }
+    var widest = '0';
+    var widestWidth = 0.0;
+    for (var d = 0; d <= 9; d++) {
+      final w = _numeralWidth(context, AppTextStyles.scoreMedium, '$d');
+      if (w > widestWidth) {
+        widest = '$d';
+        widestWidth = w;
+      }
+    }
+    return widest * digits;
+  }
+
+  static double _numeralWidth(
+    BuildContext context,
+    TextStyle style,
+    String sample,
+  ) {
+    final painter = TextPainter(
+      text: TextSpan(text: sample, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: AppTheme.scoreNumeralTextScaler(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
+  }
+
+  /// Width left for the numeral in each card when [perRow] cards share a
+  /// row of [rowWidth].
+  double _contentWidth(double rowWidth, int perRow) {
+    final card = (rowWidth - _gap * (perRow - 1)) / perRow;
+    return card -
+        2 * _cardHorizontalPadding(gameState.competitors.length);
+  }
+
+  /// The largest token, at most [preferred], whose [sample] fits [width];
+  /// null when even the ladder's floor does not fit.
+  static TextStyle? _fit(
+    BuildContext context,
+    TextStyle preferred,
+    String sample,
+    double width,
+  ) {
+    final start = _ladder.indexWhere((s) => s.fontSize == preferred.fontSize);
+    for (final style in _ladder.skip(start < 0 ? 0 : start)) {
+      if (_numeralWidth(context, style, sample) <= width) return style;
+    }
+    return null;
   }
 
   int _roundSum(CompetitorState cs, bool isActive) {
@@ -49,39 +132,83 @@ class PlayerScoreSectionWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeStyle = _activeScoreStyle(context);
-    final inactiveStyle = _inactiveScoreStyle(context);
-
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (int i = 0; i < gameState.competitors.length; i++) ...[
-            if (i > 0) const SizedBox(width: 12),
-            Expanded(
-              child: _PlayerCard(
-                competitor: gameState.competitors[i],
-                isActive: i == gameState.currentTurnIndex,
-                scoreStyle: i == gameState.currentTurnIndex
-                    ? activeStyle
-                    : inactiveStyle,
-                roundSum: _roundSum(
-                  gameState.competitors[i],
-                  i == gameState.currentTurnIndex,
-                ),
-                pprDisplay: _pprDisplay(gameState.competitors[i]),
-                legsWon: legsWonLabel(
-                  context,
-                  gameState,
-                  gameState.competitors[i],
-                ),
-                bustFlashAnim: bustFlashAnim,
-              ),
-            ),
-          ],
-        ],
+      padding: const EdgeInsets.fromLTRB(_sidePadding, 12, _sidePadding, 0),
+      // Numerals are measured, so re-measure once the bundled font loads.
+      child: ListenableBuilder(
+        listenable: PaintingBinding.instance.systemFonts,
+        builder: (context, _) => LayoutBuilder(
+          builder: (context, constraints) =>
+              _buildRows(context, constraints.maxWidth),
+        ),
       ),
+    );
+  }
+
+  /// Score numerals never shrink to fit (DESIGN_SYSTEM §3.2): each card
+  /// gets the largest token that fits its width, down to `scoreCompact`.
+  /// When even that does not fit one row, the cards wrap onto more rows
+  /// (5-6 players on a phone) instead of clipping the last digits.
+  Widget _buildRows(BuildContext context, double rowWidth) {
+    final count = gameState.competitors.length;
+    final sample = _widestNumeral(context);
+    final floor = _ladder.last;
+    final floorWidth = _numeralWidth(context, floor, sample);
+
+    var perRow = count;
+    if (rowWidth.isFinite) {
+      var rows = 1;
+      while (perRow > 1 && floorWidth > _contentWidth(rowWidth, perRow)) {
+        rows++;
+        perRow = (count / rows).ceil();
+      }
+    }
+    final width =
+        rowWidth.isFinite ? _contentWidth(rowWidth, perRow) : double.infinity;
+    final activeStyle =
+        _fit(context, _preferredActiveStyle(), sample, width) ?? floor;
+    final inactiveStyle =
+        _fit(context, _preferredInactiveStyle(), sample, width) ?? floor;
+
+    Widget card(int i) {
+      final isActive = i == gameState.currentTurnIndex;
+      final competitor = gameState.competitors[i];
+      return _PlayerCard(
+        competitor: competitor,
+        isActive: isActive,
+        scoreStyle: isActive ? activeStyle : inactiveStyle,
+        horizontalPadding: _cardHorizontalPadding(count),
+        roundSum: _roundSum(competitor, isActive),
+        pprDisplay: _pprDisplay(competitor),
+        legsWon: legsWonLabel(context, gameState, competitor),
+        bustFlashAnim: bustFlashAnim,
+      );
+    }
+
+    Widget row(int start) => Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (int slot = 0; slot < perRow; slot++) ...[
+              if (slot > 0) const SizedBox(width: _gap),
+              // A short last row keeps the card width of the rows above.
+              Expanded(
+                child: start + slot < count
+                    ? card(start + slot)
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ],
+        );
+
+    if (perRow >= count) return row(0);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (int start = 0; start < count; start += perRow) ...[
+          if (start > 0) const SizedBox(height: _gap),
+          row(start),
+        ],
+      ],
     );
   }
 }
@@ -91,6 +218,7 @@ class _PlayerCard extends StatelessWidget {
     required this.competitor,
     required this.isActive,
     required this.scoreStyle,
+    required this.horizontalPadding,
     required this.roundSum,
     required this.pprDisplay,
     required this.legsWon,
@@ -100,6 +228,7 @@ class _PlayerCard extends StatelessWidget {
   final CompetitorState competitor;
   final bool isActive;
   final TextStyle scoreStyle;
+  final double horizontalPadding;
   final int roundSum;
   final String pprDisplay;
 
@@ -136,7 +265,10 @@ class _PlayerCard extends StatelessWidget {
       child: Stack(
         children: [
           Padding(
-            padding: const EdgeInsets.all(12),
+            padding: EdgeInsets.symmetric(
+              horizontal: horizontalPadding,
+              vertical: 12,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
