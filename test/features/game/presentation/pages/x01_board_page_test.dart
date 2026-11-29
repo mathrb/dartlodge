@@ -26,6 +26,8 @@ import 'package:dart_lodge/features/game/presentation/widgets/hero_metric_widget
 import 'package:dart_lodge/features/game/presentation/widgets/camera_first_body_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/prominent_dart_band_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/x01_other_players_strip_widget.dart';
+import 'package:dart_lodge/features/game/presentation/widgets/game_status_bar_widget.dart';
+import 'package:dart_lodge/features/game/presentation/widgets/player_score_section_widget.dart';
 
 // ── Fake notifier ──────────────────────────────────────────────────────────────
 
@@ -1747,6 +1749,84 @@ void main() {
 
       expect(notifier.advanceTurnCalls, 1);
       expect(container.read(activeTurnSignalProvider), 1);
+    });
+  });
+  // ── Turn total after a bust ─────────────────────────────────────────────────
+
+  group('a busted visit shows a turn total of 0', () {
+    // The visit ended (turnActive false, 3 darts) with [score] left from
+    // [turnStartScore]; a bust restores the score to the turn start. A first
+    // visit of 20 20 20 precedes it, so the live PPR (which counts busted
+    // darts) differs from the turn total and cannot be mistaken for it.
+    GameState endedVisit({
+      required int turnStartScore,
+      required int score,
+      required List<String> darts,
+    }) =>
+        _gameState(
+          dartsThrownInTurn: 3,
+          turnActive: false,
+          competitors: [
+            CompetitorState(
+              competitorId: 'c1',
+              name: 'Alice',
+              playerIds: const [],
+              score: score,
+              turnStartScore: turnStartScore,
+              dartThrows: ['20', '20', '20', ...darts],
+            ),
+          ],
+        );
+
+    Finder inStatusBar(String text) => find.descendant(
+        of: find.byType(GameStatusBarWidget), matching: find.text(text));
+    Finder inCards(String text) => find.descendant(
+        of: find.byType(PlayerScoreSectionWidget), matching: find.text(text));
+
+    testWidgets('T20 T20 T20 on 133: status bar and card read 0, not 180',
+        (tester) async {
+      _setPhoneViewport(tester);
+      final notifier = _FakeActiveGameNotifier(_activeState(
+        gameState: endedVisit(
+            turnStartScore: 133, score: 133, darts: const ['T20', 'T20', 'T20']),
+      ));
+      await tester.pumpWidget(_buildApp(notifier));
+      await tester.pumpAndSettle();
+
+      expect(find.text('180'), findsNothing);
+      expect(inStatusBar('0'), findsOneWidget);
+      expect(inCards('0'), findsOneWidget);
+      // The darts themselves still show, for correction.
+      expect(inStatusBar('T20'), findsNWidgets(3));
+    });
+
+    testWidgets('7 T20 on 47 (padded MISS): both read 0, not 67',
+        (tester) async {
+      _setPhoneViewport(tester);
+      final notifier = _FakeActiveGameNotifier(_activeState(
+        gameState: endedVisit(
+            turnStartScore: 47, score: 47, darts: const ['7', 'T20', 'MISS']),
+      ));
+      await tester.pumpWidget(_buildApp(notifier));
+      await tester.pumpAndSettle();
+
+      expect(find.text('67'), findsNothing);
+      expect(inStatusBar('0'), findsOneWidget);
+      expect(inCards('0'), findsOneWidget);
+    });
+
+    testWidgets('a normal finished visit still shows its sum (180)',
+        (tester) async {
+      _setPhoneViewport(tester);
+      final notifier = _FakeActiveGameNotifier(_activeState(
+        gameState: endedVisit(
+            turnStartScore: 501, score: 321, darts: const ['T20', 'T20', 'T20']),
+      ));
+      await tester.pumpWidget(_buildApp(notifier));
+      await tester.pumpAndSettle();
+
+      expect(inStatusBar('180'), findsOneWidget);
+      expect(inCards('180'), findsOneWidget);
     });
   });
 }
