@@ -22,6 +22,11 @@ abstract final class AppTextStyles {
   static TextStyle get scoreSmall =>
       GoogleFonts.spaceGrotesk(fontSize: 36, fontWeight: FontWeight.w700, height: 40 / 36);
 
+  /// Floor of the game-board score ladder: used only when a card is too
+  /// narrow for `scoreSmall` (DESIGN_SYSTEM.md §3.2).
+  static TextStyle get scoreCompact =>
+      GoogleFonts.spaceGrotesk(fontSize: 28, fontWeight: FontWeight.w700, height: 32 / 28);
+
   // ── Headlines / Display (Space Grotesk) ─────────────────────────────────
   static TextStyle get displayLarge =>
       GoogleFonts.spaceGrotesk(fontSize: 56, fontWeight: FontWeight.w500, height: 1.1, letterSpacing: -1.12);

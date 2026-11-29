@@ -239,6 +239,7 @@ runtime fetching off a missing variant crashes the app instead of falling back.
 | `scoreLarge` | Space Grotesk | Bold (700) | 64px | Active player score — 2-player game |
 | `scoreMedium` | Space Grotesk | Bold (700) | 48px | 3–4 player games; post-game summary, leaderboard top |
 | `scoreSmall` | Space Grotesk | Bold (700) | 36px | 5+ player games; history list scores, stat cards |
+| `scoreCompact` | Space Grotesk | Bold (700) | 28px | Floor of the game-board ladder: a player card too narrow for `scoreSmall` |
 | `scoreInactive` | Space Grotesk | Bold (700) | 56px | Inactive player scores |
 | `segmentButton` | Inter | SemiBold (600) | 18px | Dart segment grid button numbers |
 | `multiplierLabel` | Inter | Medium (500) | 11px | "DBL" / "TRP" labels on segment buttons |
@@ -253,6 +254,8 @@ Both active and inactive scores scale with player count.
 | 2 | `scoreLarge` (64px) | `scoreMedium` (48px) |
 | 3–4 | `scoreMedium` (48px) | `scoreSmall` (36px) |
 | 5+ | `scoreSmall` (36px) | `scoreSmall` (36px) |
+
+The table gives the largest token a card may use. `PlayerScoreSectionWidget` measures the widest numeral the game can show (at least `888`, more digits for a 1001 start or a Count-Up past 999) and steps each card down the ladder `scoreActive` → `scoreLarge` → `scoreInactive` → `scoreMedium` → `scoreSmall` → `scoreCompact` until it fits the card's width. If even `scoreCompact` does not fit one row, the cards wrap onto rows of equal width (6 players on a phone: two rows of 3). Rows of 3+ cards use 6dp horizontal card padding (12dp for 1–2 players); the fit counts the card's 1dp border too. A numeral is never clipped and never shrunk below `scoreCompact`. Measured on a 412dp phone: 3 players keep the table, 4 players get `scoreSmall` on one row, 5–6 players wrap to two rows of `scoreSmall`; on 360dp, 3 players get `scoreSmall`, 4 players `scoreCompact`.
 
 ### 3.3 Usage Rules
 
