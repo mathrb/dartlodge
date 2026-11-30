@@ -1906,6 +1906,37 @@ void main() {
       });
     }
 
+    testWidgets('a turn change shows the next remaining at once, no count',
+        (tester) async {
+      _setPhoneViewport(tester);
+      final gs = _gameState(competitors: [
+        _competitor(id: 'a', name: 'Ann', score: 140),
+        _competitor(id: 'b', name: 'Ben', score: 381),
+      ]);
+      final notifier = _FakeActiveGameNotifier(_activeState(gameState: gs));
+      await tester.pumpWidget(_buildApp(notifier));
+      await tester.pumpAndSettle();
+
+      // Score numerals count only with animations on; the global test
+      // config turns them off.
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures();
+      addTearDown(() => tester.platformDispatcher
+              .accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true));
+      notifier.emit(_activeState(gameState: gs.copyWith(currentTurnIndex: 1)));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      final card = find.byType(X01SpotlightCardWidget);
+      expect(find.descendant(of: card, matching: find.text('BEN')),
+          findsOneWidget);
+      expect(find.descendant(of: card, matching: find.text('381')),
+          findsOneWidget,
+          reason: 'no 140 -> 381 count between two players');
+      await tester.pump(const Duration(seconds: 1));
+    });
+
     testWidgets('camera-first shows the visit total beside the hero score',
         (tester) async {
       _setPhoneViewport(tester);

@@ -436,6 +436,10 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                       child: X01SpotlightCardWidget(
+                        // One card per player: a turn change shows the next
+                        // player's remaining at once instead of counting
+                        // from the previous player's.
+                        key: ValueKey(activeCompetitor.competitorId),
                         name: activeCompetitor.name,
                         pprDisplay: x01LivePprDisplay(activeCompetitor),
                         legsWon: legsWonLabel(
