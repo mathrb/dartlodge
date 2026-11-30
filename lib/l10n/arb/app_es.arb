@@ -161,8 +161,6 @@
   "statsError": "Error: {error}",
   "statsNoResult": "No hay resultado disponible para esta partida.",
   "statsPlayAgain": "Jugar de nuevo",
-  "statsLegsPlayed": "Legs jugados",
-  "statsLegsWon": "Legs ganados",
   "statsLegsWonOfPlayed": "Legs ganados {won}/{played}",
   "statsGamesCount": "{count, plural, =1{1 partida} other{{count} partidas}}",
   "statsNoGamesToShow": "No hay partidas de {gameType} para mostrar",

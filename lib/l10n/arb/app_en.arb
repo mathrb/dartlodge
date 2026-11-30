@@ -649,8 +649,6 @@
   },
   "statsNoResult": "No result available for this game.",
   "statsPlayAgain": "Play again",
-  "statsLegsPlayed": "Legs Played",
-  "statsLegsWon": "Legs Won",
   "statsLegsWonOfPlayed": "Legs won {won}/{played}",
   "@statsLegsWonOfPlayed": {
     "description": "Line under the headline stat cards, e.g. Legs won 7/14",
