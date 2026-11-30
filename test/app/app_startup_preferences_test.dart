@@ -131,8 +131,12 @@ void main() {
     expect(apps.single.themeMode, ThemeMode.system);
     expect(apps.single.locale, isNull);
 
-    await tester.pump(const Duration(seconds: 2));
-    await tester.pump();
+    // Through the retry the app must never fall back to the spinner (that
+    // would tear down the router and lose the current route).
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(routerApps(tester), hasLength(1), reason: 'frame $i');
+    }
     expect(loads, greaterThan(1));
     apps = routerApps(tester).toList();
     expect(apps.single.themeMode, ThemeMode.dark);
