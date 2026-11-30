@@ -16,8 +16,8 @@ part of 'locale_provider.dart';
 ///
 /// This notifier stays deliberately dumb: it does not validate the stored code
 /// against [kSupportedLocales]. An unsupported or stale code is resolved by
-/// `MaterialApp`'s `localeResolutionCallback` (wired in a later sub-issue),
-/// which falls back to English.
+/// `resolveAppLocale` (`MaterialApp.localeListResolutionCallback`), which falls
+/// back to English.
 
 @ProviderFor(LocaleSetting)
 final localeSettingProvider = LocaleSettingProvider._();
@@ -30,8 +30,8 @@ final localeSettingProvider = LocaleSettingProvider._();
 ///
 /// This notifier stays deliberately dumb: it does not validate the stored code
 /// against [kSupportedLocales]. An unsupported or stale code is resolved by
-/// `MaterialApp`'s `localeResolutionCallback` (wired in a later sub-issue),
-/// which falls back to English.
+/// `resolveAppLocale` (`MaterialApp.localeListResolutionCallback`), which falls
+/// back to English.
 final class LocaleSettingProvider
     extends $AsyncNotifierProvider<LocaleSetting, Locale?> {
   /// The chosen app language.
@@ -42,8 +42,8 @@ final class LocaleSettingProvider
   ///
   /// This notifier stays deliberately dumb: it does not validate the stored code
   /// against [kSupportedLocales]. An unsupported or stale code is resolved by
-  /// `MaterialApp`'s `localeResolutionCallback` (wired in a later sub-issue),
-  /// which falls back to English.
+  /// `resolveAppLocale` (`MaterialApp.localeListResolutionCallback`), which falls
+  /// back to English.
   LocaleSettingProvider._()
     : super(
         from: null,
@@ -73,8 +73,8 @@ String _$localeSettingHash() => r'440d84c12d76f009e92848b7fd87717a090c23bb';
 ///
 /// This notifier stays deliberately dumb: it does not validate the stored code
 /// against [kSupportedLocales]. An unsupported or stale code is resolved by
-/// `MaterialApp`'s `localeResolutionCallback` (wired in a later sub-issue),
-/// which falls back to English.
+/// `resolveAppLocale` (`MaterialApp.localeListResolutionCallback`), which falls
+/// back to English.
 
 abstract class _$LocaleSetting extends $AsyncNotifier<Locale?> {
   FutureOr<Locale?> build();

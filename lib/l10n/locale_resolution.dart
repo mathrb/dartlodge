@@ -1,14 +1,19 @@
 import 'package:flutter/widgets.dart';
 
-/// Resolves the effective app locale for `MaterialApp.localeResolutionCallback`.
+/// Resolves the effective app locale for
+/// `MaterialApp.localeListResolutionCallback`.
 ///
-/// [preferred] is the locale Flutter hands the callback: the explicit
-/// `MaterialApp.locale` when set, otherwise the device locale. It is matched by
-/// language code against [supported]; when none matches (e.g. a `ja` device
-/// with no Japanese ARB) it falls back to English.
-Locale resolveAppLocale(Locale? preferred, Iterable<Locale> supported) {
-  for (final locale in supported) {
-    if (locale.languageCode == preferred?.languageCode) return locale;
+/// [preferred] is the list Flutter hands the callback: `[MaterialApp.locale]`
+/// when an explicit language is set, otherwise the device's full ordered
+/// language list. The first entry whose language code matches one of
+/// [supported] wins, so a device listing `[ja, fr]` gets French rather than
+/// stopping at the unsupported first entry. When no entry matches (or the list
+/// is empty) it falls back to English.
+Locale resolveAppLocale(List<Locale>? preferred, Iterable<Locale> supported) {
+  for (final wanted in preferred ?? const <Locale>[]) {
+    for (final locale in supported) {
+      if (locale.languageCode == wanted.languageCode) return locale;
+    }
   }
   return const Locale('en');
 }
