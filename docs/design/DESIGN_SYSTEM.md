@@ -742,4 +742,4 @@ All icons at 24dp visual size, 48dp touch target. Icon-only buttons must have a 
 | `lib/core/utils/app_text_styles.dart` | `AppTextStyles` — Space Grotesk (display/headlines/labels/scores) + Inter (body/titles/segment buttons) |
 | `lib/core/utils/app_theme.dart` | `AppTheme.light()` / `AppTheme.dark()` — radius tokens, `kineticCardDecoration()`, `kineticSplashColor` |
 | `lib/core/utils/app_spacing.dart` | Spacing constants (`space1` … `space16`) |
-| `lib/app/app.dart` | `themeMode` read from `settingsProvider`, defaults to `ThemeMode.light` |
+| `lib/app/app.dart` | `themeMode` read from `settingsProvider` (the startup spinner stays up until it loads); falls back to `ThemeMode.system` if it fails |
