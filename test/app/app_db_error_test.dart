@@ -34,4 +34,29 @@ void main() {
     expect(find.textContaining('sqlite3.wasm 404'), findsNothing);
     expect(find.textContaining('Database failed to open'), findsNothing);
   });
+
+  // The pre-DB surface resolves the device language list the same way as the
+  // main app: an unsupported first language is skipped, not a reason for EN.
+  testWidgets('DB error surface follows the first supported device language',
+      (tester) async {
+    tester.platformDispatcher.localesTestValue = const [
+      Locale('ja'),
+      Locale('fr'),
+    ];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWith(
+            (ref) => Future.error(Exception('sqlite3.wasm 404')),
+          ),
+        ],
+        child: const DartsApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining("n'a pas pu ouvrir ses données"), findsOneWidget);
+  });
 }

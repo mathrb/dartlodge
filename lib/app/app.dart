@@ -64,7 +64,7 @@ class DartsApp extends ConsumerWidget {
           locale: locale,
           supportedLocales: kSupportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
-          localeResolutionCallback: resolveAppLocale,
+          localeListResolutionCallback: resolveAppLocale,
           routerConfig: router,
           // The host (below MaterialApp → has Localizations + ScaffoldMessenger)
           // listens to the achievement watcher, which also activates the
@@ -90,7 +90,8 @@ class DartsApp extends ConsumerWidget {
 /// Minimal MaterialApp wrapper used before the database is ready. Provides the
 /// theme, Localizations delegates and Directionality so the loading spinner and
 /// the DB-error surface render themed and translated (#616). The locale follows
-/// the device here — the stored preference isn't loaded until the DB is ready.
+/// the device here — the stored preference isn't loaded until the DB is ready —
+/// through the same [resolveAppLocale] as the main app, so both agree.
 class _BootstrapApp extends StatelessWidget {
   final Widget child;
   const _BootstrapApp({required this.child});
@@ -104,6 +105,7 @@ class _BootstrapApp extends StatelessWidget {
       themeMode: ThemeMode.system,
       supportedLocales: kSupportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localeListResolutionCallback: resolveAppLocale,
       home: child,
     );
   }

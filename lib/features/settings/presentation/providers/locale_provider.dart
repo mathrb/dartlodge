@@ -15,8 +15,8 @@ const _kLocaleKey = 'app_locale';
 ///
 /// This notifier stays deliberately dumb: it does not validate the stored code
 /// against [kSupportedLocales]. An unsupported or stale code is resolved by
-/// `MaterialApp`'s `localeResolutionCallback` (wired in a later sub-issue),
-/// which falls back to English.
+/// `resolveAppLocale` (`MaterialApp.localeListResolutionCallback`), which falls
+/// back to English.
 @Riverpod(keepAlive: true)
 class LocaleSetting extends _$LocaleSetting {
   @override
