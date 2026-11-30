@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
+
 import '../../../../app/app_router.dart';
 import '../../../../core/feedback/report_bug.dart';
 import '../../../../core/game/dart_input_sink.dart';
@@ -10,7 +11,6 @@ import '../../../../core/providers/auto_scorer_providers.dart';
 import '../../../../core/providers/board_camera_preview_provider.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_theme.dart';
-import '../../../../core/utils/checkout_table.dart';
 import '../../../../core/utils/screen_wakelock.dart';
 import '../../../../core/widgets/app_header.dart';
 import '../../../../core/widgets/error_retry_widget.dart';
@@ -28,10 +28,12 @@ import '../widgets/leg_complete_modal_widget.dart';
 import '../widgets/legs_won_label.dart';
 import '../widgets/live_average.dart';
 import '../widgets/manual_scoring_input.dart';
-import '../widgets/player_score_section_widget.dart';
 import '../widgets/prominent_dart_band_widget.dart';
 import '../widgets/pulsing_next_button_widget.dart';
+import '../widgets/x01_checkout_suggestion.dart';
+import '../widgets/x01_opponent_chips_widget.dart';
 import '../widgets/x01_other_players_strip_widget.dart';
+import '../widgets/x01_spotlight_card_widget.dart';
 import '../widgets/x01_turn_total.dart';
 
 /// Trailing-menu actions on the active-game board (#331). End Game keeps
@@ -368,12 +370,22 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
                                 activeCompetitor,
                               ),
                             ].join(' · '),
+                            // The visit total beside the remaining, as on the
+                            // manual spotlight card; no extra height.
+                            trailingLabel: l10n.gameTurnTotalLabel,
+                            trailingValue: x01TurnBusted(gameState)
+                                ? l10n.gameTurnBust
+                                : '${x01TurnTotal(gameState)}',
+                            trailingValueColor: x01TurnBusted(gameState)
+                                ? cs.error
+                                : x01TurnTotal(gameState) > 0
+                                ? null
+                                : cs.onSurfaceVariant,
                           ),
                           _CheckoutBanner(
                             score: currentScore,
                             outStrategy: gameState.outStrategy,
                             dartsThrownInTurn: dartsThrownInTurn,
-                            large: true,
                           ),
                           if (gameState.competitors.length > 1)
                             X01OtherPlayersStripWidget(
@@ -418,15 +430,70 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
                       ),
                     )
                   else ...[
-                    PlayerScoreSectionWidget(
-                      gameState: gameState,
-                      bustFlashAnim: _bustFlashAnim,
+                    // Manual board: the active player's spotlight card (the
+                    // remaining and the visit total side by side, checkout
+                    // inside), then the opponents' chips in seat order.
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                      child: X01SpotlightCardWidget(
+                        // One card per player: a turn change shows the next
+                        // player's remaining at once instead of counting
+                        // from the previous player's.
+                        key: ValueKey(activeCompetitor.competitorId),
+                        name: activeCompetitor.name,
+                        pprDisplay: x01LivePprDisplay(activeCompetitor),
+                        legsWon: legsWonLabel(
+                          context,
+                          gameState,
+                          activeCompetitor,
+                        ),
+                        score: currentScore,
+                        turnTotal: x01TurnTotal(gameState),
+                        busted: x01TurnBusted(gameState),
+                        checkoutRoute: reachableCheckoutSuggestion(
+                          currentScore,
+                          gameState.outStrategy,
+                          dartsThrownInTurn,
+                        ),
+                        turnLabel: l10n.gameTurnTotalLabel.toUpperCase(),
+                        bustLabel: l10n.gameTurnBust,
+                        checkoutLabel: l10n.gameCheckoutBandLabel,
+                        bustFlashAnim: _bustFlashAnim,
+                        solo: gameState.competitors.length == 1,
+                        sampleValues: [
+                          for (final c in gameState.competitors)
+                            c.startingScore,
+                        ],
+                      ),
                     ),
-                    _CheckoutBanner(
-                      score: currentScore,
-                      outStrategy: gameState.outStrategy,
-                      dartsThrownInTurn: dartsThrownInTurn,
-                    ),
+                    if (gameState.competitors.length > 1)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+                        child: X01OpponentChipsWidget(
+                          opponents: [
+                            for (
+                              int i = 0;
+                              i < gameState.competitors.length;
+                              i++
+                            )
+                              if (i != gameState.currentTurnIndex)
+                                (
+                                  name: gameState.competitors[i].name,
+                                  score: gameState.competitors[i].score,
+                                  legs: legsWonLabel(
+                                    context,
+                                    gameState,
+                                    gameState.competitors[i],
+                                  ),
+                                ),
+                          ],
+                          sampleValues: [
+                            for (final c in gameState.competitors)
+                              c.startingScore,
+                          ],
+                        ),
+                      ),
+                    const SizedBox(height: 8),
                     Expanded(
                       child: ManualScoringInput(
                         onSegmentTapped: (segment) => ref
@@ -599,40 +666,30 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
 
 // ── Private widgets ────────────────────────────────────────────────────────────
 
+/// Camera-first checkout banner (#478): the suggestion is at-distance
+/// readable (the player stands at the oche, ~2.4 m from the mounted phone).
+/// The manual board shows the route inside its spotlight card instead.
 class _CheckoutBanner extends StatelessWidget {
   const _CheckoutBanner({
     required this.score,
     required this.outStrategy,
     required this.dartsThrownInTurn,
-    this.large = false,
   });
 
   final int score;
   final String outStrategy;
   final int dartsThrownInTurn;
 
-  /// Camera-first (#478): render the suggestion at-distance readable (the
-  /// player stands at the oche, ~2.4 m from the mounted phone). Manual mode
-  /// keeps the compact banner.
-  final bool large;
-
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final inRange =
-        score >= minCheckoutScore(outStrategy) &&
-        score <= maxCheckoutScore(outStrategy);
-    final rawSuggestion = inRange
-        ? checkoutSuggestionForStrategy(score, outStrategy)
-        : null;
     // Only surface suggestions reachable with the darts left in this turn —
     // a 3-dart route is misleading on the 3rd dart of a turn (#367).
-    final remainingDarts = 3 - dartsThrownInTurn;
-    final suggestion =
-        (rawSuggestion != null &&
-            dartsRequiredForCheckout(rawSuggestion) <= remainingDarts)
-        ? rawSuggestion
-        : null;
+    final suggestion = reachableCheckoutSuggestion(
+      score,
+      outStrategy,
+      dartsThrownInTurn,
+    );
     final highlight = suggestion != null;
 
     return Padding(
@@ -667,21 +724,15 @@ class _CheckoutBanner extends StatelessWidget {
                     children: [
                       Text(
                         AppLocalizations.of(context).gameCheckoutBandLabel,
-                        style:
-                            (large
-                                    ? AppTextStyles.labelMedium
-                                    : AppTextStyles.labelSmall)
-                                .copyWith(
-                                  // Dimmed while there is no reachable
-                                  // route, but at 0.8 it still reads on the
-                                  // light grey (3.1:1; 0.35 was 1.56:1).
-                                  color: highlight
-                                      ? cs.onSurfaceVariant
-                                      : cs.onSurfaceVariant.withValues(
-                                          alpha: 0.8,
-                                        ),
-                                  letterSpacing: 1.2,
-                                ),
+                        style: AppTextStyles.labelMedium.copyWith(
+                          // Dimmed while there is no reachable
+                          // route, but at 0.8 it still reads on the
+                          // light grey (3.1:1; 0.35 was 1.56:1).
+                          color: highlight
+                              ? cs.onSurfaceVariant
+                              : cs.onSurfaceVariant.withValues(alpha: 0.8),
+                          letterSpacing: 1.2,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Flexible(
@@ -694,7 +745,7 @@ class _CheckoutBanner extends StatelessWidget {
                           // (device-verified on rc112), and it's not an
                           // at-distance info anyway.
                           style:
-                              (large && highlight
+                              (highlight
                                       ? AppTextStyles.headlineMedium
                                       : AppTextStyles.labelLarge)
                                   .copyWith(

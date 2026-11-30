@@ -240,14 +240,15 @@ runtime fetching off a missing variant crashes the app instead of falling back.
 | `scoreLarge` | Space Grotesk | Bold (700) | 64px | Active player score — 2-player game |
 | `scoreMedium` | Space Grotesk | Bold (700) | 48px | 3–4 player games; post-game summary, leaderboard top |
 | `scoreSmall` | Space Grotesk | Bold (700) | 36px | 5+ player games; history list scores, stat cards |
-| `scoreCompact` | Space Grotesk | Bold (700) | 28px | Floor of the game-board ladder: a player card too narrow for `scoreSmall` |
+| `scoreCompact` | Space Grotesk | Bold (700) | 28px | Floor of the game-board ladder: a player card too narrow for `scoreSmall`; preferred X01 opponent-chip size with 2+ opponents |
+| `scoreChip` | Space Grotesk | Bold (700) | 24px | Floor of the X01 opponent chips: a chip too narrow for `scoreCompact` |
 | `scoreInactive` | Space Grotesk | Bold (700) | 56px | Inactive player scores |
 | `segmentButton` | Inter | SemiBold (600) | 18px | Dart segment grid button numbers |
 | `multiplierLabel` | Inter | Medium (500) | 11px | "DBL" / "TRP" labels on segment buttons |
 
-**Dynamic score sizing rule (game board):**
+**Dynamic score sizing rule (Count-Up card row):**
 
-Both active and inactive scores scale with player count.
+Both active and inactive scores scale with player count. This table and the ladder below apply to `PlayerScoreSectionWidget`, which only the Count-Up board uses; the X01 manual board uses the spotlight card and opponent chips described after it.
 
 | Player count | Active score token | Inactive score token |
 |---|---|---|
@@ -257,6 +258,14 @@ Both active and inactive scores scale with player count.
 | 5+ | `scoreSmall` (36px) | `scoreSmall` (36px) |
 
 The table gives the largest token a card may use. `PlayerScoreSectionWidget` measures the widest numeral the game can show (at least `888`, more digits for a 1001 start or a Count-Up past 999) and steps each card down the ladder `scoreActive` → `scoreLarge` → `scoreInactive` → `scoreMedium` → `scoreSmall` → `scoreCompact` until it fits the card's width. If even `scoreCompact` does not fit one row, the cards wrap onto rows of equal width (6 players on a phone: two rows of 3). Rows of 3+ cards use 6dp horizontal card padding (12dp for 1–2 players); the fit counts the card's 1dp border too. A numeral is never clipped and never shrunk below `scoreCompact`. Measured on a 412dp phone: 3 players keep the table, 4 players get `scoreSmall` on one row, 5–6 players wrap to two rows of `scoreSmall`; on 360dp, 3 players get `scoreSmall`, 4 players `scoreCompact`.
+
+**X01 manual board: spotlight card + opponent chips.** The active player gets one full-width card (`X01SpotlightCardWidget`), with the 4dp `primaryFixed` accent bar and the bust flash of the old active card:
+
+- Line 1: the name (`labelMedium`, `boardAccent`) on the left; `PPR 58.4` on the right, plus ` · LEGS 1` in a multi-leg match.
+- Line 2: the remaining score on the left, preferring `scoreActive` (80px) solo and `scoreLarge` (64px) with 2–6 players, and stepping down the same ladder (to `scoreCompact`) until the widest numeral fits beside the TURN slot. On the right, the TURN slot: a `labelSmall` over-line above the visit total at `scoreMedium` (48px, line height 1.0) — `boardAccent` when > 0, muted at 0, and `BUST` in `error` once the visit busted. A double-in visit that never got in, or three misses, reads 0, not BUST.
+- Line 3: the CHECKOUT label and the reachable route (`headlineSmall`, `boardAccent`), at a fixed 24dp line height (scaled with the text size) so the card never jumps. Out of range, or when the route needs more darts than are left, the label shows alone, dimmed.
+
+Below it, the opponents (`X01OpponentChipsWidget`) in seat order without the active player: two-line chips (name in `labelSmall`, remaining score, plus the legs readout in a match), equal width on one row. The numeral prefers `scoreSmall` (36px) with one opponent and `scoreCompact` (28px) with more, and steps down to the `scoreChip` (24px) floor; past the floor the chips wrap, never clip. Five opponents of `444` stay on one row on a 360dp phone. The layout keeps the keypad at least as tall as the old card row did (a board test pins the single-20 key at ≥ 52dp on 360×800 with 2, 4 and 6 players).
 
 ### 3.3 Usage Rules
 
@@ -547,7 +556,7 @@ are not interchangeable when the intent differs.
 Auto-scoring mounts the phone near the board while the player stands at the oche (~2.4 m), where the compact match-mode chrome is illegible. The camera-first board layout (epic #477; see `docs/plans/2026-06-12-camera-first-distance-readability-design.md`) enlarges the primary state for at-distance reading. These components are presentational and game-agnostic — X01 / Cricket / Practice layouts compose them with no per-game branching; manual-mode layouts keep the compact chrome.
 
 - **Prominent dart band** (`ProminentDartBandWidget`): the 3-dart turn indicator rendered as three large slots, each **110px tall**. Each thrown segment uses the `scoreMedium` (48px) score token in a `FittedBox(fit: scaleDown)` — long labels (e.g. `MISS`) scale **down** to fit; short numerals never inflate. Thrown slots use the `primaryFixed` @ 10% fill + @ 20% ghost border (dart-badge pattern, §2.5); empty slots are an inert `surfaceContainer` placeholder, or a tappable manual-entry affordance when missed-dart entry is enabled.
-- **Hero metric** (`HeroMetricWidget`): the single primary value (X01 remaining score, current practice target) rendered with the `scoreActive` (80px) token, tinted `onSurface` by default. An optional caption renders above it as an **over-line**: `label-sm` (`labelSmall`) in `boardAccent` (neon in dark, `primary` in light; per §3.3). The numeral is `maxLines: 1` and never scales or wraps — the consumer constrains the container. The one exception is the camera-first body (`CameraFirstBody`, #801): the game content never scrolls and the camera region gives way first (down to a 140dp floor); past that, the whole content block, hero included, scales down as one.
+- **Hero metric** (`HeroMetricWidget`): the single primary value (X01 remaining score, current practice target) rendered with the `scoreActive` (80px) token, tinted `onSurface` by default. An optional caption renders above it as an **over-line**: `label-sm` (`labelSmall`) in `boardAccent` (neon in dark, `primary` in light; per §3.3). The numeral is `maxLines: 1` and never scales or wraps — the consumer constrains the container. The one exception is the camera-first body (`CameraFirstBody`, #801): the game content never scrolls and the camera region gives way first (down to a 140dp floor); past that, the whole content block, hero included, scales down as one. An optional **trailing slot** (`trailingLabel` + `trailingValue`) puts a second value to the right of the numeral: a `labelSmall` over-line above a `scoreMedium` value. Camera-first X01 shows the visit total there (`467 | TURN 34`, or `BUST` in `error`), in the same place as on the manual spotlight card. The slot is shorter than the 80px numeral, so the block keeps its height.
 - **At-distance per-game strips**: each game type supplies a compact secondary strip for the other players' state (X01 other-players strip, Cricket marks strip, Practice players strip) so the hero value stays uncontested.
 - **Cricket marks**: the shared `CricketMarkPainter` draws the open/slash/circle marks with a stroke weight tuned for legibility at distance.
 

@@ -660,6 +660,7 @@
   "gameMultiplierDouble": "Double",
   "gameMultiplierTriple": "Triple",
   "gameTurnBust": "BUST",
+  "gameTurnTotalLabel": "Volée",
   "gameTurnCheckout": "CHECKOUT",
   "gameCheckoutBandLabel": "CHECKOUT",
   "autoScorerCommunityTitle": "Score automatique : état et nouvelles (beta)",

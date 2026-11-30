@@ -27,6 +27,11 @@ abstract final class AppTextStyles {
   static TextStyle get scoreCompact =>
       GoogleFonts.spaceGrotesk(fontSize: 28, fontWeight: FontWeight.w700, height: 32 / 28);
 
+  /// Floor of the X01 opponent chips: used only when a chip is too narrow
+  /// for `scoreCompact` (DESIGN_SYSTEM.md §3.2).
+  static TextStyle get scoreChip =>
+      GoogleFonts.spaceGrotesk(fontSize: 24, fontWeight: FontWeight.w700, height: 28 / 24);
+
   // ── Headlines / Display (Space Grotesk) ─────────────────────────────────
   static TextStyle get displayLarge =>
       GoogleFonts.spaceGrotesk(fontSize: 56, fontWeight: FontWeight.w500, height: 1.1, letterSpacing: -1.12);

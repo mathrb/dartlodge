@@ -660,6 +660,7 @@
   "gameMultiplierDouble": "Doppio",
   "gameMultiplierTriple": "Triplo",
   "gameTurnBust": "BUST",
+  "gameTurnTotalLabel": "Turno",
   "gameTurnCheckout": "CHECKOUT",
   "gameCheckoutBandLabel": "CHECKOUT",
   "autoScorerCommunityTitle": "Punteggio automatico: stato e novità (beta)",

@@ -27,7 +27,8 @@ import 'package:dart_lodge/features/game/presentation/widgets/camera_first_body_
 import 'package:dart_lodge/features/game/presentation/widgets/prominent_dart_band_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/x01_other_players_strip_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/game_status_bar_widget.dart';
-import 'package:dart_lodge/features/game/presentation/widgets/player_score_section_widget.dart';
+import 'package:dart_lodge/features/game/presentation/widgets/x01_opponent_chips_widget.dart';
+import 'package:dart_lodge/features/game/presentation/widgets/x01_spotlight_card_widget.dart';
 
 // ── Fake notifier ──────────────────────────────────────────────────────────────
 
@@ -621,9 +622,8 @@ void main() {
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
 
-    // PPR label and value are separate Text widgets in the redesigned card
-    expect(find.text('PPR'), findsOneWidget);
-    expect(find.text('—'), findsOneWidget);
+    // The spotlight card's line 1 carries the live PPR.
+    expect(find.text('PPR —'), findsOneWidget);
   });
 
   // ── 8. PPR shows numeric value after first complete turn ────────────────────
@@ -643,9 +643,8 @@ void main() {
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
 
-    // PPR label and value are separate Text widgets in the redesigned card
-    expect(find.text('PPR'), findsOneWidget);
-    expect(find.text('60'), findsOneWidget);
+    // The spotlight card's line 1 carries the live PPR.
+    expect(find.text('PPR 60'), findsOneWidget);
   });
 
   // ── 9. Status bar — no dart info when no darts thrown ───────────────────────
@@ -741,9 +740,9 @@ void main() {
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
 
-    // Suggestion text must not appear; placeholder hint is shown instead.
+    // Suggestion text must not appear; the manual card shows the label only.
     expect(find.text('T20 · T20 · DB'), findsNothing);
-    expect(find.text('Suggestions appear in checkout range'), findsOneWidget);
+    expect(find.text('Suggestions appear in checkout range'), findsNothing);
     // CHECKOUT label is dimmed (no reachable suggestion).
     final checkoutText = tester.widget<Text>(find.text('CHECKOUT'));
     expect(checkoutText.style?.color?.alpha, lessThan(255));
@@ -763,7 +762,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('T20 · D20'), findsNothing);
-    expect(find.text('Suggestions appear in checkout range'), findsOneWidget);
+    expect(find.text('Suggestions appear in checkout range'), findsNothing);
+    expect(find.text('CHECKOUT'), findsOneWidget);
   });
 
   testWidgets(
@@ -799,7 +799,8 @@ void main() {
 
     final route = tester.widget<Text>(find.text('T20 · T19 · D12'));
     expect(route.style?.color, AppColors.primary);
-    expect(_contrast(route.style!.color!, AppColors.surfaceContainer),
+    // The route sits inside the spotlight card.
+    expect(_contrast(route.style!.color!, AppColors.surfaceContainerLow),
         greaterThanOrEqualTo(4.5));
   });
 
@@ -816,7 +817,7 @@ void main() {
   });
 
   testWidgets(
-      '13f. Light theme: idle placeholder is the full hint colour, dimmed label 3:1',
+      '13f. Light theme: out of range shows the dimmed label only, still 3:1',
       (tester) async {
     _setPhoneViewport(tester);
     final gs = _gameState(competitors: [_competitor(score: 301)]);
@@ -824,17 +825,12 @@ void main() {
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
 
-    final hint =
-        tester.widget<Text>(find.text('Suggestions appear in checkout range'));
-    // Full-opacity hint token, like every other onSurfaceVariant text on
-    // this surface (~4.5:1; it was 1.36:1 at alpha 0.25).
-    expect(hint.style?.color, AppColors.onSurfaceVariant);
-    expect(_contrast(hint.style!.color!, AppColors.surfaceContainer),
-        greaterThan(4.4));
+    // Manual mode drops the placeholder hint (label only, empty right side).
+    expect(find.text('Suggestions appear in checkout range'), findsNothing);
     final label = tester.widget<Text>(find.text('CHECKOUT'));
     expect(label.style!.color!.a, lessThan(1.0),
         reason: 'the idle label stays dimmed');
-    expect(_contrast(label.style!.color!, AppColors.surfaceContainer),
+    expect(_contrast(label.style!.color!, AppColors.surfaceContainerLow),
         greaterThanOrEqualTo(3.0));
   });
 
@@ -1486,7 +1482,10 @@ void main() {
 
     // Tap the filled slot (its segment text '20' is shown in the band) to open
     // the correction sheet.
-    await tester.tap(find.text('20'));
+    // The hero's TURN total also reads 20, so tap the band's dart.
+    await tester.tap(find.descendant(
+        of: find.byType(ProminentDartBandWidget),
+        matching: find.text('20')));
     await tester.pumpAndSettle();
 
     // Drive the correction grid's callback directly.
@@ -1603,7 +1602,10 @@ void main() {
         .pumpWidget(_buildAppCameraFirst(notifier, simplified: true));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('20'));
+    // The hero's TURN total also reads 20, so tap the band's dart.
+    await tester.tap(find.descendant(
+        of: find.byType(ProminentDartBandWidget),
+        matching: find.text('20')));
     await tester.pumpAndSettle();
 
     expect(find.byType(SimplifiedDartInputGridWidget), findsOneWidget);
@@ -1781,9 +1783,9 @@ void main() {
     Finder inStatusBar(String text) => find.descendant(
         of: find.byType(GameStatusBarWidget), matching: find.text(text));
     Finder inCards(String text) => find.descendant(
-        of: find.byType(PlayerScoreSectionWidget), matching: find.text(text));
+        of: find.byType(X01SpotlightCardWidget), matching: find.text(text));
 
-    testWidgets('T20 T20 T20 on 133: status bar and card read 0, not 180',
+    testWidgets('T20 T20 T20 on 133: status bar reads 0, card reads BUST',
         (tester) async {
       _setPhoneViewport(tester);
       final notifier = _FakeActiveGameNotifier(_activeState(
@@ -1795,7 +1797,7 @@ void main() {
 
       expect(find.text('180'), findsNothing);
       expect(inStatusBar('0'), findsOneWidget);
-      expect(inCards('0'), findsOneWidget);
+      expect(inCards('BUST'), findsOneWidget);
       // The darts themselves still show, for correction.
       expect(inStatusBar('T20'), findsNWidgets(3));
     });
@@ -1812,7 +1814,25 @@ void main() {
 
       expect(find.text('67'), findsNothing);
       expect(inStatusBar('0'), findsOneWidget);
+      expect(inCards('BUST'), findsOneWidget);
+    });
+
+    testWidgets('a double-in visit that never got in reads 0, not BUST',
+        (tester) async {
+      _setPhoneViewport(tester);
+      final notifier = _FakeActiveGameNotifier(_activeState(
+        gameState: endedVisit(
+          turnStartScore: 501,
+          score: 501,
+          darts: const ['T20', 'T20', 'T20'],
+        ).copyWith(inStrategy: 'double'),
+      ));
+      await tester.pumpWidget(_buildApp(notifier));
+      await tester.pumpAndSettle();
+
+      expect(find.text('180'), findsNothing);
       expect(inCards('0'), findsOneWidget);
+      expect(inCards('BUST'), findsNothing);
     });
 
     testWidgets('a normal finished visit still shows its sum (180)',
@@ -1827,6 +1847,114 @@ void main() {
 
       expect(inStatusBar('180'), findsOneWidget);
       expect(inCards('180'), findsOneWidget);
+    });
+  });
+
+  group('X01 manual spotlight layout', () {
+    List<CompetitorState> players(int n) => [
+          for (var i = 0; i < n; i++)
+            _competitor(id: 'c$i', name: 'P$i', score: 467 - i),
+        ];
+
+    testWidgets('opponents show as chips in seat order, active left out',
+        (tester) async {
+      _setPhoneViewport(tester);
+      final gs = _gameState(competitors: players(4), currentTurnIndex: 2);
+      await tester.pumpWidget(
+          _buildApp(_FakeActiveGameNotifier(_activeState(gameState: gs))));
+      await tester.pumpAndSettle();
+
+      final chips = find.byType(X01OpponentChipsWidget);
+      expect(chips, findsOneWidget);
+      final xs = [
+        for (final n in ['P0', 'P1', 'P3'])
+          tester
+              .getTopLeft(find.descendant(of: chips, matching: find.text(n)))
+              .dx,
+      ];
+      expect(xs, orderedEquals([...xs]..sort()));
+      expect(find.descendant(of: chips, matching: find.text('P2')),
+          findsNothing);
+      expect(
+          find.descendant(
+              of: find.byType(X01SpotlightCardWidget), matching: find.text('P2')),
+          findsOneWidget);
+    });
+
+    // The A-compact budget: the spotlight and chips must not eat the keypad.
+    // With the old card row, the "Single 20" cell was 52.7 dp tall on a
+    // 360x800 phone with 2 players in this test environment (58 with 4,
+    // 38 with 6 once the cards wrapped).
+    for (final n in [2, 4, 6]) {
+      testWidgets('$n players at 360x800: keypad cells stay >= 52 dp tall',
+          (tester) async {
+        tester.view.physicalSize = const Size(360, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+        final gs = _gameState(competitors: players(n));
+        await tester.pumpWidget(
+            _buildApp(_FakeActiveGameNotifier(_activeState(gameState: gs))));
+        await tester.pumpAndSettle();
+
+        // The keypad's private cell widget, for the single-20 key.
+        final cell = find.byWidgetPredicate((w) =>
+            w.runtimeType.toString() == '_GridCell' &&
+            (w as dynamic).segment == '20');
+        expect(cell, findsOneWidget);
+        expect(tester.getSize(cell).height, greaterThanOrEqualTo(52));
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('a turn change shows the next remaining at once, no count',
+        (tester) async {
+      _setPhoneViewport(tester);
+      final gs = _gameState(competitors: [
+        _competitor(id: 'a', name: 'Ann', score: 140),
+        _competitor(id: 'b', name: 'Ben', score: 381),
+      ]);
+      final notifier = _FakeActiveGameNotifier(_activeState(gameState: gs));
+      await tester.pumpWidget(_buildApp(notifier));
+      await tester.pumpAndSettle();
+
+      // Score numerals count only with animations on; the global test
+      // config turns them off.
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures();
+      addTearDown(() => tester.platformDispatcher
+              .accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true));
+      notifier.emit(_activeState(gameState: gs.copyWith(currentTurnIndex: 1)));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      final card = find.byType(X01SpotlightCardWidget);
+      expect(find.descendant(of: card, matching: find.text('BEN')),
+          findsOneWidget);
+      expect(find.descendant(of: card, matching: find.text('381')),
+          findsOneWidget,
+          reason: 'no 140 -> 381 count between two players');
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('camera-first shows the visit total beside the hero score',
+        (tester) async {
+      _setPhoneViewport(tester);
+      final gs = _gameState(
+        dartsThrownInTurn: 2,
+        competitors: [
+          _competitor(score: 467, dartThrows: const ['20', '14']),
+        ],
+      );
+      await tester.pumpWidget(_buildAppCameraFirst(
+          _FakeActiveGameNotifier(_activeState(gameState: gs))));
+      await tester.pumpAndSettle();
+
+      final hero = find.byType(HeroMetricWidget);
+      expect(find.descendant(of: hero, matching: find.text('TURN')),
+          findsOneWidget);
+      expect(find.descendant(of: hero, matching: find.text('34')),
+          findsOneWidget);
     });
   });
 }

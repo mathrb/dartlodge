@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_theme.dart';
-import '../../domain/models/game_config.dart';
 import '../../domain/models/game_state.dart';
+import 'animated_score_numeral.dart';
 import 'legs_won_label.dart';
 import 'live_average.dart';
+import 'score_numeral_fit.dart';
 import 'x01_turn_total.dart';
 
 class PlayerScoreSectionWidget extends StatelessWidget {
@@ -56,46 +57,11 @@ class PlayerScoreSectionWidget extends StatelessWidget {
     return AppTextStyles.scoreSmall;
   }
 
-  /// The widest numeral any card in this game shows: its widest digit,
-  /// repeated at least 3 times, more when a score or a starting score is
-  /// longer (1001, Count-Up past 999). Every card measures the same sample,
-  /// so cards of the same kind keep the same size, and the size does not
-  /// jump as a score drops below 100.
-  String _widestNumeral(BuildContext context) {
-    var digits = 3;
-    for (final c in gameState.competitors) {
-      for (final v in [c.score, c.startingScore]) {
-        final len = '${v.abs()}'.length;
-        if (len > digits) digits = len;
-      }
-    }
-    var widest = '0';
-    var widestWidth = 0.0;
-    for (var d = 0; d <= 9; d++) {
-      final w = _numeralWidth(context, AppTextStyles.scoreMedium, '$d');
-      if (w > widestWidth) {
-        widest = '$d';
-        widestWidth = w;
-      }
-    }
-    return widest * digits;
-  }
-
-  static double _numeralWidth(
-    BuildContext context,
-    TextStyle style,
-    String sample,
-  ) {
-    final painter = TextPainter(
-      text: TextSpan(text: sample, style: style),
-      textDirection: Directionality.of(context),
-      textScaler: AppTheme.scoreNumeralTextScaler(context),
-      maxLines: 1,
-    )..layout();
-    final width = painter.width;
-    painter.dispose();
-    return width;
-  }
+  /// The widest numeral any card in this game shows (see
+  /// [widestScoreNumeral]): scores and starting scores alike.
+  String _widestNumeral(BuildContext context) => widestScoreNumeral(context, [
+    for (final c in gameState.competitors) ...[c.score, c.startingScore],
+  ]);
 
   /// Width left for the numeral in each card when [perRow] cards share a
   /// row of [rowWidth]: the card minus its padding and its 1 dp border
@@ -108,33 +74,17 @@ class PlayerScoreSectionWidget extends StatelessWidget {
                 _PlayerCard.borderWidth);
   }
 
-  /// The largest token, at most [preferred], whose [sample] fits [width];
-  /// null when even the ladder's floor does not fit.
   static TextStyle? _fit(
     BuildContext context,
     TextStyle preferred,
     String sample,
     double width,
-  ) {
-    final start = _ladder.indexWhere((s) => s.fontSize == preferred.fontSize);
-    for (final style in _ladder.skip(start < 0 ? 0 : start)) {
-      if (_numeralWidth(context, style, sample) <= width) return style;
-    }
-    return null;
-  }
+  ) => fitScoreStyle(context, _ladder, preferred, sample, width);
 
+  // A busted X01 visit scored 0: show 0, not the raw sum of its darts.
   int _roundSum(CompetitorState cs, bool isActive) {
-    if (!isActive) return 0;
-    // A busted X01 visit scored 0 — show 0, not the raw sum of its darts.
-    if (x01TurnScoredZero(gameState)) return 0;
-    final n = gameState.dartsThrownInTurn;
-    if (n == 0) return 0;
-    final darts = cs.dartThrows.length < n
-        ? cs.dartThrows
-        : cs.dartThrows.sublist(cs.dartThrows.length - n);
-    return darts
-        .map((s) => Segment.parse(s).scoreValue)
-        .fold(0, (a, b) => a + b);
+    if (!isActive || x01TurnScoredZero(gameState)) return 0;
+    return turnPinSum(gameState);
   }
 
   @override
@@ -160,7 +110,7 @@ class PlayerScoreSectionWidget extends StatelessWidget {
     final count = gameState.competitors.length;
     final sample = _widestNumeral(context);
     final floor = _ladder.last;
-    final floorWidth = _numeralWidth(context, floor, sample);
+    final floorWidth = scoreNumeralWidth(context, floor, sample);
 
     var perRow = count;
     if (rowWidth.isFinite) {
@@ -170,8 +120,9 @@ class PlayerScoreSectionWidget extends StatelessWidget {
         perRow = (count / rows).ceil();
       }
     }
-    final width =
-        rowWidth.isFinite ? _contentWidth(rowWidth, perRow) : double.infinity;
+    final width = rowWidth.isFinite
+        ? _contentWidth(rowWidth, perRow)
+        : double.infinity;
     final activeStyle =
         _fit(context, _preferredActiveStyle(), sample, width) ?? floor;
     final inactiveStyle =
@@ -193,19 +144,19 @@ class PlayerScoreSectionWidget extends StatelessWidget {
     }
 
     Widget row(int start) => Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (int slot = 0; slot < perRow; slot++) ...[
-              if (slot > 0) const SizedBox(width: _gap),
-              // A short last row keeps the card width of the rows above.
-              Expanded(
-                child: start + slot < count
-                    ? card(start + slot)
-                    : const SizedBox.shrink(),
-              ),
-            ],
-          ],
-        );
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (int slot = 0; slot < perRow; slot++) ...[
+          if (slot > 0) const SizedBox(width: _gap),
+          // A short last row keeps the card width of the rows above.
+          Expanded(
+            child: start + slot < count
+                ? card(start + slot)
+                : const SizedBox.shrink(),
+          ),
+        ],
+      ],
+    );
 
     if (perRow >= count) return row(0);
     return Column(
@@ -257,14 +208,20 @@ class _PlayerCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
         border: Border.all(
           color: isActive
-              ? cs.primaryFixed.withValues(alpha: AppTheme.opacityGhostBorderStrong)
-              : cs.outlineVariant.withValues(alpha: AppTheme.opacityGhostBorderLight),
+              ? cs.primaryFixed.withValues(
+                  alpha: AppTheme.opacityGhostBorderStrong,
+                )
+              : cs.outlineVariant.withValues(
+                  alpha: AppTheme.opacityGhostBorderLight,
+                ),
           width: borderWidth,
         ),
         boxShadow: isActive
             ? [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: AppTheme.opacityActiveCardShadow),
+                  color: Colors.black.withValues(
+                    alpha: AppTheme.opacityActiveCardShadow,
+                  ),
                   blurRadius: 24,
                   offset: const Offset(0, 4),
                   spreadRadius: -4,
@@ -326,8 +283,9 @@ class _PlayerCard extends StatelessWidget {
                         ),
                         Text(
                           pprDisplay,
-                          style: AppTextStyles.labelMedium
-                              .copyWith(color: cs.onSurface),
+                          style: AppTextStyles.labelMedium.copyWith(
+                            color: cs.onSurface,
+                          ),
                         ),
                       ],
                     ),
@@ -343,14 +301,16 @@ class _PlayerCard extends StatelessWidget {
                           : cs.onSurfaceVariant.withValues(alpha: 0.25),
                     ),
                   ),
-                _AnimatedScore(
+                AnimatedScoreNumeral(
                   score: competitor.score,
                   style: scoreStyle.copyWith(
                     color: isActive ? cs.onSurface : cs.onSurfaceVariant,
                     shadows: isActive
                         ? [
                             Shadow(
-                              color: cs.primaryFixed.withValues(alpha: AppTheme.opacityScoreNumeralShadow),
+                              color: cs.primaryFixed.withValues(
+                                alpha: AppTheme.opacityScoreNumeralShadow,
+                              ),
                               blurRadius: 10,
                             ),
                           ]
@@ -365,10 +325,7 @@ class _PlayerCard extends StatelessWidget {
               left: 0,
               top: 0,
               bottom: 0,
-              child: Container(
-                width: 4,
-                color: cs.primaryFixed,
-              ),
+              child: Container(width: 4, color: cs.primaryFixed),
             ),
           if (isActive)
             AnimatedBuilder(
@@ -379,10 +336,13 @@ class _PlayerCard extends StatelessWidget {
                   child: IgnorePointer(
                     child: Container(
                       decoration: BoxDecoration(
-                        color: cs.errorContainer
-                            .withValues(alpha: bustFlashAnim.value * 0.12),
+                        color: cs.errorContainer.withValues(
+                          alpha: bustFlashAnim.value * 0.12,
+                        ),
                         border: Border.all(
-                          color: cs.error.withValues(alpha: bustFlashAnim.value),
+                          color: cs.error.withValues(
+                            alpha: bustFlashAnim.value,
+                          ),
                           width: 3,
                         ),
                       ),
@@ -395,74 +355,5 @@ class _PlayerCard extends StatelessWidget {
       ),
     );
     return isActive ? card : Opacity(opacity: 0.7, child: card);
-  }
-}
-
-class _AnimatedScore extends StatefulWidget {
-  const _AnimatedScore({required this.score, required this.style});
-
-  final int score;
-  final TextStyle style;
-
-  @override
-  State<_AnimatedScore> createState() => _AnimatedScoreState();
-}
-
-class _AnimatedScoreState extends State<_AnimatedScore>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Tween<double> _tween;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 250),
-    );
-    _tween = Tween<double>(
-      begin: widget.score.toDouble(),
-      end: widget.score.toDouble(),
-    );
-    _controller.value = 1.0;
-  }
-
-  @override
-  void didUpdateWidget(_AnimatedScore oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.score != widget.score) {
-      _tween = Tween<double>(
-        begin: oldWidget.score.toDouble(),
-        end: widget.score.toDouble(),
-      );
-      _controller.forward(from: 0);
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  // Score numerals never scale with the text size nor wrap (DESIGN_SYSTEM §13).
-  Widget _numeral(BuildContext context, int value) => Text(
-        '$value',
-        style: widget.style,
-        textScaler: AppTheme.scoreNumeralTextScaler(context),
-        maxLines: 1,
-        softWrap: false,
-      );
-
-  @override
-  Widget build(BuildContext context) {
-    if (MediaQuery.of(context).disableAnimations) {
-      return _numeral(context, widget.score);
-    }
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) =>
-          _numeral(context, _tween.evaluate(_controller).round()),
-    );
   }
 }
