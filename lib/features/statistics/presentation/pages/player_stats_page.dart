@@ -12,6 +12,7 @@ import '../../../../core/utils/stat_formatter.dart';
 import '../../../../core/widgets/app_header.dart';
 import '../../../../core/widgets/text_measurer.dart';
 import 'package:dart_lodge/app/app_router.dart';
+import 'package:dart_lodge/core/providers/player_achievements_entry_provider.dart';
 import 'package:dart_lodge/core/providers/players_providers.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import '../../domain/entities/player_stats.dart';
@@ -77,6 +78,7 @@ class _PlayerStatsPageState extends ConsumerState<PlayerStatsPage>
     final l10n = AppLocalizations.of(context);
     final asyncPlayer = ref.watch(playerProvider(widget.playerId));
     final playerName = asyncPlayer.value?.name ?? l10n.statsPlayerFallback;
+    final achievementsEntry = ref.watch(playerAchievementsEntryBuilderProvider);
     final tabs = [
       const Tab(text: 'X01'),
       const Tab(text: 'Cricket'),
@@ -120,6 +122,17 @@ class _PlayerStatsPageState extends ConsumerState<PlayerStatsPage>
                 ),
               ),
             ),
+            // Achievements summary row (core seam, wired in main.dart).
+            if (achievementsEntry != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.space4,
+                  0,
+                  AppSpacing.space4,
+                  AppSpacing.space2,
+                ),
+                child: achievementsEntry(context, widget.playerId),
+              ),
             LayoutBuilder(
               builder: (context, constraints) {
                 // Equal-width tabs while every label fits its share of the

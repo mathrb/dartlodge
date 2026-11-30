@@ -114,6 +114,7 @@ void main() {
     final unlocked = emissions.single.single;
     expect(unlocked.achievement.id, 'first_180');
     expect(unlocked.playerId, 'p1');
+    expect(unlocked.playerName, 'Comp'); // the solo competitor's name
     expect(unlocked.gameId, 'g1');
     expect(recorded, [
       ['p1', 'first_180', 'g1']

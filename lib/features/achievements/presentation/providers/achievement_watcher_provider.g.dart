@@ -71,7 +71,7 @@ final class AchievementWatcherProvider
 }
 
 String _$achievementWatcherHash() =>
-    r'd104a41c7344cc998b02d44128b54aaed0ef09c9';
+    r'2e2fbff5bc0f753f2cdbbb05bcda544bc989c173';
 
 /// Reactive achievement detection + persistence (#521/#525).
 ///
