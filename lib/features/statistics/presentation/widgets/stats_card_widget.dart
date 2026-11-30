@@ -18,8 +18,6 @@ class StatsCardWidget extends StatelessWidget {
   static String format(double? v, {int decimals = 1}) =>
       StatFormatter.fmtDouble(v, decimals: decimals);
 
-  static String formatInt(int? v) => StatFormatter.fmtInt(v);
-
   /// Inner padding of the card.
   static const padding = EdgeInsets.all(12);
 

@@ -161,8 +161,6 @@
   "statsError": "Fout: {error}",
   "statsNoResult": "Geen resultaat beschikbaar voor deze game.",
   "statsPlayAgain": "Opnieuw spelen",
-  "statsLegsPlayed": "Gespeelde legs",
-  "statsLegsWon": "Gewonnen legs",
   "statsLegsWonOfPlayed": "Gewonnen legs {won}/{played}",
   "statsGamesCount": "{count, plural, =1{1 game} other{{count} games}}",
   "statsNoGamesToShow": "Geen {gameType}-games om te tonen",
