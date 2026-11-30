@@ -21,6 +21,9 @@ class HeroMetricWidget extends StatelessWidget {
     this.label,
     this.secondary,
     this.valueColor,
+    this.trailingLabel,
+    this.trailingValue,
+    this.trailingValueColor,
     super.key,
   });
 
@@ -39,9 +42,29 @@ class HeroMetricWidget extends StatelessWidget {
   /// Optional tint for the value; defaults to `colorScheme.onSurface`.
   final Color? valueColor;
 
+  /// Optional slot to the right of the value: an over-line ([trailingLabel])
+  /// above a second, smaller value ([trailingValue], `scoreMedium`). Camera-
+  /// first X01 shows the visit total here (`TURN 34`, or `BUST`). Both must
+  /// be set; the slot is shorter than the hero numeral, so the block keeps
+  /// its height (the #801 camera floor is untouched).
+  final String? trailingLabel;
+  final String? trailingValue;
+
+  /// Tint for [trailingValue]; defaults to the board accent.
+  final Color? trailingValueColor;
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final valueText = Text(
+      value,
+      maxLines: 1,
+      softWrap: false,
+      textAlign: TextAlign.center,
+      style: AppTextStyles.scoreActive.copyWith(
+        color: valueColor ?? cs.onSurface,
+      ),
+    );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -64,14 +87,39 @@ class HeroMetricWidget extends StatelessWidget {
         // §3.3). maxLines:1 with the default clip keeps it to one line. The
         // camera-first body may still scale the whole block it sits in, as a
         // last resort once its camera is at the floor (#801).
-        Text(
-          value,
-          maxLines: 1,
-          textAlign: TextAlign.center,
-          style: AppTextStyles.scoreActive.copyWith(
-            color: valueColor ?? cs.onSurface,
-          ),
-        ),
+        if (trailingLabel != null && trailingValue != null)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Flexible(child: valueText),
+              const SizedBox(width: 16),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    trailingLabel!.toUpperCase(),
+                    maxLines: 1,
+                    style: AppTextStyles.labelSmall.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                  Text(
+                    trailingValue!,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: AppTextStyles.scoreMedium.copyWith(
+                      color:
+                          trailingValueColor ?? AppTheme.boardAccent(context),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          )
+        else
+          valueText,
         if (secondary != null) ...[
           const SizedBox(height: 4),
           // Secondary metric (e.g. PPR) — deliberately small and muted

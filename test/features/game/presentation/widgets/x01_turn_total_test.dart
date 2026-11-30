@@ -123,4 +123,84 @@ void main() {
     final gs = start(score: 133).copyWith(turnActive: false);
     expect(x01TurnScoredZero(gs), isFalse);
   });
+
+  group('x01TurnTotal', () {
+    test('a normal finished visit sums its darts', () {
+      final gs = throwDarts(start(score: 501), [(20, 3), (20, 3), (20, 3)]);
+      expect(x01TurnTotal(gs), 180);
+    });
+
+    test('mid-visit it is the running sum so far', () {
+      final gs = throwDarts(start(score: 501), [(20, 3), (5, 1)]);
+      expect(gs.turnActive, isTrue);
+      expect(x01TurnTotal(gs), 65);
+    });
+
+    test('a bust reads 0', () {
+      final gs = throwDarts(start(score: 133), [(20, 3), (20, 3), (20, 3)]);
+      expect(x01TurnTotal(gs), 0);
+    });
+
+    test('double-in: darts before getting in do not count', () {
+      final notIn = throwDarts(
+        start(score: 501, inStrategy: 'double'),
+        [(20, 1)],
+      );
+      expect(notIn.turnActive, isTrue);
+      expect(x01TurnTotal(notIn), 0);
+      final gotIn = throwDarts(notIn, [(20, 2), (20, 3)]);
+      expect(x01TurnTotal(gotIn), 100);
+    });
+
+    test('before the first dart it is 0', () {
+      expect(x01TurnTotal(start(score: 501)), 0);
+    });
+  });
+
+  group('x01TurnBusted', () {
+    test('a 3-dart bust is a bust', () {
+      final gs = throwDarts(start(score: 133), [(20, 3), (20, 3), (20, 3)]);
+      expect(x01TurnBusted(gs), isTrue);
+    });
+
+    test('a bust on the second dart (MISS-padded) is a bust', () {
+      final gs = throwDarts(start(score: 47), [(7, 1), (20, 3)]);
+      expect(x01TurnBusted(gs), isTrue);
+    });
+
+    test('a double-in visit that never got in is not a bust', () {
+      final gs = throwDarts(
+        start(score: 501, inStrategy: 'double'),
+        [(20, 3), (19, 3), (18, 1)],
+      );
+      expect(x01TurnScoredZero(gs), isTrue);
+      expect(x01TurnBusted(gs), isFalse);
+    });
+
+    test('a bust after getting in on a double-in visit is a bust', () {
+      final gs = throwDarts(
+        start(score: 41, inStrategy: 'double'),
+        [(20, 2), (20, 1)],
+      );
+      expect(gs.competitors[0].score, 41);
+      expect(x01TurnBusted(gs), isTrue);
+    });
+
+    test('three misses score 0 but are not a bust', () {
+      final gs = throwDarts(start(score: 501), [(0, 1), (0, 1), (0, 1)]);
+      expect(x01TurnScoredZero(gs), isTrue);
+      expect(x01TurnBusted(gs), isFalse);
+      expect(x01TurnTotal(gs), 0);
+    });
+
+    test('a normal or in-progress visit is not a bust', () {
+      expect(
+        x01TurnBusted(
+          throwDarts(start(score: 501), [(20, 3), (20, 3), (20, 3)]),
+        ),
+        isFalse,
+      );
+      expect(x01TurnBusted(throwDarts(start(score: 133), [(20, 3)])), isFalse);
+    });
+  });
 }

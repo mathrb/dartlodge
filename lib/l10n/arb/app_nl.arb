@@ -655,6 +655,7 @@
   "gameMultiplierDouble": "Dubbel",
   "gameMultiplierTriple": "Triple",
   "gameTurnBust": "BUST",
+  "gameTurnTotalLabel": "Beurt",
   "gameTurnCheckout": "CHECKOUT",
   "gameCheckoutBandLabel": "CHECKOUT",
   "autoScorerCommunityTitle": "Automatisch scoren: status en nieuws (beta)",

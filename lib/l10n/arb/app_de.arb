@@ -655,6 +655,7 @@
   "gameMultiplierDouble": "Doppel",
   "gameMultiplierTriple": "Triple",
   "gameTurnBust": "BUST",
+  "gameTurnTotalLabel": "Aufnahme",
   "gameTurnCheckout": "CHECKOUT",
   "gameCheckoutBandLabel": "CHECKOUT",
   "autoScorerCommunityTitle": "Automatische Zählung: Stand und Neuigkeiten (beta)",

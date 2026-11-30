@@ -2651,6 +2651,10 @@
   "@gameTurnBust": {
     "description": "Short flag for a busted visit (X01 board banner, game-detail turn breakdown)"
   },
+  "gameTurnTotalLabel": "Turn",
+  "@gameTurnTotalLabel": {
+    "description": "Over-line above the running total of the current visit on the X01 board (shown uppercased). Use the word the app uses for a visit (historyColTurn)."
+  },
   "gameTurnCheckout": "CHECKOUT",
   "@gameTurnCheckout": {
     "description": "Short flag for the visit that checked out (game-detail turn breakdown)"

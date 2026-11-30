@@ -216,10 +216,11 @@ Full-screen, no AppBar nav chrome. `GoRoute.onExit` shows a confirm-before-leave
 AppBar: "501" / "Leg 1 of 3"                          [⋮]
 Dart indicator: [60] [T20] [○] [○]
 ──────────────────────────────────────────────
-| [60]312 | 501    | …  |   ← N equal-width player columns
-| ALICE ▶ | BOB    |    |     score + name + PPR
+▌ALICE                      PPR 58.4 · LEGS 1   ← spotlight card (active)
+▌312                          TURN 60
+▌CHECKOUT              T20 · T18 · D8  (≤170, reachable only)
 ──────────────────────────────────────────────
-💡 T20 · T18 · D8           ← checkout banner (≤170 only)
+[ BOB 501 ] [ CAROL 441 ] …   ← opponent chips, seat order
 ──────────────────────────────────────────────
 Segment input grid:
   [ MISS ]  [ 25 ]  [ 50 ]           ← row 0 (miss / SB / DB)
@@ -232,11 +233,11 @@ Segment input grid:
 
 - Segment grid is grouped by **multiplier** (not by number): singles / doubles / triples, each spanning 2 rows of 10.
 - Double and triple keys carry a small `D` / `T` prefix before the number (the notation of the checkout route, dart chips and history), plus dots below it as a secondary cue: 2 = double, 3 = triple. The prefix is visual only: the key's screen-reader name stays "Double 12" / "Triple 19".
-- Checkout banner collapses to zero height when not relevant.
-- Active player column: `colorActivePlayerBg` background, 4dp `colorActivePlayer` left border.
+- The spotlight card shows the remaining and the visit total side by side (`BUST` once the visit busted); its checkout line keeps a fixed height and shows the label alone when no route is reachable. Details in DESIGN_SYSTEM §3.2.
+- Active player: spotlight card with a 4dp `primaryFixed` left accent bar; opponents are chips in seat order without the active player.
 - Singles: `colorSurface`; doubles: `colorPrimaryContainer`; triples: `colorPrimary` background.
 
-**Camera-first variant.** When auto-scoring is on and a camera preview is available (`cameraFirst = autoScoringOn && cameraPreview != null`, #477), the board switches to an alternate at-distance-readable layout: a `HeroMetricWidget` for the active player's score, an `X01OtherPlayersStripWidget` for opponents, and a `ProminentDartBandWidget` carrying the dart indicator (the status bar hides its darts). The manual segment grid above is the `else` layout.
+**Camera-first variant.** When auto-scoring is on and a camera preview is available (`cameraFirst = autoScoringOn && cameraPreview != null`, #477), the board switches to an alternate at-distance-readable layout: a `HeroMetricWidget` for the active player's score (with the visit total in its trailing TURN slot), an `X01OtherPlayersStripWidget` for opponents, and a `ProminentDartBandWidget` carrying the dart indicator (the status bar hides its darts). The manual segment grid above is the `else` layout.
 
 ---
 

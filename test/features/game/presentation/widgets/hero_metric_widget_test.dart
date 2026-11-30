@@ -78,4 +78,68 @@ void main() {
     await tester.pumpAndSettle();
     expect(overline(), AppColorsDark.primaryFixed);
   });
+
+  group('trailing slot (camera-first X01 visit total)', () {
+    testWidgets('renders the over-line and the trailing value', (tester) async {
+      await tester.pumpWidget(_wrap(const HeroMetricWidget(
+        value: '467',
+        trailingLabel: 'Turn',
+        trailingValue: '34',
+      )));
+      expect(find.text('467'), findsOneWidget);
+      expect(find.text('TURN'), findsOneWidget);
+      expect(find.text('34'), findsOneWidget);
+    });
+
+    testWidgets('keeps the block height of the plain hero', (tester) async {
+      await tester.pumpWidget(_wrap(const Center(
+        child: HeroMetricWidget(
+          key: ValueKey('plain'),
+          value: '467',
+          label: 'Alice',
+          secondary: 'PPR 60',
+        ),
+      )));
+      final plain = tester.getSize(find.byKey(const ValueKey('plain'))).height;
+      await tester.pumpWidget(_wrap(const Center(
+        child: HeroMetricWidget(
+          key: ValueKey('slot'),
+          value: '467',
+          label: 'Alice',
+          secondary: 'PPR 60',
+          trailingLabel: 'Turn',
+          trailingValue: '180',
+        ),
+      )));
+      final withSlot =
+          tester.getSize(find.byKey(const ValueKey('slot'))).height;
+      expect(withSlot, plain);
+    });
+
+    testWidgets('"501 | TURN 180" fits 328 dp without overflow',
+        (tester) async {
+      await tester.pumpWidget(_wrap(const Center(
+        child: SizedBox(
+          width: 328,
+          child: HeroMetricWidget(
+            value: '501',
+            trailingLabel: 'Turn',
+            trailingValue: '180',
+          ),
+        ),
+      )));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the trailing value takes trailingValueColor', (tester) async {
+      await tester.pumpWidget(_wrap(const HeroMetricWidget(
+        value: '133',
+        trailingLabel: 'Turn',
+        trailingValue: 'BUST',
+        trailingValueColor: AppColors.error,
+      )));
+      final t = tester.widget<Text>(find.text('BUST'));
+      expect(t.style?.color, AppColors.error);
+    });
+  });
 }
