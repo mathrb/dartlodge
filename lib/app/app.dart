@@ -28,13 +28,19 @@ class DartsApp extends ConsumerWidget {
     // .requireValue on databaseProvider; they must never be evaluated while
     // the database future is still pending.
     final dbState = ref.watch(databaseProvider);
+    // Watched up front so the stored theme and language load while the
+    // database opens, not after it.
+    final themeSetting = ref.watch(settingsProvider);
+    final localeSetting = ref.watch(localeSettingProvider);
+
+    const spinner = _BootstrapApp(
+      child: Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      ),
+    );
 
     return dbState.when(
-      loading: () => const _BootstrapApp(
-        child: Scaffold(
-          body: Center(child: CircularProgressIndicator()),
-        ),
-      ),
+      loading: () => spinner,
       error: (e, _) => _BootstrapApp(
         // Styled, localized error surface (#616). The raw exception [e] is not
         // surfaced to the user (it would leak internals) — a friendly message
@@ -47,13 +53,21 @@ class DartsApp extends ConsumerWidget {
         ),
       ),
       data: (_) {
+        // Keep the spinner until the stored theme and language are known, so
+        // no frame renders the app with a guessed preference (a dark-mode
+        // device flashing light, or a language override showing one frame in
+        // the device language). A load error falls through to the defaults.
+        // Riverpod retries a failed SharedPreferences load and the settings
+        // providers stay loading meanwhile, so its error releases the wait.
+        final prefsFailed = ref.watch(sharedPreferencesProvider).hasError;
+        if (!prefsFailed &&
+            (_isFirstLoad(themeSetting) || _isFirstLoad(localeSetting))) {
+          return spinner;
+        }
         final router = ref.watch(routerProvider);
-        final themeMode =
-            ref.watch(settingsProvider).value ?? ThemeMode.light;
-        // Locale? — null means "follow system". Loading/error also surface as
-        // null, which correctly falls through to system resolution until the
-        // stored preference loads and triggers a rebuild.
-        final locale = ref.watch(localeSettingProvider).value;
+        final themeMode = themeSetting.value ?? ThemeMode.system;
+        // Locale? — null means "follow system" (also the fallback on error).
+        final locale = localeSetting.value;
         return MaterialApp.router(
           title: 'DartLodge',
           debugShowCheckedModeBanner: false,
@@ -85,13 +99,18 @@ class DartsApp extends ConsumerWidget {
       },
     );
   }
+
+  /// True only before the first value or error: a reload keeps the previous
+  /// value, so changing a setting never drops the app back to the spinner.
+  static bool _isFirstLoad(AsyncValue<Object?> value) =>
+      !value.hasValue && !value.hasError;
 }
 
 /// Minimal MaterialApp wrapper used before the database is ready. Provides the
 /// theme, Localizations delegates and Directionality so the loading spinner and
 /// the DB-error surface render themed and translated (#616). The locale follows
-/// the device here — the stored preference isn't loaded until the DB is ready —
-/// through the same [resolveAppLocale] as the main app, so both agree.
+/// the device here — the stored preferences may still be loading — through the
+/// same [resolveAppLocale] as the main app, so both agree.
 class _BootstrapApp extends StatelessWidget {
   final Widget child;
   const _BootstrapApp({required this.child});
