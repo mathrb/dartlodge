@@ -8,6 +8,8 @@ part 'game_replay_provider.g.dart';
 
 /// Loads a game from persistence and replays all recorded events to produce
 /// the current [GameState]. Returns null when no game exists for [gameId].
+/// A trailing visit-closing `TurnEnded` is held back (see
+/// [holdPendingTurnEnd]) so a resumed board can still tap NEXT.
 ///
 /// Each active-game notifier delegates its [build] to this provider so the
 /// fetch → initial-state → replay sequence lives in exactly one place.
@@ -39,9 +41,11 @@ Future<GameState?> loadedGameState(Ref ref, String gameId) async {
   final competitors = await gameRepo.getCompetitors(gameId);
   final events = await eventRepo.getEventsForGame(gameId);
 
+  // Hold a trailing visit-closing TurnEnded so the resumed board matches the
+  // live one (visit done, NEXT enabled) instead of a rotated, input-less one.
   return replayEvents(
     initial: GameState.initial(game, competitors),
-    events: events,
+    events: holdPendingTurnEnd(events, game.gameType),
     engine: engine,
   );
 }

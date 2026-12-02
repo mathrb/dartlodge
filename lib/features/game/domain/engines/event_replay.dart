@@ -35,6 +35,38 @@ const _foldsLegCompletionIntoTurn = {GameType.x01, GameType.cricket};
 bool foldsLegCompletionIntoTurn(GameType gameType) =>
     _foldsLegCompletionIntoTurn.contains(gameType);
 
+/// Game types whose board persists the visit-closing `TurnEnded` eagerly (with
+/// the 3rd dart or the bust) but applies it only when NEXT is tapped, through a
+/// transient copy that is not appended again. Between those two moments the
+/// live board shows the thrower with a finished visit (`turnActive` false) and
+/// NEXT enabled. Practice engines persist `TurnEnded` and `TurnStarted`
+/// together, so they never sit in that window and are absent.
+const _holdsTurnEndUntilNext = {
+  GameType.x01,
+  GameType.cricket,
+  GameType.countUp,
+};
+
+/// Prepares [events] for the play-resume loader so a cold load reproduces the
+/// live board: for game types in `_holdsTurnEndUntilNext`, when the last event
+/// of the superseded-stripped stream is a `TurnEnded`, that one event is
+/// dropped. The loaded state is then "thrower, visit done, NEXT enabled", and
+/// NEXT applies its transient `TurnEnded` exactly as it does live (round cap,
+/// leg and game outcomes included). Replaying the held `TurnEnded` instead
+/// would rotate to the next player with `turnActive` false, a state no input
+/// can leave.
+///
+/// Only the play-resume path uses this. Stats, history, undo and correction
+/// keep replaying the full log.
+List<GameEvent> holdPendingTurnEnd(List<GameEvent> events, GameType gameType) {
+  final stripped = stripSupersededEvents(events);
+  if (!_holdsTurnEndUntilNext.contains(gameType)) return stripped;
+  if (stripped.isEmpty || stripped.last.eventType != 'TurnEnded') {
+    return stripped;
+  }
+  return stripped.sublist(0, stripped.length - 1);
+}
+
 GameState replayEvents({
   required GameState initial,
   required List<GameEvent> events,

@@ -40,12 +40,14 @@ class ActiveGameNotifier extends _$ActiveGameNotifier {
 
     final gs = current.gameState;
 
-    // A stray camera dart on a full/ended turn (or completed game) must never
-    // flip the provider to AsyncError — it is best-effort input. The turn/game
-    // can be ahead of the tracker after a manual entry + later re-detection
-    // (#538). Return before AsyncValue.guard so the error channel is untouched;
-    // manual entry is unaffected (its UI is already gated on turnActive).
-    if (inputMethod == 'camera' && (gs.isComplete || !gs.turnActive)) {
+    // A dart on a full/ended turn (or completed game) must never flip the
+    // provider to AsyncError: the engine would reject it and the whole board
+    // would turn into the error page. Two sources reach here: a stray camera
+    // dart when the turn/game is ahead of the tracker (#538), and manual taps
+    // queued behind the serializer before the board rebuilt with the keypad
+    // disabled (fast taps on the 3rd dart). The dart was never thrown, so drop
+    // it before AsyncValue.guard and leave the state untouched.
+    if (gs.isComplete || !gs.turnActive) {
       return;
     }
 
@@ -458,7 +460,7 @@ class ActiveGameNotifier extends _$ActiveGameNotifier {
     dismissBust();
     dismissLegModal();
     var gs = state.value?.gameState;
-    while (gs != null && gs.turnActive) {
+    while (gs != null && gs.turnActive && !gs.isComplete) {
       await _processDartImpl('MISS');
       gs = state.value?.gameState;
     }
