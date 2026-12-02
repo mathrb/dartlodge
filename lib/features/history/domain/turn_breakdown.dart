@@ -188,6 +188,7 @@ class TurnBreakdownBuilder {
               gameType: game.gameType,
               openTurn: openTurn,
               postState: state,
+              preTurnEndState: pre,
               bust: reason == 'bust',
             );
             if (isAtc) {
@@ -237,6 +238,7 @@ class TurnBreakdownBuilder {
     required GameType gameType,
     required _OpenTurn openTurn,
     required GameState postState,
+    required GameState preTurnEndState,
     required bool bust,
   }) {
     final preComp = openTurn.preState.competitors
@@ -259,9 +261,14 @@ class TurnBreakdownBuilder {
         // A normal visit reads its result from the replayed state rather than
         // the pin sum, so a Double-In visit thrown before the player gets in
         // shows TURN 0 and the row lines up with the next one
-        // (x01.projections.md §5.2). On a checkout the engine has already
-        // reset the score for the next leg, so postComp.score is not usable
-        // there; a bust keeps the pin sum with its BUST flag.
+        // (x01.projections.md §5.2). The state is taken just before TurnEnded:
+        // replaying TurnEnded can close a round-capped leg and reset every
+        // score for the next one. On a checkout the last dart has already
+        // reset the score, so the row is built from the starting score; a
+        // bust keeps the pin sum with its BUST flag.
+        final afterLastDart = preTurnEndState.competitors
+            .where((c) => c.competitorId == openTurn.competitorId)
+            .firstOrNull;
         final int? remaining;
         final int x01TurnScore;
         if (bust) {
@@ -270,9 +277,9 @@ class TurnBreakdownBuilder {
         } else if (checkout) {
           remaining = 0;
           x01TurnScore = starting ?? turnScore;
-        } else if (starting != null && postComp != null) {
-          remaining = postComp.score;
-          x01TurnScore = starting - postComp.score;
+        } else if (starting != null && afterLastDart != null) {
+          remaining = afterLastDart.score;
+          x01TurnScore = starting - afterLastDart.score;
         } else {
           remaining = (starting ?? 0) - turnScore;
           x01TurnScore = turnScore;
