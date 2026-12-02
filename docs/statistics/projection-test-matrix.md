@@ -197,6 +197,7 @@ No micro-optimizations yet — just guarantees.
 | Turn count   | A–H       |
 | Avg per dart | A–H + Rat |
 | Highest turn | A–H + Ext |
+| High-score buckets | A–H |
 
 ---
 

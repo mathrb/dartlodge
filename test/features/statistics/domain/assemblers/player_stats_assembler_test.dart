@@ -144,6 +144,52 @@ void main() {
       expect(stats.oneEightyTurns, 1);
     });
 
+    test(
+        'Double-In: a not-in visit counts as scored nothing in the buckets, '
+        'the highest visit and the 180 achievement metric', () {
+      // Visit 1: T20 x3 before getting in → turn_score 0 (x01.projections
+      // §5.2). Visit 2: T20 D20 D20, in on dart 2 → turn_score 80 (the pin
+      // sum is 140). Visit 3: T20 T20 T19 → 177.
+      final events = [
+        turnStarted(turnNumber: 1, startingScore: 501),
+        dart(20, 3),
+        dart(20, 3),
+        dart(20, 3),
+        turnEnded(turnScore: 0),
+        turnStarted(turnNumber: 2, startingScore: 501),
+        dart(20, 3),
+        dart(20, 2),
+        dart(20, 2),
+        turnEnded(turnScore: 80),
+        turnStarted(turnNumber: 3, startingScore: 421),
+        dart(20, 3),
+        dart(20, 3),
+        dart(19, 3),
+        turnEnded(turnScore: 177),
+      ];
+
+      final stats = assembler.fromEvents(
+        playerId: playerId,
+        gameType: GameType.x01,
+        events: events,
+        totalGames: 1,
+        totalDartsThrown: 9,
+      );
+
+      expect(stats.oneEightyTurns, 0);
+      expect(stats.oneFortyPlusTurns, 1); // the 177 only
+      expect(stats.sixtyPlusTurns, 1); // the 80, not the 140-pin visit
+      expect(stats.highestTurnScore, 177);
+
+      final metrics = assembler.achievementMetricsFromEvents(
+        playerId: playerId,
+        events: events,
+        totalDartsThrown: 9,
+        gameTypesById: const {gameId: GameType.x01},
+      );
+      expect(metrics.total180s, 0);
+    });
+
     test('high-score bucket lands in 60+ exclusive bucket only', () {
       // T20 + 5 + 5 = 70, no other scoring turns.
       final events = [
