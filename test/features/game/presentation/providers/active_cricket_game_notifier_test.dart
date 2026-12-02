@@ -591,7 +591,7 @@ void main() {
   // ProcessCricketDartUseCase → InvalidGameStateException → AsyncValue.guard →
   // AsyncError, breaking the board. It must now be a silent no-op.
 
-  test('processDart(camera) is a silent no-op on a full/ended turn (#538)',
+  test('processDart is a silent no-op on a full/ended turn (#538)',
       () async {
     stubBuild(events: [turnStartedEvent()]);
     await container.read(activeCricketGameProvider('g1').future);
@@ -612,9 +612,11 @@ void main() {
     expect(after.hasError, isFalse);
     expect(after.value!.gameState, full.gameState);
 
-    // Scoping: a *manual* dart on the same ended turn still follows the
-    // pre-existing path (engine validation → AsyncError) — camera-only no-op.
+    // A manual tap queued behind the serializer reaches the same ended turn
+    // when the user taps faster than the board rebuilds: also dropped.
     await notifier.processDart('T20');
-    expect(container.read(activeCricketGameProvider('g1')).hasError, isTrue);
+    final afterManual = container.read(activeCricketGameProvider('g1'));
+    expect(afterManual.hasError, isFalse);
+    expect(afterManual.value!.gameState, full.gameState);
   });
 }

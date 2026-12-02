@@ -43,6 +43,18 @@ class ActiveCountUpNotifier extends _$ActiveCountUpNotifier {
     if (current == null) return;
 
     final gs = current.gameState;
+
+    // A dart on a full/ended turn (or completed game) must never flip the
+    // provider to AsyncError: the engine would reject it and the whole board
+    // would turn into the error page. Two sources reach here: a stray camera
+    // dart when the turn/game is ahead of the tracker (#538), and manual taps
+    // queued behind the serializer before the board rebuilt with the keypad
+    // disabled (fast taps on the 3rd dart). The dart was never thrown, so drop
+    // it before AsyncValue.guard and leave the state untouched.
+    if (gs.isComplete || !gs.turnActive) {
+      return;
+    }
+
     final competitor = gs.competitors[gs.currentTurnIndex];
 
     final dart = DartThrow(
@@ -162,7 +174,7 @@ class ActiveCountUpNotifier extends _$ActiveCountUpNotifier {
 
   Future<void> _advanceTurnImpl() async {
     var gs = state.value?.gameState;
-    while (gs != null && gs.turnActive) {
+    while (gs != null && gs.turnActive && !gs.isComplete) {
       await _processDartImpl('MISS');
       gs = state.value?.gameState;
     }

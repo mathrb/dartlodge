@@ -128,7 +128,7 @@ on the left → run the tag(s) on the right before merging.
 | If you change… | Run |
 |---|---|
 | X01 engine / use cases / projections (`stateless_x01_engine*`, `ProcessDartUseCase`, X01 projections) | `@x01` (+ `@stats` if scoring/projection) |
-| Cold-load / resume replay (`event_replay.dart`, `loadedGameState`) | `@correction` (undo shares `replayEvents`); the resume itself has no e2e: a cold load always starts at Home and the app has no resume entry, so it is covered by `test/features/game/presentation/providers/resume_leg_count_test.dart` |
+| Cold-load / resume replay (`event_replay.dart`, `loadedGameState`) | `@correction` (undo shares `replayEvents`); the resume itself has no e2e: a cold load always starts at Home and the app has no resume entry, so it is covered by `test/features/game/presentation/providers/resume_leg_count_test.dart` and `rapid_tap_and_resume_test.dart` (a visit held before NEXT) |
 | Cricket engine / use cases / projections (`stateless_cricket_engine*`, `ProcessCricketDartUseCase`) | `@cricket` |
 | Shanghai engine / use cases | `@shanghai` |
 | Bob's 27 engine / use cases | `@bobs27` |
