@@ -193,6 +193,160 @@ void main() {
       expect(turn.startingScore, 50);
       expect(turn.remainingScore, 50);
     });
+
+    test('Double-In: darts before the player gets in score nothing', () {
+      final c1 = _solo('c1', 'Ana', 'p1');
+      final c2 = _solo('c2', 'Ben', 'p2');
+      final game = Game(
+        gameId: 'g',
+        gameType: GameType.x01,
+        config: const GameConfig.x01(
+          startingScore: 301,
+          inStrategy: 'double',
+          outStrategy: 'master',
+        ),
+        startTime: DateTime(2024),
+      );
+      final events = <GameEvent>[
+        _event('GameCreated', {}),
+        // Ana gets in on D20: 0 + 40 + 60 = 100.
+        ..._x01Turn(
+          competitorId: 'c1',
+          playerId: 'p1',
+          turnIndex: 0,
+          legIndex: 0,
+          startingScore: 301,
+          darts: [
+            (segment: 20, multiplier: 1),
+            (segment: 20, multiplier: 2),
+            (segment: 20, multiplier: 3),
+          ],
+        ),
+        // Ben never gets in: T20 x3 scores 0.
+        ..._x01Turn(
+          competitorId: 'c2',
+          playerId: 'p2',
+          turnIndex: 1,
+          legIndex: 0,
+          startingScore: 301,
+          darts: [
+            (segment: 20, multiplier: 3),
+            (segment: 20, multiplier: 3),
+            (segment: 20, multiplier: 3),
+          ],
+        ),
+        ..._x01Turn(
+          competitorId: 'c1',
+          playerId: 'p1',
+          turnIndex: 0,
+          legIndex: 0,
+          startingScore: 201,
+          darts: [
+            (segment: 20, multiplier: 3),
+            (segment: 20, multiplier: 3),
+            (segment: 20, multiplier: 3),
+          ],
+        ),
+        // Ben gets in on the second dart: 0 + 40 + 40 = 80.
+        ..._x01Turn(
+          competitorId: 'c2',
+          playerId: 'p2',
+          turnIndex: 1,
+          legIndex: 0,
+          startingScore: 301,
+          darts: [
+            (segment: 20, multiplier: 3),
+            (segment: 20, multiplier: 2),
+            (segment: 20, multiplier: 2),
+          ],
+        ),
+        _legCompleted('c1'),
+      ];
+
+      final turns = const TurnBreakdownBuilder()
+          .build(game: game, competitors: [c1, c2], events: events)[1]!
+          .turns;
+
+      expect(turns, hasLength(4));
+      final ana1 = turns[0];
+      expect(ana1.turnScore, 100);
+      expect(ana1.startingScore, 301);
+      expect(ana1.remainingScore, 201);
+      final ben1 = turns[1];
+      expect(ben1.turnScore, 0);
+      expect(ben1.startingScore, 301);
+      expect(ben1.remainingScore, 301);
+      expect(ben1.bust, isFalse);
+      final ana2 = turns[2];
+      expect(ana2.startingScore, 201);
+      expect(ana2.turnScore, 180);
+      expect(ana2.remainingScore, 21);
+      final ben2 = turns[3];
+      expect(ben2.startingScore, 301);
+      expect(ben2.turnScore, 80);
+      expect(ben2.remainingScore, 221);
+    });
+
+    test('round cap: the visit that closes the leg keeps its own remaining',
+        () {
+      // One round cap, two legs to win: Ben's TurnEnded closes round 1, Ana
+      // wins the leg on the lower score and the engine resets both scores to
+      // 301 for leg 2. Ben's row must still read his own 241.
+      final c1 = _solo('c1', 'Ana', 'p1');
+      final c2 = _solo('c2', 'Ben', 'p2');
+      final game = Game(
+        gameId: 'g',
+        gameType: GameType.x01,
+        config: const GameConfig.x01(
+          startingScore: 301,
+          inStrategy: 'straight',
+          outStrategy: 'double',
+          legsToWin: 2,
+          totalRounds: 1,
+        ),
+        startTime: DateTime(2024),
+      );
+      final events = <GameEvent>[
+        _event('GameCreated', {}),
+        ..._x01Turn(
+          competitorId: 'c1',
+          playerId: 'p1',
+          turnIndex: 0,
+          legIndex: 0,
+          startingScore: 301,
+          darts: [
+            (segment: 20, multiplier: 3),
+            (segment: 20, multiplier: 3),
+            (segment: 20, multiplier: 1),
+          ],
+        ),
+        ..._x01Turn(
+          competitorId: 'c2',
+          playerId: 'p2',
+          turnIndex: 1,
+          legIndex: 0,
+          startingScore: 301,
+          darts: [
+            (segment: 20, multiplier: 1),
+            (segment: 20, multiplier: 1),
+            (segment: 20, multiplier: 1),
+          ],
+        ),
+        _legCompleted('c1'),
+      ];
+
+      final turns = const TurnBreakdownBuilder()
+          .build(game: game, competitors: [c1, c2], events: events)[1]!
+          .turns;
+
+      expect(turns, hasLength(2));
+      expect(turns[0].turnScore, 140);
+      expect(turns[0].remainingScore, 161);
+      expect(turns[1].startingScore, 301);
+      expect(turns[1].turnScore, 60);
+      expect(turns[1].remainingScore, 241);
+      expect(turns[1].checkout, isFalse);
+    });
   });
 
   group('Cricket turn breakdown — marks gate by target (#569)', () {

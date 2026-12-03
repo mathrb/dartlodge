@@ -188,6 +188,7 @@ class TurnBreakdownBuilder {
               gameType: game.gameType,
               openTurn: openTurn,
               postState: state,
+              preTurnEndState: pre,
               bust: reason == 'bust',
             );
             if (isAtc) {
@@ -237,6 +238,7 @@ class TurnBreakdownBuilder {
     required GameType gameType,
     required _OpenTurn openTurn,
     required GameState postState,
+    required GameState preTurnEndState,
     required bool bust,
   }) {
     final preComp = openTurn.preState.competitors
@@ -256,17 +258,38 @@ class TurnBreakdownBuilder {
       case GameType.x01:
         final starting = preComp?.score;
         final checkout = openTurn.checkoutOnDart;
-        final remaining = bust
-            ? starting
-            : checkout
-                ? 0
-                : (starting ?? 0) - turnScore;
+        // A normal visit reads its result from the replayed state rather than
+        // the pin sum, so a Double-In visit thrown before the player gets in
+        // shows TURN 0 and the row lines up with the next one
+        // (x01.projections.md §5.2). The state is taken just before TurnEnded:
+        // replaying TurnEnded can close a round-capped leg and reset every
+        // score for the next one. On a checkout the last dart has already
+        // reset the score, so the row is built from the starting score; a
+        // bust keeps the pin sum with its BUST flag.
+        final afterLastDart = preTurnEndState.competitors
+            .where((c) => c.competitorId == openTurn.competitorId)
+            .firstOrNull;
+        final int? remaining;
+        final int x01TurnScore;
+        if (bust) {
+          remaining = starting;
+          x01TurnScore = turnScore;
+        } else if (checkout) {
+          remaining = 0;
+          x01TurnScore = starting ?? turnScore;
+        } else if (starting != null && afterLastDart != null) {
+          remaining = afterLastDart.score;
+          x01TurnScore = starting - afterLastDart.score;
+        } else {
+          remaining = (starting ?? 0) - turnScore;
+          x01TurnScore = turnScore;
+        }
         return TurnRow(
           round: round,
           competitorId: openTurn.competitorId,
           competitorName: competitorName,
           darts: darts,
-          turnScore: turnScore,
+          turnScore: x01TurnScore,
           startingScore: starting,
           remainingScore: remaining,
           bust: bust,

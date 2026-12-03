@@ -210,4 +210,45 @@ void main() {
     engine.init(_makeContext());
     expect(engine.descriptor.supportedGameTypes.contains(GameType.cricket), isFalse);
   });
+
+  // ── turn_score preferred (x01.projections.md §5.2 / §7.4) ────────────────
+
+  void dart(int seg, int mult, int seq) => engine.apply(_makeEvent(
+      'DartThrown',
+      {'player_id': 'p1', 'segment': seg, 'multiplier': mult},
+      seq: seq));
+
+  test('TurnEnded.turn_score wins over the dart sum', () {
+    engine.init(_makeContext());
+    dart(20, 3, 1);
+    dart(20, 2, 2);
+    dart(20, 2, 3);
+    engine.apply(_makeEvent('TurnEnded',
+        {'player_id': 'p1', 'reason': 'normal', 'turn_score': 80},
+        seq: 4));
+    expect(engine.snapshot()['highestTurnScore'], 80);
+  });
+
+  test('Double-In not-in visit (turn_score 0) scores nothing', () {
+    engine.init(_makeContext());
+    dart(20, 3, 1);
+    dart(20, 3, 2);
+    dart(20, 3, 3);
+    engine.apply(_makeEvent('TurnEnded',
+        {'player_id': 'p1', 'reason': 'normal', 'turn_score': 0},
+        seq: 4));
+    expect(engine.snapshot()['highestTurnScore'], 0);
+    expect(engine.snapshot()['currentTurnScore'], 0);
+  });
+
+  test('legacy TurnEnded without turn_score falls back to the dart sum', () {
+    engine.init(_makeContext());
+    dart(20, 3, 1);
+    dart(20, 3, 2);
+    dart(19, 3, 3);
+    engine.apply(_makeEvent(
+        'TurnEnded', {'player_id': 'p1', 'reason': 'normal'},
+        seq: 4));
+    expect(engine.snapshot()['highestTurnScore'], 177);
+  });
 }
