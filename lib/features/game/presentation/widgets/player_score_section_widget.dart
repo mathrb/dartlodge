@@ -19,8 +19,9 @@ class PlayerScoreSectionWidget extends StatelessWidget {
   final GameState gameState;
   final Animation<double> bustFlashAnim;
 
-  // Live PPR shared with the camera-first layout (#696, #246/#247).
-  String _pprDisplay(CompetitorState cs) => x01LivePprDisplay(cs);
+  // Live PPR shared with the camera-first layout (#696). The widget's only
+  // caller is the Count-Up board, so it uses the Count-Up (pin-sum) figure.
+  String _pprDisplay(CompetitorState cs) => countUpLivePprDisplay(cs);
 
   static const double _sidePadding = 16;
   static const double _gap = 12;

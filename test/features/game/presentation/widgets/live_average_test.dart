@@ -12,16 +12,96 @@ CompetitorState _cs(List<String> dartThrows) => CompetitorState(
 
 void main() {
   group('x01LivePprDisplay', () {
+    CompetitorState x01(
+      List<String> darts, {
+      required int score,
+      int startingScore = 501,
+    }) =>
+        CompetitorState(
+          competitorId: 'c1',
+          name: 'Alice',
+          playerIds: const [],
+          startingScore: startingScore,
+          score: score,
+          dartThrows: darts,
+        );
+
     test('returns the em-dash until a full visit (3 darts) is thrown', () {
-      expect(x01LivePprDisplay(_cs(const [])), '—');
-      expect(x01LivePprDisplay(_cs(const ['T20', '20'])), '—');
+      expect(x01LivePprDisplay(x01(const [], score: 501)), '—');
+      expect(x01LivePprDisplay(x01(const ['T20', '20'], score: 421)), '—');
     });
 
-    test('is the 3-dart average of dart values (incl. busts as scored)', () {
+    test('is the 3-dart average of what the darts scored', () {
+      // 501 -> 321 = 180 over 3 darts -> 180.
+      expect(
+        x01LivePprDisplay(x01(const ['T20', 'T20', 'T20'], score: 321)),
+        '180',
+      );
+      // 60 + 20 + 0 (miss) = 80 over 3 darts -> 80.
+      expect(
+        x01LivePprDisplay(x01(const ['T20', '20', 'MISS'], score: 421)),
+        '80',
+      );
+    });
+
+    test('a double-in visit that never got in scores 0, not its pins', () {
+      // T20 T20 T20 before getting in: the engine keeps the score at 301.
+      expect(
+        x01LivePprDisplay(
+          x01(const ['T20', 'T20', 'T20'], score: 301, startingScore: 301),
+        ),
+        '0',
+      );
+    });
+
+    test('darts before getting in count as darts but not as points', () {
+      // 20 (not in), D20 (in, 40), T20 (60): 301 -> 201 = 100, not 120.
+      expect(
+        x01LivePprDisplay(
+          x01(const ['20', 'D20', 'T20'], score: 201, startingScore: 301),
+        ),
+        '100',
+      );
+    });
+
+    test('a bust scores 0 over the 3 darts of its padded visit (§5.2)', () {
+      // Visit 1 scored 160 (301 -> 141). Visit 2 busts after T20 T20: the
+      // engine restores 141 and pads the visit to 3 darts with MISS.
+      // 160 over 6 darts -> 80 (the pin sum would read 200).
+      expect(
+        x01LivePprDisplay(
+          x01(
+            const ['T20', 'T20', 'D20', 'T20', 'T20', 'MISS'],
+            score: 141,
+            startingScore: 301,
+          ),
+        ),
+        '80',
+      );
+    });
+
+    test('a handicap is not credited as points (#246)', () {
+      // Handicapped start 551 in a 501 game: one 60 visit reads 60, not 110.
+      expect(
+        x01LivePprDisplay(
+          x01(const ['20', '20', '20'], score: 491, startingScore: 551),
+        ),
+        '60',
+      );
+    });
+  });
+
+  group('countUpLivePprDisplay', () {
+    test('returns the em-dash until a full visit (3 darts) is thrown', () {
+      expect(countUpLivePprDisplay(_cs(const [])), '—');
+      expect(countUpLivePprDisplay(_cs(const ['T20', '20'])), '—');
+    });
+
+    test('is the 3-dart average of dart values', () {
       // 60+60+60 = 180 over 3 darts → 180/3*3 = 180.
-      expect(x01LivePprDisplay(_cs(const ['T20', 'T20', 'T20'])), '180');
+      expect(countUpLivePprDisplay(_cs(const ['T20', 'T20', 'T20'])), '180');
       // 60+20+0 (miss) = 80 over 3 darts → 80.
-      expect(x01LivePprDisplay(_cs(const ['T20', '20', 'MISS'])), '80');
+      expect(countUpLivePprDisplay(_cs(const ['T20', '20', 'MISS'])), '80');
     });
   });
 

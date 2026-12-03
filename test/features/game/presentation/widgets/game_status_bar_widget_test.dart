@@ -71,6 +71,34 @@ void main() {
     expect(find.text('T20'), findsNWidgets(3));
   });
 
+  testWidgets('turnTotal replaces the pin sum (X01 double-in visit)',
+      (tester) async {
+    // 20 before getting in, then D20 T20: the visit scored 100, pins 120.
+    await tester.pumpWidget(_wrap(const GameStatusBarWidget(
+      configLabel: '301',
+      roundInLeg: 1,
+      currentTurnDarts: ['20', 'D20', 'T20'],
+      turnTotal: 100,
+    )));
+
+    expect(find.text('100'), findsOneWidget);
+    expect(find.text('120'), findsNothing);
+    expect(find.text('D20'), findsOneWidget);
+  });
+
+  testWidgets('turnMarks wins over turnTotal', (tester) async {
+    await tester.pumpWidget(_wrap(const GameStatusBarWidget(
+      configLabel: 'Standard',
+      roundInLeg: 1,
+      currentTurnDarts: ['T20', '20', 'D19'],
+      turnMarks: 6,
+      turnTotal: 99,
+    )));
+
+    expect(find.text('6 M'), findsOneWidget);
+    expect(find.text('99'), findsNothing);
+  });
+
   testWidgets('a real MISS still renders as a MISS chip', (tester) async {
     await tester.pumpWidget(_wrap(const GameStatusBarWidget(
       configLabel: '170',

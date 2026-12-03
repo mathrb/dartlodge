@@ -256,7 +256,7 @@ class _CountUpBoardPageState extends ConsumerState<CountUpBoardPage> {
                             // Active player's live per-round average (#696), in parity
                             // with the opponents' strip and the manual layout.
                             secondary:
-                                'PPR ${x01LivePprDisplay(activeCompetitor)}',
+                                'PPR ${countUpLivePprDisplay(activeCompetitor)}',
                           ),
                           if (gameState.competitors.length > 1)
                             X01OtherPlayersStripWidget(
@@ -270,9 +270,9 @@ class _CountUpBoardPageState extends ConsumerState<CountUpBoardPage> {
                                     (
                                       name: gameState.competitors[i].name,
                                       score: gameState.competitors[i].score,
-                                      // Live per-round average (#696), same helper as
-                                      // X01; for Count-Up it reads as the points/round.
-                                      ppr: x01LivePprDisplay(
+                                      // Live per-round average (#696): the
+                                      // points/round, same figure as the header.
+                                      ppr: countUpLivePprDisplay(
                                         gameState.competitors[i],
                                       ),
                                       // Count-Up is single-leg.

@@ -120,6 +120,14 @@ test.describe('X01 in/out strategy', { tag: ['@x01'] }, () => {
     await page.getByRole('button', { name: 'Double 20 20', exact: true }).click();
     await expect(page.getByText('261').first()).toBeVisible({ timeout: 10000 });
 
+    // Triple 20 → 201. The visit scored 100 (the single before getting in
+    // scored nothing), so the live PPR and the visit totals read 100, not the
+    // 120 pin sum.
+    await page.getByRole('button', { name: 'Triple 20 20', exact: true }).click();
+    await expect(page.getByText('201').first()).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('PPR 100')).toBeVisible();
+    await expect(page.getByText('120', { exact: true })).toHaveCount(0);
+
     await page.context().close();
   });
 

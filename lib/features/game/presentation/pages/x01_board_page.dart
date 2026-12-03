@@ -333,7 +333,9 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
                     roundInLeg: roundInLeg,
                     totalRounds: gameState.x01TotalRounds,
                     currentTurnDarts: currentTurnDarts,
-                    turnBusted: x01TurnScoredZero(gameState),
+                    // The visit's score drop, the figure the spotlight's TURN
+                    // shows: 0 for a bust or a visit that never got in.
+                    turnTotal: x01TurnTotal(gameState),
                     // Manual mode: tap a thrown dart to correct it (#376).
                     // Camera-first (#443) hides the darts here — they move to
                     // the prominent dart band below.
