@@ -996,6 +996,40 @@ void main() {
     expect(tooltips, isNotEmpty);
   });
 
+  // ── 21b. Solo drills use the singular noun (max = 1) ─────────────────────
+
+  for (final (locale, counter, tooltip) in [
+    (const Locale('en'), '1 / 1 Player', 'Maximum 1 player reached'),
+    (const Locale('fr'), '1 / 1 joueur', 'Maximum de 1 joueur atteint'),
+  ]) {
+    testWidgets(
+        "21b. Bob's 27 (${locale.languageCode}) shows '$counter' and "
+        "'$tooltip'", (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final players = [_fakePlayer('p0', 'Alice'), _fakePlayer('p1', 'Bob')];
+
+      await tester.pumpWidget(_buildApp(
+        setupState: _selectingPlayersState(
+          config: const GameConfig.bobs27(),
+          gameType: GameType.bobs27,
+          selectedPlayerIds: const ['p0'],
+        ),
+        players: players,
+        locale: locale,
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.text(counter), findsOneWidget);
+      final tooltips = tester
+          .widgetList<Tooltip>(find.byType(Tooltip))
+          .where((t) => t.message == tooltip)
+          .toList();
+      expect(tooltips, isNotEmpty);
+    });
+  }
+
   // ── 22. Guard redirects to home when state reverts to selectingType ────────
 
   testWidgets('22. Guard redirects to home when state reverts to selectingType',
