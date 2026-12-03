@@ -291,7 +291,6 @@
   "setupSectionFrom": "DESDE",
   "setupSectionTo": "HASTA",
   "setupSectionStep": "PASO",
-  "setupCustomScoreHint": "Puntuación personalizada",
   "setupExpandRounds": "Mostrar rondas",
   "setupActiveLineup": "ALINEACIÓN ACTIVA",
   "setupRoster": "PLANTILLA",

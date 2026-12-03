@@ -291,7 +291,6 @@
   "setupSectionFrom": "VON",
   "setupSectionTo": "BIS",
   "setupSectionStep": "SCHRITT",
-  "setupCustomScoreHint": "Eigener Punktestand",
   "setupExpandRounds": "Runden anzeigen",
   "setupActiveLineup": "AUFSTELLUNG",
   "setupRoster": "KADER",

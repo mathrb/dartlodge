@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/core/utils/app_colors.dart';
 import 'package:dart_lodge/core/utils/app_spacing.dart';
@@ -27,30 +26,10 @@ class GameConfigPanel extends StatefulWidget {
 class _GameConfigPanelState extends State<GameConfigPanel> {
   late GameConfig _draftConfig;
 
-  /// Remembered custom starting score for X01 (persists while sheet is open).
-  late int _customScore;
-  late TextEditingController _customScoreController;
-
-  static bool _isCustomScore(int s) => s != 301 && s != 501 && s != 701;
-
   @override
   void initState() {
     super.initState();
     _draftConfig = widget.initialConfig;
-    final x01Score = widget.initialConfig.maybeMap(
-      x01: (c) => c.startingScore,
-      orElse: () => null,
-    );
-    _customScore =
-        (x01Score != null && _isCustomScore(x01Score)) ? x01Score : 1001;
-    _customScoreController =
-        TextEditingController(text: '$_customScore');
-  }
-
-  @override
-  void dispose() {
-    _customScoreController.dispose();
-    super.dispose();
   }
 
   // ── Actions ───────────────────────────────────────────────────────────────────
@@ -158,41 +137,17 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
     return [
       _FieldSection(
         label: l10n.setupSectionType,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _SegmentedOptionGroup<int>(
-              values: const [301, 501, 701, -1],
-              labels: const ['301', '501', '701', 'SET'],
-              selected: _isCustomScore(c.startingScore) ? -1 : c.startingScore,
-              onSelected: (v) {
-                if (v == -1) {
-                  // Restore the last custom score and sync the text field.
-                  _customScoreController.text = '$_customScore';
-                  setState(
-                    () => _draftConfig =
-                        c.copyWith(startingScore: _customScore),
-                  );
-                } else {
-                  setState(
-                    () => _draftConfig = c.copyWith(startingScore: v),
-                  );
-                }
-              },
-            ),
-            if (_isCustomScore(c.startingScore)) ...[
-              const SizedBox(height: AppSpacing.space2),
-              _CustomScoreField(
-                controller: _customScoreController,
-                onChanged: (v) {
-                  _customScore = v;
-                  setState(
-                    () => _draftConfig = c.copyWith(startingScore: v),
-                  );
-                },
-              ),
-            ],
+        // The offered scores are the list CreateGameUseCase validates
+        // against, so every value this sheet can return starts a game.
+        child: _SegmentedOptionGroup<int>(
+          values: GameConfigurationConstants.x01StartingScores,
+          labels: [
+            for (final score in GameConfigurationConstants.x01StartingScores)
+              '$score',
           ],
+          selected: c.startingScore,
+          onSelected: (v) =>
+              setState(() => _draftConfig = c.copyWith(startingScore: v)),
         ),
       ),
       const SizedBox(height: AppSpacing.space4),
@@ -586,51 +541,6 @@ class _StepperContainer extends StatelessWidget {
         ),
       ),
       child: Center(child: child),
-    );
-  }
-}
-
-class _CustomScoreField extends StatelessWidget {
-  const _CustomScoreField({
-    required this.controller,
-    required this.onChanged,
-  });
-
-  final TextEditingController controller;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.space4,
-        vertical: AppSpacing.space2,
-      ),
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
-        border: Border.all(
-          color: cs.outlineVariant.withValues(alpha: AppTheme.opacityGhostBorderLight),
-        ),
-      ),
-      child: TextField(
-        controller: controller,
-        keyboardType: TextInputType.number,
-        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        style: tt.bodyLarge?.copyWith(color: cs.onSurface),
-        decoration: InputDecoration(
-          border: InputBorder.none,
-          hintText: AppLocalizations.of(context).setupCustomScoreHint,
-          hintStyle: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
-          isDense: true,
-        ),
-        onChanged: (text) {
-          final v = int.tryParse(text);
-          if (v != null && v > 0) onChanged(v);
-        },
-      ),
     );
   }
 }
