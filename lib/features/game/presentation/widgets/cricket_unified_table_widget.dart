@@ -8,6 +8,7 @@ import '../../domain/models/game_state.dart';
 import 'cricket_mark_painter.dart';
 import 'legs_won_label.dart';
 import 'live_average.dart';
+import 'score_numeral_fit.dart';
 
 // ── File-private helpers ──────────────────────────────────────────────────────
 
@@ -101,33 +102,76 @@ class _CricketHeaderRow extends StatelessWidget {
           bottom: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.15)),
         ),
       ),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (var i = 0; i < gameState.competitors.length; i++)
-              Expanded(
-                flex: 3,
-                child: _PlayerHeaderCell(
-                  competitor: gameState.competitors[i],
-                  isActive: i == gameState.currentTurnIndex,
-                  currentRoundInLeg: gameState.currentRoundInLeg,
-                  activeTargets: activeTargets,
-                  legsWon: legsWonLabel(
-                    context,
-                    gameState,
-                    gameState.competitors[i],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final scoreStyle = _scoreStyle(context, constraints.maxWidth);
+          return IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < gameState.competitors.length; i++)
+                  Expanded(
+                    flex: 3,
+                    child: _PlayerHeaderCell(
+                      competitor: gameState.competitors[i],
+                      isActive: i == gameState.currentTurnIndex,
+                      currentRoundInLeg: gameState.currentRoundInLeg,
+                      activeTargets: activeTargets,
+                      scoreStyle: scoreStyle,
+                      legsWon: legsWonLabel(
+                        context,
+                        gameState,
+                        gameState.competitors[i],
+                      ),
+                    ),
                   ),
+                Expanded(
+                  flex: 3,
+                  child: _MissCell(onTap: onMiss),
                 ),
-              ),
-            Expanded(
-              flex: 3,
-              child: _MissCell(onTap: onMiss),
+              ],
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
+  }
+
+  /// Header score ladder (DESIGN_SYSTEM.md §3.2, "Cricket table header"):
+  /// `scoreMedium` first, stepping down to the `scoreChip` floor.
+  static final List<TextStyle> _ladder = [
+    AppTextStyles.scoreMedium,
+    AppTextStyles.scoreSmall,
+    AppTextStyles.scoreCompact,
+    AppTextStyles.scoreChip,
+  ];
+
+  /// One style for every player's score: the largest ladder token whose
+  /// widest numeral (at least `888`, more digits when a score is longer)
+  /// fits a player column. The column is measured with the active player's
+  /// 4 dp border so the size does not change on a turn switch. Past the
+  /// floor the cell scales the numeral down on one line rather than clip it:
+  /// the table's columns cannot wrap.
+  TextStyle _scoreStyle(BuildContext context, double rowWidth) {
+    final floor = _ladder.last;
+    if (!rowWidth.isFinite) return _ladder.first;
+    // Every column (players + MISS) has the same flex.
+    final columnWidth = rowWidth / (gameState.competitors.length + 1);
+    final contentWidth =
+        columnWidth -
+        _PlayerHeaderCell.horizontalPadding * 2 -
+        _PlayerHeaderCell.activeBorderWidth;
+    final sample = widestScoreNumeral(context, [
+      for (final c in gameState.competitors) c.score,
+    ]);
+    return fitScoreStyle(
+          context,
+          _ladder,
+          _ladder.first,
+          sample,
+          contentWidth,
+        ) ??
+        floor;
   }
 }
 
@@ -137,10 +181,18 @@ class _PlayerHeaderCell extends StatelessWidget {
     required this.isActive,
     required this.currentRoundInLeg,
     required this.activeTargets,
+    required this.scoreStyle,
     required this.legsWon,
   });
 
+  static const double horizontalPadding = 4;
+  static const double activeBorderWidth = 4;
+
   final CompetitorState competitor;
+
+  /// Score numeral style, fitted by the header row so every column shares
+  /// one size.
+  final TextStyle scoreStyle;
   final bool isActive;
   final int currentRoundInLeg;
 
@@ -170,24 +222,32 @@ class _PlayerHeaderCell extends StatelessWidget {
             color: isActive
                 ? cs.primary
                 : cs.outlineVariant.withValues(alpha: 0.15),
-            width: isActive ? 4.0 : 1.0,
+            width: isActive ? activeBorderWidth : 1.0,
           ),
         ),
       ),
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+      padding: const EdgeInsets.symmetric(
+        vertical: 12,
+        horizontal: horizontalPadding,
+      ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           // Score numerals never scale with the text size nor wrap
-          // (DESIGN_SYSTEM §13).
-          Text(
-            '${competitor.score}',
-            style: AppTextStyles.scoreMedium.copyWith(
-              color: isActive ? cs.primary : cs.onSurfaceVariant,
+          // (DESIGN_SYSTEM §13). The row fits the size; the scale-down only
+          // acts past the ladder floor, where clipping a digit is the
+          // alternative.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              '${competitor.score}',
+              style: scoreStyle.copyWith(
+                color: isActive ? cs.primary : cs.onSurfaceVariant,
+              ),
+              textScaler: AppTheme.scoreNumeralTextScaler(context),
+              maxLines: 1,
+              softWrap: false,
             ),
-            textScaler: AppTheme.scoreNumeralTextScaler(context),
-            maxLines: 1,
-            softWrap: false,
           ),
           const SizedBox(height: 4),
           Text(
