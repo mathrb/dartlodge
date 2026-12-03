@@ -1,8 +1,8 @@
 // The Cricket table header must never clip a player's score: with 3 players
 // on a 412 dp phone, "120" painted as a cut-off "1" because the numeral was
 // a fixed scoreMedium with no fit. The header now picks one ladder token for
-// every column so the widest score fits, and scales down on one line only
-// past the scoreChip floor (the table's columns cannot wrap).
+// every column so the widest score fits; past the scoreChip floor the cells
+// drop their padding (the columns cannot wrap, and numerals never scale).
 
 import 'dart:io';
 
@@ -68,9 +68,8 @@ Finder _scoreText(int score) => find.descendant(
   matching: find.text('$score'),
 );
 
-/// Player [i]'s score must be painted whole, and its painted bounds (after
-/// any scale-down) must sit inside that player's column, inside the cell's
-/// 4 dp padding.
+/// Player [i]'s score must be painted whole, at its token's size, inside
+/// that player's column.
 void _expectInsideColumn(
   WidgetTester tester,
   int score,
@@ -93,9 +92,15 @@ void _expectInsideColumn(
     reason: 'player $i ($score) is clipped inside its box',
   );
   final rect = tester.getRect(finder);
+  // Numerals never scale (docs/rules/ui-design.md): painted at full size.
+  expect(
+    rect.width,
+    closeTo(p.size.width, 0.01),
+    reason: 'player $i ($score) is scaled',
+  );
   final column = width / (players + 1);
-  final left = column * i + 4;
-  final right = column * (i + 1) - 4;
+  final left = column * i;
+  final right = column * (i + 1);
   expect(
     rect.left,
     greaterThanOrEqualTo(left - 0.01),

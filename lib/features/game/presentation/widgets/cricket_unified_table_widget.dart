@@ -104,7 +104,10 @@ class _CricketHeaderRow extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final scoreStyle = _scoreStyle(context, constraints.maxWidth);
+          final (scoreStyle, compact) = _scoreFit(
+            context,
+            constraints.maxWidth,
+          );
           return IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -118,6 +121,7 @@ class _CricketHeaderRow extends StatelessWidget {
                       currentRoundInLeg: gameState.currentRoundInLeg,
                       activeTargets: activeTargets,
                       scoreStyle: scoreStyle,
+                      compact: compact,
                       legsWon: legsWonLabel(
                         context,
                         gameState,
@@ -149,12 +153,12 @@ class _CricketHeaderRow extends StatelessWidget {
   /// One style for every player's score: the largest ladder token whose
   /// widest numeral (at least `888`, more digits when a score is longer)
   /// fits a player column. The column is measured with the active player's
-  /// 4 dp border so the size does not change on a turn switch. Past the
-  /// floor the cell scales the numeral down on one line rather than clip it:
-  /// the table's columns cannot wrap.
-  TextStyle _scoreStyle(BuildContext context, double rowWidth) {
-    final floor = _ladder.last;
-    if (!rowWidth.isFinite) return _ladder.first;
+  /// 4 dp border so the size does not change on a turn switch. The columns
+  /// line up with the mark columns below and cannot wrap, so when even the
+  /// floor does not fit, the cells drop their horizontal padding
+  /// (`compact`) to give the numeral that width instead of scaling it.
+  (TextStyle, bool) _scoreFit(BuildContext context, double rowWidth) {
+    if (!rowWidth.isFinite) return (_ladder.first, false);
     // Every column (players + MISS) has the same flex.
     final columnWidth = rowWidth / (gameState.competitors.length + 1);
     final contentWidth =
@@ -164,14 +168,14 @@ class _CricketHeaderRow extends StatelessWidget {
     final sample = widestScoreNumeral(context, [
       for (final c in gameState.competitors) c.score,
     ]);
-    return fitScoreStyle(
-          context,
-          _ladder,
-          _ladder.first,
-          sample,
-          contentWidth,
-        ) ??
-        floor;
+    final style = fitScoreStyle(
+      context,
+      _ladder,
+      _ladder.first,
+      sample,
+      contentWidth,
+    );
+    return style == null ? (_ladder.last, true) : (style, false);
   }
 }
 
@@ -182,6 +186,7 @@ class _PlayerHeaderCell extends StatelessWidget {
     required this.currentRoundInLeg,
     required this.activeTargets,
     required this.scoreStyle,
+    required this.compact,
     required this.legsWon,
   });
 
@@ -193,6 +198,10 @@ class _PlayerHeaderCell extends StatelessWidget {
   /// Score numeral style, fitted by the header row so every column shares
   /// one size.
   final TextStyle scoreStyle;
+
+  /// No horizontal padding: the column is too narrow for the ladder floor
+  /// with it.
+  final bool compact;
   final bool isActive;
   final int currentRoundInLeg;
 
@@ -226,28 +235,23 @@ class _PlayerHeaderCell extends StatelessWidget {
           ),
         ),
       ),
-      padding: const EdgeInsets.symmetric(
+      padding: EdgeInsets.symmetric(
         vertical: 12,
-        horizontal: horizontalPadding,
+        horizontal: compact ? 0 : horizontalPadding,
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           // Score numerals never scale with the text size nor wrap
-          // (DESIGN_SYSTEM §13). The row fits the size; the scale-down only
-          // acts past the ladder floor, where clipping a digit is the
-          // alternative.
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              '${competitor.score}',
-              style: scoreStyle.copyWith(
-                color: isActive ? cs.primary : cs.onSurfaceVariant,
-              ),
-              textScaler: AppTheme.scoreNumeralTextScaler(context),
-              maxLines: 1,
-              softWrap: false,
+          // (DESIGN_SYSTEM §13); the header row fits the token.
+          Text(
+            '${competitor.score}',
+            style: scoreStyle.copyWith(
+              color: isActive ? cs.primary : cs.onSurfaceVariant,
             ),
+            textScaler: AppTheme.scoreNumeralTextScaler(context),
+            maxLines: 1,
+            softWrap: false,
           ),
           const SizedBox(height: 4),
           Text(
