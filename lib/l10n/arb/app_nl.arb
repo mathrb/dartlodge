@@ -291,7 +291,6 @@
   "setupSectionFrom": "VAN",
   "setupSectionTo": "TOT",
   "setupSectionStep": "STAP",
-  "setupCustomScoreHint": "Aangepaste score",
   "setupExpandRounds": "Rondes tonen",
   "setupActiveLineup": "ACTIEVE OPSTELLING",
   "setupRoster": "SELECTIE",

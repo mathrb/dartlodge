@@ -5,12 +5,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mockito/mockito.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
 
 import 'package:dart_lodge/core/utils/app_theme.dart';
+import 'package:dart_lodge/core/utils/constants.dart';
+import 'package:dart_lodge/features/game/domain/entities/competitor.dart';
+import 'package:dart_lodge/features/game/domain/entities/game.dart';
 import 'package:dart_lodge/features/game/domain/models/game_config.dart';
+import 'package:dart_lodge/features/game/domain/usecases/create_game_use_case.dart';
 import 'package:dart_lodge/features/game/presentation/pages/game_config_page.dart';
+
+import '../../domain/usecases/create_game_use_case_test.mocks.dart';
 
 Future<GameConfig?> _openPanel(
   WidgetTester tester, {
@@ -50,7 +57,150 @@ Future<GameConfig?> _openPanel(
   return returned;
 }
 
+/// Opens the sheet on [initial], runs [interact], taps APPLY and returns the
+/// config the sheet popped (null if APPLY stayed disabled).
+Future<GameConfig?> _applyFromPanel(
+  WidgetTester tester, {
+  required GameConfig initial,
+  required Future<void> Function() interact,
+}) async {
+  GameConfig? applied;
+  await tester.binding.setSurfaceSize(const Size(800, 1200));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+
+  await tester.pumpWidget(MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: kSupportedLocales,
+    theme: AppTheme.light(),
+    home: Scaffold(
+      body: Builder(
+        builder: (context) => Center(
+          child: ElevatedButton(
+            onPressed: () async {
+              applied = await showModalBottomSheet<GameConfig>(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) => GameConfigPanel(initialConfig: initial),
+              );
+            },
+            child: const Text('Open'),
+          ),
+        ),
+      ),
+    ),
+  ));
+  await tester.tap(find.text('Open'));
+  await tester.pumpAndSettle();
+  await interact();
+  await tester.tap(find.text('APPLY'));
+  await tester.pumpAndSettle();
+  return applied;
+}
+
+GameConfig _x01(int startingScore) => GameConfig.x01(
+      startingScore: startingScore,
+      inStrategy: 'straight',
+      outStrategy: 'double',
+      legsToWin: 1,
+    );
+
+/// Whether the segment labelled [label] is drawn as the selected one.
+bool _isSegmentSelected(WidgetTester tester, String label) {
+  final material = tester.widget<Material>(
+    find
+        .ancestor(of: find.text(label), matching: find.byType(Material))
+        .first,
+  );
+  final context = tester.element(find.text(label));
+  return material.color == Theme.of(context).colorScheme.primaryFixed;
+}
+
 void main() {
+  group('X01 starting score', () {
+    testWidgets('offers exactly x01StartingScores, with no custom score field',
+        (tester) async {
+      await _openPanel(tester, initial: _x01(501));
+
+      for (final score in GameConfigurationConstants.x01StartingScores) {
+        expect(find.text('$score'), findsOneWidget);
+      }
+      // The labels appear in the list's order on one row.
+      final xs = [
+        for (final score in GameConfigurationConstants.x01StartingScores)
+          tester.getCenter(find.text('$score')).dx,
+      ];
+      expect(xs, orderedEquals([...xs]..sort()));
+      expect(find.text('SET'), findsNothing);
+      expect(find.byType(TextField), findsNothing);
+    });
+
+    testWidgets('a 901 config opens with the 901 segment selected',
+        (tester) async {
+      await _openPanel(tester, initial: _x01(901));
+
+      expect(_isSegmentSelected(tester, '901'), isTrue);
+      expect(_isSegmentSelected(tester, '501'), isFalse);
+    });
+
+    // Contract: every starting score the sheet can return is one that
+    // CreateGameUseCase accepts, so no choice ends in "Could not start game".
+    for (final score in GameConfigurationConstants.x01StartingScores) {
+      testWidgets('choosing $score returns a config that starts a game',
+          (tester) async {
+        // Open from another score so tapping [score] is a change and APPLY
+        // is enabled.
+        final initial = _x01(score == 501 ? 301 : 501);
+        final applied = await _applyFromPanel(
+          tester,
+          initial: initial,
+          interact: () async {
+            await tester.tap(find.text('$score'));
+            await tester.pumpAndSettle();
+          },
+        );
+
+        expect(applied, isNotNull);
+        expect(
+          applied!.maybeMap(x01: (c) => c.startingScore, orElse: () => null),
+          score,
+        );
+
+        final gameRepo = MockGameRepository();
+        final eventRepo = MockGameEventRepository();
+        final playerRepo = MockPlayerRepository();
+        when(gameRepo.createGame(any, any)).thenAnswer((_) async {});
+        when(eventRepo.getLatestSequence(any)).thenAnswer((_) async => 0);
+        when(eventRepo.appendEvent(any)).thenAnswer((_) async {});
+        when(playerRepo.touchPlayer(any)).thenAnswer((_) async {});
+
+        await tester.runAsync(() async {
+          await expectLater(
+            CreateGameUseCase(gameRepo, eventRepo, playerRepo).execute(
+              Game(
+                gameId: 'g1',
+                gameType: GameType.x01,
+                config: applied,
+                startTime: DateTime(2026),
+              ),
+              const [
+                Competitor(
+                  competitorId: 'c0',
+                  gameId: 'g1',
+                  type: CompetitorType.solo,
+                  name: 'Ana',
+                  players: [
+                    CompetitorPlayer(playerId: 'p0', rotationPosition: 0),
+                  ],
+                ),
+              ],
+            ),
+            completes,
+          );
+        });
+      });
+    }
+  });
+
   group('Around the Clock variant selector (#257)', () {
     testWidgets('renders STANDARD / REVERSE / DOUBLES ONLY options',
         (tester) async {
