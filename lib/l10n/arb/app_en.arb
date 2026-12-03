@@ -1090,7 +1090,7 @@
   "@setupAddNewPlayer": {
     "description": "Accessibility label for the add-player icon"
   },
-  "setupLineupCountMax": "{count} / {max} Players",
+  "setupLineupCountMax": "{max, plural, one{{count} / 1 Player} other{{count} / {max} Players}}",
   "@setupLineupCountMax": {
     "description": "Selected / max player count",
     "placeholders": {
@@ -1168,7 +1168,7 @@
   "@setupSelected": {
     "description": "Accessibility label for a selected roster cell"
   },
-  "setupMaxPlayersReached": "Maximum {max} players reached",
+  "setupMaxPlayersReached": "{max, plural, one{Maximum 1 player reached} other{Maximum {max} players reached}}",
   "@setupMaxPlayersReached": {
     "description": "Tooltip on a disabled roster cell at max players",
     "placeholders": {
