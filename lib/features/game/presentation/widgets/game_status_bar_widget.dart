@@ -11,8 +11,10 @@ import '../../domain/models/game_config.dart';
 /// The trailing `| [total] [dart badges]` cluster is omitted when [showDarts]
 /// is false (camera-first layouts, where the darts move to the prominent band).
 ///
-/// The turn total is the visit's pin sum by default (X01, Count-Up and the
-/// checkout drills, where it is what comes off the remaining). Cricket passes
+/// The turn total is the visit's pin sum by default (Count-Up and the
+/// checkout drills, where it is what the visit scored). X01 passes
+/// [turnTotal], the visit's score drop, because a bust or darts thrown before
+/// a double-in player gets in score less than their pins. Cricket passes
 /// [turnMarks] instead, and games whose score is not the pin sum set
 /// [showTurnTotal] false.
 ///
@@ -34,6 +36,7 @@ class GameStatusBarWidget extends StatelessWidget {
     this.tapEmptySlots = false,
     this.showDarts = true,
     this.turnBusted = false,
+    this.turnTotal,
     this.turnMarks,
     this.showTurnTotal = true,
     super.key,
@@ -69,6 +72,11 @@ class GameStatusBarWidget extends StatelessWidget {
   /// When true, the turn-points readout shows 0 instead of the raw dart sum —
   /// a busted turn scored nothing even though its darts landed (#604).
   final bool turnBusted;
+
+  /// When non-null, the turn-points readout shows this value as-is instead of
+  /// the pin sum (X01: what the visit scored, see `x01TurnTotal`). Takes
+  /// precedence over [turnBusted]; [turnMarks] takes precedence over it.
+  final int? turnTotal;
 
   /// Cricket: the marks scored in the current visit. When non-null the turn
   /// total reads `<marks> M` (the unit of the MPR next to it) instead of the
@@ -113,9 +121,10 @@ class GameStatusBarWidget extends StatelessWidget {
     );
 
     // A busted turn scored 0 — show 0, not the raw sum of the busted darts.
-    final turnTotal = turnMarks ?? (turnBusted ? 0 : _turnSum);
+    final shownTotal =
+        turnMarks ?? turnTotal ?? (turnBusted ? 0 : _turnSum);
     final turnTotalText =
-        turnMarks != null ? l10n.gameTurnMarks(turnMarks!) : '$turnTotal';
+        turnMarks != null ? l10n.gameTurnMarks(turnMarks!) : '$shownTotal';
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
@@ -171,7 +180,7 @@ class GameStatusBarWidget extends StatelessWidget {
               Text(
                 turnTotalText,
                 style: AppTextStyles.labelMedium.copyWith(
-                  color: turnTotal > 0
+                  color: shownTotal > 0
                       ? cs.onSurfaceVariant.withValues(alpha: 0.8)
                       : cs.onSurfaceVariant.withValues(alpha: 0.2),
                 ),

@@ -147,6 +147,7 @@ CompetitorState _competitor({
   String id = 'c1',
   String name = 'Alice',
   int score = 501,
+  int startingScore = 501,
   List<String> dartThrows = const [],
 }) =>
     CompetitorState(
@@ -154,6 +155,7 @@ CompetitorState _competitor({
       name: name,
       playerIds: const [],
       score: score,
+      startingScore: startingScore,
       dartThrows: dartThrows,
     );
 
@@ -1351,13 +1353,13 @@ void main() {
         _competitor(
             id: 'c1',
             name: 'Alice',
-            score: 301,
+            score: 416,
             dartThrows: const ['T20', '20', '5']),
         // 20+20+20 = 60 → PPR 60.
         _competitor(
             id: 'c2',
             name: 'Bob',
-            score: 280,
+            score: 441,
             dartThrows: const ['20', '20', '20']),
       ],
       currentTurnIndex: 0,
@@ -1758,8 +1760,8 @@ void main() {
   group('a busted visit shows a turn total of 0', () {
     // The visit ended (turnActive false, 3 darts) with [score] left from
     // [turnStartScore]; a bust restores the score to the turn start. A first
-    // visit of 20 20 20 precedes it, so the live PPR (which counts busted
-    // darts) differs from the turn total and cannot be mistaken for it.
+    // visit of 20 20 20 precedes it, so the dart list is longer than the
+    // visit, as in a real game.
     GameState endedVisit({
       required int turnStartScore,
       required int score,
@@ -1847,6 +1849,88 @@ void main() {
 
       expect(inStatusBar('180'), findsOneWidget);
       expect(inCards('180'), findsOneWidget);
+    });
+  });
+
+  // ── Double-In: live PPR and status-bar total count what scored ────────────
+
+  group('double-in darts before getting in score nothing', () {
+    // A 301 double-in game; the competitor's darts are all in the current
+    // visit, which started on [turnStartScore].
+    GameState doubleInVisit({
+      required int score,
+      required List<String> darts,
+      bool ended = true,
+    }) =>
+        _gameState(
+          startingScore: 301,
+          dartsThrownInTurn: darts.length,
+          turnActive: !ended,
+          competitors: [
+            CompetitorState(
+              competitorId: 'c1',
+              name: 'Alice',
+              playerIds: const [],
+              startingScore: 301,
+              score: score,
+              turnStartScore: 301,
+              isIn: score < 301,
+              dartThrows: darts,
+            ),
+          ],
+        ).copyWith(inStrategy: 'double');
+
+    Finder inStatusBar(String text) => find.descendant(
+        of: find.byType(GameStatusBarWidget), matching: find.text(text));
+    Finder inCards(String text) => find.descendant(
+        of: find.byType(X01SpotlightCardWidget), matching: find.text(text));
+
+    testWidgets('T20 T20 T20 not in: PPR 0 and both totals 0, not 180',
+        (tester) async {
+      _setPhoneViewport(tester);
+      final notifier = _FakeActiveGameNotifier(_activeState(
+        gameState:
+            doubleInVisit(score: 301, darts: const ['T20', 'T20', 'T20']),
+      ));
+      await tester.pumpWidget(_buildApp(notifier));
+      await tester.pumpAndSettle();
+
+      expect(inCards('PPR 0'), findsOneWidget);
+      expect(find.text('PPR 180'), findsNothing);
+      expect(inStatusBar('0'), findsOneWidget);
+      expect(inCards('0'), findsOneWidget);
+      expect(find.text('180'), findsNothing);
+    });
+
+    testWidgets('20 D20 T20: PPR 100 and both totals 100, not 120',
+        (tester) async {
+      _setPhoneViewport(tester);
+      final notifier = _FakeActiveGameNotifier(_activeState(
+        gameState: doubleInVisit(score: 201, darts: const ['20', 'D20', 'T20']),
+      ));
+      await tester.pumpWidget(_buildApp(notifier));
+      await tester.pumpAndSettle();
+
+      expect(inCards('PPR 100'), findsOneWidget);
+      expect(inStatusBar('100'), findsOneWidget);
+      expect(inCards('100'), findsOneWidget);
+      expect(find.text('120'), findsNothing);
+      expect(find.text('PPR 120'), findsNothing);
+    });
+
+    testWidgets('mid-visit 20 D20: the status bar reads 40, not 60',
+        (tester) async {
+      _setPhoneViewport(tester);
+      final notifier = _FakeActiveGameNotifier(_activeState(
+        gameState: doubleInVisit(
+            score: 261, darts: const ['20', 'D20'], ended: false),
+      ));
+      await tester.pumpWidget(_buildApp(notifier));
+      await tester.pumpAndSettle();
+
+      expect(inStatusBar('40'), findsOneWidget);
+      expect(inStatusBar('60'), findsNothing);
+      expect(inCards('40'), findsOneWidget);
     });
   });
 

@@ -7,14 +7,36 @@ import '../../domain/models/game_state.dart';
 /// camera-first layouts so both render the identical figure (#696). Each
 /// returns the display string (already `StatFormatter`-formatted).
 
-/// X01 points-per-round (3-dart average) for [cs] mid-leg.
+/// X01 points-per-round (3-dart average) for [cs] in the current leg.
 ///
-/// Sum of dart values ÷ darts × 3 — independent of starting score and game
-/// type, and naturally including busted darts (the #247 projection
-/// convention; the old `startingScore - currentScore` shortcut leaked the X01
-/// handicap into PPR, #246). Returns `'—'` until at least one full visit (3
-/// darts) has been thrown.
+/// What the darts scored (the drop from the competitor's starting score) ÷
+/// darts × 3, the x01.projections.md §5.2 rule: a busted visit scores 0 over
+/// its 3 darts (the engine restores the turn-start score and pads the visit
+/// with MISS), and darts thrown before a double-in or master-in player gets in
+/// score 0 (the engine appends them without changing the score). The pin sum
+/// of the darts would count both.
+///
+/// [CompetitorState.startingScore] is the competitor's own start, handicap
+/// included, so a handicap is not credited as points (#246, which subtracted
+/// the game-wide start). The engine clears `dartThrows` and resets `score` per
+/// leg, so the figure is per leg. Returns `'—'` until at least one full visit
+/// (3 darts) has been thrown.
 String x01LivePprDisplay(CompetitorState cs) {
+  final darts = cs.dartThrows.length;
+  if (darts < 3) return '—';
+  final scored = cs.startingScore - cs.score;
+  // Valid events never leave the score above the start; the clamp is a guard.
+  final points = scored < 0 ? 0 : scored;
+  return StatFormatter.fmtDouble((points / darts) * 3);
+}
+
+/// Count-Up points-per-round (3-dart average) for [cs] mid-game.
+///
+/// Sum of dart values ÷ darts × 3. Count-Up has no bust and no double-in, its
+/// score counts up and its `dartThrows` span the whole game, so the pin sum is
+/// what the darts scored. Returns `'—'` until at least one full visit (3
+/// darts) has been thrown.
+String countUpLivePprDisplay(CompetitorState cs) {
   if (cs.dartThrows.length < 3) return '—';
   final pointsScored = cs.dartThrows
       .map((d) => Segment.parse(d).scoreValue)
