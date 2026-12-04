@@ -5,7 +5,7 @@
 > <https://mathrb.github.io/dartlodge/privacy.html> (the Google Play privacy
 > policy URL). **Keep the two in sync** when either changes.
 
-**Effective date:** 2026-11-22
+**Effective date:** 2026-12-04
 
 DartLodge is a local-first, open-source darts scoring and statistics app. This
 policy explains what data the app handles and what (very little) leaves your
@@ -34,9 +34,14 @@ mobile/desktop, IndexedDB on web):
 - Statistics, computed from your game history, and achievements, stored once
   you earn them.
 - App settings and preferences.
+- Camera recordings you choose to save (board photos and detection sessions),
+  only if you turn recording on. These are files in the app's private storage.
 
-This data is never transmitted to us or any third party. Uninstalling the app,
-or using the app's own delete/clear functions, removes it.
+This data is never transmitted to us or any third party. Uninstalling the app
+removes all of it. **Erase All Data** (Settings) removes your players, games,
+statistics, achievements and camera recordings, but keeps your settings.
+**Delete recordings** (Settings → Camera auto-scoring) removes only the camera
+recordings.
 
 ## Crash and error diagnostics (Sentry)
 

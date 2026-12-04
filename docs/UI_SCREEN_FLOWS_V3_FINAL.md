@@ -521,7 +521,7 @@ Edits an existing player's name. Reached from Player Detail (the name is the edi
 - **Auto-Scoring** — a `ListTile` that `context.push`es Auto-Scorer Settings (Screen 19).
 - **About** — Version (read from `appVersionProvider`).
 - **Feedback** — "Report a Bug" opens a text dialog and submits via `Sentry.captureFeedback`.
-- **Danger Zone** — "Erase all data" (destructive, `colorError`); confirms, clears all data, then `context.go(home)`.
+- **Danger Zone** — "Erase all data" (destructive, `colorError`); confirms, then clears the database, the saved camera recordings (training frames + recorded sessions) and any leftover export zip, then `context.go(home)`. Settings are kept (wiping them would re-enable crash reporting and reset the recording opt-ins). Wired through the core `eraseAllDataProvider` / `localDataErasersProvider` seam; `main.dart` registers the auto-scorer eraser.
 
 ---
 
@@ -534,6 +534,7 @@ Edits an existing player's name. Reached from Player Detail (the name is the edi
 - **Record sessions (debug)** — log the camera detection stream for off-device replay; "Export latest recording" shares the most recent session bundle.
 - **Setup tips** — review-only re-read of the camera setup tips.
 - **Collect training data** — opt-in to store board photos + corrections; "What to capture" is a `SegmentedButton` (All / Mistakes only); "Export training data" shares a zip of captured frames (with a clear-after-export prompt).
+- **Delete recordings** — removes the saved frames and recorded sessions (and any unsent export zip) from the device without exporting them; confirms with the counts, says "Nothing to delete." when empty. Shown with the export, hidden where neither store exists (web).
 - **Detection thresholds** — two confidence sliders (Calibration confidence, Dart confidence), 0.05–0.90.
 
 ---

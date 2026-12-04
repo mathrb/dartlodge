@@ -8,6 +8,7 @@ import 'package:dart_lodge/features/auto_scorer/domain/tracking/board_clear_wait
 import 'package:dart_lodge/features/auto_scorer/presentation/providers/session_recording_provider.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/pages/auto_scorer_settings_page.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/providers/capture_count_provider.dart';
+import 'package:dart_lodge/features/auto_scorer/presentation/providers/clear_recordings_provider.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/providers/data_collection_provider.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/providers/model_update_provider.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
@@ -78,6 +79,38 @@ class _UnreadableCaptureStore implements CaptureStore {
 class _UnsupportedTraceStore implements SessionTraceStore {
   @override
   bool get isSupported => false;
+  @override
+  noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
+/// A store holding [count] frames. The page only lists it; the delete itself
+/// goes through `clearRecordingsProvider`, which the tests override.
+class _CaptureStoreWith implements CaptureStore {
+  _CaptureStoreWith(this.count);
+  final int count;
+  @override
+  bool get isSupported => true;
+  @override
+  Future<List<CaptureRecord>> list() async =>
+      List.generate(count, (_) => _record);
+  @override
+  noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
+final CaptureRecord _record = _FakeRecord();
+
+class _FakeRecord implements CaptureRecord {
+  @override
+  noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
+class _TraceStoreWith implements SessionTraceStore {
+  _TraceStoreWith(this.count);
+  final int count;
+  @override
+  bool get isSupported => true;
+  @override
+  Future<List<String>> list() async => List.generate(count, (i) => 's$i');
   @override
   noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
@@ -423,5 +456,88 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(clearWaitButton(tester).selected, {BoardClearWait.normal});
+  });
+
+  group('Delete recordings', () {
+    Future<List<int>> pumpWith(WidgetTester tester,
+        {int frames = 0,
+        int sessions = 0,
+        CaptureStore? captureStore,
+        Future<void> Function()? clear}) async {
+      final calls = <int>[];
+      SharedPreferences.setMockInitialValues(const {});
+      await pump(tester, extraOverrides: [
+        captureStoreProvider.overrideWith(
+            (ref) async => captureStore ?? _CaptureStoreWith(frames)),
+        sessionTraceStoreProvider
+            .overrideWith((ref) async => _TraceStoreWith(sessions)),
+        clearRecordingsProvider.overrideWithValue(
+            clear ?? () async => calls.add(1)),
+      ]);
+      await tester.ensureVisible(find.text('Delete recordings'));
+      await tester.tap(find.text('Delete recordings'));
+      await tester.pumpAndSettle();
+      return calls;
+    }
+
+    testWidgets('is hidden without a store', (tester) async {
+      SharedPreferences.setMockInitialValues(const {});
+      await pump(tester, extraOverrides: [
+        captureStoreProvider
+            .overrideWith((ref) async => _UnsupportedCaptureStore()),
+        sessionTraceStoreProvider
+            .overrideWith((ref) async => _UnsupportedTraceStore()),
+      ]);
+      expect(find.text('Delete recordings'), findsNothing);
+    });
+
+    testWidgets('says so when there is nothing to delete', (tester) async {
+      final calls = await pumpWith(tester);
+      expect(find.text('Nothing to delete.'), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
+      // Still runs once, without a dialog: a shared-then-cleared export
+      // leaves its zip behind, and only the clear removes it.
+      expect(calls, [1]);
+    });
+
+    testWidgets('Cancel deletes nothing', (tester) async {
+      final calls = await pumpWith(tester, frames: 3, sessions: 1);
+      expect(
+          find.text('Delete 3 frames and 1 session from this device? '
+              'This cannot be undone.'),
+          findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(calls, isEmpty);
+    });
+
+    testWidgets('Delete clears the recordings and confirms it',
+        (tester) async {
+      final calls = await pumpWith(tester, frames: 1, sessions: 2);
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.pumpAndSettle();
+      expect(calls, [1]);
+      expect(find.text('Recordings deleted'), findsOneWidget);
+    });
+
+    testWidgets('an unreadable store is reported, not thrown',
+        (tester) async {
+      final calls =
+          await pumpWith(tester, captureStore: _UnreadableCaptureStore());
+      expect(tester.takeException(), isNull);
+      expect(find.text('Could not delete the recordings. Please try again.'),
+          findsOneWidget);
+      expect(calls, isEmpty);
+    });
+
+    testWidgets('a failed delete is reported, not thrown', (tester) async {
+      await pumpWith(tester,
+          frames: 1, clear: () async => throw Exception('disk'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Could not delete the recordings. Please try again.'),
+          findsOneWidget);
+    });
   });
 }
