@@ -266,13 +266,18 @@ class PlayerStatsAssembler {
 
   /// True when a dart `(segment, multiplier)` hits the Bob's 27 target for
   /// [round]: the round's double for rounds 1–20, the Double Bull for round 21.
-  static bool _bobs27Match(int segment, int multiplier, int round) => round >= 21
-      ? (segment == 25 && multiplier == 2)
-      : (multiplier == 2 && segment == round);
+  static bool _bobs27Match(int segment, int multiplier, int round) =>
+      round >= _bobs27FinalRound
+          ? (segment == 25 && multiplier == 2)
+          : (multiplier == 2 && segment == round);
 
   /// Points a single target hit (or whitewash penalty) is worth for the given
   /// Bob's 27 [round]: `round*2` for rounds 1–20, 50 for the Double-Bull round.
-  static int _bobs27Points(int round) => round >= 21 ? 50 : round * 2;
+  static int _bobs27Points(int round) =>
+      round >= _bobs27FinalRound ? 50 : round * 2;
+
+  /// The last Bob's 27 round: the Double-Bull finale (docs/games/bobs-27.md §3).
+  static const int _bobs27FinalRound = 21;
 
   /// Computes the canonical Catch 40 score for one drill of events, scoped to
   /// [playerId]: the checkout points the engine awards (docs/games/catch-40.md
@@ -2028,14 +2033,19 @@ class PlayerStatsAssembler {
           // Gate score accumulation on GameCompleted, not LegCompleted,
           // and include busted final scores in Best/Avg so the stats
           // don't read as blank ("—") next to a non-zero Drills Played
-          // (#292). Completion Rate stays gated on `currentScore > 0`
-          // (a successful drill is one that didn't bust).
+          // (#292). A successful drill is one that reached the end of the
+          // Double-Bull round without busting: the settle above has moved
+          // it past round 21. A drill ended early from the menu (End Drill /
+          // Back > End Game) writes only GameCompleted and stops at round
+          // <= 21, so it is not a success — the same natural-end rule as the
+          // ENDED EARLY badge (`GetGameResultUseCase._endedEarly`). Avg/Best
+          // still include every closed drill.
           completedGames++;
           totalScore += currentScore;
           if (bestScore == null || currentScore > bestScore) {
             bestScore = currentScore;
           }
-          if (currentScore > 0) {
+          if (currentRound > _bobs27FinalRound && currentScore > 0) {
             successfulCompletions++;
           }
           currentRound = 1;

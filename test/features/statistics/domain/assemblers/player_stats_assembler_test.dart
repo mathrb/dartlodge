@@ -743,8 +743,9 @@ void main() {
       //   doubleHits     = 1 (D1 = double of round 1)
       //   doubleHitRate  = 1/3 ≈ 0.333
       //   currentScore   = 27 + 1 * 1 * 2 = 29
-      // GameCompleted: drill counted as a completed, successful drill. The
-      // engine emits GameCompleted directly (no LegCompleted) for Bob's 27.
+      // GameCompleted after round 1: the drill was ended early from the menu
+      // (EndPracticeUseCase), so it is closed but not a success. The engine
+      // emits GameCompleted directly (no LegCompleted) for Bob's 27.
       final events = [
         turnStarted(turnNumber: 1),
         dart(1, 2),
@@ -764,8 +765,75 @@ void main() {
 
       expect(stats.bobs27AvgScore, 29.0);
       expect(stats.bobs27BestScore, 29);
-      expect(stats.bobs27CompletionRate, 1.0);
+      expect(stats.bobs27CompletionRate, 0.0,
+          reason: 'a drill ended before round 21 is not a completion');
       expect(stats.bobs27DoubleHitRate, closeTo(1 / 3, 0.001));
+    });
+
+    // One Bob's 27 round: TurnStarted, the darts, and TurnEnded unless the
+    // round ended the drill (the engine then writes DartThrown +
+    // GameCompleted with no TurnEnded).
+    List<GameEvent> b27Round(int round, List<(int, int)> darts,
+            {bool ended = true}) =>
+        [
+          turnStarted(turnNumber: round),
+          for (final (seg, mult) in darts) dart(seg, mult),
+          if (ended) turnEnded(),
+        ];
+    const miss = (0, 1);
+
+    test('a drill that finishes the Double-Bull round is a completion', () {
+      // Rounds 1–20 one hit each: 27 + 420 = 447; round 21 DB: 497.
+      final events = [
+        for (var r = 1; r <= 20; r++) ...b27Round(r, [(r, 2), miss, miss]),
+        ...b27Round(21, [(25, 2), miss, miss], ended: false),
+        gameCompleted(),
+      ];
+
+      final stats = assembler.fromEvents(
+        playerId: playerId,
+        gameType: GameType.bobs27,
+        events: events,
+        totalGames: 1,
+        totalDartsThrown: 63,
+      );
+
+      expect(stats.bobs27BestScore, 497);
+      expect(stats.bobs27CompletionRate, 1.0);
+    });
+
+    test('only the finished drill of four counts toward Completion Rate', () {
+      final events = [
+        // 1. Finished: 21 rounds, 497.
+        for (var r = 1; r <= 20; r++) ...b27Round(r, [(r, 2), miss, miss]),
+        ...b27Round(21, [(25, 2), miss, miss], ended: false),
+        gameCompleted(),
+        // 2. Bust: 27-2-4-6-8 = 7, round 5 whitewash = -3.
+        for (var r = 1; r <= 4; r++) ...b27Round(r, [miss, miss, miss]),
+        ...b27Round(5, [miss, miss, miss], ended: false),
+        gameCompleted(),
+        // 3. Ended early mid-round: D1 D1 D1 = 33, one dart into round 2.
+        ...b27Round(1, [(1, 2), (1, 2), (1, 2)]),
+        ...b27Round(2, [(2, 2)], ended: false),
+        gameCompleted(),
+        // 4. Ended early between rounds: D1 = 29, D2 D2 = 37.
+        ...b27Round(1, [(1, 2), miss, miss]),
+        ...b27Round(2, [(2, 2), (2, 2), miss]),
+        gameCompleted(),
+      ];
+
+      final stats = assembler.fromEvents(
+        playerId: playerId,
+        gameType: GameType.bobs27,
+        events: events,
+        totalGames: 4,
+        totalDartsThrown: 63 + 15 + 4 + 6,
+      );
+
+      expect(stats.bobs27CompletionRate, closeTo(0.25, 0.001));
+      // Avg and Best still cover every closed drill.
+      expect(stats.bobs27AvgScore, closeTo((497 - 3 + 33 + 37) / 4, 0.001));
+      expect(stats.bobs27BestScore, 497);
     });
 
     test('busted drill is reflected in Best / Avg / Completion Rate (#292)',
