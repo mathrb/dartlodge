@@ -124,7 +124,7 @@
   "@settingsEraseAllData": {
     "description": "Erase-all-data row title and confirm button"
   },
-  "settingsEraseAllDataSubtitle": "Permanently delete all players and games",
+  "settingsEraseAllDataSubtitle": "Permanently delete all players, games and camera recordings",
   "@settingsEraseAllDataSubtitle": {
     "description": "Erase-all-data row subtitle"
   },
@@ -132,7 +132,7 @@
   "@settingsEraseAllDataTitle": {
     "description": "Title of the erase-all-data confirmation dialog"
   },
-  "settingsEraseAllDataConfirm": "This will permanently delete all players, games, and statistics. This cannot be undone.",
+  "settingsEraseAllDataConfirm": "This will permanently delete all players, games, statistics and saved camera recordings. Your settings are kept. This cannot be undone.",
   "@settingsEraseAllDataConfirm": {
     "description": "Body of the erase-all-data confirmation dialog"
   },
@@ -2147,6 +2147,46 @@
   "autoScorerClearedToast": "Cleared exported recordings",
   "@autoScorerClearedToast": {
     "description": "Snackbar: exported recordings were cleared from the device"
+  },
+  "autoScorerDeleteRecordingsTitle": "Delete recordings",
+  "@autoScorerDeleteRecordingsTitle": {
+    "description": "Camera page row that deletes the saved recordings without exporting them"
+  },
+  "autoScorerDeleteRecordingsSubtitle": "Remove the saved frames and sessions from this device without exporting them.",
+  "@autoScorerDeleteRecordingsSubtitle": {
+    "description": "Subtitle of the Delete recordings row"
+  },
+  "autoScorerDeleteRecordingsDialogTitle": "Delete recordings?",
+  "@autoScorerDeleteRecordingsDialogTitle": {
+    "description": "Title of the Delete recordings confirmation dialog"
+  },
+  "autoScorerDeleteRecordingsDialogBody": "Delete {frameCount, plural, one{1 frame} other{{frameCount} frames}} and {sessionCount, plural, one{1 session} other{{sessionCount} sessions}} from this device? This cannot be undone.",
+  "@autoScorerDeleteRecordingsDialogBody": {
+    "description": "Body of the Delete recordings confirmation dialog: how many frames/sessions will be deleted",
+    "placeholders": {
+      "frameCount": {
+        "type": "int"
+      },
+      "sessionCount": {
+        "type": "int"
+      }
+    }
+  },
+  "autoScorerDeleteRecordingsConfirm": "Delete",
+  "@autoScorerDeleteRecordingsConfirm": {
+    "description": "Destructive confirm button of the Delete recordings dialog"
+  },
+  "autoScorerDeleteRecordingsNothing": "Nothing to delete.",
+  "@autoScorerDeleteRecordingsNothing": {
+    "description": "Snackbar when there are no recordings to delete"
+  },
+  "autoScorerDeleteRecordingsDone": "Recordings deleted",
+  "@autoScorerDeleteRecordingsDone": {
+    "description": "Snackbar after the recordings were deleted"
+  },
+  "autoScorerDeleteRecordingsFailed": "Could not delete the recordings. Please try again.",
+  "@autoScorerDeleteRecordingsFailed": {
+    "description": "Snackbar when the recordings could not be read or deleted"
   },
   "autoScorerSetupTipsTile": "Camera setup tips",
   "@autoScorerSetupTipsTile": {

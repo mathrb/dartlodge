@@ -9,6 +9,7 @@ import 'package:dart_lodge/features/auto_scorer/domain/recording/session_trace_s
 import 'package:dart_lodge/features/auto_scorer/presentation/providers/auto_advance_provider.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/providers/board_clear_wait_provider.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/providers/capture_count_provider.dart';
+import 'package:dart_lodge/features/auto_scorer/presentation/providers/clear_recordings_provider.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/providers/data_collection_provider.dart';
 import 'package:dart_lodge/features/auto_scorer/data/model_update/model_update_service.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/providers/detection_thresholds_provider.dart';
@@ -46,6 +47,8 @@ class _AutoScorerSettingsPageState
   // disables its tap.
   bool _exporting = false;
   double _exportProgress = 0;
+  // True while "Delete recordings" runs, so a second tap cannot start another.
+  bool _deleting = false;
 
   /// The single "Record" toggle (#686) drives both opt-ins together: the
   /// lightweight session trace and the board-photo training capture. Both
@@ -388,6 +391,16 @@ class _AutoScorerSettingsPageState
                 : Text(l10n.autoScorerExportSubtitle),
             onTap: _exporting ? null : () => _export(context),
           ),
+          // A delete route that does not go through a share first: Export's
+          // clear prompt only shows after the share sheet, so without this the
+          // recordings could only be removed by sharing them or uninstalling.
+          ListTile(
+            leading: const Icon(Icons.delete_outline),
+            title: Text(l10n.autoScorerDeleteRecordingsTitle),
+            subtitle: Text(l10n.autoScorerDeleteRecordingsSubtitle),
+            enabled: !_exporting && !_deleting,
+            onTap: () => _deleteRecordings(context),
+          ),
           ],
           const Divider(),
           // Detection thresholds (#377 §3). The model's recall is measured at a
@@ -584,6 +597,67 @@ class _AutoScorerSettingsPageState
       if (mounted) ref.invalidate(captureCountProvider);
       messenger.showSnackBar(
           SnackBar(content: Text(l10n.autoScorerClearedToast)));
+    }
+  }
+
+  /// "Delete recordings": removes the saved frames and sessions (and any
+  /// unsent export zip) without exporting them first. Confirms with the counts;
+  /// says so when there is nothing to delete.
+  Future<void> _deleteRecordings(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    // Same disk reads as Export, and they fail the same way (#790): report it
+    // rather than throw out of the tap.
+    int frameCount;
+    int sessionCount;
+    try {
+      final store = await ref.read(captureStoreProvider.future);
+      final sessionStore = await ref.read(sessionTraceStoreProvider.future);
+      frameCount = store.isSupported ? (await store.list()).length : 0;
+      sessionCount =
+          sessionStore.isSupported ? (await sessionStore.list()).length : 0;
+    } catch (_) {
+      messenger.showSnackBar(
+          SnackBar(content: Text(l10n.autoScorerDeleteRecordingsFailed)));
+      return;
+    }
+    if (frameCount == 0 && sessionCount == 0) {
+      messenger.showSnackBar(
+          SnackBar(content: Text(l10n.autoScorerDeleteRecordingsNothing)));
+      return;
+    }
+    if (!context.mounted) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.autoScorerDeleteRecordingsDialogTitle),
+        content: Text(
+            l10n.autoScorerDeleteRecordingsDialogBody(frameCount, sessionCount)),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.commonCancel)),
+          FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(dialogContext).colorScheme.error,
+                foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+              ),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.autoScorerDeleteRecordingsConfirm)),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _deleting = true);
+    try {
+      await ref.read(clearRecordingsProvider)();
+      messenger.showSnackBar(
+          SnackBar(content: Text(l10n.autoScorerDeleteRecordingsDone)));
+    } catch (_) {
+      messenger.showSnackBar(
+          SnackBar(content: Text(l10n.autoScorerDeleteRecordingsFailed)));
+    } finally {
+      if (mounted) setState(() => _deleting = false);
     }
   }
 }

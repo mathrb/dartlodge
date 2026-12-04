@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:dart_lodge/core/persistence/local_data_erasers_provider.dart';
 
 import 'package:dart_lodge/features/settings/presentation/pages/settings_page.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
@@ -215,6 +218,68 @@ void main() {
     expect(contactTile, findsOneWidget);
     expect(find.text('dartlodge@gmail.com'), findsOneWidget);
     expect(tester.widget<ListTile>(contactTile).enabled, isTrue);
+  });
+
+  // ── Erase All Data ─────────────────────────────────────────────────────────
+
+  group('Erase All Data', () {
+    Future<List<int>> pumpRouted(WidgetTester tester) async {
+      final calls = <int>[];
+      SharedPreferences.setMockInitialValues({});
+      tester.view.physicalSize = const Size(1080, 3200);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final router = GoRouter(initialLocation: '/settings', routes: [
+        GoRoute(path: '/', builder: (_, _) => const Text('HOME')),
+        GoRoute(path: '/settings', builder: (_, _) => const SettingsPage()),
+      ]);
+      addTearDown(router.dispose);
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          eraseAllDataProvider.overrideWithValue(() async => calls.add(1)),
+        ],
+        child: MaterialApp.router(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: kSupportedLocales,
+          routerConfig: router,
+        ),
+      ));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Erase All Data'));
+      await tester.tap(find.text('Erase All Data'));
+      await tester.pumpAndSettle();
+      return calls;
+    }
+
+    testWidgets('the confirm text names camera recordings and kept settings',
+        (tester) async {
+      await pumpRouted(tester);
+      expect(
+          find.text('This will permanently delete all players, games, '
+              'statistics and saved camera recordings. Your settings are '
+              'kept. This cannot be undone.'),
+          findsOneWidget);
+    });
+
+    testWidgets('confirming erases everything once and lands on home',
+        (tester) async {
+      final calls = await pumpRouted(tester);
+      await tester.tap(find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.widgetWithText(FilledButton, 'Erase All Data')));
+      await tester.pumpAndSettle();
+      expect(calls, [1]);
+      expect(find.text('HOME'), findsOneWidget);
+    });
+
+    testWidgets('Cancel erases nothing', (tester) async {
+      final calls = await pumpRouted(tester);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(calls, isEmpty);
+      expect(find.byType(SettingsPage), findsOneWidget);
+    });
   });
 }
 

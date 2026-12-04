@@ -171,6 +171,27 @@ Future<String> reserveExportZipPath() async {
   return p.join(tmp.path, 'dartlodge-export-${_exportStamp()}.zip');
 }
 
+/// Delete every `dartlodge-export-*.zip` left in the temp dir. An export the
+/// player did not send ("Not now", or Back on the pre-send screen) leaves a
+/// full copy of the recordings there, so deleting the recordings must delete
+/// these too. Best-effort per file: one locked file does not stop the rest.
+Future<void> deleteExportZips() async {
+  final tmp = await getTemporaryDirectory();
+  if (!await tmp.exists()) return;
+  await for (final entity in tmp.list()) {
+    final name = p.basename(entity.path);
+    if (entity is File &&
+        name.startsWith('dartlodge-export-') &&
+        name.endsWith('.zip')) {
+      try {
+        await entity.delete();
+      } catch (_) {
+        // Best-effort: keep going with the other zips.
+      }
+    }
+  }
+}
+
 /// Size in bytes of an already-written export zip, or 0 when it is missing.
 /// Used by the pre-send screen (#744) to state how big the file is before the
 /// player sends it.

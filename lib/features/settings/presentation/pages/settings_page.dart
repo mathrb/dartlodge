@@ -5,7 +5,7 @@ import 'package:dart_lodge/app/app_router.dart';
 import 'package:dart_lodge/core/feedback/contact_email.dart';
 import 'package:dart_lodge/core/feedback/contact_us.dart';
 import 'package:dart_lodge/core/feedback/report_bug.dart';
-import 'package:dart_lodge/core/persistence/database_provider.dart';
+import 'package:dart_lodge/core/persistence/local_data_erasers_provider.dart';
 import 'package:dart_lodge/core/providers/players_providers.dart';
 import 'package:dart_lodge/core/settings/simplified_input_provider.dart';
 import 'package:dart_lodge/core/sound/sound_settings_provider.dart';
@@ -65,7 +65,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
     setState(() => _erasing = true);
     try {
-      await ref.read(clearAllDataProvider)();
+      // The database, then every extra on-device store wired into the core
+      // erase seam (the auto-scorer's camera recordings). Settings are kept.
+      await ref.read(eraseAllDataProvider)();
       ref.invalidate(allPlayersProvider);
       if (mounted) context.go(GameRoutes.home);
     } finally {

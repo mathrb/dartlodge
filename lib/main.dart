@@ -20,10 +20,12 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'app/app.dart';
 import 'core/debug/auto_scorer_sim_bridge.dart';
+import 'core/persistence/local_data_erasers_provider.dart';
 import 'core/providers/board_camera_preview_provider.dart';
 import 'core/providers/player_achievements_entry_provider.dart';
 import 'core/sound/sound_port_provider.dart';
 import 'features/achievements/presentation/widgets/achievements_entry_widget.dart';
+import 'features/auto_scorer/presentation/providers/clear_recordings_provider.dart';
 import 'features/auto_scorer/presentation/widgets/auto_scorer_board_overlay.dart';
 import 'features/settings/presentation/providers/crash_reporting_provider.dart';
 import 'features/sound/data/audioplayers_sound_player.dart';
@@ -53,6 +55,12 @@ Future<void> main() async {
       // fills what they give it (#760).
       boardCameraPreviewBuilderProvider.overrideWithValue(
         (context, gameId) => AutoScorerBoardOverlay(gameId: gameId),
+      ),
+      // Composition root wires the auto-scorer's saved recordings into the
+      // core erase seam, so "Erase All Data" on the settings page clears them
+      // without importing auto_scorer (CLAUDE.md cross-feature rule).
+      localDataErasersProvider.overrideWith(
+        (ref) => [ref.watch(clearRecordingsProvider)],
       ),
       // Composition root wires the achievements summary row into the core
       // seam, so the statistics page shows it without importing achievements.
