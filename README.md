@@ -4,9 +4,9 @@ A **local-first**, open-source darts scoring and statistics app for Android and
 iOS, built with Flutter. Plays offline by default; statistics are computed by
 replaying the local game-event log so they always reflect the current data.
 
-**Try it in your browser:** <https://mathrb.github.io/dartlodge/> — the latest
-`main` is auto-deployed to GitHub Pages. Data is stored in your browser's
-IndexedDB; clearing site data wipes your games.
+**Try it in your browser:** <https://mathrb.github.io/dartlodge/app/> — the
+latest `main` is auto-deployed to GitHub Pages. To install it on Android or host
+the web app yourself, see [Install](#install).
 
 ## Game modes
 
@@ -21,14 +21,64 @@ buckets) are tracked across all game types.
 
 ## Status
 
-Local play, scoring, history, and statistics work end-to-end. The app is
-**local-only today** — there is no remote backend, no account system, and no
-cloud sync.
+Release-candidate cycle for 1.0. Local play, scoring, history and statistics
+work end-to-end on Android and web. iOS builds are not tested yet.
 
-A self-hosted backend with computer-vision auto-scoring and remote multiplayer
-is sketched in [`docs/BACKEND_INTEGRATION.md`](docs/BACKEND_INTEGRATION.md) as a
-future direction; **it is not implemented**. Treat any backend / CV references
-in design docs as roadmap, not shipping behaviour.
+The app is **local-only**: there is no account system, no remote backend and no
+cloud sync. Everything is stored on the device (SQLite on Android, IndexedDB in
+the browser).
+
+**Camera auto-scoring (BETA):** an optional on-device YOLO model can read darts
+from the phone camera (Android). It is experimental; manual scoring always
+works.
+
+## Install
+
+### Android
+
+Download the latest `dartlodge-<version>.apk` from
+[GitHub Releases](https://github.com/mathrb/dartlodge/releases) and sideload it
+(allow "install unknown apps" for your browser or file manager). Release
+candidates are published as pre-releases; each APK ships with a `.sha256`
+checksum file. Newer APKs upgrade the installed app in place.
+
+### Web (hosted)
+
+Open <https://mathrb.github.io/dartlodge/app/>. Nothing to install.
+
+### Web (self-hosted)
+
+The web app is a static bundle: no server-side component and no database to
+run. Build it once, then serve the folder with any static file server.
+
+```bash
+git clone https://github.com/mathrb/dartlodge.git && cd dartlodge
+flutter create --platforms=web .
+printf "import 'package:drift/wasm.dart';\n\nvoid main() {\n  WasmDatabase.workerMainForOpen();\n}\n" > web/drift_worker.dart
+flutter pub get
+dart compile js -O4 -o web/drift_worker.dart.js web/drift_worker.dart
+SQLITE_VERSION=$(grep -A7 "^  sqlite3:$" pubspec.lock | grep version | sed -E 's/.*"([^"]+)".*/\1/')
+curl -fL -o web/sqlite3.wasm \
+  "https://github.com/simolus3/sqlite3.dart/releases/download/sqlite3-${SQLITE_VERSION}/sqlite3.wasm"
+flutter build web --release            # add --base-href "/sub/path/" if not served at /
+```
+
+The output is in `build/web/`. For example, with Docker Compose:
+
+```yaml
+services:
+  dartlodge:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./build/web:/usr/share/nginx/html:ro
+    restart: unless-stopped
+```
+
+The app uses hash-based routes, so no rewrite rules are needed. Data lives in
+each browser's IndexedDB; clearing site data wipes your games. A self-built
+bundle has no crash reporting (see below).
 
 ## Running
 
@@ -100,8 +150,10 @@ Feature-first Clean Architecture with strict layer boundaries.
   `lib/core/persistence/database_provider.dart`.
 - **Game logic:** Every change to game state is appended to `game_events` as a
   typed event. Statistics are pure projections — never stored.
-- **Crash reporting:** Sentry, opt-in via `--dart-define=SENTRY_DSN=<dsn>` at
-  build time.
+- **Crash reporting:** Sentry, compiled in only when a build passes
+  `--dart-define=SENTRY_DSN=<dsn>` (the official APKs and the hosted web app
+  do; a self-built bundle without it has none). Where it is compiled in, users
+  can turn it off in Settings (takes effect on the next launch).
 
 Detailed references:
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — concise overview
