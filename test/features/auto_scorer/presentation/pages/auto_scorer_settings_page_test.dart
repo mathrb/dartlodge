@@ -495,7 +495,9 @@ void main() {
       final calls = await pumpWith(tester);
       expect(find.text('Nothing to delete.'), findsOneWidget);
       expect(find.byType(AlertDialog), findsNothing);
-      expect(calls, isEmpty);
+      // Still runs once, without a dialog: a shared-then-cleared export
+      // leaves its zip behind, and only the clear removes it.
+      expect(calls, [1]);
     });
 
     testWidgets('Cancel deletes nothing', (tester) async {

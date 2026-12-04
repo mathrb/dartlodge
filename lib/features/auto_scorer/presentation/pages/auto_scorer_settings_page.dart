@@ -622,6 +622,14 @@ class _AutoScorerSettingsPageState
       return;
     }
     if (frameCount == 0 && sessionCount == 0) {
+      // No frames or sessions left, but an export that was shared and then
+      // cleared still leaves its zip (a full copy of the frames) in the temp
+      // dir. Remove it quietly; there is nothing to confirm.
+      try {
+        await ref.read(clearRecordingsProvider)();
+      } catch (_) {
+        // Best-effort: the stores are empty, only a leftover zip is at stake.
+      }
       messenger.showSnackBar(
           SnackBar(content: Text(l10n.autoScorerDeleteRecordingsNothing)));
       return;

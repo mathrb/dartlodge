@@ -12,11 +12,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
 class _CaptureStore implements CaptureStore {
+  _CaptureStore({this.fails = false});
+  final bool fails;
   int clears = 0;
   @override
   bool get isSupported => true;
   @override
-  Future<void> clear() async => clears++;
+  Future<void> clear() async {
+    if (fails) throw StateError('locked');
+    clears++;
+  }
   @override
   noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
@@ -86,5 +91,24 @@ void main() {
     expect(other.existsSync(), isTrue);
     await c.read(captureCountProvider.future);
     expect(countReads, 2, reason: 'the contribution counter is re-read');
+  });
+
+  test('a failed store clear still deletes the zips, then reports the failure',
+      () async {
+    final zip = File(p.join(tmp.path, 'dartlodge-export-20261204-010203Z.zip'))
+      ..writeAsStringSync('zip');
+    final sessions = _TraceStore();
+    final c = ProviderContainer(overrides: [
+      captureStoreProvider.overrideWith((ref) async => _CaptureStore(fails: true)),
+      sessionTraceStoreProvider.overrideWith((ref) async => sessions),
+      captureCountProvider.overrideWith((ref) async => 0),
+    ]);
+    addTearDown(c.dispose);
+
+    await expectLater(
+        c.read(clearRecordingsProvider)(), throwsA(isA<StateError>()));
+
+    expect(sessions.clears, 1);
+    expect(zip.existsSync(), isFalse);
   });
 }

@@ -26,8 +26,13 @@ Future<void> Function() clearRecordings(Ref ref) {
   return () async {
     final captures = await ref.read(captureStoreProvider.future);
     final sessions = await ref.read(sessionTraceStoreProvider.future);
-    await ClearRecordingsUseCase(captures, sessions)();
-    await deleteExportZips();
-    ref.invalidate(captureCountProvider);
+    try {
+      await ClearRecordingsUseCase(captures, sessions)();
+    } finally {
+      // The zips hold a full copy of the frames: delete them even when a store
+      // clear failed, and re-read the counter either way.
+      await deleteExportZips();
+      ref.invalidate(captureCountProvider);
+    }
   };
 }

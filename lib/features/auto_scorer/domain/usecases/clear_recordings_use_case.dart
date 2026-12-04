@@ -12,8 +12,22 @@ class ClearRecordingsUseCase {
   final CaptureStore _captures;
   final SessionTraceStore _sessions;
 
+  /// Tries every store even when one fails, then rethrows the first failure
+  /// so the caller can still report it.
   Future<void> call() async {
-    if (_captures.isSupported) await _captures.clear();
-    if (_sessions.isSupported) await _sessions.clear();
+    Object? firstError;
+    StackTrace? firstStack;
+    for (final clear in [
+      if (_captures.isSupported) _captures.clear,
+      if (_sessions.isSupported) _sessions.clear,
+    ]) {
+      try {
+        await clear();
+      } catch (e, st) {
+        firstError ??= e;
+        firstStack ??= st;
+      }
+    }
+    if (firstError != null) Error.throwWithStackTrace(firstError, firstStack!);
   }
 }
