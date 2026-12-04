@@ -159,8 +159,10 @@ void main() {
       expect(stats.bobs27AvgScore, closeTo(25.0, 0.01));
     });
 
-    test('completion rate: 1 when the drill ends with a positive score',
+    test('drill ended early after a full round is not a completion',
         () async {
+      // End Drill after round 1: EndPracticeUseCase appends only
+      // GameCompleted, so the drill stops at round 2 of 21.
       await _setupGame([
         {'__type': 'TurnStarted', 'player_id': playerId},
         {'__type': 'DartThrown', 'player_id': playerId, 'segment': 1, 'multiplier': 2, 'score': 2},
@@ -173,8 +175,10 @@ void main() {
         gameType: GameType.bobs27,
       );
 
-      // score = 27 + 2 = 29 > 0, so it's a completion
-      expect(stats.bobs27CompletionRate, closeTo(1.0, 0.001));
+      // score = 27 + 2 = 29 > 0, but the drill never reached round 21.
+      expect(stats.bobs27BestScore, 29);
+      expect(stats.bobs27AvgScore, closeTo(29.0, 0.01));
+      expect(stats.bobs27CompletionRate, 0.0);
     });
 
     // The events below follow the order ProcessPracticeDartUseCase writes:
@@ -254,6 +258,24 @@ void main() {
       );
 
       expect(stats.bobs27BestScore, 29);
+      expect(stats.bobs27CompletionRate, 0.0);
+    });
+
+    test('drill ended early after round 20 is not a completion', () async {
+      // Rounds 1–20 all hit once: 27 + 420 = 447. The drill is ended from
+      // the menu before any round-21 dart, so it never finished.
+      await _setupGame([
+        for (var r = 1; r <= 20; r++) ...round([(r, 2), miss, miss]),
+        {'__type': 'GameCompleted', 'winner_player_id': null},
+      ]);
+
+      final stats = await statsRepo.getPlayerStats(
+        playerId,
+        gameType: GameType.bobs27,
+      );
+
+      expect(stats.bobs27BestScore, 447);
+      expect(stats.bobs27CompletionRate, 0.0);
     });
   });
 }

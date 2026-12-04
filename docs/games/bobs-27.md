@@ -72,3 +72,18 @@ double and lose points when you miss with all three.
 - Recompute the score delta by hand (§4) and compare; probe a blank (`−2n`).
 - Explicitly probe that the bull round exists (round 21 = `DB`) → the regression test for D-1.
 - End bounds: score dropping to 0 vs below 0; end after the last round.
+
+## 9. Statistics (Practice > Bob's 27)
+
+Computed by `PlayerStatsAssembler._computeBobs27Stats` from the event stream. A drill
+is *closed* when its `GameCompleted` is written: a natural end (bust, or the end of
+round 21) or End Drill / Back > End Game, which append only `GameCompleted`.
+
+| Stat | Definition |
+|---|---|
+| Drills Played | Bob's 27 games for the player |
+| Avg / Best Score | Final score of every closed drill — busts and drills ended early included |
+| Completion Rate | Closed drills that finished round 21 with a score above 0 ÷ all closed drills. A bust or a drill ended early (the ENDED EARLY badge) is not a completion |
+| Doubles Hit Rate | Darts on the round's target ÷ all darts thrown |
+
+A drill ended mid-round does not score its partial round (the engine never scored it).
