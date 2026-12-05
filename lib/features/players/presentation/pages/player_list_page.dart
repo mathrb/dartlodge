@@ -5,7 +5,7 @@ import 'package:dart_lodge/app/app_router.dart';
 import 'package:dart_lodge/core/providers/players_providers.dart';
 import 'package:dart_lodge/core/widgets/error_retry_widget.dart';
 import 'package:dart_lodge/features/players/domain/entities/player.dart';
-import 'package:dart_lodge/features/players/presentation/providers/players_provider.dart';
+import 'package:dart_lodge/features/players/presentation/widgets/delete_player_flow_widget.dart';
 import 'package:dart_lodge/features/players/presentation/widgets/player_card_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
@@ -106,7 +106,16 @@ class _PlayerList extends ConsumerWidget {
               if (value == 'edit') {
                 context.push('/players/${p.playerId}/edit', extra: p.name);
               }
-              if (value == 'delete') _showDeleteConfirmation(context, ref, p);
+              if (value == 'delete') {
+                // List rebuilds via the invalidated `allPlayersProvider`
+                // on success; no page-level navigation needed here.
+                showDeletePlayerFlow(
+                  context,
+                  ref,
+                  playerId: p.playerId,
+                  playerName: p.name,
+                );
+              }
             },
             itemBuilder: (_) => [
               PopupMenuItem(value: 'edit', child: Text(l10n.commonEdit)),
@@ -116,57 +125,6 @@ class _PlayerList extends ConsumerWidget {
         );
       },
     );
-  }
-
-  Future<void> _showDeleteConfirmation(
-    BuildContext context,
-    WidgetRef ref,
-    Player player,
-  ) async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.playersDeleteTitle),
-        content: Text(l10n.playersDeleteConfirm(player.name)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.commonCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(ctx).colorScheme.error,
-            ),
-            child: Text(l10n.commonDelete),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true) return;
-    if (!context.mounted) return;
-
-    final result = await ref
-        .read(editPlayerProvider.notifier)
-        .deletePlayer(player.playerId);
-
-    if (!context.mounted) return;
-    switch (result) {
-      case DeletePlayerSuccess():
-        // List rebuilds via the invalidated `allPlayersProvider`; no
-        // page-level navigation needed here.
-        break;
-      case DeletePlayerHasGameHistory():
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.playersCannotDeleteWithHistory)),
-        );
-      case DeletePlayerUnexpectedError():
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.playersDeleteFailed)),
-        );
-    }
   }
 }
 

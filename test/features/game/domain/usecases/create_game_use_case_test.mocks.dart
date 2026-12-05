@@ -257,6 +257,12 @@ class MockPlayerRepository extends _i1.Mock implements _i9.PlayerRepository {
   ) as _i3.Future<void>);
 
   @override
+  _i3.Future<bool> hasGameHistory(String? playerId) => (super.noSuchMethod(
+    Invocation.method(#hasGameHistory, [playerId]),
+    returnValue: _i3.Future<bool>.value(false),
+  ) as _i3.Future<bool>);
+
+  @override
   _i3.Future<void> deletePlayer(String? playerId) => (super.noSuchMethod(
     Invocation.method(#deletePlayer, [playerId]),
     returnValue: _i3.Future<void>.value(),

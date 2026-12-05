@@ -196,6 +196,14 @@ abstract interface class PlayerRepository {
   /// Throws [PlayerNotFoundException] if the player does not exist.
   Future<void> touchPlayer(String playerId);
 
+  /// Returns true when the player with [playerId] belongs to any game
+  /// (any `competitor_players` row: completed, in-progress or abandoned),
+  /// i.e. exactly when [deletePlayer] would throw
+  /// [PlayerHasGameHistoryException]. Returns false for an unknown id.
+  /// Lets the UI explain the rule before offering a destructive delete;
+  /// [deletePlayer] stays the race-safe guard.
+  Future<bool> hasGameHistory(String playerId);
+
   /// Deletes the player with [playerId].
   /// Throws [PlayerNotFoundException] if not found.
   /// Throws [PlayerHasGameHistoryException] if the player has any competitor history.

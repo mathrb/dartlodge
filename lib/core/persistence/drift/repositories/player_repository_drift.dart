@@ -102,6 +102,16 @@ class PlayerRepositoryDrift implements PlayerRepository {
   }
 
   @override
+  Future<bool> hasGameHistory(String playerId) async {
+    final query = _db.selectOnly(_db.competitorPlayers)
+      ..addColumns([_db.competitorPlayers.playerId])
+      ..where(_db.competitorPlayers.playerId.equals(playerId))
+      ..limit(1);
+    final row = await query.getSingleOrNull();
+    return row != null;
+  }
+
+  @override
   Future<void> deletePlayer(String playerId) async {
     await _db.transaction(() async {
       // Fast-path check: if the player has competitor_players rows we know

@@ -140,6 +140,10 @@
   "@commonCancel": {
     "description": "Generic Cancel button"
   },
+  "commonOk": "OK",
+  "@commonOk": {
+    "description": "Generic OK button that closes an information dialog"
+  },
   "commonSend": "Send",
   "@commonSend": {
     "description": "Generic Send button"
@@ -256,6 +260,32 @@
   "playersDeleteFailed": "Failed to delete player. Please try again.",
   "@playersDeleteFailed": {
     "description": "Snackbar on an unexpected delete failure"
+  },
+  "playersCannotDeleteTitle": "Can't delete {name}",
+  "@playersCannotDeleteTitle": {
+    "description": "Title of the dialog shown instead of the delete confirmation when the player has played games",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCannotDeleteBody": "{name} has played games. Players with games can't be deleted, so past games and stats stay correct. You can rename them instead.",
+  "@playersCannotDeleteBody": {
+    "description": "Body of the dialog shown instead of the delete confirmation when the player has played games",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playersCannotDeleteHint": "Players with games can't be deleted.",
+  "@playersCannotDeleteHint": {
+    "description": "Hint under the disabled Delete player button on the edit page"
+  },
+  "playersRenameAction": "Rename",
+  "@playersRenameAction": {
+    "description": "Dialog action that opens the edit page to rename the player"
   },
   "playersLoadFailed": "Failed to load player: {error}",
   "@playersLoadFailed": {
