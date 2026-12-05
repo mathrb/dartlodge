@@ -327,7 +327,13 @@ Dart indicator: [60] [T20] [○] [○]
 ```
 
 - Minimum row height 64dp. Tap row → Player Detail.
+- Each row has a ⋮ menu: **Edit** → Edit Player (Screen 11); **Delete** → the delete-player flow below.
 - Empty state: icon + "No players yet. Tap + to add your first player."
+
+**Delete-player flow** (shared by the Player List menu, Player Detail and Edit Player — `showDeletePlayerFlow`). A player who belongs to any game (completed, in progress or abandoned) can never be deleted, so past games and stats stay correct. The flow checks `PlayerRepository.hasGameHistory` *before* offering a destructive action:
+- **No games** → confirmation dialog "Delete {name}? This cannot be undone." with a `colorError` Delete button → delete.
+- **Has games** → an info dialog instead, "Can't delete {name}" / "{name} has played games. Players with games can't be deleted, so past games and stats stay correct. You can rename them instead." with **Rename** (pushes Edit Player; just closes when already on it) and **OK**. No destructive button.
+- If the check itself fails, the confirmation dialog is shown. The "Cannot delete a player with game history" snackbar stays as the fallback when a game starts between the check and the delete.
 
 ---
 
@@ -345,7 +351,7 @@ Dart indicator: [60] [T20] [○] [○]
 └─────────────────────────────┘
 ```
 
-- AppBar actions: **edit** (✏) → `context.push` Edit Player (Screen 11, passing the current name via `extra`); **delete** (🗑) → confirmation dialog with `colorError` destructive confirm → on confirm, `context.go` back to Player List.
+- AppBar actions: **edit** (✏) → `context.push` Edit Player (Screen 11, passing the current name via `extra`); **delete** (🗑) → the delete-player flow (Screen 8) → on a successful delete, back to Player List.
 - Shows avatar, name, "Member since" and "Last active" dates.
 - "VIEW STATISTICS" `context.push`es Player Statistics (Screen 14).
 
@@ -371,6 +377,8 @@ Dart indicator: [60] [T20] [○] [○]
 ### 11. Edit Player (`/players/:playerId/edit`)
 
 Edits an existing player's name. Reached from Player Detail (the name is the editable field; the route receives the current name via `extra`). Save validation mirrors Create Player (non-empty, unique). Back returns to Player Detail.
+
+The **Delete player** button runs the delete-player flow (Screen 8). For a player with games it stays visible but disabled, with the hint "Players with games can't be deleted." under it; it is also disabled while that check loads, and enabled if the check fails.
 
 ---
 

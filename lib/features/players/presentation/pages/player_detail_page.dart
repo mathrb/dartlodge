@@ -7,7 +7,7 @@ import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import '../../../../app/app_router.dart';
 import '../../../../core/providers/players_providers.dart';
 import '../../../../core/widgets/loading_spinner_widget.dart';
-import '../providers/players_provider.dart';
+import '../widgets/delete_player_flow_widget.dart';
 import '../widgets/player_avatar_widget.dart';
 
 class PlayerDetailPage extends ConsumerWidget {
@@ -18,61 +18,12 @@ class PlayerDetailPage extends ConsumerWidget {
   /// Back navigation that survives a non-poppable stack: this page can be the
   /// only route after a deep link / app restoration, where `context.pop()`
   /// throws "There is nothing to pop". Falls back to the players list, the same
-  /// guard `_confirmDelete` already uses.
+  /// guard the delete flow uses after a successful delete.
   void _back(BuildContext context) {
     if (context.canPop()) {
       context.pop();
     } else {
       context.go(GameRoutes.players);
-    }
-  }
-
-  Future<void> _confirmDelete(
-    BuildContext context,
-    WidgetRef ref,
-    String playerName,
-  ) async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.playersDeleteTitle),
-        content: Text(l10n.playersDeleteConfirm(playerName)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.commonCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(ctx).colorScheme.error,
-            ),
-            child: Text(l10n.commonDelete),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true) return;
-    if (!context.mounted) return;
-
-    final result = await ref
-        .read(editPlayerProvider.notifier)
-        .deletePlayer(playerId);
-
-    if (!context.mounted) return;
-    switch (result) {
-      case DeletePlayerSuccess():
-        _back(context);
-      case DeletePlayerHasGameHistory():
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.playersCannotDeleteWithHistory)),
-        );
-      case DeletePlayerUnexpectedError():
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.playersDeleteFailed)),
-        );
     }
   }
 
@@ -140,7 +91,13 @@ class PlayerDetailPage extends ConsumerWidget {
                   Icons.delete_outline,
                   color: theme.colorScheme.error,
                 ),
-                onPressed: () => _confirmDelete(context, ref, player.name),
+                onPressed: () => showDeletePlayerFlow(
+                  context,
+                  ref,
+                  playerId: playerId,
+                  playerName: player.name,
+                  onDeleted: () => _back(context),
+                ),
               ),
             ],
           ),

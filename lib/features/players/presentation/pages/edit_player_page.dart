@@ -6,6 +6,7 @@ import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import '../../../../app/app_router.dart';
 import '../providers/players_provider.dart';
 import '../state/player_form_state.dart';
+import '../widgets/delete_player_flow_widget.dart';
 import '../widgets/player_form_field_widget.dart';
 
 class EditPlayerPage extends ConsumerStatefulWidget {
@@ -55,53 +56,21 @@ class _EditPlayerPageState extends ConsumerState<EditPlayerPage> {
     ref.read(editPlayerProvider.notifier).submit(widget.playerId);
   }
 
-  Future<void> _confirmDelete() async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.playersDeleteTitle),
-        content: Text(l10n.playersDeleteConfirm(widget.currentName)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.commonCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(ctx).colorScheme.error,
-            ),
-            child: Text(l10n.commonDelete),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true) return;
-    if (!mounted) return;
-
-    final result = await ref
-        .read(editPlayerProvider.notifier)
-        .deletePlayer(widget.playerId);
-
-    if (!mounted) return;
-    switch (result) {
-      case DeletePlayerSuccess():
+  void _delete() {
+    showDeletePlayerFlow(
+      context,
+      ref,
+      playerId: widget.playerId,
+      playerName: widget.currentName,
+      onEditPage: true,
+      onDeleted: () {
         if (context.canPop()) {
           context.pop();
         } else {
           context.go(GameRoutes.players);
         }
-      case DeletePlayerHasGameHistory():
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.playersCannotDeleteWithHistory)),
-        );
-      case DeletePlayerUnexpectedError():
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.playersDeleteFailed)),
-        );
-    }
+      },
+    );
   }
 
   @override
@@ -115,6 +84,23 @@ class _EditPlayerPageState extends ConsumerState<EditPlayerPage> {
 
     final state = ref.watch(editPlayerProvider);
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    // A player with games can never be deleted: keep the button visible (so
+    // the rule can be found) but disabled, with the reason under it. While
+    // the check loads the button is disabled too; if the check fails it
+    // stays enabled and the delete flow handles the outcome. Error is checked
+    // first: Riverpod retries a failed provider, and the retry is a loading
+    // state that still carries the error.
+    final hasHistory = ref.watch(playerHasGameHistoryProvider(widget.playerId));
+    final deleteBlocked = switch (hasHistory) {
+      AsyncValue(hasError: true) => false,
+      AsyncValue(:final value?) => value,
+      _ => true,
+    };
+    final showHistoryHint = hasHistory.value ?? false;
+    final deleteEnabled = !state.isSubmitting && !deleteBlocked;
+    final errorColor =
+        deleteEnabled ? theme.colorScheme.error : theme.disabledColor;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.playersEditPlayer)),
@@ -138,19 +124,26 @@ class _EditPlayerPageState extends ConsumerState<EditPlayerPage> {
             ),
             const SizedBox(height: 12),
             OutlinedButton.icon(
-              onPressed: state.isSubmitting ? null : _confirmDelete,
-              icon: Icon(
-                Icons.delete_outline,
-                color: Theme.of(context).colorScheme.error,
-              ),
+              onPressed: deleteEnabled ? _delete : null,
+              icon: Icon(Icons.delete_outline, color: errorColor),
               label: Text(
                 l10n.playersDeleteButton,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+                style: TextStyle(color: errorColor),
               ),
               style: OutlinedButton.styleFrom(
-                side: BorderSide(color: Theme.of(context).colorScheme.error),
+                side: BorderSide(color: errorColor),
               ),
             ),
+            if (showHistoryHint) ...[
+              const SizedBox(height: 8),
+              Text(
+                l10n.playersCannotDeleteHint,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
           ],
         ),
       ),

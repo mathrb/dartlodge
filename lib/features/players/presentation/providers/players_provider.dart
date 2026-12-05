@@ -39,6 +39,15 @@ PlayerNameError _playerFormError(Object e) =>
         ? PlayerNameError.duplicate
         : PlayerNameError.unknown;
 
+/// Whether [playerId] has any game history, so it cannot be deleted
+/// (`PlayerRepository.hasGameHistory`). Read before offering the delete
+/// confirmation, and watched by the edit page to disable its delete button.
+/// `EditPlayerNotifier.deletePlayer` still handles the race where a game
+/// starts between this check and the delete.
+@riverpod
+Future<bool> playerHasGameHistory(Ref ref, String playerId) =>
+    ref.watch(playerRepositoryProvider).hasGameHistory(playerId);
+
 @riverpod
 class EditPlayerNotifier extends _$EditPlayerNotifier {
   @override

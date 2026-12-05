@@ -188,10 +188,80 @@ void main() {
         expect(retrieved!.playerId, 'p1');
       });
     });
+
+    group('hasGameHistory', () {
+      Player alice() => Player(
+            playerId: 'p1',
+            name: 'Alice',
+            createdAt: DateTime.now(),
+            lastActive: DateTime.now(),
+          );
+
+      test('is false for a player who never played', () async {
+        await repo.createPlayer(alice());
+        expect(await repo.hasGameHistory('p1'), isFalse);
+      });
+
+      test('is false for an unknown player id (does not throw)', () async {
+        expect(await repo.hasGameHistory('unknown'), isFalse);
+      });
+
+      test('is true once the player is in a competitor of an in-progress game',
+          () async {
+        await repo.createPlayer(alice());
+        await _insertHistory(base, 'p1', isComplete: false);
+        expect(await repo.hasGameHistory('p1'), isTrue);
+      });
+
+      test('is true for a player of a completed game', () async {
+        await repo.createPlayer(alice());
+        await _insertHistory(base, 'p1');
+        expect(await repo.hasGameHistory('p1'), isTrue);
+      });
+
+      test('is not affected by another player\'s history', () async {
+        await repo.createPlayer(alice());
+        await repo.createPlayer(Player(
+          playerId: 'p2',
+          name: 'Bob',
+          createdAt: DateTime.now(),
+          lastActive: DateTime.now(),
+        ));
+        await _insertHistory(base, 'p2');
+        expect(await repo.hasGameHistory('p1'), isFalse);
+        expect(await repo.hasGameHistory('p2'), isTrue);
+      });
+
+      test('is true exactly when deletePlayer refuses the player', () async {
+        await repo.createPlayer(alice());
+        await repo.createPlayer(Player(
+          playerId: 'p2',
+          name: 'Bob',
+          createdAt: DateTime.now(),
+          lastActive: DateTime.now(),
+        ));
+        await _insertHistory(base, 'p2');
+
+        for (final id in ['p1', 'p2']) {
+          final predicted = await repo.hasGameHistory(id);
+          var refused = false;
+          try {
+            await repo.deletePlayer(id);
+          } on PlayerHasGameHistoryException {
+            refused = true;
+          }
+          expect(refused, predicted, reason: 'player $id');
+        }
+      });
+    });
   });
 }
 
-Future<void> _insertHistory(DriftTestBase base, String playerId) async {
+Future<void> _insertHistory(
+  DriftTestBase base,
+  String playerId, {
+  bool isComplete = true,
+}) async {
   // Insert in FK order: games → competitors → competitor_players.
   await base.db.into(base.db.games).insert(
         drift_db.GamesCompanion.insert(
@@ -199,7 +269,7 @@ Future<void> _insertHistory(DriftTestBase base, String playerId) async {
           gameType: 'x01',
           configJson: '{}',
           startTime: DateTime.now().toIso8601String(),
-          isComplete: const drift.Value(1),
+          isComplete: drift.Value(isComplete ? 1 : 0),
         ),
       );
   await base.db.into(base.db.competitors).insert(

@@ -41,6 +41,8 @@ class _FakePlayerRepository implements PlayerRepository {
   @override
   Future<void> touchPlayer(String playerId) async {}
   @override
+  Future<bool> hasGameHistory(String playerId) async => false;
+  @override
   Future<void> deletePlayer(String playerId) async {}
   @override
   Stream<List<Player>> watchAllPlayers() =>
@@ -1403,6 +1405,8 @@ class _TrackingPlayerRepository implements PlayerRepository {
   Future<void> updatePlayerName(String playerId, String name) async {}
   @override
   Future<void> touchPlayer(String playerId) async {}
+  @override
+  Future<bool> hasGameHistory(String playerId) async => false;
   @override
   Future<void> deletePlayer(String playerId) async {}
   @override
