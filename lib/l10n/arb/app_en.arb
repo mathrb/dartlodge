@@ -287,30 +287,9 @@
   "@playersRenameAction": {
     "description": "Dialog action that opens the edit page to rename the player"
   },
-  "playersLoadFailed": "Failed to load player: {error}",
-  "@playersLoadFailed": {
-    "description": "Error shown when a player fails to load",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "playersLoadListFailed": "Failed to load players",
   "@playersLoadListFailed": {
     "description": "Error title when the players list fails to load"
-  },
-  "playersNotFound": "Player not found",
-  "@playersNotFound": {
-    "description": "Shown when a player id has no matching player"
-  },
-  "playersCareerStatistics": "Career Statistics",
-  "@playersCareerStatistics": {
-    "description": "Career statistics card title on the player detail screen"
-  },
-  "playersViewStatistics": "VIEW STATISTICS",
-  "@playersViewStatistics": {
-    "description": "Button navigating to the player's statistics"
   },
   "playersAddPlayerTooltip": "Add player",
   "@playersAddPlayerTooltip": {
@@ -323,24 +302,6 @@
   "playersAddFirstPlayer": "Add your first player",
   "@playersAddFirstPlayer": {
     "description": "Empty-state call to action"
-  },
-  "playersMemberSince": "Member since {date}",
-  "@playersMemberSince": {
-    "description": "Player detail: account creation date",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "playersLastActiveDate": "Last active {date}",
-  "@playersLastActiveDate": {
-    "description": "Player detail: last-active date",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
   },
   "playersCardLastActive": "Last active: {value}",
   "@playersCardLastActive": {

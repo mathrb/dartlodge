@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:dart_lodge/app/app_router.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import '../providers/players_provider.dart';
 
-/// The one delete-player flow shared by the player list menu, the edit page
-/// and the player detail page, so the three entry points cannot drift apart.
+/// The one delete-player flow shared by the player list menu and the edit
+/// page, so the two entry points cannot drift apart.
 ///
 /// A player who belongs to any game can never be deleted (the repository
 /// refuses it so past games and stats stay intact). The flow checks that
@@ -121,5 +122,5 @@ Future<void> _showCannotDeleteDialog(
 
   if (rename != true || onEditPage) return;
   if (!context.mounted) return;
-  context.push('/players/$playerId/edit', extra: playerName);
+  context.push(GameRoutes.editPlayer(playerId), extra: playerName);
 }

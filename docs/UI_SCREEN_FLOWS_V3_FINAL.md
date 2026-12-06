@@ -60,9 +60,9 @@ graph TD
     PGS --> HOME
 
     STATSROOT --> STATS["/stats/player/:playerId  Player Stats"]
-    PL --> PD["/players/:playerId  Player Detail"]
-    PD --> EDIT["/players/:playerId/edit  Edit Player"]
-    PD --> STATS
+    PL --> STATS
+    PL --> EDIT["/players/:playerId/edit  Edit Player"]
+    STATS --> EDIT
     STATS --> ACH["/achievements/:playerId  Achievements"]
     PL --> CP["/players/add  Create Player"]
 
@@ -89,7 +89,7 @@ graph TD
 | 7d | — Shanghai | (subtype of 7) |
 | 7e | — Checkout Practice | (subtype of 7) |
 | 8 | Player List | `/players` |
-| 9 | Player Detail | `/players/:playerId` |
+| 9 | — (removed: merged into 14) | — |
 | 10 | Create Player | `/players/add` |
 | 11 | Edit Player | `/players/:playerId/edit` |
 | 12 | Stats Root (player picker) | `/stats` |
@@ -326,34 +326,20 @@ Dart indicator: [60] [T20] [○] [○]
 └─────────────────────────────┘
 ```
 
-- Minimum row height 64dp. Tap row → Player Detail.
+- Minimum row height 64dp. Tap row → Player Statistics (Screen 14).
 - Each row has a ⋮ menu: **Edit** → Edit Player (Screen 11); **Delete** → the delete-player flow below.
 - Empty state: icon + "No players yet. Tap + to add your first player."
 
-**Delete-player flow** (shared by the Player List menu, Player Detail and Edit Player — `showDeletePlayerFlow`). A player who belongs to any game (completed, in progress or abandoned) can never be deleted, so past games and stats stay correct. The flow checks `PlayerRepository.hasGameHistory` *before* offering a destructive action:
+**Delete-player flow** (shared by the Player List menu and Edit Player — `showDeletePlayerFlow`). A player who belongs to any game (completed, in progress or abandoned) can never be deleted, so past games and stats stay correct. The flow checks `PlayerRepository.hasGameHistory` *before* offering a destructive action:
 - **No games** → confirmation dialog "Delete {name}? This cannot be undone." with a `colorError` Delete button → delete.
 - **Has games** → an info dialog instead, "Can't delete {name}" / "{name} has played games. Players with games can't be deleted, so past games and stats stay correct. You can rename them instead." with **Rename** (pushes Edit Player; just closes when already on it) and **OK**. No destructive button.
 - If the check itself fails, the confirmation dialog is shown. The "Cannot delete a player with game history" snackbar stays as the fallback when a game starts between the check and the delete.
 
 ---
 
-### 9. Player Detail (`/players/:playerId`)
+### 9. Player Detail — removed
 
-```
-┌─────────────────────────────┐
-│  AppBar: "ALICE"    [✏] [🗑] │
-├─────────────────────────────┤
-│  [Avatar 96dp]              │
-│   ALICE                     │
-│   Member since … · Last active … │
-├─────────────────────────────┤
-│  Career Statistics [VIEW STATISTICS] │
-└─────────────────────────────┘
-```
-
-- AppBar actions: **edit** (✏) → `context.push` Edit Player (Screen 11, passing the current name via `extra`); **delete** (🗑) → the delete-player flow (Screen 8) → on a successful delete, back to Player List.
-- Shows avatar, name, "Member since" and "Last active" dates.
-- "VIEW STATISTICS" `context.push`es Player Statistics (Screen 14).
+Merged into Player Statistics (Screen 14), the only player page: a Player List row tap opens it, and its header has the Edit action. Nothing is served at `/players/:playerId`; the number is kept so the other screen numbers stay stable.
 
 ---
 
@@ -376,7 +362,7 @@ Dart indicator: [60] [T20] [○] [○]
 
 ### 11. Edit Player (`/players/:playerId/edit`)
 
-Edits an existing player's name. Reached from Player Detail (the name is the editable field; the route receives the current name via `extra`). Save validation mirrors Create Player (non-empty, unique). Back returns to Player Detail.
+Edits an existing player's name. Reached from the Player List ⋮ menu, the Edit action (✏) on Player Statistics (Screen 14) and the **Rename** action of the delete-player flow; the route receives the current name via `extra`. Save validation mirrors Create Player (non-empty, unique). Save and Back return to the previous screen. After a successful delete the page pops with `true`, and Player Statistics then closes too, so the user returns to the screen that opened Player Statistics (the Player List or the `/stats` picker; the Player List when it was the only route) rather than to the statistics of a deleted player.
 
 The **Delete player** button runs the delete-player flow (Screen 8). For a player with games it stays visible but disabled, with the hint "Players with games can't be deleted." under it; it is also disabled while that check loads, and enabled if the check fails.
 
@@ -392,7 +378,7 @@ The **Delete player** button runs the delete-player flow (Screen 8). For a playe
 
 ```
 ┌─────────────────────────────┐
-│  [←]                     🏆 │  ← AppHeader: back + trophy → Achievements
+│  [←]                  ✏  🏆 │  ← AppHeader: back + Edit + trophy → Achievements
 │  ALICE                      │
 │  🏆 Achievements          › │  ← achievements row → Achievements
 │     3 / 15 unlocked · Latest: First Win
@@ -418,10 +404,12 @@ The **Delete player** button runs the delete-player flow (Screen 8). For a playe
 - **Three tabs:** X01, Cricket, Practice, each rendering full stats (headline, selectors, trend chart, detail table). There is no placeholder tab. (The Cricket tab adds a target-mode + variant chip selector; the Practice tab adds a game-type chip selector and an annotated dartboard for Around the Clock.)
 - **Headline first:** X01 opens on the 3-dart average (PPR) and checkout %; Cricket on MPR and hit rate; a line below gives legs won / played and the game count. Practice keeps its three per-drill cards.
 - **No games for the selection:** the headline, trend, table and heatmap give way to one line ("No Cricket games to show"); the selectors stay so the filter can be widened. Win % shows "—" without games and has no BEST value.
-- **Achievements trophy** (🏆) in the AppHeader trailing action → `/achievements/:playerId` (Screen 14a).
+- **Edit** (✏) in the AppHeader trailing actions, left of the trophy → `context.push` Edit Player (Screen 11) with the current name as `extra`. Disabled while the player loads, on a load error, and when the player does not exist. If the player is deleted on the Edit page, this page closes too.
+- **Back** pops; when the page is the only route (deep link, web reload, app restoration) it goes to the Player List instead.
+- **Achievements trophy** (🏆) in the AppHeader trailing actions → `/achievements/:playerId` (Screen 14a).
 - **Achievements row** under the player name: "Achievements", "3 / 15 unlocked · Latest: First Win" and a chevron; tapping it pushes `/achievements/:playerId` (Screen 14a). It shows "0 / 15 unlocked" when nothing is unlocked yet, so new players see that achievements exist. The statistics feature renders it through the `playerAchievementsEntryBuilder` core seam, wired in `main.dart`.
 - **All-time impact heatmap** (`StatsHeatmapSectionWidget`) at the bottom of the X01 / Cricket / Practice tabs — see "Heatmap surfaces" below. It is **aggregated all-time per gameType** and explicitly **ignores** the Last 10 / Last 100 / All time-range selector. Auto-hidden when the player has no located darts for that gameType.
-- Reached from the Home Statistics row (via the `/stats` player picker) or "VIEW STATISTICS" on Player Detail.
+- Reached from a Player List row tap or the Home Statistics row (via the `/stats` player picker).
 
 ---
 
