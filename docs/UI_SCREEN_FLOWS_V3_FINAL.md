@@ -362,7 +362,7 @@ Merged into Player Statistics (Screen 14), the only player page: a Player List r
 
 ### 11. Edit Player (`/players/:playerId/edit`)
 
-Edits an existing player's name. Reached from the Player List ⋮ menu, the Edit action (✏) on Player Statistics (Screen 14) and the **Rename** action of the delete-player flow; the route receives the current name via `extra`. Save validation mirrors Create Player (non-empty, unique). Save and Back return to the previous screen. After a successful delete the page pops with `true`, and Player Statistics then closes too, so the user lands on the Player List rather than on the statistics of a deleted player.
+Edits an existing player's name. Reached from the Player List ⋮ menu, the Edit action (✏) on Player Statistics (Screen 14) and the **Rename** action of the delete-player flow; the route receives the current name via `extra`. Save validation mirrors Create Player (non-empty, unique). Save and Back return to the previous screen. After a successful delete the page pops with `true`, and Player Statistics then closes too, so the user returns to the screen that opened Player Statistics (the Player List or the `/stats` picker; the Player List when it was the only route) rather than to the statistics of a deleted player.
 
 The **Delete player** button runs the delete-player flow (Screen 8). For a player with games it stays visible but disabled, with the hint "Players with games can't be deleted." under it; it is also disabled while that check loads, and enabled if the check fails.
 
@@ -405,6 +405,7 @@ The **Delete player** button runs the delete-player flow (Screen 8). For a playe
 - **Headline first:** X01 opens on the 3-dart average (PPR) and checkout %; Cricket on MPR and hit rate; a line below gives legs won / played and the game count. Practice keeps its three per-drill cards.
 - **No games for the selection:** the headline, trend, table and heatmap give way to one line ("No Cricket games to show"); the selectors stay so the filter can be widened. Win % shows "—" without games and has no BEST value.
 - **Edit** (✏) in the AppHeader trailing actions, left of the trophy → `context.push` Edit Player (Screen 11) with the current name as `extra`. Disabled while the player loads, on a load error, and when the player does not exist. If the player is deleted on the Edit page, this page closes too.
+- **Back** pops; when the page is the only route (deep link, web reload, app restoration) it goes to the Player List instead.
 - **Achievements trophy** (🏆) in the AppHeader trailing actions → `/achievements/:playerId` (Screen 14a).
 - **Achievements row** under the player name: "Achievements", "3 / 15 unlocked · Latest: First Win" and a chevron; tapping it pushes `/achievements/:playerId` (Screen 14a). It shows "0 / 15 unlocked" when nothing is unlocked yet, so new players see that achievements exist. The statistics feature renders it through the `playerAchievementsEntryBuilder` core seam, wired in `main.dart`.
 - **All-time impact heatmap** (`StatsHeatmapSectionWidget`) at the bottom of the X01 / Cricket / Practice tabs — see "Heatmap surfaces" below. It is **aggregated all-time per gameType** and explicitly **ignores** the Last 10 / Last 100 / All time-range selector. Auto-hidden when the player has no located darts for that gameType.

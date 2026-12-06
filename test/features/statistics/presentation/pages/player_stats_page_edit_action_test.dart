@@ -74,13 +74,15 @@ Future<(GoRouter, List<_EditCall>)> _pump(
   Locale locale = const Locale('en'),
   double scale = 1.0,
   bool settle = true,
+  bool pushStats = true,
 }) async {
   tester.view.physicalSize = const Size(412, 915);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   final calls = <_EditCall>[];
   final router = GoRouter(
-    initialLocation: GameRoutes.players,
+    initialLocation:
+        pushStats ? GameRoutes.players : GameRoutes.playerStats('p1'),
     routes: [
       GoRoute(
         path: GameRoutes.players,
@@ -142,6 +144,7 @@ Future<(GoRouter, List<_EditCall>)> _pump(
     ),
   );
   await tester.pumpAndSettle();
+  if (!pushStats) return (router, calls);
   router.push(GameRoutes.playerStats('p1'));
   if (settle) {
     await tester.pumpAndSettle();
@@ -202,6 +205,21 @@ void main() {
       expect(find.byType(PlayerStatsPage), findsOneWidget);
     });
 
+    testWidgets(
+        'a delete closes the stats page to the Player List when it is the '
+        'only route', (tester) async {
+      await _pump(tester, player: () async => _ann, pushStats: false);
+
+      await tester.tap(_editButton());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('deleted'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(PlayerStatsPage), findsNothing);
+      expect(find.text('player list'), findsOneWidget);
+    });
+
     testWidgets('is disabled while the player loads', (tester) async {
       await _pump(
         tester,
@@ -248,5 +266,30 @@ void main() {
         expect(edit.right, lessThanOrEqualTo(trophy.left + 0.5));
       });
     }
+  });
+
+  group('PlayerStatsPage Back', () {
+    testWidgets('pops to the previous screen', (tester) async {
+      await _pump(tester, player: () async => _ann);
+
+      await tester.tap(find.bySemanticsLabel('Back'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PlayerStatsPage), findsNothing);
+      expect(find.text('player list'), findsOneWidget);
+    });
+
+    testWidgets(
+        'goes to the Player List when the page is the only route '
+        '(deep link, web reload, app restoration)', (tester) async {
+      await _pump(tester, player: () async => _ann, pushStats: false);
+
+      await tester.tap(find.bySemanticsLabel('Back'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(PlayerStatsPage), findsNothing);
+      expect(find.text('player list'), findsOneWidget);
+    });
   });
 }

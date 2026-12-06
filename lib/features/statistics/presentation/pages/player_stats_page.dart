@@ -80,6 +80,12 @@ class _PlayerStatsPageState extends ConsumerState<PlayerStatsPage>
       extra: name,
     );
     if (deleted != true || !mounted) return;
+    _leave();
+  }
+
+  /// Back, or the Player List when this page is the only route (deep link,
+  /// web reload, app restoration), where there is nothing to pop.
+  void _leave() {
     if (context.canPop()) {
       context.pop();
     } else {
@@ -111,9 +117,7 @@ class _PlayerStatsPageState extends ConsumerState<PlayerStatsPage>
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space4),
               child: AppHeader(
                 showBack: true,
-                onBack: () {
-                  if (context.canPop()) context.pop();
-                },
+                onBack: _leave,
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
