@@ -19,7 +19,6 @@ import 'package:dart_lodge/features/game/presentation/widgets/end_game_dialog_wi
 import 'package:dart_lodge/features/history/presentation/pages/history_page.dart';
 import 'package:dart_lodge/features/players/presentation/pages/create_player_page.dart';
 import 'package:dart_lodge/features/players/presentation/pages/edit_player_page.dart';
-import 'package:dart_lodge/features/players/presentation/pages/player_detail_page.dart';
 import 'package:dart_lodge/features/players/presentation/pages/player_list_page.dart';
 import 'package:dart_lodge/features/settings/presentation/pages/settings_page.dart';
 import 'package:dart_lodge/features/statistics/presentation/pages/stats_tab_page.dart';
@@ -57,6 +56,7 @@ abstract final class GameRoutes {
 
   static String gameDetail(String id) => '/game/history/$id';
   static String playerStats(String id) => '/stats/player/$id';
+  static String editPlayer(String id) => '/players/$id/edit';
   static String achievements(String playerId) => '/achievements/$playerId';
   static String postGame(String id) => '/post-game/$id';
 }
@@ -107,8 +107,6 @@ Widget _statsPage(BuildContext _, GoRouterState __) => const StatsTabPage();
 Widget _settingsPage(BuildContext _, GoRouterState __) => const SettingsPage();
 Widget _playerListPage(BuildContext _, GoRouterState __) => const PlayerListPage();
 Widget _createPlayerPage(BuildContext _, GoRouterState __) => const CreatePlayerPage();
-Widget _playerDetailPage(BuildContext _, GoRouterState s) =>
-    PlayerDetailPage(playerId: s.pathParameters['playerId']!);
 Widget _editPlayerPage(BuildContext _, GoRouterState s) =>
     EditPlayerPage(playerId: s.pathParameters['playerId']!, currentName: s.extra as String? ?? '');
 Widget _variantSelectionPage(BuildContext _, GoRouterState s) =>
@@ -252,12 +250,11 @@ List<RouteBase> _buildRoutes() => [
         path: GameRoutes.players,
         builder: _playerListPage,
         routes: [
+          // 'add' stays first so /players/add never matches :playerId.
           GoRoute(path: 'add', builder: _createPlayerPage),
-          GoRoute(
-            path: ':playerId',
-            builder: _playerDetailPage,
-            routes: [GoRoute(path: 'edit', builder: _editPlayerPage)],
-          ),
+          // The Player Statistics page is the only player page; edit is a
+          // flat child so nothing exists at /players/:playerId itself.
+          GoRoute(path: ':playerId/edit', builder: _editPlayerPage),
         ],
       ),
       // EPIC-004 game setup routes

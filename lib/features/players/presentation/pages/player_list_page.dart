@@ -100,11 +100,14 @@ class _PlayerList extends ConsumerWidget {
         final p = players[index];
         return PlayerCardWidget(
           player: p,
-          onTap: () => context.push('/stats/player/${p.playerId}'),
+          onTap: () => context.push(GameRoutes.playerStats(p.playerId)),
           trailing: PopupMenuButton<String>(
             onSelected: (value) {
               if (value == 'edit') {
-                context.push('/players/${p.playerId}/edit', extra: p.name);
+                context.push(
+                  GameRoutes.editPlayer(p.playerId),
+                  extra: p.name,
+                );
               }
               if (value == 'delete') {
                 // List rebuilds via the invalidated `allPlayersProvider`

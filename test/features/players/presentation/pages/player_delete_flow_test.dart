@@ -250,6 +250,42 @@ void main() {
       expect(find.text("Players with games can't be deleted."), findsNothing);
     });
 
+    testWidgets('no history: a delete pops the edit page with true',
+        (tester) async {
+      // The Player Statistics page pushes Edit and closes itself on `true`,
+      // so it never shows a player that no longer exists.
+      final repo = _FakePlayerRepository([_player('p1', 'Ann')]);
+      final router = await _pumpApp(tester, repo);
+      final result =
+          router.push<bool>(GameRoutes.editPlayer('p1'), extra: 'Ann');
+      await tester.pumpAndSettle();
+
+      await tester.tap(_deleteButton());
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+      await tester.pumpAndSettle();
+
+      expect(repo.deleteCalls, ['p1']);
+      expect(await result, isTrue);
+      expect(find.byType(EditPlayerPage), findsNothing);
+    });
+
+    testWidgets('Save pops the edit page without the deleted flag',
+        (tester) async {
+      final repo = _FakePlayerRepository([_player('p1', 'Ann')]);
+      final router = await _pumpApp(tester, repo);
+      final result =
+          router.push<bool>(GameRoutes.editPlayer('p1'), extra: 'Ann');
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'Anna');
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.pumpAndSettle();
+
+      expect(await result, isNot(isTrue));
+      expect(find.byType(EditPlayerPage), findsNothing);
+    });
+
     testWidgets('while the check loads: Delete player is disabled',
         (tester) async {
       final gate = Completer<void>();

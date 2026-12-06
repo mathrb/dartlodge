@@ -64,8 +64,10 @@ class _EditPlayerPageState extends ConsumerState<EditPlayerPage> {
       playerName: widget.currentName,
       onEditPage: true,
       onDeleted: () {
+        // Pops `true` so a caller that shows this player (the Player
+        // Statistics page) knows the player is gone and closes too.
         if (context.canPop()) {
-          context.pop();
+          context.pop(true);
         } else {
           context.go(GameRoutes.players);
         }

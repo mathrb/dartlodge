@@ -71,13 +71,29 @@ class _PlayerStatsPageState extends ConsumerState<PlayerStatsPage>
     super.dispose();
   }
 
+  /// Opens Edit Player. The edit page pops `true` when the player was
+  /// deleted there; this page then closes too instead of showing the
+  /// statistics of a player that no longer exists.
+  Future<void> _editPlayer(String name) async {
+    final deleted = await context.push<bool>(
+      GameRoutes.editPlayer(widget.playerId),
+      extra: name,
+    );
+    if (deleted != true || !mounted) return;
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(GameRoutes.players);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
-    final asyncPlayer = ref.watch(playerProvider(widget.playerId));
-    final playerName = asyncPlayer.value?.name ?? l10n.statsPlayerFallback;
+    final player = ref.watch(playerProvider(widget.playerId)).value;
+    final playerName = player?.name ?? l10n.statsPlayerFallback;
     final achievementsEntry = ref.watch(playerAchievementsEntryBuilderProvider);
     final tabs = [
       const Tab(text: 'X01'),
@@ -98,12 +114,27 @@ class _PlayerStatsPageState extends ConsumerState<PlayerStatsPage>
                 onBack: () {
                   if (context.canPop()) context.pop();
                 },
-                trailing: IconButton(
-                  icon: const Icon(Icons.emoji_events_outlined),
-                  color: cs.onSurface,
-                  tooltip: l10n.achievementsPageTitle,
-                  onPressed: () => context
-                      .push(GameRoutes.achievements(widget.playerId)),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.edit_outlined),
+                      color: cs.onSurface,
+                      tooltip: l10n.playersEditPlayer,
+                      // Edit needs the current name: disabled until the
+                      // player has loaded, and when it no longer exists.
+                      onPressed: player == null
+                          ? null
+                          : () => _editPlayer(player.name),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.emoji_events_outlined),
+                      color: cs.onSurface,
+                      tooltip: l10n.achievementsPageTitle,
+                      onPressed: () => context
+                          .push(GameRoutes.achievements(widget.playerId)),
+                    ),
+                  ],
                 ),
               ),
             ),
