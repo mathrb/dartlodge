@@ -62,7 +62,30 @@ class DatabaseConstants {
 
 // Game Configuration Constants
 class GameConfigurationConstants {
+  /// The preset starting scores, offered as one-tap segments in the X01
+  /// config sheet. Every preset is also in [x01AllowedStartingScores].
   static const List<int> x01StartingScores = [301, 501, 701, 901];
+
+  /// Custom starting scores (SET) run from [x01MinStartingScore] to
+  /// [x01MaxStartingScore] in steps of [x01StartingScoreStep].
+  static const int x01MinStartingScore = 201;
+  static const int x01MaxStartingScore = 1501;
+  static const int x01StartingScoreStep = 100;
+
+  /// Every starting score a game can start from (201, 301, ... 1501).
+  /// CreateGameUseCase validates against [isValidX01StartingScore].
+  static final List<int> x01AllowedStartingScores = List.unmodifiable([
+    for (int s = x01MinStartingScore;
+        s <= x01MaxStartingScore;
+        s += x01StartingScoreStep)
+      s,
+  ]);
+
+  static bool isValidX01StartingScore(int score) =>
+      score >= x01MinStartingScore &&
+      score <= x01MaxStartingScore &&
+      (score - x01MinStartingScore) % x01StartingScoreStep == 0;
+
   static const List<String> x01InStrategies = ['straight', 'double', 'master'];
   static const List<String> x01OutStrategies = ['straight', 'double', 'master'];
 

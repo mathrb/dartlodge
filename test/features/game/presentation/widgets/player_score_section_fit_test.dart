@@ -40,7 +40,12 @@ GameState _state(int players, {int active = 0, int startingScore = 501}) =>
       isComplete: false,
     );
 
-Future<void> _pump(WidgetTester tester, GameState state, double width) async {
+Future<void> _pump(
+  WidgetTester tester,
+  GameState state,
+  double width, {
+  double textScale = 1.0,
+}) async {
   tester.view.physicalSize = Size(width, 915);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
@@ -52,6 +57,11 @@ Future<void> _pump(WidgetTester tester, GameState state, double width) async {
   await tester.pumpWidget(
     MaterialApp(
       theme: AppTheme.light(),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child!,
+      ),
       home: Scaffold(
         body: PlayerScoreSectionWidget(
           gameState: state,
@@ -218,4 +228,35 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  // SET allows starts up to 1501: an untouched 1501 must fit every card at
+  // the largest text size with 2 and 4 players.
+  for (final players in [2, 4]) {
+    testWidgets('a 1501 start fits $players cards at 2.0x on 412 dp', (
+      tester,
+    ) async {
+      final base = _state(players, startingScore: 1501);
+      final state = base.copyWith(
+        competitors: [
+          for (final c in base.competitors) c.copyWith(score: 1501),
+        ],
+      );
+      await _pump(tester, state, 412, textScale: 2.0);
+      final paragraphs = find.descendant(
+        of: find.descendant(
+          of: find.byType(PlayerScoreSectionWidget),
+          matching: find.text('1501'),
+        ),
+        matching: find.byType(RichText),
+      );
+      expect(paragraphs, findsNWidgets(players));
+      for (var i = 0; i < players; i++) {
+        _expectNotClipped(
+          tester.renderObject<RenderParagraph>(paragraphs.at(i)),
+          '${_names[i]} (1501)',
+        );
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

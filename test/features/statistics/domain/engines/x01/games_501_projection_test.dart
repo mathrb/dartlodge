@@ -65,6 +65,15 @@ void main() {
     expect(_run(_game(501, completed: false)), 0);
   });
 
+  test('custom starts (1101, 1501) do not count; a 501 beside them does', () {
+    expect(_run(_game(1101)), 0);
+    expect(_run(_game(1501)), 0);
+    expect(
+      _run([..._game(1101, gameId: 'g1'), ..._game(501, gameId: 'g2')]),
+      1,
+    );
+  });
+
   test('mixed 501 and 301 games count only the 501s', () {
     expect(
       _run([

@@ -27,4 +27,32 @@ void main() {
       });
     }
   });
+
+  group('X01 starting scores', () {
+    test('allowed list is exactly 201..1501 in steps of 100', () {
+      expect(GameConfigurationConstants.x01AllowedStartingScores, [
+        201, 301, 401, 501, 601, 701, 801, 901, 1001, 1101, 1201, 1301, //
+        1401, 1501,
+      ]);
+    });
+
+    test('every preset is an allowed starting score', () {
+      for (final preset in GameConfigurationConstants.x01StartingScores) {
+        expect(
+          GameConfigurationConstants.x01AllowedStartingScores,
+          contains(preset),
+        );
+      }
+    });
+
+    test('isValidX01StartingScore matches the allowed list', () {
+      for (var s = -400; s <= 2000; s++) {
+        expect(
+          GameConfigurationConstants.isValidX01StartingScore(s),
+          GameConfigurationConstants.x01AllowedStartingScores.contains(s),
+          reason: '$s',
+        );
+      }
+    });
+  });
 }

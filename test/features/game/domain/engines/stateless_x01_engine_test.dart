@@ -3357,4 +3357,78 @@ void main() {
       expect(result.state.isComplete, true);
     });
   });
+
+  // Custom starting scores (SET, 201..1501): the engine reads the start from
+  // the competitor state only, so a leg from either end of the range plays
+  // to a double-out finish and a bust restores the visit's start.
+  group('Custom starting scores (201..1501)', () {
+    var seq = 0;
+    GameEvent ev(String type, Map<String, dynamic> payload) => _createEvent(
+          eventId: 'e${++seq}',
+          gameId: 'test-game',
+          eventType: type,
+          localSequence: seq,
+          occurredAt: DateTime(2026),
+          payload: payload,
+        );
+
+    GameState solo(int start) => initialState.copyWith(
+          competitors: [
+            initialState.competitors[0]
+                .copyWith(score: start, startingScore: start),
+          ],
+        );
+
+    /// Plays one visit of [darts] (segment, multiplier) and ends the turn
+    /// unless the leg was won.
+    GameState visit(GameState state, List<(int, int)> darts) {
+      state = engine.apply(state, ev('TurnStarted', {'competitor_id': 'c1'}))
+          .state;
+      for (final (segment, multiplier) in darts) {
+        state = engine
+            .apply(
+              state,
+              ev('DartThrown', {
+                'competitor_id': 'c1',
+                'segment': segment,
+                'multiplier': multiplier,
+              }),
+            )
+            .state;
+      }
+      if (!state.isComplete) {
+        state = engine.apply(state, ev('TurnEnded', {})).state;
+      }
+      return state;
+    }
+
+    test('a leg from 201 reaches a double-out finish', () {
+      var state = visit(solo(201), [(20, 3), (20, 3), (19, 3)]);
+      expect(state.competitors[0].score, 24);
+      state = visit(state, [(12, 2)]);
+      expect(state.competitors[0].score, 0);
+      expect(state.isComplete, isTrue);
+      expect(state.winnerCompetitorId, 'c1');
+    });
+
+    test('a leg from 1501 reaches a double-out finish', () {
+      var state = solo(1501);
+      for (var i = 0; i < 8; i++) {
+        state = visit(state, [(20, 3), (20, 3), (20, 3)]);
+      }
+      expect(state.competitors[0].score, 61);
+      expect(state.isComplete, isFalse);
+      state = visit(state, [(7, 3), (20, 2)]);
+      expect(state.competitors[0].score, 0);
+      expect(state.isComplete, isTrue);
+    });
+
+    test('a bust in a leg from 201 leaves the score unchanged', () {
+      var state = visit(solo(201), [(20, 3), (20, 3), (20, 3)]);
+      expect(state.competitors[0].score, 21);
+      state = visit(state, [(20, 3)]);
+      expect(state.competitors[0].score, 21);
+      expect(state.isComplete, isFalse);
+    });
+  });
 }

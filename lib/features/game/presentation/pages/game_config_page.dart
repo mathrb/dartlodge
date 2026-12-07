@@ -26,10 +26,38 @@ class GameConfigPanel extends StatefulWidget {
 class _GameConfigPanelState extends State<GameConfigPanel> {
   late GameConfig _draftConfig;
 
+  /// Segment value standing for SET in the X01 Type row. Never a valid
+  /// starting score, so it cannot collide with a preset.
+  static const int _setSegment = -1;
+
+  /// First value SET offers when the sheet opens on a preset.
+  static const int _defaultCustomScore = 1001;
+
+  /// Whether SET is the selected X01 Type segment. Kept apart from the score
+  /// itself: stepping onto 301/501/701/901 keeps SET and its stepper shown.
+  late bool _customSelected;
+
+  /// Last custom starting score, restored when SET is selected again.
+  late int _customScore;
+
   @override
   void initState() {
     super.initState();
     _draftConfig = widget.initialConfig;
+    final x01Score = widget.initialConfig.maybeMap(
+      x01: (c) => c.startingScore,
+      orElse: () => null,
+    );
+    _customSelected = x01Score != null &&
+        !GameConfigurationConstants.x01StartingScores.contains(x01Score);
+    _customScore = _customSelected ? x01Score! : _defaultCustomScore;
+  }
+
+  void _setCustomScore(X01GameConfig c, int score) {
+    setState(() {
+      _customScore = score;
+      _draftConfig = c.copyWith(startingScore: score);
+    });
   }
 
   // ── Actions ───────────────────────────────────────────────────────────────────
@@ -137,17 +165,52 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
     return [
       _FieldSection(
         label: l10n.setupSectionType,
-        // The offered scores are the list CreateGameUseCase validates
-        // against, so every value this sheet can return starts a game.
-        child: _SegmentedOptionGroup<int>(
-          values: GameConfigurationConstants.x01StartingScores,
-          labels: [
-            for (final score in GameConfigurationConstants.x01StartingScores)
-              '$score',
+        // Presets plus SET. SET steps over the same range CreateGameUseCase
+        // validates, so every value this sheet can return starts a game.
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _SegmentedOptionGroup<int>(
+              values: const [
+                ...GameConfigurationConstants.x01StartingScores,
+                _setSegment,
+              ],
+              labels: [
+                for (final score in GameConfigurationConstants.x01StartingScores)
+                  '$score',
+                l10n.setupCustomScore,
+              ],
+              selected: _customSelected ? _setSegment : c.startingScore,
+              onSelected: (v) => setState(() {
+                _customSelected = v == _setSegment;
+                _draftConfig = c.copyWith(
+                  startingScore: _customSelected ? _customScore : v,
+                );
+              }),
+            ),
+            if (_customSelected) ...[
+              const SizedBox(height: AppSpacing.space2),
+              _StepperContainer(
+                child: ConfigStepperWidget(
+                  value: c.startingScore,
+                  min: GameConfigurationConstants.x01MinStartingScore,
+                  max: GameConfigurationConstants.x01MaxStartingScore,
+                  incrementSemanticLabel: l10n.setupStartingScoreIncrement,
+                  decrementSemanticLabel: l10n.setupStartingScoreDecrement,
+                  onDecrement: () => _setCustomScore(
+                    c,
+                    c.startingScore -
+                        GameConfigurationConstants.x01StartingScoreStep,
+                  ),
+                  onIncrement: () => _setCustomScore(
+                    c,
+                    c.startingScore +
+                        GameConfigurationConstants.x01StartingScoreStep,
+                  ),
+                ),
+              ),
+            ],
           ],
-          selected: c.startingScore,
-          onSelected: (v) =>
-              setState(() => _draftConfig = c.copyWith(startingScore: v)),
         ),
       ),
       const SizedBox(height: AppSpacing.space4),
@@ -499,16 +562,23 @@ class _SegmentedOptionGroup<T> extends StatelessWidget {
                     highlightColor: cs.primaryFixed.withValues(alpha: 0.08),
                     child: SizedBox(
                       height: 48,
-                      child: Center(
-                        child: Text(
-                          labels[i],
-                          style: tt.labelMedium?.copyWith(
-                            color: values[i] == selected
-                                ? AppColors.onPrimaryFixed
-                                : cs.onSurfaceVariant,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Center(
+                          // Scales down rather than clipping when many
+                          // segments share the row at large text sizes.
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              labels[i],
+                              style: tt.labelMedium?.copyWith(
+                                color: values[i] == selected
+                                    ? AppColors.onPrimaryFixed
+                                    : cs.onSurfaceVariant,
+                              ),
+                              maxLines: 1,
+                            ),
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ),
