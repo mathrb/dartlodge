@@ -27,4 +27,60 @@ void main() {
       });
     }
   });
+
+  group('X01 starting scores', () {
+    test('allowed list is exactly 201..1501 in steps of 100', () {
+      expect(GameConfigurationConstants.x01AllowedStartingScores, [
+        201, 301, 401, 501, 601, 701, 801, 901, 1001, 1101, 1201, 1301, //
+        1401, 1501,
+      ]);
+    });
+
+    test('every preset is an allowed starting score', () {
+      for (final preset in GameConfigurationConstants.x01StartingScores) {
+        expect(
+          GameConfigurationConstants.x01AllowedStartingScores,
+          contains(preset),
+        );
+      }
+    });
+
+    test('isValidX01StartingScore matches the allowed list', () {
+      for (var s = -400; s <= 2000; s++) {
+        expect(
+          GameConfigurationConstants.isValidX01StartingScore(s),
+          GameConfigurationConstants.x01AllowedStartingScores.contains(s),
+          reason: '$s',
+        );
+      }
+    });
+  });
+
+  group('X01 handicaps and stored scores', () {
+    test('x01HandicapsFor keeps every start at 101 or more', () {
+      expect(GameConfigurationConstants.x01HandicapsFor(201), [0, -50, -100]);
+      expect(
+        GameConfigurationConstants.x01HandicapsFor(301),
+        GameConfigurationConstants.x01HandicapValues,
+      );
+      expect(
+        GameConfigurationConstants.x01HandicapsFor(1501),
+        GameConfigurationConstants.x01HandicapValues,
+      );
+    });
+
+    test('nearestX01StartingScore snaps onto the 201..1501 grid', () {
+      const cases = {
+        -5: 201, 101: 201, 201: 201, 501: 501, 1450: 1401, 1460: 1501, //
+        1550: 1501, 9999: 1501,
+      };
+      for (final e in cases.entries) {
+        expect(
+          GameConfigurationConstants.nearestX01StartingScore(e.key),
+          e.value,
+          reason: '${e.key}',
+        );
+      }
+    });
+  });
 }

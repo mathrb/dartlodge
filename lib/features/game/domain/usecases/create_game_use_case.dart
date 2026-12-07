@@ -29,8 +29,6 @@ class CreateGameUseCase {
     math.Random? random,
   }) : _random = random ?? math.Random();
 
-  static final Set<int> _validX01StartingScores =
-      GameConfigurationConstants.x01StartingScores.toSet();
   static final Set<String> _validInStrategies =
       GameConfigurationConstants.x01InStrategies.toSet();
   static final Set<String> _validOutStrategies =
@@ -187,11 +185,26 @@ class CreateGameUseCase {
         throw const ValidationException('X01 game must have an X01 config.');
       }
 
-      if (!_validX01StartingScores.contains(config.startingScore)) {
+      if (!GameConfigurationConstants.isValidX01StartingScore(
+        config.startingScore,
+      )) {
         throw ValidationException(
           'Invalid starting score: ${config.startingScore}. '
-          'Must be one of: ${_validX01StartingScores.toList()..sort()}.',
+          'Must be ${GameConfigurationConstants.x01MinStartingScore} to '
+          '${GameConfigurationConstants.x01MaxStartingScore} in steps of '
+          '${GameConfigurationConstants.x01StartingScoreStep}.',
         );
+      }
+
+      for (final entry in config.handicaps.entries) {
+        if (config.startingScore + entry.value <
+            GameConfigurationConstants.x01MinHandicappedStartingScore) {
+          throw ValidationException(
+            'Invalid handicap ${entry.value} for ${entry.key}: a '
+            '${config.startingScore} start must stay at or above '
+            '${GameConfigurationConstants.x01MinHandicappedStartingScore}.',
+          );
+        }
       }
 
       if (!_validInStrategies.contains(config.inStrategy)) {

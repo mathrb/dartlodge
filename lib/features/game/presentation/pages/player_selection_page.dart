@@ -180,13 +180,13 @@ class _PlayerSelectionPageState extends ConsumerState<PlayerSelectionPage> {
     final isX01 = config is X01GameConfig;
     final isCountUp = config is CountUpGameConfig;
     // Per-game-type handicap value lists. X01 stores negatives (handicap
-    // SUBTRACTS from the starting score); count-up stores positives (handicap
-    // ADDS to the initial 0). The chip renders the sign automatically.
-    const x01HandicapValues = [0, -50, -100, -150, -200];
+    // SUBTRACTS from the starting score, and is limited so the start stays
+    // finishable); count-up stores positives (handicap ADDS to the initial
+    // 0). The chip renders the sign automatically.
     final countUpHandicapValues =
         GameConfigurationConstants.countUpAllowedHandicaps;
     final handicapValues = isX01
-        ? x01HandicapValues
+        ? GameConfigurationConstants.x01HandicapsFor(config.startingScore)
         : isCountUp
             ? countUpHandicapValues
             : const <int>[];

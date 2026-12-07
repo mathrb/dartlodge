@@ -1041,6 +1041,18 @@
   "@setupLegsDecrement": {
     "description": "Accessible name for the legs-to-win stepper decrement (−) button"
   },
+  "setupCustomScore": "SET",
+  "@setupCustomScore": {
+    "description": "X01 config Type segment that picks a custom starting score with a stepper (201 to 1501). Keep it short: it shares one row with 301/501/701/901."
+  },
+  "setupStartingScoreIncrement": "Increase starting score",
+  "@setupStartingScoreIncrement": {
+    "description": "Accessible name for the custom starting score stepper increment (+) button"
+  },
+  "setupStartingScoreDecrement": "Decrease starting score",
+  "@setupStartingScoreDecrement": {
+    "description": "Accessible name for the custom starting score stepper decrement (−) button"
+  },
   "setupSectionScoring": "SCORING",
   "@setupSectionScoring": {
     "description": "Config field label: cricket scoring"

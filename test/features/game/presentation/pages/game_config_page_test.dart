@@ -16,6 +16,7 @@ import 'package:dart_lodge/features/game/domain/entities/game.dart';
 import 'package:dart_lodge/features/game/domain/models/game_config.dart';
 import 'package:dart_lodge/features/game/domain/usecases/create_game_use_case.dart';
 import 'package:dart_lodge/features/game/presentation/pages/game_config_page.dart';
+import 'package:dart_lodge/features/game/presentation/widgets/config_stepper_widget.dart';
 
 import '../../domain/usecases/create_game_use_case_test.mocks.dart';
 
@@ -115,22 +116,77 @@ bool _isSegmentSelected(WidgetTester tester, String label) {
   return material.color == Theme.of(context).colorScheme.primaryFixed;
 }
 
+/// The +/- icon of the SET starting score stepper.
+Finder _scoreStepper(String semanticLabel) => find.byWidgetPredicate(
+      (w) => w is Icon && w.semanticLabel == semanticLabel,
+    );
+
+const _increaseScore = 'Increase starting score';
+const _decreaseScore = 'Decrease starting score';
+
+/// Whether the stepper button holding [icon] can be tapped.
+bool _stepperEnabled(WidgetTester tester, Finder icon) => tester
+    .widget<OutlinedButton>(
+      find.ancestor(of: icon, matching: find.byType(OutlinedButton)),
+    )
+    .enabled;
+
+/// Asserts that CreateGameUseCase starts a solo game from [config].
+Future<void> _expectStartsAGame(WidgetTester tester, GameConfig config) async {
+  final gameRepo = MockGameRepository();
+  final eventRepo = MockGameEventRepository();
+  final playerRepo = MockPlayerRepository();
+  when(gameRepo.createGame(any, any)).thenAnswer((_) async {});
+  when(eventRepo.getLatestSequence(any)).thenAnswer((_) async => 0);
+  when(eventRepo.appendEvent(any)).thenAnswer((_) async {});
+  when(playerRepo.touchPlayer(any)).thenAnswer((_) async {});
+
+  await tester.runAsync(() async {
+    await expectLater(
+      CreateGameUseCase(gameRepo, eventRepo, playerRepo).execute(
+        Game(
+          gameId: 'g1',
+          gameType: GameType.x01,
+          config: config,
+          startTime: DateTime(2026),
+        ),
+        const [
+          Competitor(
+            competitorId: 'c0',
+            gameId: 'g1',
+            type: CompetitorType.solo,
+            name: 'Ana',
+            players: [
+              CompetitorPlayer(playerId: 'p0', rotationPosition: 0),
+            ],
+          ),
+        ],
+      ),
+      completes,
+    );
+  });
+}
+
 void main() {
   group('X01 starting score', () {
-    testWidgets('offers exactly x01StartingScores, with no custom score field',
+    testWidgets('offers the presets then SET, with the stepper hidden',
         (tester) async {
       await _openPanel(tester, initial: _x01(501));
 
-      for (final score in GameConfigurationConstants.x01StartingScores) {
-        expect(find.text('$score'), findsOneWidget);
-      }
-      // The labels appear in the list's order on one row.
-      final xs = [
+      final labels = [
         for (final score in GameConfigurationConstants.x01StartingScores)
-          tester.getCenter(find.text('$score')).dx,
+          '$score',
+        'SET',
       ];
+      for (final label in labels) {
+        expect(find.text(label), findsOneWidget);
+      }
+      // The labels appear in this order on one row.
+      final xs = [for (final l in labels) tester.getCenter(find.text(l)).dx];
       expect(xs, orderedEquals([...xs]..sort()));
-      expect(find.text('SET'), findsNothing);
+      final ys = {for (final l in labels) tester.getCenter(find.text(l)).dy};
+      expect(ys, hasLength(1));
+      expect(_scoreStepper(_increaseScore), findsNothing);
       expect(find.byType(TextField), findsNothing);
     });
 
@@ -139,23 +195,135 @@ void main() {
       await _openPanel(tester, initial: _x01(901));
 
       expect(_isSegmentSelected(tester, '901'), isTrue);
-      expect(_isSegmentSelected(tester, '501'), isFalse);
+      expect(_isSegmentSelected(tester, 'SET'), isFalse);
+      expect(_scoreStepper(_increaseScore), findsNothing);
+    });
+
+    testWidgets('a 1101 config opens with SET selected and 1101 shown',
+        (tester) async {
+      await _openPanel(tester, initial: _x01(1101));
+
+      expect(_isSegmentSelected(tester, 'SET'), isTrue);
+      expect(find.text('1101'), findsOneWidget);
+      expect(_scoreStepper(_increaseScore), findsOneWidget);
+    });
+
+    testWidgets('a stored off-grid score (1450) opens snapped to 1401',
+        (tester) async {
+      final applied = await _applyFromPanel(
+        tester,
+        initial: _x01(1450),
+        interact: () async {
+          expect(_isSegmentSelected(tester, 'SET'), isTrue);
+          expect(find.text('1401'), findsOneWidget);
+        },
+      );
+      expect(
+        applied!.maybeMap(x01: (c) => c.startingScore, orElse: () => null),
+        1401,
+      );
+      await _expectStartsAGame(tester, applied);
+    });
+
+    testWidgets('SET starts at 1001 and steps by 100', (tester) async {
+      final applied = await _applyFromPanel(
+        tester,
+        initial: _x01(501),
+        interact: () async {
+          await tester.tap(find.text('SET'));
+          await tester.pumpAndSettle();
+          expect(find.text('1001'), findsOneWidget);
+          await tester.tap(_scoreStepper(_increaseScore));
+          await tester.pumpAndSettle();
+        },
+      );
+      expect(
+        applied!.maybeMap(x01: (c) => c.startingScore, orElse: () => null),
+        1101,
+      );
+    });
+
+    testWidgets('the stepper - is disabled at 201', (tester) async {
+      await _openPanel(tester, initial: _x01(201));
+      expect(_stepperEnabled(tester, _scoreStepper(_decreaseScore)), isFalse);
+      expect(_stepperEnabled(tester, _scoreStepper(_increaseScore)), isTrue);
+    });
+
+    testWidgets('the stepper + is disabled at 1501', (tester) async {
+      await _openPanel(tester, initial: _x01(1501));
+      expect(_stepperEnabled(tester, _scoreStepper(_increaseScore)), isFalse);
+      expect(_stepperEnabled(tester, _scoreStepper(_decreaseScore)), isTrue);
+    });
+
+    testWidgets('stepping SET onto a preset keeps SET and the stepper',
+        (tester) async {
+      await _openPanel(tester, initial: _x01(501));
+      await tester.tap(find.text('SET'));
+      await tester.pumpAndSettle();
+
+      // 1001 -> 901 -> 701: both are presets, SET must not collapse.
+      for (final expected in [901, 801, 701]) {
+        await tester.tap(_scoreStepper(_decreaseScore));
+        await tester.pumpAndSettle();
+        expect(_isSegmentSelected(tester, 'SET'), isTrue);
+        expect(_scoreStepper(_decreaseScore), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(ConfigStepperWidget).first,
+            matching: find.text('$expected'),
+          ),
+          findsOneWidget,
+        );
+      }
+    });
+
+    testWidgets('re-selecting SET restores the last custom score',
+        (tester) async {
+      await _openPanel(tester, initial: _x01(501));
+      await tester.tap(find.text('SET'));
+      await tester.pumpAndSettle();
+      await tester.tap(_scoreStepper(_increaseScore));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('301'));
+      await tester.pumpAndSettle();
+      expect(_scoreStepper(_increaseScore), findsNothing);
+
+      await tester.tap(find.text('SET'));
+      await tester.pumpAndSettle();
+      expect(find.text('1101'), findsOneWidget);
     });
 
     // Contract: every starting score the sheet can return is one that
     // CreateGameUseCase accepts, so no choice ends in "Could not start game".
-    for (final score in GameConfigurationConstants.x01StartingScores) {
-      testWidgets('choosing $score returns a config that starts a game',
-          (tester) async {
-        // Open from another score so tapping [score] is a change and APPLY
+    for (final score in GameConfigurationConstants.x01AllowedStartingScores) {
+      final preset =
+          GameConfigurationConstants.x01StartingScores.contains(score);
+      testWidgets(
+          '$score is reachable${preset ? '' : ' through SET'} and starts a '
+          'game', (tester) async {
+        // Open from another score so the choice is a change and APPLY
         // is enabled.
         final initial = _x01(score == 501 ? 301 : 501);
         final applied = await _applyFromPanel(
           tester,
           initial: initial,
           interact: () async {
-            await tester.tap(find.text('$score'));
+            if (preset) {
+              await tester.tap(find.text('$score'));
+              await tester.pumpAndSettle();
+              return;
+            }
+            await tester.tap(find.text('SET'));
             await tester.pumpAndSettle();
+            var current = 1001;
+            while (current != score) {
+              final up = score > current;
+              await tester.tap(
+                _scoreStepper(up ? _increaseScore : _decreaseScore),
+              );
+              await tester.pumpAndSettle();
+              current += up ? 100 : -100;
+            }
           },
         );
 
@@ -164,39 +332,62 @@ void main() {
           applied!.maybeMap(x01: (c) => c.startingScore, orElse: () => null),
           score,
         );
+        await _expectStartsAGame(tester, applied);
+      });
+    }
 
-        final gameRepo = MockGameRepository();
-        final eventRepo = MockGameEventRepository();
-        final playerRepo = MockPlayerRepository();
-        when(gameRepo.createGame(any, any)).thenAnswer((_) async {});
-        when(eventRepo.getLatestSequence(any)).thenAnswer((_) async => 0);
-        when(eventRepo.appendEvent(any)).thenAnswer((_) async {});
-        when(playerRepo.touchPlayer(any)).thenAnswer((_) async {});
-
-        await tester.runAsync(() async {
-          await expectLater(
-            CreateGameUseCase(gameRepo, eventRepo, playerRepo).execute(
-              Game(
-                gameId: 'g1',
-                gameType: GameType.x01,
-                config: applied,
-                startTime: DateTime(2026),
-              ),
-              const [
-                Competitor(
-                  competitorId: 'c0',
-                  gameId: 'g1',
-                  type: CompetitorType.solo,
-                  name: 'Ana',
-                  players: [
-                    CompetitorPlayer(playerId: 'p0', rotationPosition: 0),
-                  ],
-                ),
-              ],
+    for (final locale in kSupportedLocales) {
+      testWidgets(
+          '${locale.languageCode}: the Type row and stepper fit at 2.0x on '
+          '412 dp', (tester) async {
+        tester.view.physicalSize = const Size(412, 915);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: kSupportedLocales,
+            theme: AppTheme.light(),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: const TextScaler.linear(2.0)),
+              child: child!,
             ),
-            completes,
-          );
-        });
+            home: Scaffold(
+              body: Builder(
+                builder: (context) => Center(
+                  child: ElevatedButton(
+                    onPressed: () => showModalBottomSheet<GameConfig>(
+                      context: context,
+                      isScrollControlled: true,
+                      builder: (_) => GameConfigPanel(
+                        initialConfig: _x01(1501),
+                      ),
+                    ),
+                    child: const Text('Open'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('Open'));
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        final l10n = lookupAppLocalizations(locale);
+        for (final label in [
+          for (final s in GameConfigurationConstants.x01StartingScores) '$s',
+          l10n.setupCustomScore,
+        ]) {
+          final rect = tester.getRect(find.text(label));
+          expect(rect.left, greaterThanOrEqualTo(0), reason: label);
+          expect(rect.right, lessThanOrEqualTo(412), reason: label);
+        }
+        final stepper = tester.getRect(find.byType(ConfigStepperWidget).first);
+        expect(stepper.left, greaterThanOrEqualTo(0));
+        expect(stepper.right, lessThanOrEqualTo(412));
       });
     }
   });
