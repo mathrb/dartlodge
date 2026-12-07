@@ -44,7 +44,23 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
   void initState() {
     super.initState();
     _draftConfig = widget.initialConfig;
-    final x01Score = widget.initialConfig.maybeMap(
+    final x01 = widget.initialConfig.maybeMap(
+      x01: (c) => c,
+      orElse: () => null,
+    );
+    if (x01 != null &&
+        !GameConfigurationConstants.isValidX01StartingScore(
+          x01.startingScore,
+        )) {
+      // A stored score off the 201..1501 grid could never start a game, and
+      // the stepper would only step between invalid values: snap it.
+      _draftConfig = x01.copyWith(
+        startingScore: GameConfigurationConstants.nearestX01StartingScore(
+          x01.startingScore,
+        ),
+      );
+    }
+    final x01Score = _draftConfig.maybeMap(
       x01: (c) => c.startingScore,
       orElse: () => null,
     );

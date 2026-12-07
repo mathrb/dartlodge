@@ -208,6 +208,23 @@ void main() {
       expect(_scoreStepper(_increaseScore), findsOneWidget);
     });
 
+    testWidgets('a stored off-grid score (1450) opens snapped to 1401',
+        (tester) async {
+      final applied = await _applyFromPanel(
+        tester,
+        initial: _x01(1450),
+        interact: () async {
+          expect(_isSegmentSelected(tester, 'SET'), isTrue);
+          expect(find.text('1401'), findsOneWidget);
+        },
+      );
+      expect(
+        applied!.maybeMap(x01: (c) => c.startingScore, orElse: () => null),
+        1401,
+      );
+      await _expectStartsAGame(tester, applied);
+    });
+
     testWidgets('SET starts at 1001 and steps by 100', (tester) async {
       final applied = await _applyFromPanel(
         tester,

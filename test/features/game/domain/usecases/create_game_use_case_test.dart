@@ -205,6 +205,43 @@ void main() {
     );
   });
 
+  group('X01 handicaps', () {
+    Game withHandicap(int startingScore, int handicap) => Game(
+          gameId: 'g1',
+          gameType: GameType.x01,
+          config: GameConfig.x01(
+            startingScore: startingScore,
+            inStrategy: 'straight',
+            outStrategy: 'double',
+            handicaps: {'c0': handicap},
+          ),
+          startTime: DateTime(2026),
+        );
+
+    test('rejects a handicap that leaves a start below 101', () {
+      // 201 - 200 = 1: no double-out leg could ever be won.
+      expect(
+        () => useCase.execute(withHandicap(201, -200), _makeCompetitors()),
+        throwsA(isA<ValidationException>()),
+      );
+      expect(
+        () => useCase.execute(withHandicap(201, -150), _makeCompetitors()),
+        throwsA(isA<ValidationException>()),
+      );
+    });
+
+    test('accepts handicaps that keep the start at 101 or more', () async {
+      await expectLater(
+        useCase.execute(withHandicap(201, -100), _makeCompetitors()),
+        completes,
+      );
+      await expectLater(
+        useCase.execute(withHandicap(301, -200), _makeCompetitors()),
+        completes,
+      );
+    });
+  });
+
   test('rejects starting scores outside 201..1501 step 100', () {
     // The UI offers the presets plus a SET stepper over 201..1501 in steps
     // of 100; anything else must not start a game (see issue #166).

@@ -55,4 +55,32 @@ void main() {
       }
     });
   });
+
+  group('X01 handicaps and stored scores', () {
+    test('x01HandicapsFor keeps every start at 101 or more', () {
+      expect(GameConfigurationConstants.x01HandicapsFor(201), [0, -50, -100]);
+      expect(
+        GameConfigurationConstants.x01HandicapsFor(301),
+        GameConfigurationConstants.x01HandicapValues,
+      );
+      expect(
+        GameConfigurationConstants.x01HandicapsFor(1501),
+        GameConfigurationConstants.x01HandicapValues,
+      );
+    });
+
+    test('nearestX01StartingScore snaps onto the 201..1501 grid', () {
+      const cases = {
+        -5: 201, 101: 201, 201: 201, 501: 501, 1450: 1401, 1460: 1501, //
+        1550: 1501, 9999: 1501,
+      };
+      for (final e in cases.entries) {
+        expect(
+          GameConfigurationConstants.nearestX01StartingScore(e.key),
+          e.value,
+          reason: '${e.key}',
+        );
+      }
+    });
+  });
 }

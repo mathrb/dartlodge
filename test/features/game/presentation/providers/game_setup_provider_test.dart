@@ -319,6 +319,41 @@ void main() {
     });
   });
 
+  group('updateConfig and X01 handicaps', () {
+    GameConfig x01At({required int startingScore}) => GameConfig.x01(
+          startingScore: startingScore,
+          inStrategy: 'straight',
+          outStrategy: 'double',
+        );
+
+    Map<String, int> handicaps() => container.read(gameSetupProvider).maybeMap(
+          selectingPlayers: (s) => s.playerHandicaps,
+          orElse: () => fail('Expected selectingPlayers'),
+        );
+
+    test('a start of 201 lowers -200 and -150 to -100 and keeps -50', () {
+      final n = container.read(gameSetupProvider.notifier);
+      n.selectVariant(x01At(startingScore: 501));
+      n.setPlayerHandicap('p1', -200);
+      n.setPlayerHandicap('p2', -150);
+      n.setPlayerHandicap('p3', -50);
+
+      n.updateConfig(x01At(startingScore: 201));
+
+      expect(handicaps(), {'p1': -100, 'p2': -100, 'p3': -50});
+    });
+
+    test('a start that allows every handicap keeps them unchanged', () {
+      final n = container.read(gameSetupProvider.notifier);
+      n.selectVariant(x01At(startingScore: 501));
+      n.setPlayerHandicap('p1', -200);
+
+      n.updateConfig(x01At(startingScore: 301));
+
+      expect(handicaps(), {'p1': -200});
+    });
+  });
+
   // ── reset() ─────────────────────────────────────────────────────────────────
 
   group('reset()', () {

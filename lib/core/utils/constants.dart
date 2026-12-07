@@ -86,6 +86,30 @@ class GameConfigurationConstants {
       score <= x01MaxStartingScore &&
       (score - x01MinStartingScore) % x01StartingScoreStep == 0;
 
+  /// The allowed starting score nearest to [score] (clamped to the range,
+  /// rounded to the step), for stored configs that predate the range.
+  static int nearestX01StartingScore(int score) {
+    final clamped = score.clamp(x01MinStartingScore, x01MaxStartingScore);
+    final steps = ((clamped - x01MinStartingScore) / x01StartingScoreStep)
+        .round();
+    return x01MinStartingScore + steps * x01StartingScoreStep;
+  }
+
+  /// X01 handicaps offered per player (each subtracts from the start).
+  static const List<int> x01HandicapValues = [0, -50, -100, -150, -200];
+
+  /// Lowest start a player may have after the handicap. It keeps every leg
+  /// finishable under double/master out (a start of 1 can never check out)
+  /// and matches the old floor (301 - 200).
+  static const int x01MinHandicappedStartingScore = 101;
+
+  /// The [x01HandicapValues] that keep [startingScore] + handicap at or above
+  /// [x01MinHandicappedStartingScore] (201 offers 0 / -50 / -100).
+  static List<int> x01HandicapsFor(int startingScore) => [
+        for (final h in x01HandicapValues)
+          if (startingScore + h >= x01MinHandicappedStartingScore) h,
+      ];
+
   static const List<String> x01InStrategies = ['straight', 'double', 'master'];
   static const List<String> x01OutStrategies = ['straight', 'double', 'master'];
 

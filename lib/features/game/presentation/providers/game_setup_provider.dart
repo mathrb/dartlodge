@@ -153,14 +153,38 @@ class GameSetupNotifier extends _$GameSetupNotifier {
     state.map(
       selectingType: (_) {},
       configuringGame: (s) => state = s.copyWith(config: config),
-      selectingPlayers: (s) => state = s.copyWith(config: config),
+      selectingPlayers: (s) => state = s.copyWith(
+        config: config,
+        playerHandicaps: _fitHandicaps(s.playerHandicaps, config),
+      ),
       formingTeams: (s) => state = s.copyWith(config: config),
       ready: (s) => state = s.copyWith(config: config),
     );
   }
 
+  /// Lowers each X01 handicap the new [config]'s start no longer allows
+  /// (201 with -200 would start a player on 1) to the largest one it allows,
+  /// so the chip shows what the game will use.
+  static Map<String, int> _fitHandicaps(
+    Map<String, int> handicaps,
+    GameConfig config,
+  ) {
+    if (config is! X01GameConfig || handicaps.isEmpty) return handicaps;
+    final allowed =
+        GameConfigurationConstants.x01HandicapsFor(config.startingScore);
+    if (handicaps.values.every(allowed.contains)) return handicaps;
+    return {
+      for (final e in handicaps.entries)
+        if (allowed.contains(e.value))
+          e.key: e.value
+        else if (allowed.last != 0)
+          e.key: allowed.last,
+    };
+  }
+
   /// Sets a handicap offset for a specific player. Only valid in selectingPlayers.
-  /// Allowed values: 0, -50, -100, -150, -200.
+  /// Allowed values: GameConfigurationConstants.x01HandicapsFor(start) for
+  /// X01, countUpAllowedHandicaps for Count-Up.
   void setPlayerHandicap(String playerId, int handicap) {
     state.maybeMap(
       selectingPlayers: (s) {

@@ -196,6 +196,17 @@ class CreateGameUseCase {
         );
       }
 
+      for (final entry in config.handicaps.entries) {
+        if (config.startingScore + entry.value <
+            GameConfigurationConstants.x01MinHandicappedStartingScore) {
+          throw ValidationException(
+            'Invalid handicap ${entry.value} for ${entry.key}: a '
+            '${config.startingScore} start must stay at or above '
+            '${GameConfigurationConstants.x01MinHandicappedStartingScore}.',
+          );
+        }
+      }
+
       if (!_validInStrategies.contains(config.inStrategy)) {
         throw ValidationException(
           'Invalid in-strategy: "${config.inStrategy}". '
