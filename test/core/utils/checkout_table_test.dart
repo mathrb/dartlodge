@@ -75,10 +75,7 @@ void main() {
       });
 
       test('score 180 is T20 · T20 · T20', () {
-        expect(
-          checkoutSuggestionForStrategy(180, 'master'),
-          'T20 · T20 · T20',
-        );
+        expect(checkoutSuggestionForStrategy(180, 'master'), 'T20 · T20 · T20');
       });
 
       test('returns null for score 1 (no master finish possible)', () {
@@ -139,16 +136,79 @@ void main() {
     test('matches every emitted suggestion in all three tables', () {
       // Sanity check: no suggestion in our tables requires more than 3 darts.
       for (final strategy in const ['double', 'straight', 'master']) {
-        for (var score = minCheckoutScore(strategy);
-            score <= maxCheckoutScore(strategy);
-            score++) {
+        for (
+          var score = minCheckoutScore(strategy);
+          score <= maxCheckoutScore(strategy);
+          score++
+        ) {
           final suggestion = checkoutSuggestionForStrategy(score, strategy);
           if (suggestion == null) continue;
           final darts = dartsRequiredForCheckout(suggestion);
-          expect(darts, inInclusiveRange(1, 3),
-              reason: 'strategy=$strategy score=$score suggestion="$suggestion"');
+          expect(
+            darts,
+            inInclusiveRange(1, 3),
+            reason: 'strategy=$strategy score=$score suggestion="$suggestion"',
+          );
         }
       }
+    });
+  });
+
+  group('every route is a valid finish for its score', () {
+    // Parses one route segment ('S20', 'D16', 'T19', 'SB', 'DB') into
+    // (points, kind) where kind is 'S', 'D' or 'T'. Returns null when the
+    // segment is not a real board segment.
+    (int, String)? parseSegment(String segment) {
+      if (segment == 'SB') return (25, 'S');
+      if (segment == 'DB') return (50, 'D');
+      final match = RegExp(r'^([SDT]?)(\d{1,2})$').firstMatch(segment);
+      if (match == null) return null;
+      final number = int.parse(match.group(2)!);
+      if (number < 1 || number > 20) return null;
+      final kind = match.group(1)!.isEmpty ? 'S' : match.group(1)!;
+      final multiplier = switch (kind) {
+        'D' => 2,
+        'T' => 3,
+        _ => 1,
+      };
+      return (number * multiplier, kind);
+    }
+
+    bool finishAllowed(String kind, String strategy) => switch (strategy) {
+      'straight' => true,
+      'master' => kind == 'D' || kind == 'T',
+      _ => kind == 'D',
+    };
+
+    for (final strategy in const ['double', 'straight', 'master']) {
+      test('$strategy out: segments are valid, sum to the score, '
+          'take 1-3 darts and end on an allowed dart', () {
+        for (
+          var score = minCheckoutScore(strategy);
+          score <= maxCheckoutScore(strategy);
+          score++
+        ) {
+          final route = checkoutSuggestionForStrategy(score, strategy);
+          if (route == null) continue;
+          final reason = 'strategy=$strategy score=$score route="$route"';
+          final segments = route.split(' · ');
+          expect(segments.length, inInclusiveRange(1, 3), reason: reason);
+          final parsed = segments.map(parseSegment).toList();
+          expect(parsed, isNot(contains(isNull)), reason: reason);
+          final sum = parsed.fold<int>(0, (total, s) => total + s!.$1);
+          expect(sum, score, reason: reason);
+          expect(
+            finishAllowed(parsed.last!.$2, strategy),
+            isTrue,
+            reason: reason,
+          );
+        }
+      });
+    }
+
+    test('139 and 142 finish on D20, not the bull', () {
+      expect(checkoutSuggestionForStrategy(139, 'double'), 'T20 · T13 · D20');
+      expect(checkoutSuggestionForStrategy(142, 'double'), 'T20 · T14 · D20');
     });
   });
 
