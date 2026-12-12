@@ -20,6 +20,7 @@ import '../providers/active_practice_provider.dart';
 import '../sound/wire_game_sounds.dart';
 import '../state/active_practice_state.dart';
 import '../widgets/camera_first_body_widget.dart';
+import '../widgets/checkout_practice_turn_total.dart';
 import '../widgets/dartboard_highlight_widget.dart';
 import '../widgets/end_game_dialog_widget.dart';
 import '../widgets/game_status_bar_widget.dart';
@@ -466,8 +467,9 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
                           ),
                     showDarts: !cameraFirst,
                     // Checkout Practice: a busted turn scored 0 — don't show the
-                    // raw busted-dart sum in the readout (#604).
-                    turnBusted: practiceState.turnBusted,
+                    // raw busted-dart sum in the readout (#604). Derived from
+                    // the game state so it survives correction and resume.
+                    turnBusted: checkoutPracticeTurnScoredZero(gs),
                     // The pin sum is the turn's score only in the checkout
                     // drills (it comes off the remaining). Around the Clock,
                     // Bob's 27 and Shanghai score differently — hide it.

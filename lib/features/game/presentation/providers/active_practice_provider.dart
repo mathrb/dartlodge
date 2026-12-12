@@ -165,9 +165,6 @@ class ActivePracticeNotifier extends _$ActivePracticeNotifier {
         pendingGameWinnerId: pendingGameWinnerId,
         showShanghaiBonus: shanghaiBonus,
         showBust: showBust,
-        // Persist the busted-turn flag so the status-bar turn-points readout
-        // shows 0 (not the raw busted-dart sum) until the next turn (#604).
-        turnBusted: checkoutBusted,
       );
     });
   }
