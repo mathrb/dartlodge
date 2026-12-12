@@ -70,7 +70,9 @@ class GameStatusBarWidget extends StatelessWidget {
   final bool showDarts;
 
   /// When true, the turn-points readout shows 0 instead of the raw dart sum —
-  /// a busted turn scored nothing even though its darts landed (#604).
+  /// the visit has scored nothing so far: a busted turn, whose darts landed
+  /// but scored nothing (#604), or a visit of misses only. Not a bust
+  /// indicator on its own, so don't drive bust styling from it.
   final bool turnBusted;
 
   /// When non-null, the turn-points readout shows this value as-is instead of
