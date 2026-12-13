@@ -102,6 +102,12 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
   ActivePracticeNotifier get _notifier =>
       ref.read(activePracticeProvider(widget.gameId).notifier);
 
+  /// True from a dart-slot tap until its correction sheet closes. The tap
+  /// awaits [ActivePracticeNotifier.canCorrectTurnDart] before the sheet (and
+  /// its modal barrier) appears, so without this a fast double tap would stack
+  /// two correction sheets.
+  bool _correctionSheetBusy = false;
+
   @override
   void initState() {
     super.initState();
@@ -595,28 +601,40 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
   /// Camera-first dart-indicator tap (#427): a thrown slot opens correction,
   /// an empty slot opens manual entry for a dart the camera missed. Both open
   /// the same full-board picker (#799).
-  void _onSlotTapped(
+  ///
+  /// A padded slot (a Checkout Practice visit that busted or checked out in
+  /// under 3 darts) is drawn empty but holds no recorded dart: the visit is
+  /// over, so the tap does nothing.
+  Future<void> _onSlotTapped(
     BuildContext context,
     GameState gs,
     int index,
     int? effectiveTarget,
     bool doublesOnly,
-  ) {
+  ) async {
     final notifier = ref.read(activePracticeProvider(widget.gameId).notifier);
     final l10n = AppLocalizations.of(context);
     if (index < gs.dartsThrownInTurn) {
-      // Correcting a recorded dart stays available after the turn ends
-      // (turnActive == false once 3 darts are thrown) — #438.
-      _showSegmentSheet(
-        context,
-        title: l10n.gameCorrectDart(index + 1),
-        gameType: gs.gameType,
-        currentTarget: effectiveTarget,
-        doublesOnly: doublesOnly,
-        requireActiveTurn: false,
-        fullBoard: true,
-        onSegment: (seg) => notifier.correctTurnDart(index, seg),
-      );
+      if (_correctionSheetBusy) return;
+      _correctionSheetBusy = true;
+      try {
+        final canCorrect = await notifier.canCorrectTurnDart(index);
+        if (!canCorrect || !context.mounted) return;
+        // Correcting a recorded dart stays available after the turn ends
+        // (turnActive == false once 3 darts are thrown) — #438.
+        await _showSegmentSheet(
+          context,
+          title: l10n.gameCorrectDart(index + 1),
+          gameType: gs.gameType,
+          currentTarget: effectiveTarget,
+          doublesOnly: doublesOnly,
+          requireActiveTurn: false,
+          fullBoard: true,
+          onSegment: (seg) => notifier.correctTurnDart(index, seg),
+        );
+      } finally {
+        _correctionSheetBusy = false;
+      }
     } else {
       // Manual entry must not add a 4th dart, so it stays gated on the turn.
       _showSegmentSheet(
@@ -654,23 +672,32 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
     int? effectiveTarget,
     bool doublesOnly,
   ) async {
-    if (index >= gs.dartsThrownInTurn) return;
-    final notifier = ref.read(activePracticeProvider(widget.gameId).notifier);
-    final l10n = AppLocalizations.of(context);
-    final target = gs.gameType == GameType.aroundTheClock
-        ? await notifier.targetBeforeTurnDart(index)
-        : effectiveTarget;
-    if (!context.mounted) return;
-    _showSegmentSheet(
-      context,
-      title: l10n.gameCorrectDart(index + 1),
-      gameType: gs.gameType,
-      currentTarget: target,
-      doublesOnly: doublesOnly,
-      requireActiveTurn: false,
-      fullBoard: false,
-      onSegment: (seg) => notifier.correctTurnDart(index, seg),
-    );
+    if (index >= gs.dartsThrownInTurn || _correctionSheetBusy) return;
+    _correctionSheetBusy = true;
+    try {
+      final notifier =
+          ref.read(activePracticeProvider(widget.gameId).notifier);
+      // A padded slot after a short bust or checkout: no recorded dart.
+      if (!await notifier.canCorrectTurnDart(index)) return;
+      if (!context.mounted) return;
+      final l10n = AppLocalizations.of(context);
+      final target = gs.gameType == GameType.aroundTheClock
+          ? await notifier.targetBeforeTurnDart(index)
+          : effectiveTarget;
+      if (!context.mounted) return;
+      await _showSegmentSheet(
+        context,
+        title: l10n.gameCorrectDart(index + 1),
+        gameType: gs.gameType,
+        currentTarget: target,
+        doublesOnly: doublesOnly,
+        requireActiveTurn: false,
+        fullBoard: false,
+        onSegment: (seg) => notifier.correctTurnDart(index, seg),
+      );
+    } finally {
+      _correctionSheetBusy = false;
+    }
   }
 
   /// Modal hosting the standard [PracticeInputButtonsWidget] — the camera-first
@@ -683,7 +710,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
   ///
   /// [fullBoard] makes the sheet offer the full board picker instead of the
   /// game's own bar — camera-first entry and correction (#500, #799).
-  void _showSegmentSheet(
+  Future<void> _showSegmentSheet(
     BuildContext context, {
     required String title,
     required GameType gameType,
@@ -693,7 +720,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
     required bool fullBoard,
     required void Function(String segment) onSegment,
   }) {
-    showModalBottomSheet<void>(
+    return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (sheetContext) => SafeArea(

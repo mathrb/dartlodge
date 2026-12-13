@@ -91,6 +91,12 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
   late final AnimationController _bustFlashController;
   late final Animation<double> _bustFlashAnim;
 
+  /// True from a dart-slot tap until its correction sheet closes. The tap
+  /// awaits [ActiveGameNotifier.canCorrectTurnDart] before the sheet (and its
+  /// modal barrier) appears, so without this a fast double tap would stack
+  /// two correction sheets.
+  bool _correctionSheetBusy = false;
+
   @override
   void initState() {
     super.initState();
@@ -555,8 +561,25 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
   /// Per-dart correction (#376): tapping dart [dartIndex] of the current turn
   /// opens the input grid; picking a segment replaces that dart and closes the
   /// sheet. The notifier resolves the dart's event id and recomputes state.
-  void _showCorrectionSheet(BuildContext context, int dartIndex) {
-    showModalBottomSheet<void>(
+  ///
+  /// A padded slot (a visit that busted in under 3 darts) holds no recorded
+  /// dart, so the tap does nothing.
+  Future<void> _showCorrectionSheet(BuildContext context, int dartIndex) async {
+    if (_correctionSheetBusy) return;
+    _correctionSheetBusy = true;
+    try {
+      final canCorrect = await ref
+          .read(activeGameProvider(widget.gameId).notifier)
+          .canCorrectTurnDart(dartIndex);
+      if (!canCorrect || !context.mounted) return;
+      await _openCorrectionSheet(context, dartIndex);
+    } finally {
+      _correctionSheetBusy = false;
+    }
+  }
+
+  Future<void> _openCorrectionSheet(BuildContext context, int dartIndex) {
+    return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (sheetContext) => SafeArea(

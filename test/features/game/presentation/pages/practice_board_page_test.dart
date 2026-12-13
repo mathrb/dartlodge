@@ -60,6 +60,14 @@ class _FakeActivePracticeNotifier extends ActivePracticeNotifier {
           {String inputMethod = 'manual', double? x, double? y}) async =>
       processedDarts.add(segment);
 
+  /// Slots [canCorrectTurnDart] refuses — the padded slots of a visit that
+  /// busted or checked out in under 3 darts.
+  Set<int> paddedSlots = {};
+
+  @override
+  Future<bool> canCorrectTurnDart(int turnDartIndex) async =>
+      !paddedSlots.contains(turnDartIndex);
+
   @override
   Future<void> correctTurnDart(int turnDartIndex, String newSegment) async =>
       corrections.add((turnDartIndex, newSegment));
@@ -1731,6 +1739,31 @@ void main() {
 
     expect(notifier.corrections, [(0, '5')]);
     expect(find.text('Correct dart 1'), findsNothing);
+  });
+
+  testWidgets(
+      'Manual Checkout Practice: a slot the notifier cannot correct (padding '
+      'after a short visit) opens no sheet', (tester) async {
+    _setTallViewport(tester);
+    // 20 then T20 bust from 40: the engine pads slot 3.
+    final gs = _practiceState(
+      gameType: GameType.checkoutPractice,
+      competitor: _practiceCompetitor(dartThrows: const ['20', 'T20', '']),
+      dartsThrownInTurn: 3,
+    ).copyWith(turnActive: false);
+    final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs))
+      ..paddedSlots = {1};
+    await tester.pumpWidget(_buildApp(notifier));
+    await tester.pumpAndSettle();
+
+    // Slot 2 stands in for a padded slot: the gate refuses it.
+    await tester.tap(inBar('T20'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNothing);
+
+    await tester.tap(inBar('20'));
+    await tester.pumpAndSettle();
+    expect(find.text('Correct dart 1'), findsOneWidget);
   });
 
   testWidgets(
