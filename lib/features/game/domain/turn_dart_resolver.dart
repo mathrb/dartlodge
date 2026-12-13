@@ -20,9 +20,10 @@ typedef TurnDartRef = ({String eventId, int? cameraDartOrdinal});
 /// persisted as `DartThrown` events. Counting back 3 live darts would reach
 /// into the previous visit.
 ///
-/// Fallback: when the competitor has no live `TurnStarted` at all, the visit is
-/// the competitor's last [dartsThrownInTurn] live darts (or all of them if
-/// there are fewer).
+/// The result is capped to the last [dartsThrownInTurn] darts. Fallback: when
+/// the competitor has no live `TurnStarted` at all, the visit is the
+/// competitor's last [dartsThrownInTurn] live darts (or all of them if there
+/// are fewer).
 List<GameEvent> liveTurnDarts({
   required List<GameEvent> events,
   required String competitorId,
@@ -44,8 +45,10 @@ List<GameEvent> liveTurnDarts({
           live[i].payload['competitor_id'] == competitorId)
         live[i],
   ];
-  if (start >= 0) return darts;
+  // A visit holds at most [dartsThrownInTurn] darts; if the log ever shows
+  // more after the TurnStarted, the visit is the most recent ones.
   final n = dartsThrownInTurn.clamp(0, darts.length);
+  if (start >= 0 && darts.length <= dartsThrownInTurn) return darts;
   return darts.sublist(darts.length - n);
 }
 

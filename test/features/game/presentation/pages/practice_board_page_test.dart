@@ -1742,6 +1742,31 @@ void main() {
   });
 
   testWidgets(
+      'Manual Checkout Practice: a slot the notifier cannot correct (padding '
+      'after a short visit) opens no sheet', (tester) async {
+    _setTallViewport(tester);
+    // 20 then T20 bust from 40: the engine pads slot 3.
+    final gs = _practiceState(
+      gameType: GameType.checkoutPractice,
+      competitor: _practiceCompetitor(dartThrows: const ['20', 'T20', '']),
+      dartsThrownInTurn: 3,
+    ).copyWith(turnActive: false);
+    final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs))
+      ..paddedSlots = {1};
+    await tester.pumpWidget(_buildApp(notifier));
+    await tester.pumpAndSettle();
+
+    // Slot 2 stands in for a padded slot: the gate refuses it.
+    await tester.tap(inBar('T20'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNothing);
+
+    await tester.tap(inBar('20'));
+    await tester.pumpAndSettle();
+    expect(find.text('Correct dart 1'), findsOneWidget);
+  });
+
+  testWidgets(
       'Manual Shanghai: a dart stays correctable after the 3rd dart, until '
       'NEXT ROUND (#799, #438)', (tester) async {
     _setTallViewport(tester);

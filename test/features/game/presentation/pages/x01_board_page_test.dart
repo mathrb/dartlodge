@@ -66,9 +66,16 @@ class _FakeActiveGameNotifier extends ActiveGameNotifier {
   /// busted in under 3 darts.
   Set<int> paddedSlots = {};
 
+  /// How long [canCorrectTurnDart] takes (the real one reads the event log).
+  Duration canCorrectDelay = Duration.zero;
+
   @override
-  Future<bool> canCorrectTurnDart(int turnDartIndex) async =>
-      !paddedSlots.contains(turnDartIndex);
+  Future<bool> canCorrectTurnDart(int turnDartIndex) async {
+    if (canCorrectDelay > Duration.zero) {
+      await Future<void>.delayed(canCorrectDelay);
+    }
+    return !paddedSlots.contains(turnDartIndex);
+  }
 
   @override
   Future<void> correctTurnDart(int turnDartIndex, String newSegment) async =>
@@ -1848,6 +1855,24 @@ void main() {
       await tester.tap(inStatusBar('T20'));
       await tester.pumpAndSettle();
       expect(find.text('Correct dart 1'), findsOneWidget);
+    });
+
+    testWidgets('a fast double tap on a dart opens one correction sheet',
+        (tester) async {
+      _setPhoneViewport(tester);
+      final notifier = _FakeActiveGameNotifier(_activeState(
+        gameState: endedVisit(
+            turnStartScore: 41, score: 41, darts: const ['T20', 'MISS', 'MISS']),
+      ))
+        ..canCorrectDelay = const Duration(milliseconds: 100);
+      await tester.pumpWidget(_buildApp(notifier));
+      await tester.pumpAndSettle();
+
+      // Both taps land before the async gate lets the first sheet open.
+      await tester.tap(inStatusBar('T20'));
+      await tester.tap(inStatusBar('T20'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet, skipOffstage: false), findsOneWidget);
     });
 
     testWidgets('a double-in visit that never got in reads 0, not BUST',

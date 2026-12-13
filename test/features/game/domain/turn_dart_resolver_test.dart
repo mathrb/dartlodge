@@ -249,6 +249,18 @@ void main() {
       expect(_resolve(events, 0, n: 1), 'a1b');
     });
 
+    test('more darts after the TurnStarted than dartsThrownInTurn: the last n',
+        () {
+      final events = [
+        _turnStarted('t1', 1, 'c1'),
+        _dart('a1', 2, 'manual'),
+        _dart('a2', 3, 'manual'),
+        _dart('a3', 4, 'manual'),
+      ];
+      expect(_resolve(events, 0, n: 2), 'a2');
+      expect(_resolve(events, 1, n: 2), 'a3');
+    });
+
     test('liveTurnDarts falls back to the last n darts without a TurnStarted',
         () {
       final events = [
