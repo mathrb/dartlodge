@@ -358,6 +358,17 @@ class ActiveGameNotifier extends _$ActiveGameNotifier {
     }
   }
 
+  /// Whether dart [turnDartIndex] of the current visit is a recorded dart
+  /// that [correctTurnDart] can replace. False on a completed game and for a
+  /// padded slot: a visit that busted or checked out in under 3 darts shows 3
+  /// slots, but only the darts actually thrown can be corrected. The board
+  /// asks this before it opens the correction sheet.
+  Future<bool> canCorrectTurnDart(int turnDartIndex) async {
+    final gs = state.value?.gameState;
+    if (gs == null || gs.isComplete) return false;
+    return await _resolveTurnDart(gs, turnDartIndex) != null;
+  }
+
   /// Per-dart correction (#376): replaces dart [turnDartIndex] of the active
   /// turn (0-based, throw order) with [newSegment]. Resolves the dart's
   /// `DartThrown` event id on demand from the log, then delegates to

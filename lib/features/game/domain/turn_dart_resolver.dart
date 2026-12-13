@@ -1,13 +1,59 @@
+import 'package:dart_lodge/features/game/domain/engines/event_replay.dart';
 import 'package:dart_lodge/features/game/domain/entities/game_event.dart';
 
 /// A resolved current-turn dart: its `DartThrown` [eventId], plus the
 /// [cameraDartOrdinal] the auto-scorer keys its training captures on.
 typedef TurnDartRef = ({String eventId, int? cameraDartOrdinal});
 
+/// The live `DartThrown` events of [competitorId]'s current visit, in throw
+/// order.
+///
+/// The visit is read from the log, not from the state's dart count: it is the
+/// competitor's live darts after its latest live `TurnStarted`. Superseded and
+/// corrected events are removed first through [stripSupersededEvents], so a
+/// cross-turn undo (which supersedes the `TurnEnded` / `TurnStarted` pair)
+/// points back at the right `TurnStarted`.
+///
+/// This matters for a visit that ends in fewer than 3 darts (an X01 bust or a
+/// Checkout Practice bust or checkout): the engines then report
+/// `dartsThrownInTurn == 3` and pad the visit's slots, but the padding is never
+/// persisted as `DartThrown` events. Counting back 3 live darts would reach
+/// into the previous visit.
+///
+/// Fallback: when the competitor has no live `TurnStarted` at all, the visit is
+/// the competitor's last [dartsThrownInTurn] live darts (or all of them if
+/// there are fewer).
+List<GameEvent> liveTurnDarts({
+  required List<GameEvent> events,
+  required String competitorId,
+  required int dartsThrownInTurn,
+}) {
+  final live = stripSupersededEvents(events);
+  var start = -1;
+  for (var i = live.length - 1; i >= 0; i--) {
+    final e = live[i];
+    if (e.eventType == 'TurnStarted' &&
+        e.payload['competitor_id'] == competitorId) {
+      start = i;
+      break;
+    }
+  }
+  final darts = [
+    for (var i = start + 1; i < live.length; i++)
+      if (live[i].eventType == 'DartThrown' &&
+          live[i].payload['competitor_id'] == competitorId)
+        live[i],
+  ];
+  if (start >= 0) return darts;
+  final n = dartsThrownInTurn.clamp(0, darts.length);
+  return darts.sublist(darts.length - n);
+}
+
 /// Resolve the live `DartThrown` event for dart [turnDartIndex] (0-based, throw
-/// order) of [competitorId]'s current turn — the last [dartsThrownInTurn] live
-/// (non-corrected, non-superseded) darts in [events]. Returns null if out of
-/// range.
+/// order) of [competitorId]'s current visit (see [liveTurnDarts]). Returns null
+/// when the index is negative, at or beyond [dartsThrownInTurn], or at or
+/// beyond the visit's real dart count — a padded slot after a short bust or
+/// checkout holds no recorded dart, so there is nothing to correct.
 ///
 /// [TurnDartRef.cameraDartOrdinal] is the **1-based position of this dart among
 /// the turn's camera-sourced darts** (`input_method == 'camera'`), counting up
@@ -23,33 +69,14 @@ TurnDartRef? resolveTurnDart({
   required int dartsThrownInTurn,
   required int turnDartIndex,
 }) {
-  final n = dartsThrownInTurn;
-  if (turnDartIndex < 0 || turnDartIndex >= n) return null;
+  if (turnDartIndex < 0 || turnDartIndex >= dartsThrownInTurn) return null;
 
-  final correctedIds = <String>{};
-  final supersededIds = <String>{};
-  for (final e in events) {
-    if (e.eventType != 'DartCorrected') continue;
-    final origId = e.payload['original_event_id'];
-    if (origId is String) correctedIds.add(origId);
-    final superseded = e.payload['superseded_event_ids'];
-    if (superseded is List) {
-      for (final id in superseded) {
-        if (id is String) supersededIds.add(id);
-      }
-    }
-  }
-
-  final liveForComp = [
-    for (final e in events)
-      if (e.eventType == 'DartThrown' &&
-          e.payload['competitor_id'] == competitorId &&
-          !correctedIds.contains(e.eventId) &&
-          !supersededIds.contains(e.eventId))
-        e,
-  ];
-  if (liveForComp.length < n) return null;
-  final turnDarts = liveForComp.sublist(liveForComp.length - n);
+  final turnDarts = liveTurnDarts(
+    events: events,
+    competitorId: competitorId,
+    dartsThrownInTurn: dartsThrownInTurn,
+  );
+  if (turnDartIndex >= turnDarts.length) return null;
 
   final dart = turnDarts[turnDartIndex];
   int? cameraDartOrdinal;

@@ -555,8 +555,15 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
   /// Per-dart correction (#376): tapping dart [dartIndex] of the current turn
   /// opens the input grid; picking a segment replaces that dart and closes the
   /// sheet. The notifier resolves the dart's event id and recomputes state.
-  void _showCorrectionSheet(BuildContext context, int dartIndex) {
-    showModalBottomSheet<void>(
+  ///
+  /// A padded slot (a visit that busted in under 3 darts) holds no recorded
+  /// dart, so the tap does nothing.
+  Future<void> _showCorrectionSheet(BuildContext context, int dartIndex) async {
+    final canCorrect = await ref
+        .read(activeGameProvider(widget.gameId).notifier)
+        .canCorrectTurnDart(dartIndex);
+    if (!canCorrect || !context.mounted) return;
+    await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (sheetContext) => SafeArea(

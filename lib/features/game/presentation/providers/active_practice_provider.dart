@@ -213,6 +213,17 @@ class ActivePracticeNotifier extends _$ActivePracticeNotifier {
     });
   }
 
+  /// Whether dart [turnDartIndex] of the current visit is a recorded dart
+  /// that [correctTurnDart] can replace. False on a completed game and for a
+  /// padded slot: a visit that busted or checked out in under 3 darts shows 3
+  /// slots, but only the darts actually thrown can be corrected. The board
+  /// asks this before it opens the correction sheet.
+  Future<bool> canCorrectTurnDart(int turnDartIndex) async {
+    final gs = state.value?.gameState;
+    if (gs == null || gs.isComplete) return false;
+    return await _resolveTurnDart(gs, turnDartIndex) != null;
+  }
+
   /// Per-dart correction (#427 — practice parity with X01/Cricket): replace dart
   /// [turnDartIndex] of the current turn via the engine-specific
   /// [CorrectDartUseCase] (rewind + re-throw). No-op on a completed game or an

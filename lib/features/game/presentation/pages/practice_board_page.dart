@@ -595,16 +595,22 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
   /// Camera-first dart-indicator tap (#427): a thrown slot opens correction,
   /// an empty slot opens manual entry for a dart the camera missed. Both open
   /// the same full-board picker (#799).
-  void _onSlotTapped(
+  ///
+  /// A padded slot (a Checkout Practice visit that busted or checked out in
+  /// under 3 darts) is drawn empty but holds no recorded dart: the visit is
+  /// over, so the tap does nothing.
+  Future<void> _onSlotTapped(
     BuildContext context,
     GameState gs,
     int index,
     int? effectiveTarget,
     bool doublesOnly,
-  ) {
+  ) async {
     final notifier = ref.read(activePracticeProvider(widget.gameId).notifier);
     final l10n = AppLocalizations.of(context);
     if (index < gs.dartsThrownInTurn) {
+      final canCorrect = await notifier.canCorrectTurnDart(index);
+      if (!canCorrect || !context.mounted) return;
       // Correcting a recorded dart stays available after the turn ends
       // (turnActive == false once 3 darts are thrown) — #438.
       _showSegmentSheet(
@@ -656,6 +662,9 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
   ) async {
     if (index >= gs.dartsThrownInTurn) return;
     final notifier = ref.read(activePracticeProvider(widget.gameId).notifier);
+    // A padded slot after a short bust or checkout: no recorded dart.
+    if (!await notifier.canCorrectTurnDart(index)) return;
+    if (!context.mounted) return;
     final l10n = AppLocalizations.of(context);
     final target = gs.gameType == GameType.aroundTheClock
         ? await notifier.targetBeforeTurnDart(index)

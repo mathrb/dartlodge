@@ -60,6 +60,14 @@ class _FakeActivePracticeNotifier extends ActivePracticeNotifier {
           {String inputMethod = 'manual', double? x, double? y}) async =>
       processedDarts.add(segment);
 
+  /// Slots [canCorrectTurnDart] refuses — the padded slots of a visit that
+  /// busted or checked out in under 3 darts.
+  Set<int> paddedSlots = {};
+
+  @override
+  Future<bool> canCorrectTurnDart(int turnDartIndex) async =>
+      !paddedSlots.contains(turnDartIndex);
+
   @override
   Future<void> correctTurnDart(int turnDartIndex, String newSegment) async =>
       corrections.add((turnDartIndex, newSegment));
