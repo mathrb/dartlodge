@@ -395,7 +395,7 @@
   "rulesCheckoutHowB3": "Du wirfst drei Darts pro Aufnahme. Ein Single zählt seinen Nennwert, ein Double das Doppelte und ein Triple das Dreifache.",
   "rulesCheckoutHowB4": "Würde ein Dart deinen Punktestand unter null bringen, dich auf genau eins stehen lassen oder dich ohne Double auf null bringen, ist das ein Bust. Dein Punktestand wird auf den Stand zu Beginn der Aufnahme zurückgesetzt und der Rest der Aufnahme verfällt.",
   "rulesCheckoutHowB5": "Die Übung läuft über so viele Aufnahmen, wie es eben braucht. Es gibt kein Aufnahmenlimit.",
-  "rulesCheckoutWinningBody": "Die Übung endet, sobald du die gewählte Anzahl an Checkouts erreichst, oder läuft bei ∞ weiter, bis du auf Übung beenden tippst. Nach jedem Checkout beginnt ein neuer Durchgang beim Zielwert. Der Übersichtsbildschirm zeigt, von wo du gestartet bist, die geworfenen Darts, deine Erfolgsquote und deine durchschnittlichen Darts pro Checkout.",
+  "rulesCheckoutWinningBody": "Die Übung endet, sobald du die gewählte Anzahl an Checkouts erreichst (bei ∞ nie), oder wann immer du auf Übung beenden tippst. Nach jedem Checkout beginnt ein neuer Durchgang beim nächsten Zielwert. Der Übersichtsbildschirm zeigt, von wo du gestartet bist, die geworfenen Darts, deine Erfolgsquote und deine durchschnittlichen Darts pro Checkout.",
   "rulesCheckoutTipsB1": "Der Lehrbuchweg ist Triple 20, Triple 20, Double Bull. Der andere Klassiker ist Triple 20, Triple 18, Double 18.",
   "rulesCheckoutTipsB2": "Geht dein erster Dart daneben, rechne schnell neu: Viele 170-Starts haben nach einem Ausreißer nur noch einen einzigen Ein-Aufnahmen-Weg übrig.",
   "rulesCountUpTagline": "Umgekehrtes X01. Kein Checkout, kein Bust. Sammle einfach Punkte über eine feste Anzahl von Runden.",
