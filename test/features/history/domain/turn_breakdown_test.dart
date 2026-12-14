@@ -1010,6 +1010,50 @@ void main() {
       expect(turns[1].bust, isFalse);
     });
 
+    test('End Drill keeps the open visit as the last row', () {
+      final turns = build([
+        turnStarted(fromScore: 80),
+        dart(20, 1), dart(20, 1), dart(20, 2),
+        turnEnded(checkout: true),
+        turnStarted(fromScore: 80),
+        dart(20, 3),
+        _event('GameCompleted', {'winner_id': null}),
+      ]);
+
+      expect(turns, hasLength(2));
+      expect(turns[1].darts, ['T20']);
+      expect(turns[1].startingScore, 80);
+      expect(turns[1].turnScore, 60);
+      expect(turns[1].endingScore, 20);
+      expect(turns[1].bust, isFalse);
+      expect(turns[1].checkout, isFalse);
+    });
+
+    test('End Drill after a bust keeps the busted visit, flagged', () {
+      final turns = build([
+        turnStarted(fromScore: 80),
+        dart(20, 3), dart(20, 1), // 80 -> 20 -> 0 on a single
+        _event('GameCompleted', {'winner_id': null}),
+      ]);
+
+      expect(turns, hasLength(1));
+      expect(turns[0].bust, isTrue);
+      expect(turns[0].turnScore, 0);
+      expect(turns[0].endingScore, 80);
+    });
+
+    test('End Drill right after NEXT adds no empty row', () {
+      final turns = build([
+        turnStarted(fromScore: 80),
+        dart(20, 1), dart(20, 1), dart(0, 0),
+        turnEnded(),
+        turnStarted(),
+        _event('GameCompleted', {'winner_id': null}),
+      ]);
+
+      expect(turns, hasLength(1));
+    });
+
     test('a bust corrected into a checkout shows the checkout', () {
       final events = <GameEvent>[turnStarted(fromScore: 80), dart(20, 3)];
       final bustDart = dart(19, 1); // 20 -> 1 = bust

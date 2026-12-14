@@ -229,6 +229,21 @@ class TurnBreakdownBuilder {
     // bare `GameCompleted`) still want their turn rows surfaced as
     // "leg 1". Without this flush, the per-attempt breakdown was invisible
     // on the History → game detail page (#343).
+    if (game.gameType == GameType.checkoutPractice) {
+      // End Drill writes GameCompleted without closing the open visit
+      // (checkout-practice.md §5), so a visit with darts in it still gets
+      // its row, the same darts the stats count.
+      final open = openTurn;
+      if (open != null && open.darts.isNotEmpty) {
+        turns.add(_buildTurnRow(
+          gameType: game.gameType,
+          openTurn: open,
+          postState: state,
+          preTurnEndState: state,
+          bust: false,
+        ));
+      }
+    }
     if (game.gameType == GameType.checkoutPractice && turns.isNotEmpty) {
       result[legNumber] = LegTurnBreakdown(turns: List.unmodifiable(turns));
     }
