@@ -29,19 +29,16 @@ Widget _wrap(List<PlayerLegSnapshot> history) => ProviderScope(
 );
 
 void main() {
-  testWidgets('the MPT curve is guarded against overshooting its legs', (
+  testWidgets('the MPT line is straight and its axis starts at 0', (
     tester,
   ) async {
     await tester.pumpWidget(_wrap([_leg(1, 2.4), _leg(2, 2.0), _leg(3, 4.0)]));
     await tester.pumpAndSettle();
 
-    final bar = tester
-        .widget<LineChart>(find.byType(LineChart))
-        .data
-        .lineBarsData
-        .single;
+    final data = tester.widget<LineChart>(find.byType(LineChart)).data;
+    final bar = data.lineBarsData.single;
     expect(bar.spots.map((s) => s.y), [2.4, 2.0, 4.0]);
-    expect(bar.isCurved, isTrue);
-    expect(bar.preventCurveOverShooting, isTrue);
+    expect(bar.isCurved, isFalse);
+    expect(data.minY, 0);
   });
 }

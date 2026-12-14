@@ -98,7 +98,7 @@ void main() {
     expect(find.text('Checkout score'), findsNothing);
   });
 
-  testWidgets('the PPR curve is guarded against overshooting its legs',
+  testWidgets('the PPR line is drawn straight so it cannot overshoot its legs',
       (tester) async {
     await tester.pumpWidget(_wrap([
       _snap(legIndex: 1, ppr: 60),
@@ -109,7 +109,6 @@ void main() {
 
     final ppr =
         tester.widget<LineChart>(find.byType(LineChart)).data.lineBarsData[0];
-    expect(ppr.isCurved, isTrue);
-    expect(ppr.preventCurveOverShooting, isTrue);
+    expect(ppr.isCurved, isFalse);
   });
 }

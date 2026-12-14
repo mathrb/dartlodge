@@ -111,10 +111,10 @@ class PracticeTrendChartWidget extends ConsumerWidget {
         lineBarsData: [
           LineChartBarData(
             spots: spots,
-            isCurved: true,
-            // Keep the smoothed curve inside its data range: without this the
-            // spline dips below the lowest leg/drill (and the chart floor).
-            preventCurveOverShooting: true,
+            // Straight segments: a smoothed spline swings past its points
+            // (below the lowest leg/drill and the chart floor), and
+            // fl_chart's preventCurveOverShooting only flattens some of them.
+            isCurved: false,
             color: primary,
             barWidth: 2,
             dotData: const FlDotData(show: false),

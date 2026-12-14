@@ -63,14 +63,12 @@ void main() {
   });
 
   testWidgets(
-      'Checkout Practice: the curve stays within its drills and the axis '
-      'spans 0-100%', (tester) async {
-    // 60% / 50% / 100%: an unguarded spline dips below the 50% drill.
+      'Checkout Practice: straight segments and a 0-100% axis', (tester) async {
+    // 60% / 50% / 100%: a spline would dip below the 50% drill.
     await _pump(tester, [_drill(1, 0.6), _drill(2, 0.5), _drill(3, 1.0)]);
 
     final data = tester.widget<LineChart>(find.byType(LineChart)).data;
-    expect(data.lineBarsData.single.isCurved, isTrue);
-    expect(data.lineBarsData.single.preventCurveOverShooting, isTrue);
+    expect(data.lineBarsData.single.isCurved, isFalse);
     expect(data.minY, 0);
     expect(data.maxY, 1);
   });
@@ -81,7 +79,7 @@ void main() {
         gameType: GameType.aroundTheClock);
 
     final data = tester.widget<LineChart>(find.byType(LineChart)).data;
-    expect(data.lineBarsData.single.preventCurveOverShooting, isTrue);
+    expect(data.lineBarsData.single.isCurved, isFalse);
     expect(data.minY, 0);
     expect(data.maxY, 1);
   });
@@ -92,9 +90,9 @@ void main() {
         gameType: GameType.bobs27);
 
     final data = tester.widget<LineChart>(find.byType(LineChart)).data;
-    expect(data.lineBarsData.single.preventCurveOverShooting, isTrue);
-    // Not pinned to the 0-1 rate axis: fl_chart fits it to the data.
-    expect(data.minY, isNot(0));
-    expect(data.maxY, isNot(1));
+    expect(data.lineBarsData.single.isCurved, isFalse);
+    // No pinned bounds (stored as NaN): fl_chart fits the axis to the data.
+    expect(data.minY.isNaN, isTrue);
+    expect(data.maxY.isNaN, isTrue);
   });
 }
