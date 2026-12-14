@@ -77,6 +77,10 @@ class PracticeTrendChartWidget extends ConsumerWidget {
 
     return LineChart(
       LineChartData(
+        // Rates span 0-100%: pin the axis so the floor means 0%, not the
+        // worst drill (fl_chart otherwise fits the axis to the data range).
+        minY: isPct ? 0 : null,
+        maxY: isPct ? 1 : null,
         lineTouchData: LineTouchData(
           touchTooltipData: LineTouchTooltipData(
             getTooltipItems: (touchedSpots) {
@@ -108,6 +112,9 @@ class PracticeTrendChartWidget extends ConsumerWidget {
           LineChartBarData(
             spots: spots,
             isCurved: true,
+            // Keep the smoothed curve inside its data range: without this the
+            // spline dips below the lowest leg/drill (and the chart floor).
+            preventCurveOverShooting: true,
             color: primary,
             barWidth: 2,
             dotData: const FlDotData(show: false),

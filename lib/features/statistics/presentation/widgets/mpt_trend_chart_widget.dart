@@ -90,6 +90,9 @@ class MptTrendChartWidget extends ConsumerWidget {
           LineChartBarData(
             spots: mptSpots,
             isCurved: true,
+            // Keep the smoothed curve inside its data range: without this the
+            // spline dips below the lowest leg/drill (and the chart floor).
+            preventCurveOverShooting: true,
             color: primary,
             barWidth: 2,
             dotData: const FlDotData(show: false),
