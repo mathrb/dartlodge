@@ -498,6 +498,25 @@ void main() {
       expect(find.text('CHECKED OUT'), findsNothing);
     });
 
+    testWidgets('Checkout ∞ mode with one checkout uses the singular',
+        (tester) async {
+      // ∞ quota, one checkout over several attempts, then End Drill: the
+      // headline must read "1 CHECKOUT", not "1 CHECKOUTS".
+      await tester.pumpWidget(_wrap(const PracticeSummaryWidget(
+        result: GameResult.checkoutPractice(
+          competitorName: 'Alice',
+          attempts: 3,
+          successes: 1,
+          dartsThrown: 9,
+          fromScore: 80,
+          targetSuccesses: null,
+        ),
+      )));
+
+      expect(find.text('1 CHECKOUT'), findsOneWidget);
+      expect(find.text('1 CHECKOUTS'), findsNothing);
+    });
+
     testWidgets('170 Checkout no success shows "Not checked out" (#603)',
         (tester) async {
       await tester.pumpWidget(_wrap(const PracticeSummaryWidget(

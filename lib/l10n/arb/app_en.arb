@@ -749,7 +749,7 @@
       }
     }
   },
-  "summaryCheckoutCount": "{count} checkouts",
+  "summaryCheckoutCount": "{count, plural, one{{count} checkout} other{{count} checkouts}}",
   "@summaryCheckoutCount": {
     "placeholders": {
       "count": {
@@ -1533,7 +1533,7 @@
   "@rulesCheckoutHowB5": {
     "description": "Game rules text"
   },
-  "rulesCheckoutWinningBody": "The drill ends as soon as you check out, or when you tap End Drill. The checkout score shown on the summary screen is the score you were on at the start of your finishing turn, useful for tracking how often you finish from 170 in one visit versus needing to set up first.",
+  "rulesCheckoutWinningBody": "The drill ends once you reach the number of checkouts you chose (never when it is set to ∞), or whenever you tap End Drill. After each checkout, a new run starts from the next target. The summary screen shows where you started from, the darts you threw, your success rate and your average darts per checkout.",
   "@rulesCheckoutWinningBody": {
     "description": "Game rules text"
   },
