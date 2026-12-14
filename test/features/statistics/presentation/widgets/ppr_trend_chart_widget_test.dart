@@ -97,4 +97,18 @@ void main() {
     expect(find.text('PPR'), findsNothing);
     expect(find.text('Checkout score'), findsNothing);
   });
+
+  testWidgets('the PPR line is drawn straight so it cannot overshoot its legs',
+      (tester) async {
+    await tester.pumpWidget(_wrap([
+      _snap(legIndex: 1, ppr: 60),
+      _snap(legIndex: 2, ppr: 50),
+      _snap(legIndex: 3, ppr: 100),
+    ]));
+    await tester.pumpAndSettle();
+
+    final ppr =
+        tester.widget<LineChart>(find.byType(LineChart)).data.lineBarsData[0];
+    expect(ppr.isCurved, isFalse);
+  });
 }

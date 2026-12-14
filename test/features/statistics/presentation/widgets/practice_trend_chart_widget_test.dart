@@ -21,15 +21,16 @@ PlayerLegSnapshot _drill(int index, double? practiceScore) =>
 
 Future<void> _pump(
   WidgetTester tester,
-  List<PlayerLegSnapshot> history,
-) async {
+  List<PlayerLegSnapshot> history, {
+  GameType gameType = GameType.checkoutPractice,
+}) async {
   final container = ProviderContainer(overrides: [
     practiceDrillHistoryProvider('p1').overrideWith((_) async => history),
   ]);
   addTearDown(container.dispose);
   container
       .read(playerStatsPageProvider('p1').notifier)
-      .setPracticeGameType(GameType.checkoutPractice);
+      .setPracticeGameType(gameType);
 
   await tester.pumpWidget(UncontrolledProviderScope(
     container: container,
@@ -59,5 +60,39 @@ void main() {
 
     expect(find.text('Need ≥2 games for a trend'), findsOneWidget);
     expect(find.byType(LineChart), findsNothing);
+  });
+
+  testWidgets(
+      'Checkout Practice: straight segments and a 0-100% axis', (tester) async {
+    // 60% / 50% / 100%: a spline would dip below the 50% drill.
+    await _pump(tester, [_drill(1, 0.6), _drill(2, 0.5), _drill(3, 1.0)]);
+
+    final data = tester.widget<LineChart>(find.byType(LineChart)).data;
+    expect(data.lineBarsData.single.isCurved, isFalse);
+    expect(data.minY, 0);
+    expect(data.maxY, 1);
+  });
+
+  testWidgets('Around the Clock: the hit-rate axis spans 0-100%',
+      (tester) async {
+    await _pump(tester, [_drill(1, 0.4), _drill(2, 0.7)],
+        gameType: GameType.aroundTheClock);
+
+    final data = tester.widget<LineChart>(find.byType(LineChart)).data;
+    expect(data.lineBarsData.single.isCurved, isFalse);
+    expect(data.minY, 0);
+    expect(data.maxY, 1);
+  });
+
+  testWidgets("Bob's 27: a score axis still fits the data (can be negative)",
+      (tester) async {
+    await _pump(tester, [_drill(1, -27), _drill(2, 120)],
+        gameType: GameType.bobs27);
+
+    final data = tester.widget<LineChart>(find.byType(LineChart)).data;
+    expect(data.lineBarsData.single.isCurved, isFalse);
+    // No pinned bounds (stored as NaN): fl_chart fits the axis to the data.
+    expect(data.minY.isNaN, isTrue);
+    expect(data.maxY.isNaN, isTrue);
   });
 }
