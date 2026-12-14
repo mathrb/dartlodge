@@ -150,6 +150,7 @@ class TurnBreakdownBuilder {
             turnIndex: round,
           );
           state = engine.apply(state, event).state;
+          openTurn.startState = state;
           continue;
 
         case 'DartThrown':
@@ -177,6 +178,7 @@ class TurnBreakdownBuilder {
               r.outcome == LegOutcome.gameCompleted) {
             openTurn?.checkoutOnDart = true;
           }
+          if (r.isBust) openTurn?.bustOnDart = true;
           continue;
 
         case 'TurnEnded':
@@ -360,22 +362,41 @@ class TurnBreakdownBuilder {
         );
 
       case GameType.checkoutPractice:
-        final starting = preComp?.score;
-        final checkout = openTurn.checkoutOnDart;
-        final ending = bust
-            ? starting
-            : checkout
-                ? 0
-                : (starting ?? 0) - turnScore;
+        // The visit starts from the score AFTER TurnStarted is applied: a
+        // run-start TurnStarted sets the run's target (`from_score`), and
+        // after a checkout the score sits at 0 until that reset
+        // (checkout-practice.md §4). Both flags come from the engine: the
+        // board writes TurnEnded with reason 'checkout' or 'normal' only, and
+        // the checkout dart returns no leg/game outcome (it counts a success
+        // instead). A bust restores the visit's start, so it scores 0.
+        final startComp = openTurn.startState?.competitors
+            .where((c) => c.competitorId == openTurn.competitorId)
+            .firstOrNull;
+        final afterLastDart = preTurnEndState.competitors
+            .where((c) => c.competitorId == openTurn.competitorId)
+            .firstOrNull;
+        final starting = startComp?.score ?? preComp?.score;
+        final checkout = startComp != null &&
+            afterLastDart != null &&
+            afterLastDart.practiceSuccesses > startComp.practiceSuccesses;
+        final practiceBust = !checkout && (bust || openTurn.bustOnDart);
+        final int? ending;
+        if (practiceBust) {
+          ending = starting;
+        } else if (checkout) {
+          ending = 0;
+        } else {
+          ending = afterLastDart?.score ?? (starting ?? 0) - turnScore;
+        }
         return TurnRow(
           round: round,
           competitorId: openTurn.competitorId,
           competitorName: competitorName,
           darts: darts,
-          turnScore: turnScore,
+          turnScore: practiceBust ? 0 : turnScore,
           startingScore: starting,
           endingScore: ending,
-          bust: bust,
+          bust: practiceBust,
           checkout: checkout,
         );
 
@@ -478,6 +499,10 @@ class _OpenTurn {
   final int turnIndex;
   final List<String> darts = [];
   bool checkoutOnDart = false;
+  bool bustOnDart = false;
+
+  /// State right after this visit's TurnStarted was applied.
+  GameState? startState;
 }
 
 class _AtcTracker {

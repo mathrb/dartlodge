@@ -867,4 +867,171 @@ void main() {
       expect(result[2]!.turns.single.checkout, isFalse);
     });
   });
+
+  group('Checkout Practice turn breakdown', () {
+    Game practiceGame({String targetMode = 'fixed'}) => Game(
+      gameId: 'g',
+      gameType: GameType.checkoutPractice,
+      config: GameConfig.checkoutPractice(
+        targetMode: targetMode,
+        fixedTarget: 80,
+        targetSuccesses: 3,
+      ),
+      startTime: DateTime(2024),
+    );
+
+    GameEvent turnStarted({int? fromScore}) => _event('TurnStarted', {
+      'competitor_id': 'c1',
+      'player_id': 'p1',
+      'from_score': ?fromScore,
+    });
+
+    GameEvent dart(int segment, int multiplier) => _event('DartThrown', {
+      'competitor_id': 'c1',
+      'player_id': 'p1',
+      'segment': segment,
+      'multiplier': multiplier,
+      'score': segment * multiplier,
+      'input_method': 'manual',
+    });
+
+    // The board writes 'checkout' or 'normal' only, never 'bust'.
+    GameEvent turnEnded({bool checkout = false}) => _event('TurnEnded', {
+      'competitor_id': 'c1',
+      'player_id': 'p1',
+      'reason': checkout ? 'checkout' : 'normal',
+    });
+
+    List<TurnRow> build(List<GameEvent> events, {Game? game}) =>
+        const TurnBreakdownBuilder()
+            .build(
+              game: game ?? practiceGame(),
+              competitors: [_solo('c1', 'Fay', 'p1')],
+              events: [_event('GameCreated', {}), ...events],
+            )[1]!
+            .turns;
+
+    test('the visit after a checkout starts at the run target, not 0', () {
+      final turns = build([
+        turnStarted(fromScore: 80),
+        dart(20, 1),
+        dart(20, 1),
+        dart(20, 2),
+        turnEnded(checkout: true),
+        turnStarted(fromScore: 80),
+        dart(20, 1),
+        dart(20, 1),
+        dart(0, 0),
+        turnEnded(),
+      ]);
+
+      expect(turns, hasLength(2));
+      expect(turns[0].startingScore, 80);
+      expect(turns[0].endingScore, 0);
+      expect(turns[0].checkout, isTrue);
+      expect(turns[1].startingScore, 80);
+      expect(turns[1].turnScore, 40);
+      expect(turns[1].endingScore, 40);
+      expect(turns[1].checkout, isFalse);
+      expect(turns[1].bust, isFalse);
+    });
+
+    test('a random run starts at its own from_score', () {
+      final turns = build(game: practiceGame(targetMode: 'random'), [
+        turnStarted(fromScore: 80),
+        dart(20, 3),
+        dart(10, 2),
+        turnEnded(checkout: true),
+        turnStarted(fromScore: 121),
+        dart(20, 3),
+        dart(17, 3),
+        dart(5, 1),
+        turnEnded(),
+      ]);
+
+      expect(turns[1].startingScore, 121);
+      expect(turns[1].turnScore, 116);
+      expect(turns[1].endingScore, 5);
+    });
+
+    test('a bust on 1 is flagged, scores 0 and ends where it started', () {
+      final turns = build([
+        turnStarted(fromScore: 80),
+        dart(20, 1), dart(20, 1), dart(20, 2),
+        turnEnded(checkout: true),
+        turnStarted(fromScore: 80),
+        dart(20, 3), dart(19, 1), // 80 -> 20 -> 1
+        turnEnded(),
+      ]);
+
+      expect(turns[1].darts, ['T20', '19']);
+      expect(turns[1].startingScore, 80);
+      expect(turns[1].bust, isTrue);
+      expect(turns[1].checkout, isFalse);
+      expect(turns[1].turnScore, 0);
+      expect(turns[1].endingScore, 80);
+    });
+
+    test('a bust to 0 on a single and an overshoot are busts', () {
+      final turns = build([
+        turnStarted(fromScore: 80),
+        dart(20, 3), dart(20, 1), // 80 -> 20 -> 0 on a single
+        turnEnded(),
+        turnStarted(),
+        dart(20, 3), dart(20, 3), // 80 -> 20 -> -40
+        turnEnded(),
+      ]);
+
+      expect(turns, hasLength(2));
+      for (final row in turns) {
+        expect(row.bust, isTrue);
+        expect(row.turnScore, 0);
+        expect(row.startingScore, 80);
+        expect(row.endingScore, 80);
+      }
+    });
+
+    test('a visit after a non-checkout visit starts at the carried score', () {
+      final turns = build([
+        turnStarted(fromScore: 80),
+        dart(20, 1),
+        dart(20, 1),
+        dart(0, 0),
+        turnEnded(),
+        turnStarted(),
+        dart(20, 2),
+        turnEnded(checkout: true),
+      ]);
+
+      expect(turns[1].startingScore, 40);
+      expect(turns[1].turnScore, 40);
+      expect(turns[1].endingScore, 0);
+      expect(turns[1].checkout, isTrue);
+      expect(turns[1].bust, isFalse);
+    });
+
+    test('a bust corrected into a checkout shows the checkout', () {
+      final events = <GameEvent>[turnStarted(fromScore: 80), dart(20, 3)];
+      final bustDart = dart(19, 1); // 20 -> 1 = bust
+      final bustEnd = turnEnded();
+      final nextStart = turnStarted();
+      events.addAll([bustDart, bustEnd, nextStart]);
+      events.add(
+        _event('DartCorrected', {
+          'original_event_id': bustDart.eventId,
+          'superseded_event_ids': [bustEnd.eventId, nextStart.eventId],
+        }),
+      );
+      events.addAll([dart(10, 2), turnEnded(checkout: true)]);
+
+      final turns = build(events);
+
+      expect(turns, hasLength(1));
+      expect(turns[0].darts, ['T20', 'D10']);
+      expect(turns[0].bust, isFalse);
+      expect(turns[0].checkout, isTrue);
+      expect(turns[0].turnScore, 80);
+      expect(turns[0].endingScore, 0);
+    });
+  });
 }
