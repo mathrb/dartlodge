@@ -169,24 +169,29 @@ class PlayerStatsAssembler {
   ///
   /// Read from the `GameCreated` payload's `competitors` list, which
   /// `CreateGameUseCase` writes for every game type (a team counts as one
-  /// competitor). A game whose events carry no `GameCreated` falls back to
-  /// the number of distinct `player_id` values on its `TurnStarted` events.
+  /// competitor). A game whose events carry no `GameCreated` (or an empty
+  /// `competitors` list) falls back to the number of distinct competitors on
+  /// its `TurnStarted` events: `competitor_id`, or `player_id` when a turn
+  /// has no `competitor_id`.
   static Map<String, int> _competitorCountsByGame(List<GameEvent> events) {
     final declared = <String, int>{};
-    final turnPlayers = <String, Set<String>>{};
+    final turnCompetitors = <String, Set<String>>{};
     for (final e in events) {
       if (e.eventType == 'GameCreated') {
         final competitors = e.payload['competitors'];
-        if (competitors is List) declared[e.gameId] = competitors.length;
+        if (competitors is List && competitors.isNotEmpty) {
+          declared[e.gameId] = competitors.length;
+        }
       } else if (e.eventType == 'TurnStarted') {
-        final pid = e.payload['player_id'];
-        if (pid is String) {
-          (turnPlayers[e.gameId] ??= <String>{}).add(pid);
+        final id = e.payload['competitor_id'] ?? e.payload['player_id'];
+        if (id is String) {
+          (turnCompetitors[e.gameId] ??= <String>{}).add(id);
         }
       }
     }
     return {
-      for (final entry in turnPlayers.entries) entry.key: entry.value.length,
+      for (final entry in turnCompetitors.entries)
+        entry.key: entry.value.length,
       ...declared,
     };
   }

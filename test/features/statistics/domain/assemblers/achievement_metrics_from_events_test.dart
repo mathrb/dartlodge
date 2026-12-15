@@ -211,6 +211,27 @@ void main() {
       );
     });
 
+    test('without GameCreated, one team\'s alternating players stay solo', () {
+      final events = [
+        for (final pid in ['p1', 'p3', 'p1', 'p3']) ...[
+          _ev('g', 'TurnStarted', {'competitor_id': 'team-a', 'player_id': pid}),
+          _ev('g', 'TurnEnded', {'competitor_id': 'team-a', 'player_id': pid}),
+        ],
+        _ev('g', 'GameCompleted', {'winner_player_id': 'p1'}),
+      ];
+      expect(wins(events, const {'g': GameType.x01}), 0);
+    });
+
+    test('an empty GameCreated competitors list falls back to the turns', () {
+      final events = [
+        _ev('g', 'GameCreated', {'competitors': const <String>[]}),
+        for (final pid in ['p1', 'p2'])
+          _ev('g', 'TurnStarted', {'player_id': pid}),
+        _ev('g', 'GameCompleted', {'winner_player_id': 'p1'}),
+      ];
+      expect(wins(events, const {'g': GameType.x01}), 1);
+    });
+
     test('without GameCreated, one player\'s turns stay a solo game', () {
       expect(
         wins(
