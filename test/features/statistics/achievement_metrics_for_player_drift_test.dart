@@ -14,7 +14,9 @@ import '../../hybrid_test_runner.dart';
 
 void main() {
   runHybridTests('achievementMetricsForPlayer', (base) {
-    test('replays a completed 501 nine-darter game into the metric bundle',
+    test(
+        'replays a completed 501 nine-darter game against an opponent into '
+        'the metric bundle',
         () async {
       final playerRepo = await base.createPlayerRepository();
       final gameRepo = await base.createGameRepository();
@@ -25,10 +27,18 @@ void main() {
       const playerId = 'p1';
       const gameId = 'g1';
       const competitorId = 'c1';
+      const opponentId = 'p2';
+      const opponentCompetitorId = 'c2';
 
       await playerRepo.createPlayer(Player(
         playerId: playerId,
         name: 'Test Player',
+        createdAt: DateTime.now(),
+        lastActive: DateTime.now(),
+      ));
+      await playerRepo.createPlayer(Player(
+        playerId: opponentId,
+        name: 'Opponent',
         createdAt: DateTime.now(),
         lastActive: DateTime.now(),
       ));
@@ -52,6 +62,15 @@ void main() {
             type: CompetitorType.solo,
             name: 'Test Player',
             players: [CompetitorPlayer(playerId: playerId, rotationPosition: 0)],
+          ),
+          Competitor(
+            competitorId: opponentCompetitorId,
+            gameId: gameId,
+            type: CompetitorType.solo,
+            name: 'Opponent',
+            players: [
+              CompetitorPlayer(playerId: opponentId, rotationPosition: 1),
+            ],
           ),
         ],
       );
@@ -117,6 +136,10 @@ void main() {
         });
       }
 
+      await appendEvent('GameCreated', {
+        'ruleset': 'X01',
+        'competitors': [competitorId, opponentCompetitorId],
+      });
       await turn(0, 501, [('T20', 60, 20, 3), ('T20', 60, 20, 3), ('T20', 60, 20, 3)]);
       await turn(1, 321, [('T20', 60, 20, 3), ('T20', 60, 20, 3), ('T20', 60, 20, 3)]);
       await turn(2, 141, [('T20', 60, 20, 3), ('T19', 57, 19, 3), ('D12', 24, 12, 2)]);
@@ -142,6 +165,94 @@ void main() {
       expect(m.totalDartsThrown, 9);
       expect(m.games501Played, 1);
       expect(m.hasNineDarter, isTrue);
+    });
+
+    test('a solo Checkout Practice drill completed with a winner is no win',
+        () async {
+      final playerRepo = await base.createPlayerRepository();
+      final gameRepo = await base.createGameRepository();
+      final gameEventRepo = await base.createGameEventRepository();
+      final statsRepo = await base.createStatisticsRepository();
+
+      const playerId = 'solo';
+      const gameId = 'cp1';
+      const competitorId = 'cp1-c1';
+
+      await playerRepo.createPlayer(Player(
+        playerId: playerId,
+        name: 'Solo Player',
+        createdAt: DateTime.now(),
+        lastActive: DateTime.now(),
+      ));
+      await gameRepo.createGame(
+        Game(
+          gameId: gameId,
+          gameType: GameType.checkoutPractice,
+          config: const GameConfig.checkoutPractice(
+            targetSuccesses: 1,
+            fixedTarget: 40,
+          ),
+          startTime: DateTime.now(),
+          isComplete: false,
+        ),
+        [
+          Competitor(
+            competitorId: competitorId,
+            gameId: gameId,
+            type: CompetitorType.solo,
+            name: 'Solo Player',
+            players: [CompetitorPlayer(playerId: playerId, rotationPosition: 0)],
+          ),
+        ],
+      );
+
+      int seq = 1;
+      Future<void> appendEvent(String type, Map<String, dynamic> payload) =>
+          gameEventRepo.appendEvent(GameEvent(
+            eventId: '$gameId-e$seq',
+            gameId: gameId,
+            eventType: type,
+            localSequence: seq++,
+            occurredAt: DateTime.now(),
+            payload: payload,
+            synced: false,
+            actorId: playerId,
+            source: EventSource.client,
+          ));
+
+      await appendEvent('GameCreated', {
+        'ruleset': 'CHECKOUTPRACTICE',
+        'competitors': [competitorId],
+      });
+      await appendEvent('TurnStarted', {
+        'competitor_id': competitorId,
+        'player_id': playerId,
+      });
+      await appendEvent('DartThrown', {
+        'competitor_id': competitorId,
+        'player_id': playerId,
+        'segment': 20,
+        'multiplier': 2,
+        'score': 40,
+        'input_method': 'manual',
+      });
+      await appendEvent('TurnEnded', {
+        'competitor_id': competitorId,
+        'player_id': playerId,
+        'reason': 'checkout',
+      });
+      await appendEvent('GameCompleted', {
+        'winner_competitor_id': competitorId,
+        'winner_player_id': playerId,
+      });
+      await gameRepo.completeGame(
+        gameId: gameId,
+        winnerCompetitorId: competitorId,
+        endTime: DateTime.now(),
+      );
+
+      final m = await statsRepo.achievementMetricsForPlayer(playerId);
+      expect(m.totalWins, 0);
     });
 
     test('a player with no completed games yields a zero bundle', () async {
