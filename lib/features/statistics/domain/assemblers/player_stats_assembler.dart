@@ -99,8 +99,10 @@ class PlayerStatsAssembler {
   ///
   /// - total180s: X01 + Count-Up `oneEightyTurns` (both score-max formats).
   /// - highestCheckout / games501Played / hasNineDarter: X01 only.
-  /// - totalWins: every `GameCompleted` the player won, across all types
-  ///   (solo practice completions carry a null winner and are excluded).
+  /// - totalWins: every `GameCompleted` the player won against at least one
+  ///   opponent, across all types. A win needs at least one opponent: solo
+  ///   games of any type never count, whatever winner the engine records
+  ///   (see [_competitorCountsByGame]).
   AchievementMetricsData achievementMetricsFromEvents({
     required String playerId,
     required List<GameEvent> events,
@@ -144,10 +146,12 @@ class PlayerStatsAssembler {
 
     final total180s = (xs['x01.highScoreBuckets']?['oneEightyTurns'] as int? ?? 0) +
         (cus['count_up.highScoreBuckets']?['oneEightyTurns'] as int? ?? 0);
+    final competitorCounts = _competitorCountsByGame(stripped);
     final totalWins = stripped
         .where((e) =>
             e.eventType == 'GameCompleted' &&
-            e.payload['winner_player_id'] == playerId)
+            e.payload['winner_player_id'] == playerId &&
+            (competitorCounts[e.gameId] ?? 0) >= 2)
         .length;
 
     return (
@@ -158,6 +162,38 @@ class PlayerStatsAssembler {
       games501Played: (xs['x01.games501']?['games501Played'] as int? ?? 0),
       hasNineDarter: (xs['x01.nineDarter']?['hasNineDarter'] as bool? ?? false),
     );
+  }
+
+  /// Number of competitors per gameId, used to tell a contest from a solo
+  /// game for the achievement win count.
+  ///
+  /// Read from the `GameCreated` payload's `competitors` list, which
+  /// `CreateGameUseCase` writes for every game type (a team counts as one
+  /// competitor). A game whose events carry no `GameCreated` (or an empty
+  /// `competitors` list) falls back to the number of distinct competitors on
+  /// its `TurnStarted` events: `competitor_id`, or `player_id` when a turn
+  /// has no `competitor_id`.
+  static Map<String, int> _competitorCountsByGame(List<GameEvent> events) {
+    final declared = <String, int>{};
+    final turnCompetitors = <String, Set<String>>{};
+    for (final e in events) {
+      if (e.eventType == 'GameCreated') {
+        final competitors = e.payload['competitors'];
+        if (competitors is List && competitors.isNotEmpty) {
+          declared[e.gameId] = competitors.length;
+        }
+      } else if (e.eventType == 'TurnStarted') {
+        final id = e.payload['competitor_id'] ?? e.payload['player_id'];
+        if (id is String) {
+          (turnCompetitors[e.gameId] ??= <String>{}).add(id);
+        }
+      }
+    }
+    return {
+      for (final entry in turnCompetitors.entries)
+        entry.key: entry.value.length,
+      ...declared,
+    };
   }
 
   /// Computes the canonical Bob's 27 score for one leg of events, scoped to
