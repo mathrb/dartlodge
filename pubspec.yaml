@@ -67,7 +67,7 @@ dependencies:
   # Flutter KGP warning still lists it. 0.7.x is not adopted here: it swaps
   # LiteRT and changes model export/NMS defaults, which needs its own
   # on-device validation.
-  ultralytics_yolo: ^0.6.16
+  ultralytics_yolo: ">=0.6.16 <0.9.0"
 
   # Settings / preferences
   shared_preferences: ^2.3.4
@@ -106,7 +106,7 @@ dev_dependencies:
   json_serializable: ^6.15.2
   # Kept on the 2.34 line to match the drift runtime (drift ^2.34.0 above);
   # 2.34.6 is the first 2.34 patch that accepts analyzer 14.
-  drift_dev: ">=2.34.6 <2.35.0"
+  drift_dev: ^2.34.6
   
   # Linting
   flutter_lints: ^6.0.0
