@@ -12,6 +12,14 @@ abstract class GameStats with _$GameStats {
     required String gameId,
     required List<CompetitorStats> byCompetitor,
     @Default('') String gameType,
+    // The match winner, read from the game's GameCompleted event (null when
+    // the game has none yet, ended early, or ended in a tie). Derived on
+    // every read, never stored.
+    String? winnerCompetitorId,
+    // True when the game was stopped with End Game before the match was
+    // decided: a GameCompleted exists that does not follow a LegCompleted.
+    // See [gameCompletionFromEvents].
+    @Default(false) bool endedEarly,
   }) = _GameStats;
 
   factory GameStats.fromJson(Map<String, dynamic> json) =>

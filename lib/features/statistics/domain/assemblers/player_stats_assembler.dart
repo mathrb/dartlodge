@@ -19,6 +19,7 @@ import 'package:dart_lodge/features/game/domain/engines/event_replay.dart';
 import 'package:dart_lodge/features/game/domain/entities/competitor.dart';
 import 'package:dart_lodge/features/game/domain/entities/game_event.dart';
 import 'package:dart_lodge/features/statistics/domain/entities/leg_stats_breakdown.dart';
+import 'package:dart_lodge/features/statistics/domain/game_completion.dart';
 import 'package:dart_lodge/features/statistics/domain/entities/player_leg_snapshot.dart';
 import 'package:dart_lodge/features/statistics/domain/engines/count_up/count_up_average_projection.dart';
 import 'package:dart_lodge/features/statistics/domain/engines/count_up/count_up_first_nine_ppr_projection.dart';
@@ -625,7 +626,10 @@ class PlayerStatsAssembler {
   ///
   /// [throws] is a flat list of dart throws across all competitors and
   /// players in the game. The assembler groups them itself.
-  /// [competitorNames] maps competitorId → display name (for output only).
+  /// [competitorNames] maps competitorId → display name, for every
+  /// competitor of the game in game order. It decides which competitors are
+  /// listed and in which order: a competitor with no dart still gets a
+  /// zero-filled entry, and a thrower missing from the map is skipped.
   /// [handicaps] maps competitorId → Count-Up starting score (the config's
   /// `handicaps`; omitted competitors start at 0). Only read for Count-Up,
   /// where it feeds [CompetitorStats.finalScore].
@@ -638,16 +642,9 @@ class PlayerStatsAssembler {
     String outStrategy = 'double',
     Map<String, int> handicaps = const {},
   }) {
-    if (throws.isEmpty) {
-      return GameStats(
-        gameId: gameId,
-        byCompetitor: const [],
-        gameType: gameType.name,
-      );
-    }
-
     // Strip corrected darts so per-game stats reflect post-undo state (#187).
     events = _stripCorrectedDarts(events);
+    final completion = gameCompletionFromEvents(events);
 
     // Group throws by competitor → by player.
     final Map<String, Map<String, List<int>>> byCompetitor = {};
@@ -663,12 +660,11 @@ class PlayerStatsAssembler {
     final isCountUp = gameType == GameType.countUp;
 
     final List<CompetitorStats> competitorStats = [];
-    for (final entry in byCompetitor.entries) {
-      final competitorId = entry.key;
-      final competitorName = competitorNames[competitorId];
-      if (competitorName == null) continue;
+    for (final nameEntry in competitorNames.entries) {
+      final competitorId = nameEntry.key;
+      final competitorName = nameEntry.value;
 
-      final byPlayer = entry.value;
+      final byPlayer = byCompetitor[competitorId] ?? const <String, List<int>>{};
       final List<PlayerTurnStats> playerTurnStats = [];
       int competitorDarts = 0;
       // Raw dart-score aggregates (per player + competitor). Used for the
@@ -920,6 +916,8 @@ class PlayerStatsAssembler {
       gameId: gameId,
       byCompetitor: competitorStats,
       gameType: gameType.name,
+      winnerCompetitorId: completion.winnerCompetitorId,
+      endedEarly: completion.endedEarly,
     );
   }
 

@@ -1188,7 +1188,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('End Game?'), findsOneWidget);
-    expect(find.textContaining('abandoned'), findsOneWidget);
+    expect(find.textContaining('saved to History'), findsOneWidget);
   });
 
   // ── 30. Cancel dismisses dialog ──────────────────────────────────────────────

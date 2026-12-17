@@ -76,14 +76,6 @@ class StatisticsRepositoryDrift implements StatisticsRepository {
             ]))
           .get();
 
-      if (dartThrows.isEmpty) {
-        return GameStats(
-          gameId: gameId,
-          byCompetitor: const [],
-          gameType: gameRow.gameType,
-        );
-      }
-
       final throws = dartThrows
           .map((t) => (
                 competitorId: t.competitorId,
@@ -92,11 +84,12 @@ class StatisticsRepositoryDrift implements StatisticsRepository {
               ))
           .toList();
 
-      // 3. Resolve competitor names.
-      final competitorIds =
-          throws.map((t) => t.competitorId).toSet().toList();
+      // 3. Resolve the names of every competitor of the game, in insertion
+      // (game) order, so a competitor who threw no dart is still listed and
+      // the summary columns follow the game's order.
       final competitorRows = await (_db.select(_db.competitors)
-            ..where((c) => c.competitorId.isIn(competitorIds)))
+            ..where((c) => c.gameId.equals(gameId))
+            ..orderBy([(c) => OrderingTerm.asc(c.rowId)]))
           .get();
       final competitorNames = <String, String>{
         for (final c in competitorRows) c.competitorId: c.name,

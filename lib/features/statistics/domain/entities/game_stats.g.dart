@@ -12,6 +12,8 @@ _GameStats _$GameStatsFromJson(Map<String, dynamic> json) => _GameStats(
       .map((e) => CompetitorStats.fromJson(e as Map<String, dynamic>))
       .toList(),
   gameType: json['gameType'] as String? ?? '',
+  winnerCompetitorId: json['winnerCompetitorId'] as String?,
+  endedEarly: json['endedEarly'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$GameStatsToJson(_GameStats instance) =>
@@ -19,6 +21,8 @@ Map<String, dynamic> _$GameStatsToJson(_GameStats instance) =>
       'gameId': instance.gameId,
       'byCompetitor': instance.byCompetitor,
       'gameType': instance.gameType,
+      'winnerCompetitorId': instance.winnerCompetitorId,
+      'endedEarly': instance.endedEarly,
     };
 
 _CompetitorStats _$CompetitorStatsFromJson(Map<String, dynamic> json) =>

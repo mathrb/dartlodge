@@ -334,6 +334,151 @@ void main() {
     });
   });
 
+  group('GameSummarySectionWidget — ended early / authoritative winner', () {
+    CompetitorStats comp(String id, String name,
+            {int legsWon = 0, int darts = 9, double avg = 50.0,
+            double? mpr}) =>
+        CompetitorStats(
+          competitorId: id,
+          competitorName: name,
+          byPlayer: const [],
+          threeDartAverage: avg,
+          legsWon: legsWon,
+          totalDartsThrown: darts,
+          marksPerRound: mpr,
+        );
+
+    testWidgets('X01 first to 2 ended at 1-0 shows ENDED EARLY, no WINNER',
+        (tester) async {
+      await tester.pumpWidget(_wrap(GameSummarySectionWidget(
+        gameStats: GameStats(
+          gameId: 'g1',
+          gameType: GameType.x01.name,
+          endedEarly: true,
+          byCompetitor: [
+            comp('c1', 'Chloe', legsWon: 1),
+            comp('c2', 'Ann'),
+          ],
+        ),
+      )));
+
+      expect(find.text('WINNER'), findsNothing);
+      expect(find.text('OPPONENT'), findsNothing);
+      expect(find.text('ENDED EARLY'), findsOneWidget);
+      expect(find.text('NO WINNER'), findsOneWidget);
+      final hero =
+          tester.widget<PostGameHeroCard>(find.byType(PostGameHeroCard));
+      expect(hero.muted, isTrue);
+      // The 1-0 stays visible on the leader's card and column.
+      expect(find.text('1 LEG WON'), findsWidgets);
+      expect(find.text('CHLOE'), findsOneWidget);
+      expect(find.text('ANN'), findsOneWidget);
+    });
+
+    testWidgets('3-player Cricket ended early labels nobody OPPONENT',
+        (tester) async {
+      await tester.pumpWidget(_wrap(GameSummarySectionWidget(
+        gameStats: GameStats(
+          gameId: 'g1',
+          gameType: GameType.cricket.name,
+          endedEarly: true,
+          byCompetitor: [
+            comp('c1', 'Chloe', mpr: 3.0, avg: 0),
+            comp('c2', 'Bart', mpr: 3.0, avg: 0),
+            comp('c3', 'Ann', mpr: 0.0, avg: 0),
+          ],
+        ),
+      )));
+
+      expect(find.text('OPPONENT'), findsNothing);
+      expect(find.text('WINNER'), findsNothing);
+      expect(find.text('ENDED EARLY'), findsOneWidget);
+      expect(find.text('CHLOE'), findsOneWidget);
+      expect(find.text('BART'), findsOneWidget);
+      expect(find.text('ANN'), findsOneWidget);
+    });
+
+    testWidgets('a competitor with no dart keeps a card with a dash PPR',
+        (tester) async {
+      await tester.pumpWidget(_wrap(GameSummarySectionWidget(
+        gameStats: GameStats(
+          gameId: 'g1',
+          gameType: GameType.x01.name,
+          endedEarly: true,
+          byCompetitor: [
+            comp('c1', 'Chloe', avg: 60.0),
+            comp('c2', 'Ann', darts: 0, avg: 0),
+          ],
+        ),
+      )));
+
+      expect(find.text('ANN'), findsOneWidget);
+      expect(find.text('0'), findsWidgets); // DARTS 0 on Ann's card
+      expect(find.text('—'), findsWidgets);
+      expect(find.text('60'), findsWidgets);
+    });
+
+    testWidgets('the recorded winner wins over a legs-won tie',
+        (tester) async {
+      await tester.pumpWidget(_wrap(GameSummarySectionWidget(
+        gameStats: GameStats(
+          gameId: 'g1',
+          gameType: GameType.x01.name,
+          winnerCompetitorId: 'c2',
+          byCompetitor: [
+            comp('c1', 'Chloe', legsWon: 1),
+            comp('c2', 'Ann', legsWon: 1),
+          ],
+        ),
+      )));
+
+      final hero =
+          tester.widget<PostGameHeroCard>(find.byType(PostGameHeroCard));
+      expect(hero.headline, 'Ann');
+      expect(hero.muted, isFalse);
+      expect(find.text('ENDED EARLY'), findsNothing);
+      expect(find.text('OPPONENT'), findsWidgets);
+    });
+
+    testWidgets('a recorded winner missing from the list falls back to '
+        'the legs leader', (tester) async {
+      await tester.pumpWidget(_wrap(GameSummarySectionWidget(
+        gameStats: GameStats(
+          gameId: 'g1',
+          gameType: GameType.x01.name,
+          winnerCompetitorId: 'c9',
+          byCompetitor: [
+            comp('c1', 'Chloe', legsWon: 2),
+            comp('c2', 'Ann', legsWon: 1),
+          ],
+        ),
+      )));
+
+      final hero =
+          tester.widget<PostGameHeroCard>(find.byType(PostGameHeroCard));
+      expect(hero.headline, 'Chloe');
+    });
+
+    testWidgets('a natural win still shows WINNER and OPPONENT',
+        (tester) async {
+      await tester.pumpWidget(_wrap(GameSummarySectionWidget(
+        gameStats: GameStats(
+          gameId: 'g1',
+          gameType: GameType.x01.name,
+          winnerCompetitorId: 'c1',
+          byCompetitor: [
+            comp('c1', 'Chloe', legsWon: 2),
+            comp('c2', 'Ann', legsWon: 1),
+          ],
+        ),
+      )));
+
+      expect(find.text('WINNER'), findsWidgets);
+      expect(find.text('OPPONENT'), findsWidgets);
+      expect(find.text('ENDED EARLY'), findsNothing);
+    });
+  });
+
   group('PostGameHeroCard — large text (DESIGN_SYSTEM §13)', () {
     for (final locale in const [Locale('en'), Locale('de')]) {
       for (final scale in const [1.0, 1.4, 2.0]) {
