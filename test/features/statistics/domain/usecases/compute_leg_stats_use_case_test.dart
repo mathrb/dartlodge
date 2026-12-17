@@ -542,6 +542,18 @@ void main() {
           'targets': [1, 2, 3, 4, 5, 6],
         }),
         ...twoLegsOnSegment(3),
+        // Leg 3: Alice starts again, same visit.
+        ..._turn(
+          competitorId: 'c1',
+          playerId: 'p1',
+          startingScore: 0,
+          darts: [
+            (segment: 3, multiplier: 3),
+            (segment: 3, multiplier: 3),
+            (segment: 3, multiplier: 3),
+          ],
+        ),
+        _legCompleted(winnerCompetitorId: 'c1', winnerPlayerId: 'p1'),
       ];
 
       final result = useCase.execute(
@@ -549,7 +561,7 @@ void main() {
         competitors: [c1, c2],
         gameType: GameType.cricket,
       );
-      expect(result, hasLength(2));
+      expect(result, hasLength(3));
 
       final leg1Alice =
           result[0].byCompetitor.firstWhere((c) => c.competitorId == 'c1');
@@ -560,6 +572,11 @@ void main() {
           result[1].byCompetitor.firstWhere((c) => c.competitorId == 'c2');
       expect(leg2Bob.marksPerRound, closeTo(9.0, 0.001));
       expect(leg2Bob.nineMarkTurns, 1);
+
+      final leg3Alice =
+          result[2].byCompetitor.firstWhere((c) => c.competitorId == 'c1');
+      expect(leg3Alice.marksPerRound, closeTo(9.0, 0.001));
+      expect(leg3Alice.nineMarkTurns, 1);
     });
 
     test('fixed Cricket: legs 2+ keep the 15-20 targets', () {
