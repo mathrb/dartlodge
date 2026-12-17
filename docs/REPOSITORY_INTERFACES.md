@@ -134,7 +134,11 @@ class GameStats {
   final String gameId;
   final String gameType;   // load-bearing: post-game summary branches on this
                            // (== GameType.cricket.name) for MPR vs PPR labels
-  final List<CompetitorStats> byCompetitor;
+  final List<CompetitorStats> byCompetitor; // every competitor, game order;
+                                            // zero-filled when no dart thrown
+  final String? winnerCompetitorId; // GameCompleted winner, null if none
+  final bool endedEarly;   // GameCompleted not preceded by LegCompleted
+                           // (End Game before the match was decided)
 }
 
 // lib/features/statistics/domain/entities/dart_position.dart
@@ -489,7 +493,8 @@ abstract interface class StatisticsRepository {
 
   // ── Per-game ──────────────────────────────────────────────────────────────
 
-  /// Computes and returns statistics for all competitors in [gameId].
+  /// Computes and returns statistics for all competitors in [gameId], in
+  /// game order. A competitor who threw no dart gets a zero-filled entry.
   /// Throws [GameNotFoundException] if [gameId] does not exist.
   Future<GameStats> getGameStats(String gameId);
 

@@ -251,7 +251,7 @@
   "gameNoAutoWinner": "Sem vencedor automático. Escolha quem ganha este leg.",
   "gameSetWinner": "Definir vencedor",
   "gameEndGameTitle": "Terminar jogo?",
-  "gameEndGameBody": "O jogo atual será abandonado.",
+  "gameEndGameBody": "O jogo termina agora e é guardado no Histórico.",
   "gameLegWonBy": "Leg {leg} ganho por {winner}",
   "gameNextLeg": "Próximo leg",
   "gameRound": "RODADA {round}",

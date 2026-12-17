@@ -251,7 +251,7 @@
   "gameNoAutoWinner": "Kein automatischer Sieger. Wähle, wer dieses Leg gewinnt.",
   "gameSetWinner": "Sieger festlegen",
   "gameEndGameTitle": "Spiel beenden?",
-  "gameEndGameBody": "Das aktuelle Spiel wird abgebrochen.",
+  "gameEndGameBody": "Das Spiel endet jetzt und wird im Verlauf gespeichert.",
   "gameLegWonBy": "Leg {leg} gewonnen von {winner}",
   "gameNextLeg": "Nächstes Leg",
   "gameRound": "RUNDE {round}",

@@ -11,7 +11,8 @@ import '../../../../core/utils/constants.dart';
 abstract interface class StatisticsRepository {
   // Per-game statistics
 
-  /// Computes and returns statistics for all competitors in [gameId].
+  /// Computes and returns statistics for all competitors in [gameId], in
+  /// game order. A competitor who threw no dart gets a zero-filled entry.
   /// Throws [GameNotFoundException] if [gameId] does not exist.
   Future<GameStats> getGameStats(String gameId);
 

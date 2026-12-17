@@ -841,7 +841,7 @@
   "@gameEndGameTitle": {
     "description": "Title of the end-game confirmation dialog"
   },
-  "gameEndGameBody": "The current game will be abandoned.",
+  "gameEndGameBody": "The game ends now and is saved to History.",
   "@gameEndGameBody": {
     "description": "Body of the end-game confirmation dialog"
   },

@@ -43,12 +43,50 @@ void runStatisticsRepositoryContractTests(DriftTestBase base) {
       );
     });
 
-    test('returns GameStats with empty competitor list for game with no dart throws', () async {
+    test('lists every competitor, zero-filled, for a game with no dart throws',
+        () async {
       await _createPlayerAndGame(playerRepo, gameRepo, playerId: 'p1', gameId: 'g1');
 
       final stats = await statsRepo.getGameStats('g1');
       expect(stats.gameId, 'g1');
-      expect(stats.byCompetitor, isEmpty);
+      expect(stats.byCompetitor.map((c) => c.competitorId), ['c1', 'c-opp']);
+      expect(stats.byCompetitor.every((c) => c.totalDartsThrown == 0), isTrue);
+    });
+
+    test('3-player game where only one player threw lists all 3 in game order',
+        () async {
+      for (final p in ['p1', 'p2', 'p3']) {
+        await _createPlayer(playerRepo, p);
+      }
+      await gameRepo.createGame(
+        Game(
+          gameId: 'g1',
+          gameType: GameType.cricket,
+          config: const GameConfig.cricket(),
+          startTime: DateTime.now(),
+          isComplete: false,
+        ),
+        [
+          for (final (i, n) in ['Chloe', 'Bart', 'Ann'].indexed)
+            Competitor(
+              competitorId: 'c${3 - i}', // ids sort opposite to game order
+              gameId: 'g1',
+              type: CompetitorType.solo,
+              name: n,
+              players: [
+                CompetitorPlayer(playerId: 'p${i + 1}', rotationPosition: i),
+              ],
+            ),
+        ],
+      );
+      await _createDartThrow(dartThrowRepo,
+          dartId: 'd1', gameId: 'g1', competitorId: 'c3', playerId: 'p1',
+          score: 60);
+
+      final stats = await statsRepo.getGameStats('g1');
+      expect(stats.byCompetitor.map((c) => c.competitorName),
+          ['Chloe', 'Bart', 'Ann']);
+      expect(stats.byCompetitor.map((c) => c.totalDartsThrown), [1, 0, 0]);
     });
 
     test('sets gameType to x01 for an X01 game', () async {
@@ -69,9 +107,10 @@ void runStatisticsRepositoryContractTests(DriftTestBase base) {
 
       final stats = await statsRepo.getGameStats('g1');
       expect(stats.gameType, GameType.cricket.name);
-      expect(stats.byCompetitor, hasLength(1));
+      // The fixture's opponent threw no dart but is still listed.
+      expect(stats.byCompetitor, hasLength(2));
 
-      final c = stats.byCompetitor.single;
+      final c = stats.byCompetitor.firstWhere((c) => c.competitorId == 'c1');
       // Turn 0: 1+3+2 = 6 marks; Turn 1: 3+3+3 = 9 marks → MPR = 15/2 = 7.5
       expect(c.marksPerRound, isNotNull);
       expect(c.marksPerRound!, closeTo(7.5, 0.01));
@@ -138,7 +177,7 @@ void runStatisticsRepositoryContractTests(DriftTestBase base) {
           gameId: 'g1', winnerCompetitorId: 'c1', endTime: DateTime.now());
 
       final stats = await statsRepo.getGameStats('g1');
-      expect(stats.byCompetitor.single.finalScore, isNull);
+      expect(stats.byCompetitor.map((c) => c.finalScore), everyElement(isNull));
     });
   });
 

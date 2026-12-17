@@ -26,7 +26,23 @@ class GameSummarySectionWidget extends StatelessWidget {
     return b.threeDartAverage.compareTo(a.threeDartAverage);
   }
 
+  /// PPR shown for [c]: "—" (null) for a competitor who threw no dart,
+  /// rather than a 0 average they never earned.
+  static double? _ppr(CompetitorStats c) =>
+      c.totalDartsThrown == 0 ? null : c.threeDartAverage;
+
+  /// The match winner. The GameCompleted winner is authoritative; a game
+  /// ended early has none, even when one competitor leads on legs. The
+  /// legs-won leader is only a fallback for a game with no recorded winner
+  /// that was not ended early (e.g. an older game with no GameCompleted).
   CompetitorStats? _findWinner() {
+    final winnerId = gameStats.winnerCompetitorId;
+    if (winnerId != null) {
+      return gameStats.byCompetitor
+          .where((c) => c.competitorId == winnerId)
+          .firstOrNull;
+    }
+    if (gameStats.endedEarly) return null;
     if (gameStats.byCompetitor.isEmpty) return null;
     final maxLegs = gameStats.byCompetitor
         .map((c) => c.legsWon)
@@ -43,6 +59,13 @@ class GameSummarySectionWidget extends StatelessWidget {
     final winner = _findWinner();
     final isCricket = gameStats.gameType == GameType.cricket.name;
     final isCountUp = gameStats.gameType == GameType.countUp.name;
+    final endedEarly = gameStats.endedEarly && winner == null;
+    // Ended early: no rank and no "OPPONENT" (nobody won, so nobody lost).
+    // X01 and Cricket keep the legs already won visible; Count-Up has no
+    // legs to show.
+    String? endedEarlyLabel(CompetitorStats c) => !isCountUp && c.legsWon > 0
+        ? l10n.summaryLegsWon(c.legsWon).toUpperCase()
+        : null;
     // Always a copy: `byCompetitor` is unmodifiable and the Count-Up
     // branch below sorts in place (a tie has no winner, so every
     // competitor lands here).
@@ -59,6 +82,14 @@ class GameSummarySectionWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (endedEarly) ...[
+          PostGameHeroCard(
+            badge: l10n.summaryEndedEarly.toUpperCase(),
+            headline: l10n.summaryNoWinner,
+            muted: true,
+          ),
+          const SizedBox(height: 16),
+        ],
         if (winner != null) ...[
           PostGameHeroCard(
             badge: l10n.summaryWinner.toUpperCase(),
@@ -81,7 +112,7 @@ class GameSummarySectionWidget extends StatelessWidget {
                 value: isCricket
                     ? StatFormatter.fmtDouble(winner.marksPerRound,
                         decimals: 2)
-                    : StatFormatter.fmtDouble(winner.threeDartAverage),
+                    : StatFormatter.fmtDouble(_ppr(winner)),
                 emphasize: winner.finalScore == null,
               ),
               PostGameHeroStat(
@@ -104,9 +135,11 @@ class GameSummarySectionWidget extends StatelessWidget {
                 // is 2nd place behind the winner card, or 1st when there is
                 // no winner (a tie), matching the breakdown columns. Other
                 // modes keep the generic "OPPONENT" subtitle.
-                label: isCountUp
-                    ? '#${rank + (winner == null ? 1 : 2)}'
-                    : l10n.summaryOpponent.toUpperCase(),
+                label: endedEarly
+                    ? endedEarlyLabel(entry.value)
+                    : isCountUp
+                        ? '#${rank + (winner == null ? 1 : 2)}'
+                        : l10n.summaryOpponent.toUpperCase(),
               ),
             );
           }),
@@ -128,8 +161,10 @@ class GameSummarySectionWidget extends StatelessWidget {
             columns: ordered.asMap().entries.map((entry) {
               final c = entry.value;
               final isWinner = c.competitorId == winner?.competitorId;
-              final String subtitle;
-              if (isCountUp) {
+              final String? subtitle;
+              if (endedEarly) {
+                subtitle = endedEarlyLabel(c);
+              } else if (isCountUp) {
                 subtitle =
                     isWinner ? l10n.summaryWinner.toUpperCase() : '#${entry.key + 1}';
               } else {
@@ -180,7 +215,7 @@ class GameSummarySectionWidget extends StatelessWidget {
           category: l10n.statAvgPpr,
           term: StatTerm.ppr,
           values: allCompetitors
-              .map((c) => StatFormatter.fmtDouble(c.threeDartAverage))
+              .map((c) => StatFormatter.fmtDouble(_ppr(c)))
               .toList(),
           highlights: winnerHighlights,
         ),
@@ -278,7 +313,7 @@ class GameSummarySectionWidget extends StatelessWidget {
         category: l10n.statAvgPpr,
         term: StatTerm.ppr,
         values: allCompetitors
-            .map((c) => StatFormatter.fmtDouble(c.threeDartAverage))
+            .map((c) => StatFormatter.fmtDouble(_ppr(c)))
             .toList(),
         highlights: winnerHighlights,
       ),
@@ -338,12 +373,14 @@ class _OpponentCard extends StatelessWidget {
   const _OpponentCard({
     required this.stats,
     required this.isCricket,
-    this.label = 'OPPONENT',
+    this.label,
   });
 
   final CompetitorStats stats;
   final bool isCricket;
-  final String label;
+
+  /// Subtitle under the name; omitted when null.
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -377,14 +414,16 @@ class _OpponentCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  label,
-                  style: tt.labelSmall?.copyWith(
-                    color: cs.onSurfaceVariant,
-                    letterSpacing: 1.5,
+                if (label != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    label!,
+                    style: tt.labelSmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                      letterSpacing: 1.5,
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),
@@ -395,7 +434,8 @@ class _OpponentCard extends StatelessWidget {
                 label: isCricket ? 'MPR' : 'PPR',
                 value: isCricket
                     ? StatFormatter.fmtDouble(stats.marksPerRound, decimals: 2)
-                    : StatFormatter.fmtDouble(stats.threeDartAverage),
+                    : StatFormatter.fmtDouble(
+                        GameSummarySectionWidget._ppr(stats)),
               ),
               const SizedBox(width: 24),
               // Count-Up: every competitor throws the same darts, so the

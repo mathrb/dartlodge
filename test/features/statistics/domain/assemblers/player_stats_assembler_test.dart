@@ -7,6 +7,7 @@
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/features/game/domain/entities/game_event.dart';
 import 'package:dart_lodge/features/statistics/domain/assemblers/player_stats_assembler.dart';
+import 'package:dart_lodge/features/statistics/domain/entities/game_stats.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -1454,6 +1455,120 @@ void main() {
       expect(stats.gameId, gameId);
       expect(stats.byCompetitor, isEmpty);
       expect(stats.gameType, 'x01');
+    });
+
+    group('winner and ended early', () {
+      GameEvent legWon(String competitorId) =>
+          event('LegCompleted', {'winner_competitor_id': competitorId});
+      GameEvent gameDone(String? competitorId) =>
+          event('GameCompleted', {'winner_competitor_id': competitorId});
+      final oneVisit = [
+        (competitorId: 'c1', playerId: playerId, score: 60),
+      ];
+
+      GameStats run(List<GameEvent> events,
+              {GameType type = GameType.x01,
+              Map<String, String> names = const {'c1': 'Alice', 'c2': 'Bob'}}) =>
+          assembler.gameStatsFromEvents(
+            gameId: gameId,
+            gameType: type,
+            throws: oneVisit,
+            competitorNames: names,
+            events: events,
+          );
+
+      test('first to 2 ended at 1-0: no winner, ended early', () {
+        final stats = run([
+          turnStarted(),
+          dart(20, 3),
+          turnEnded(turnScore: 60),
+          legWon('c1'),
+          turnStarted(turnNumber: 2),
+          dart(20, 1),
+          gameDone(null),
+        ]);
+        expect(stats.winnerCompetitorId, isNull);
+        expect(stats.endedEarly, isTrue);
+        expect(stats.byCompetitor.first.legsWon, 1);
+      });
+
+      test('End Game right after a leg (TurnStarted in between): ended early',
+          () {
+        final stats = run([
+          turnStarted(),
+          dart(20, 3),
+          turnEnded(turnScore: 60),
+          legWon('c1'),
+          turnStarted(turnNumber: 2),
+          gameDone(null),
+        ]);
+        expect(stats.endedEarly, isTrue);
+        expect(stats.winnerCompetitorId, isNull);
+      });
+
+      test('natural win: winner id from GameCompleted, not ended early', () {
+        final stats = run([
+          turnStarted(),
+          dart(20, 3),
+          turnEnded(turnScore: 60),
+          legWon('c1'),
+          gameDone('c1'),
+        ]);
+        expect(stats.winnerCompetitorId, 'c1');
+        expect(stats.endedEarly, isFalse);
+      });
+
+      test('Count-Up tie (LegCompleted then GameCompleted, no winner): '
+          'not ended early', () {
+        final stats = run([
+          turnStarted(),
+          dart(20, 3),
+          turnEnded(turnScore: 60),
+          event('LegCompleted', {'winner_competitor_id': null}),
+          gameDone(null),
+        ], type: GameType.countUp);
+        expect(stats.winnerCompetitorId, isNull);
+        expect(stats.endedEarly, isFalse);
+      });
+
+      test('no GameCompleted: no winner, not ended early', () {
+        final stats = run([turnStarted(), dart(20, 3)]);
+        expect(stats.winnerCompetitorId, isNull);
+        expect(stats.endedEarly, isFalse);
+      });
+
+      test('a competitor with no dart gets a zero-filled entry in name order',
+          () {
+        final stats = run([
+          turnStarted(),
+          dart(20, 3),
+          gameDone(null),
+        ], names: const {'c0': 'Zoe', 'c1': 'Alice', 'c2': 'Bob'});
+        expect(stats.byCompetitor.map((c) => c.competitorId),
+            ['c0', 'c1', 'c2']);
+        final bob = stats.byCompetitor.last;
+        expect(bob.competitorName, 'Bob');
+        expect(bob.totalDartsThrown, 0);
+        expect(bob.legsWon, 0);
+        expect(bob.threeDartAverage, 0);
+        expect(bob.byPlayer, isEmpty);
+        expect(bob.checkoutPercentage, isNull);
+      });
+
+      test('a game ended before the first dart lists every competitor', () {
+        final stats = assembler.gameStatsFromEvents(
+          gameId: gameId,
+          gameType: GameType.cricket,
+          throws: const [],
+          competitorNames: const {'c1': 'Alice', 'c2': 'Bob'},
+          events: [turnStarted(), gameDone(null)],
+        );
+        expect(stats.byCompetitor.map((c) => c.competitorName),
+            ['Alice', 'Bob']);
+        expect(stats.byCompetitor.every((c) => c.marksPerRound == null),
+            isTrue);
+        expect(stats.endedEarly, isTrue);
+      });
     });
 
     test(

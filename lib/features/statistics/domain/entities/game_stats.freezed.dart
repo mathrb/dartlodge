@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$GameStats {
 
- String get gameId; List<CompetitorStats> get byCompetitor; String get gameType;
+ String get gameId; List<CompetitorStats> get byCompetitor; String get gameType; String? get winnerCompetitorId; bool get endedEarly;
 /// Create a copy of GameStats
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $GameStatsCopyWith<GameStats> get copyWith => _$GameStatsCopyWithImpl<GameStats>
 @override
 bool operator ==(Object other) {
   final _this = this as GameStats;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GameStats&&(identical(other.gameId, _this.gameId) || other.gameId == _this.gameId)&&const DeepCollectionEquality().equals(other.byCompetitor, _this.byCompetitor)&&(identical(other.gameType, _this.gameType) || other.gameType == _this.gameType));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GameStats&&(identical(other.gameId, _this.gameId) || other.gameId == _this.gameId)&&const DeepCollectionEquality().equals(other.byCompetitor, _this.byCompetitor)&&(identical(other.gameType, _this.gameType) || other.gameType == _this.gameType)&&(identical(other.winnerCompetitorId, _this.winnerCompetitorId) || other.winnerCompetitorId == _this.winnerCompetitorId)&&(identical(other.endedEarly, _this.endedEarly) || other.endedEarly == _this.endedEarly));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as GameStats;
-  return Object.hash(runtimeType,_this.gameId,const DeepCollectionEquality().hash(_this.byCompetitor),_this.gameType);
+  return Object.hash(runtimeType,_this.gameId,const DeepCollectionEquality().hash(_this.byCompetitor),_this.gameType,_this.winnerCompetitorId,_this.endedEarly);
 }
 
 @override
 String toString() {
   final _this = this as GameStats;
-  return 'GameStats(gameId: ${_this.gameId}, byCompetitor: ${_this.byCompetitor}, gameType: ${_this.gameType})';
+  return 'GameStats(gameId: ${_this.gameId}, byCompetitor: ${_this.byCompetitor}, gameType: ${_this.gameType}, winnerCompetitorId: ${_this.winnerCompetitorId}, endedEarly: ${_this.endedEarly})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $GameStatsCopyWith<$Res>  {
   factory $GameStatsCopyWith(GameStats value, $Res Function(GameStats) _then) = _$GameStatsCopyWithImpl;
 @useResult
 $Res call({
- String gameId, List<CompetitorStats> byCompetitor, String gameType
+ String gameId, List<CompetitorStats> byCompetitor, String gameType, String? winnerCompetitorId, bool endedEarly
 });
 
 
@@ -71,12 +71,14 @@ class _$GameStatsCopyWithImpl<$Res>
 
 /// Create a copy of GameStats
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? gameId = null,Object? byCompetitor = null,Object? gameType = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? gameId = null,Object? byCompetitor = null,Object? gameType = null,Object? winnerCompetitorId = freezed,Object? endedEarly = null,}) {
   return _then(GameStats(
 gameId: null == gameId ? _self.gameId : gameId // ignore: cast_nullable_to_non_nullable
 as String,byCompetitor: null == byCompetitor ? _self.byCompetitor : byCompetitor // ignore: cast_nullable_to_non_nullable
 as List<CompetitorStats>,gameType: null == gameType ? _self.gameType : gameType // ignore: cast_nullable_to_non_nullable
-as String,
+as String,winnerCompetitorId: freezed == winnerCompetitorId ? _self.winnerCompetitorId : winnerCompetitorId // ignore: cast_nullable_to_non_nullable
+as String?,endedEarly: null == endedEarly ? _self.endedEarly : endedEarly // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -161,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String gameId,  List<CompetitorStats> byCompetitor,  String gameType)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String gameId,  List<CompetitorStats> byCompetitor,  String gameType,  String? winnerCompetitorId,  bool endedEarly)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _GameStats() when $default != null:
-return $default(_that.gameId,_that.byCompetitor,_that.gameType);case _:
+return $default(_that.gameId,_that.byCompetitor,_that.gameType,_that.winnerCompetitorId,_that.endedEarly);case _:
   return orElse();
 
 }
@@ -182,10 +184,10 @@ return $default(_that.gameId,_that.byCompetitor,_that.gameType);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String gameId,  List<CompetitorStats> byCompetitor,  String gameType)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String gameId,  List<CompetitorStats> byCompetitor,  String gameType,  String? winnerCompetitorId,  bool endedEarly)  $default,) {final _that = this;
 switch (_that) {
 case _GameStats():
-return $default(_that.gameId,_that.byCompetitor,_that.gameType);case _:
+return $default(_that.gameId,_that.byCompetitor,_that.gameType,_that.winnerCompetitorId,_that.endedEarly);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +204,10 @@ return $default(_that.gameId,_that.byCompetitor,_that.gameType);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String gameId,  List<CompetitorStats> byCompetitor,  String gameType)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String gameId,  List<CompetitorStats> byCompetitor,  String gameType,  String? winnerCompetitorId,  bool endedEarly)?  $default,) {final _that = this;
 switch (_that) {
 case _GameStats() when $default != null:
-return $default(_that.gameId,_that.byCompetitor,_that.gameType);case _:
+return $default(_that.gameId,_that.byCompetitor,_that.gameType,_that.winnerCompetitorId,_that.endedEarly);case _:
   return null;
 
 }
@@ -217,7 +219,7 @@ return $default(_that.gameId,_that.byCompetitor,_that.gameType);case _:
 @JsonSerializable()
 
 class _GameStats implements GameStats {
-  const _GameStats({required this.gameId, required  List<CompetitorStats> byCompetitor, this.gameType = ''}): _byCompetitor = byCompetitor;
+  const _GameStats({required this.gameId, required  List<CompetitorStats> byCompetitor, this.gameType = '', this.winnerCompetitorId, this.endedEarly = false}): _byCompetitor = byCompetitor;
   factory _GameStats.fromJson(Map<String, dynamic> json) => _$GameStatsFromJson(json);
 
 @override final  String gameId;
@@ -229,6 +231,8 @@ class _GameStats implements GameStats {
 }
 
 @override@JsonKey() final  String gameType;
+@override final  String? winnerCompetitorId;
+@override@JsonKey() final  bool endedEarly;
 
 /// Create a copy of GameStats
 /// with the given fields replaced by the non-null parameter values.
@@ -243,18 +247,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GameStats&&(identical(other.gameId, gameId) || other.gameId == gameId)&&const DeepCollectionEquality().equals(other.byCompetitor, _byCompetitor)&&(identical(other.gameType, gameType) || other.gameType == gameType));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GameStats&&(identical(other.gameId, gameId) || other.gameId == gameId)&&const DeepCollectionEquality().equals(other.byCompetitor, _byCompetitor)&&(identical(other.gameType, gameType) || other.gameType == gameType)&&(identical(other.winnerCompetitorId, winnerCompetitorId) || other.winnerCompetitorId == winnerCompetitorId)&&(identical(other.endedEarly, endedEarly) || other.endedEarly == endedEarly));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,gameId,const DeepCollectionEquality().hash(_byCompetitor),gameType);
+    return Object.hash(runtimeType,gameId,const DeepCollectionEquality().hash(_byCompetitor),gameType,winnerCompetitorId,endedEarly);
 }
 
 @override
 String toString() {
-    return 'GameStats(gameId: $gameId, byCompetitor: $byCompetitor, gameType: $gameType)';
+    return 'GameStats(gameId: $gameId, byCompetitor: $byCompetitor, gameType: $gameType, winnerCompetitorId: $winnerCompetitorId, endedEarly: $endedEarly)';
 }
 
 
@@ -265,7 +269,7 @@ abstract mixin class _$GameStatsCopyWith<$Res> implements $GameStatsCopyWith<$Re
   factory _$GameStatsCopyWith(_GameStats value, $Res Function(_GameStats) _then) = __$GameStatsCopyWithImpl;
 @override @useResult
 $Res call({
- String gameId, List<CompetitorStats> byCompetitor, String gameType
+ String gameId, List<CompetitorStats> byCompetitor, String gameType, String? winnerCompetitorId, bool endedEarly
 });
 
 
@@ -282,12 +286,14 @@ class __$GameStatsCopyWithImpl<$Res>
 
 /// Create a copy of GameStats
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? gameId = null,Object? byCompetitor = null,Object? gameType = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? gameId = null,Object? byCompetitor = null,Object? gameType = null,Object? winnerCompetitorId = freezed,Object? endedEarly = null,}) {
   return _then(_GameStats(
 gameId: null == gameId ? _self.gameId : gameId // ignore: cast_nullable_to_non_nullable
 as String,byCompetitor: null == byCompetitor ? _self._byCompetitor : byCompetitor // ignore: cast_nullable_to_non_nullable
 as List<CompetitorStats>,gameType: null == gameType ? _self.gameType : gameType // ignore: cast_nullable_to_non_nullable
-as String,
+as String,winnerCompetitorId: freezed == winnerCompetitorId ? _self.winnerCompetitorId : winnerCompetitorId // ignore: cast_nullable_to_non_nullable
+as String?,endedEarly: null == endedEarly ? _self.endedEarly : endedEarly // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

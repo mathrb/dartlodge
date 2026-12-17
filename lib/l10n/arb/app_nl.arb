@@ -251,7 +251,7 @@
   "gameNoAutoWinner": "Geen automatische winnaar. Kies wie deze leg wint.",
   "gameSetWinner": "Winnaar instellen",
   "gameEndGameTitle": "Spel beëindigen?",
-  "gameEndGameBody": "Het huidige spel wordt afgebroken.",
+  "gameEndGameBody": "Het spel eindigt nu en wordt opgeslagen in Geschiedenis.",
   "gameLegWonBy": "Leg {leg} gewonnen door {winner}",
   "gameNextLeg": "Volgende leg",
   "gameRound": "RONDE {round}",
