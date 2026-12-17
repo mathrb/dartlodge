@@ -1531,6 +1531,16 @@ void main() {
         expect(stats.endedEarly, isFalse);
       });
 
+      test('legacy winner_id key is read as the winner', () {
+        final stats = run([
+          turnStarted(),
+          dart(20, 3),
+          event('GameCompleted', {'winner_id': 'c1'}),
+        ]);
+        expect(stats.winnerCompetitorId, 'c1');
+        expect(stats.endedEarly, isFalse);
+      });
+
       test('no GameCompleted: no winner, not ended early', () {
         final stats = run([turnStarted(), dart(20, 3)]);
         expect(stats.winnerCompetitorId, isNull);

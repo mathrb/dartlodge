@@ -440,6 +440,25 @@ void main() {
       expect(find.text('OPPONENT'), findsWidgets);
     });
 
+    testWidgets('a recorded winner missing from the list falls back to '
+        'the legs leader', (tester) async {
+      await tester.pumpWidget(_wrap(GameSummarySectionWidget(
+        gameStats: GameStats(
+          gameId: 'g1',
+          gameType: GameType.x01.name,
+          winnerCompetitorId: 'c9',
+          byCompetitor: [
+            comp('c1', 'Chloe', legsWon: 2),
+            comp('c2', 'Ann', legsWon: 1),
+          ],
+        ),
+      )));
+
+      final hero =
+          tester.widget<PostGameHeroCard>(find.byType(PostGameHeroCard));
+      expect(hero.headline, 'Chloe');
+    });
+
     testWidgets('a natural win still shows WINNER and OPPONENT',
         (tester) async {
       await tester.pumpWidget(_wrap(GameSummarySectionWidget(

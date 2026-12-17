@@ -34,13 +34,15 @@ class GameSummarySectionWidget extends StatelessWidget {
   /// The match winner. The GameCompleted winner is authoritative; a game
   /// ended early has none, even when one competitor leads on legs. The
   /// legs-won leader is only a fallback for a game with no recorded winner
-  /// that was not ended early (e.g. an older game with no GameCompleted).
+  /// that was not ended early (e.g. an older game with no GameCompleted),
+  /// or whose recorded winner is not among the listed competitors.
   CompetitorStats? _findWinner() {
     final winnerId = gameStats.winnerCompetitorId;
     if (winnerId != null) {
-      return gameStats.byCompetitor
+      final recorded = gameStats.byCompetitor
           .where((c) => c.competitorId == winnerId)
           .firstOrNull;
+      if (recorded != null) return recorded;
     }
     if (gameStats.endedEarly) return null;
     if (gameStats.byCompetitor.isEmpty) return null;
