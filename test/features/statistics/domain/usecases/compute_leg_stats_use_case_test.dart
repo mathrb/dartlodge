@@ -485,5 +485,132 @@ void main() {
       expect(lc2.marksPerRound, 0.0);
       expect(lc2.nineMarkTurns, 0);
     });
+
+    List<GameEvent> twoLegsOnSegment(int segment) => [
+          ..._turn(
+            competitorId: 'c1',
+            playerId: 'p1',
+            startingScore: 0,
+            darts: [
+              (segment: segment, multiplier: 3),
+              (segment: segment, multiplier: 3),
+              (segment: segment, multiplier: 3),
+            ],
+          ),
+          ..._turn(
+            competitorId: 'c2',
+            playerId: 'p2',
+            startingScore: 0,
+            darts: [
+              (segment: 0, multiplier: 0),
+              (segment: 0, multiplier: 0),
+              (segment: 0, multiplier: 0),
+            ],
+          ),
+          _legCompleted(winnerCompetitorId: 'c1', winnerPlayerId: 'p1'),
+          // Leg 2: Bob starts and throws the same visit.
+          ..._turn(
+            competitorId: 'c2',
+            playerId: 'p2',
+            startingScore: 0,
+            darts: [
+              (segment: segment, multiplier: 3),
+              (segment: segment, multiplier: 3),
+              (segment: segment, multiplier: 3),
+            ],
+          ),
+          ..._turn(
+            competitorId: 'c1',
+            playerId: 'p1',
+            startingScore: 0,
+            darts: [
+              (segment: 0, multiplier: 0),
+              (segment: 0, multiplier: 0),
+              (segment: 0, multiplier: 0),
+            ],
+          ),
+          _legCompleted(winnerCompetitorId: 'c2', winnerPlayerId: 'p2'),
+        ];
+
+    test('Random Cricket: legs 2+ count marks on the game-wide targets', () {
+      _resetSeq();
+      final events = <GameEvent>[
+        _event('GameCreated', {
+          'competitors': ['c1', 'c2'],
+        }),
+        _event('CricketTargetsAssigned', {
+          'targets': [1, 2, 3, 4, 5, 6],
+        }),
+        ...twoLegsOnSegment(3),
+        // Leg 3: Alice starts again, same visit.
+        ..._turn(
+          competitorId: 'c1',
+          playerId: 'p1',
+          startingScore: 0,
+          darts: [
+            (segment: 3, multiplier: 3),
+            (segment: 3, multiplier: 3),
+            (segment: 3, multiplier: 3),
+          ],
+        ),
+        _legCompleted(winnerCompetitorId: 'c1', winnerPlayerId: 'p1'),
+      ];
+
+      final result = useCase.execute(
+        events: events,
+        competitors: [c1, c2],
+        gameType: GameType.cricket,
+      );
+      expect(result, hasLength(3));
+
+      final leg1Alice =
+          result[0].byCompetitor.firstWhere((c) => c.competitorId == 'c1');
+      expect(leg1Alice.marksPerRound, closeTo(9.0, 0.001));
+      expect(leg1Alice.nineMarkTurns, 1);
+
+      final leg2Bob =
+          result[1].byCompetitor.firstWhere((c) => c.competitorId == 'c2');
+      expect(leg2Bob.marksPerRound, closeTo(9.0, 0.001));
+      expect(leg2Bob.nineMarkTurns, 1);
+
+      final leg3Alice =
+          result[2].byCompetitor.firstWhere((c) => c.competitorId == 'c1');
+      expect(leg3Alice.marksPerRound, closeTo(9.0, 0.001));
+      expect(leg3Alice.nineMarkTurns, 1);
+    });
+
+    test('fixed Cricket: legs 2+ keep the 15-20 targets', () {
+      _resetSeq();
+      final onTwenty = useCase.execute(
+        events: [
+          _event('GameCreated', {
+            'competitors': ['c1', 'c2'],
+          }),
+          ...twoLegsOnSegment(20),
+        ],
+        competitors: [c1, c2],
+        gameType: GameType.cricket,
+      );
+      final leg2BobOnTwenty =
+          onTwenty[1].byCompetitor.firstWhere((c) => c.competitorId == 'c2');
+      expect(leg2BobOnTwenty.marksPerRound, closeTo(9.0, 0.001));
+      expect(leg2BobOnTwenty.nineMarkTurns, 1);
+
+      _resetSeq();
+      final onThree = useCase.execute(
+        events: [
+          _event('GameCreated', {
+            'competitors': ['c1', 'c2'],
+          }),
+          ...twoLegsOnSegment(3),
+        ],
+        competitors: [c1, c2],
+        gameType: GameType.cricket,
+      );
+      final leg2BobOnThree =
+          onThree[1].byCompetitor.firstWhere((c) => c.competitorId == 'c2');
+      expect(leg2BobOnThree.marksPerRound, 0.0);
+      expect(leg2BobOnThree.nineMarkTurns, 0);
+    });
   });
 }

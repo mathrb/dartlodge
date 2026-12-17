@@ -192,4 +192,40 @@ void main() {
       ['e8', 'e9'],
     );
   });
+
+  group('Random Cricket target set', () {
+    test('a cut inside the game keeps its CricketTargetsAssigned', () {
+      final events = [
+        event('GameCreated'), // e1
+        event('CricketTargetsAssigned'), // e2
+        event('TurnStarted'),
+        event('LegCompleted'), // leg 1 (e4)
+        event('TurnStarted'),
+        event('LegCompleted'), // leg 2 (e6)
+        event('TurnStarted'),
+        event('LegCompleted'), // leg 3 (e8)
+      ];
+      expect(
+        EventLegLimiter.trim(events, 2).map((e) => e.eventId).toList(),
+        ['e2', 'e5', 'e6', 'e7', 'e8'],
+      );
+    });
+
+    test('a cut at a game boundary does not carry the old targets', () {
+      final events = [
+        event('GameCreated', gameId: 'g1'),
+        event('CricketTargetsAssigned', gameId: 'g1'),
+        event('TurnStarted', gameId: 'g1'),
+        event('LegCompleted', gameId: 'g1'),
+        event('GameCompleted', gameId: 'g1'),
+        event('GameCreated', gameId: 'g2'), // e6
+        event('TurnStarted', gameId: 'g2'),
+        event('LegCompleted', gameId: 'g2'), // e8
+      ];
+      expect(
+        EventLegLimiter.trim(events, 1).map((e) => e.eventId).toList(),
+        ['e6', 'e7', 'e8'],
+      );
+    });
+  });
 }

@@ -44,11 +44,25 @@ class ComputeLegStatsUseCase {
     final legs = <LegStatsBreakdown>[];
     var legNumber = 1;
     var legStart = 0;
+    // Random Cricket writes its target set once per game, right after
+    // GameCreated, so only the first leg's slice contains it. Carry the
+    // latest one into later slices, or their marks are counted against the
+    // fixed 15-20 set.
+    GameEvent? targetsEvent;
+    var targetsIndex = -1;
     for (var i = 0; i < liveEvents.length; i++) {
       final event = liveEvents[i];
+      if (event.eventType == 'CricketTargetsAssigned') {
+        targetsEvent = event;
+        targetsIndex = i;
+        continue;
+      }
       if (event.eventType != 'LegCompleted') continue;
 
-      final legEvents = liveEvents.sublist(legStart, i + 1);
+      final legEvents = [
+        if (targetsEvent != null && targetsIndex < legStart) targetsEvent,
+        ...liveEvents.sublist(legStart, i + 1),
+      ];
       final winnerCompetitorId =
           event.payload['winner_competitor_id'] as String?;
       final winnerName = competitors

@@ -24,6 +24,10 @@ class EventLegLimiter {
   /// never counted twice). This mirrors
   /// `PlayerStatsAssembler.legHistoryFromEvents`, which feeds the trend chart.
   ///
+  /// When the cut falls inside a Random Cricket game, that game's latest
+  /// `CricketTargetsAssigned` is kept at the front of the result so the kept
+  /// legs are scored on the game's random targets.
+  ///
   /// When the cut falls on the last leg of a game, that game's trailing
   /// `GameCompleted` is dropped too: it belongs to no leg in the window and
   /// would otherwise count the game in game-level projections (win rate).
@@ -75,6 +79,17 @@ class EventLegLimiter {
         live[start].eventType == 'GameCompleted') {
       start++;
     }
-    return live.sublist(start);
+    final kept = live.sublist(start);
+    // Random Cricket writes its target set once per game, before leg 1. A
+    // cut inside such a game would score the kept legs against the fixed
+    // 15-20 set, so carry the cut game's latest target event along.
+    if (kept.isNotEmpty && kept.first.gameId == cutGameId) {
+      for (int i = cutIdx; i >= 0 && live[i].gameId == cutGameId; i--) {
+        if (live[i].eventType == 'CricketTargetsAssigned') {
+          return [live[i], ...kept];
+        }
+      }
+    }
+    return kept;
   }
 }
