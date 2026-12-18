@@ -224,6 +224,7 @@
   "summaryLastTargetHit": "Ultimo bersaglio colpito",
   "summaryFinished": "Concluso",
   "summaryNoWinner": "Nessun vincitore",
+  "summaryTie": "Pareggio",
   "summaryEndedEarly": "Terminato in anticipo",
   "summaryDoublesOnly": "Solo doppi",
   "summaryTotalScore": "Punteggio totale",

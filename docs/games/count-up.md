@@ -249,7 +249,9 @@ The following interpretations are **required** for determinism:
    the end. Every competitor throws exactly `total_rounds × 3` darts.
 2. **Tie handling.** Two or more competitors tied at the top score at
    game end → `winner = null` (recorded tie). No sudden-death round, no
-   tiebreaker, no UI prompt.
+   tiebreaker, no UI prompt. The post-game summary and History game
+   detail show a muted "Tie · No winner" card, and tied competitors share
+   an ordinal (1, 1, 3).
 3. **Turn always lasts 3 darts.** A miss does not skip a dart. The turn
    ends only when `darts_thrown_in_turn == 3`. Players who somehow
    forfeit darts (UI cancellation, etc.) are out of scope for this spec.
