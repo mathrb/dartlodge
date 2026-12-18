@@ -293,9 +293,12 @@ void main() {
     // A Count-Up tie has no winner, so the opponents list is every
     // competitor. Sorting it used to mutate the unmodifiable
     // `byCompetitor` list and threw during build (grey error box on the
-    // post-game summary and on History game detail).
-    testWidgets('count-up tie renders every competitor ranked from #1',
-        (tester) async {
+    // post-game summary and on History game detail). Without final scores
+    // (older games) there is nothing to detect a tie from, so the cards
+    // keep their position ordinals.
+    testWidgets(
+        'count-up with no winner and no final scores ranks every competitor '
+        'from #1', (tester) async {
       await tester.pumpWidget(_wrap(GameSummarySectionWidget(
         gameStats: GameStats(
           gameId: 'g1',
@@ -331,6 +334,115 @@ void main() {
       expect(find.text('#1'), findsNWidgets(2));
       expect(find.text('#2'), findsNWidgets(2));
       expect(find.text('#3'), findsNothing);
+      expect(find.text('TIE'), findsNothing);
+    });
+
+    CompetitorStats countUp(String id, String name,
+            {required int score, required double ppr, int legsWon = 0}) =>
+        CompetitorStats(
+          competitorId: id,
+          competitorName: name,
+          byPlayer: const [],
+          threeDartAverage: ppr,
+          legsWon: legsWon,
+          totalDartsThrown: 24,
+          finalScore: score,
+        );
+
+    // Handicaps 0 / +50 / +100: Ana and Ben both finish on 817, so the game
+    // records a tie with no winner. Ana's higher PPR orders her first, but
+    // it must not rank her above Ben.
+    testWidgets('count-up tie at the top shows TIE / No winner and shared #1',
+        (tester) async {
+      await tester.pumpWidget(_wrap(GameSummarySectionWidget(
+        gameStats: GameStats(
+          gameId: 'g1',
+          gameType: GameType.countUp.name,
+          byCompetitor: List.unmodifiable([
+            countUp('c3', 'Cy', score: 797, ppr: 87.4),
+            countUp('c2', 'Ben', score: 817, ppr: 95.9),
+            countUp('c1', 'Ana', score: 817, ppr: 102.1),
+          ]),
+        ),
+      )));
+
+      expect(tester.takeException(), isNull);
+      final hero = find.byType(PostGameHeroCard);
+      expect(hero, findsOneWidget);
+      final heroCard = tester.widget<PostGameHeroCard>(hero);
+      expect(heroCard.muted, isTrue);
+      expect(find.descendant(of: hero, matching: find.text('TIE')),
+          findsOneWidget);
+      expect(find.descendant(of: hero, matching: find.text('NO WINNER')),
+          findsOneWidget);
+      expect(find.descendant(of: hero, matching: find.text('817')),
+          findsOneWidget);
+      expect(find.text('WINNER'), findsNothing);
+      // 2 cards + 2 breakdown columns share #1; Cy is #3, nobody is #2.
+      expect(find.text('#1'), findsNWidgets(4));
+      expect(find.text('#2'), findsNothing);
+      expect(find.text('#3'), findsNWidgets(2));
+      // PPR orders the tied players: Ana's card comes before Ben's, and the
+      // columns read Ana, Ben, Cy.
+      expect(tester.getTopLeft(find.text('ANA')).dy,
+          lessThan(tester.getTopLeft(find.text('BEN')).dy));
+      final ana = tester.getTopLeft(find.text('Ana')).dx;
+      final ben = tester.getTopLeft(find.text('Ben')).dx;
+      final cy = tester.getTopLeft(find.text('Cy')).dx;
+      expect(ana, lessThan(ben));
+      expect(ben, lessThan(cy));
+      // Nobody won, so no column is emphasized.
+      final breakdown = tester.widget<PostGameStatsBreakdown>(
+          find.byType(PostGameStatsBreakdown));
+      expect(breakdown.columns.any((c) => c.emphasize), isFalse);
+      // The Score row highlights both tied leaders, the PPR row nobody.
+      final scoreRow = breakdown.rows.firstWhere((r) => r.category == 'Score');
+      expect(scoreRow.highlights, [true, true, false]);
+      final pprRow = breakdown.rows.firstWhere((r) => r.category == 'Avg PPR');
+      expect(pprRow.highlights, [false, false, false]);
+    });
+
+    testWidgets('count-up runners-up on the same score share an ordinal',
+        (tester) async {
+      await tester.pumpWidget(_wrap(GameSummarySectionWidget(
+        gameStats: GameStats(
+          gameId: 'g1',
+          gameType: GameType.countUp.name,
+          winnerCompetitorId: 'c1',
+          byCompetitor: [
+            countUp('c1', 'Ann', score: 640, ppr: 80.0, legsWon: 1),
+            countUp('c2', 'Bob', score: 600, ppr: 50.0),
+            countUp('c3', 'Cy', score: 600, ppr: 70.0),
+          ],
+        ),
+      )));
+
+      expect(find.text('TIE'), findsNothing);
+      // Hero badge + the winner's column.
+      expect(find.text('WINNER'), findsNWidgets(2));
+      expect(find.text('#2'), findsNWidgets(4));
+      expect(find.text('#3'), findsNothing);
+    });
+
+    testWidgets('count-up ended early on equal scores stays ENDED EARLY',
+        (tester) async {
+      await tester.pumpWidget(_wrap(GameSummarySectionWidget(
+        gameStats: GameStats(
+          gameId: 'g1',
+          gameType: GameType.countUp.name,
+          endedEarly: true,
+          byCompetitor: [
+            countUp('c1', 'Ann', score: 300, ppr: 75.0),
+            countUp('c2', 'Bob', score: 300, ppr: 60.0),
+          ],
+        ),
+      )));
+
+      expect(find.byType(PostGameHeroCard), findsOneWidget);
+      expect(find.text('ENDED EARLY'), findsOneWidget);
+      expect(find.text('TIE'), findsNothing);
+      expect(find.text('#1'), findsNothing);
+      expect(find.text('#2'), findsNothing);
     });
   });
 

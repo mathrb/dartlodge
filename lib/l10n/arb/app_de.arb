@@ -224,6 +224,7 @@
   "summaryLastTargetHit": "Letztes getroffenes Ziel",
   "summaryFinished": "Beendet",
   "summaryNoWinner": "Kein Sieger",
+  "summaryTie": "Unentschieden",
   "summaryEndedEarly": "Früh beendet",
   "summaryDoublesOnly": "Nur Doppel",
   "summaryTotalScore": "Gesamtpunktzahl",
