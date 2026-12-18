@@ -30,13 +30,23 @@ class GameSummarySectionWidget extends StatelessWidget {
   /// [_byCountUpRank]), keyed by competitor id. With a final score for
   /// everyone this is standard competition ranking (1, 1, 3): equal scores
   /// share a rank and PPR only orders them inside it. Without final scores
-  /// (older games) the ordinal is the list position.
-  static Map<String, int> _countUpOrdinals(List<CompetitorStats> ordered) {
+  /// (older games) the ordinal is the list position. A [winnerId] always
+  /// ranks above everyone else, so nobody else can share its #1.
+  static Map<String, int> _countUpOrdinals(
+    List<CompetitorStats> ordered,
+    String? winnerId,
+  ) {
     final scored = ordered.every((c) => c.finalScore != null);
     return {
       for (final (i, c) in ordered.indexed)
         c.competitorId: scored
-            ? 1 + ordered.where((o) => o.finalScore! > c.finalScore!).length
+            ? 1 +
+                ordered
+                    .where((o) =>
+                        o.competitorId != c.competitorId &&
+                        (o.competitorId == winnerId ||
+                            o.finalScore! > c.finalScore!))
+                    .length
             : i + 1,
     };
   }
@@ -100,12 +110,17 @@ class GameSummarySectionWidget extends StatelessWidget {
     final ordered = isCountUp
         ? ([...gameStats.byCompetitor]..sort(_byCountUpRank))
         : gameStats.byCompetitor;
-    final ordinals = isCountUp ? _countUpOrdinals(ordered) : const <String, int>{};
+    final ordinals = isCountUp
+        ? _countUpOrdinals(ordered, winner?.competitorId)
+        : const <String, int>{};
     // A natural Count-Up tie: no recorded winner, not ended early, and two
     // or more competitors share the top final score. The game records it
     // as a tie with no winner (count-up.md §7), so the summary says so.
     final topScore = isCountUp ? ordered.firstOrNull?.finalScore : null;
-    final tiedLeaders = topScore == null || winner != null || endedEarly
+    final tiedLeaders = topScore == null ||
+            winner != null ||
+            gameStats.winnerCompetitorId != null ||
+            endedEarly
         ? const <String>{}
         : ordered
             .where((c) => c.finalScore == topScore)

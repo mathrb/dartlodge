@@ -424,6 +424,45 @@ void main() {
       expect(find.text('#3'), findsNothing);
     });
 
+    // Inconsistent or legacy rows: the recorded winner stays authoritative.
+    testWidgets('a recorded count-up winner on a shared score keeps #1 alone',
+        (tester) async {
+      await tester.pumpWidget(_wrap(GameSummarySectionWidget(
+        gameStats: GameStats(
+          gameId: 'g1',
+          gameType: GameType.countUp.name,
+          winnerCompetitorId: 'c1',
+          byCompetitor: [
+            countUp('c1', 'Ann', score: 600, ppr: 70.0, legsWon: 1),
+            countUp('c2', 'Bob', score: 600, ppr: 50.0),
+          ],
+        ),
+      )));
+
+      expect(find.text('TIE'), findsNothing);
+      expect(find.text('#1'), findsNothing);
+      // Bob's card + column.
+      expect(find.text('#2'), findsNWidgets(2));
+    });
+
+    testWidgets('a recorded winner missing from the list never shows a TIE',
+        (tester) async {
+      await tester.pumpWidget(_wrap(GameSummarySectionWidget(
+        gameStats: GameStats(
+          gameId: 'g1',
+          gameType: GameType.countUp.name,
+          winnerCompetitorId: 'gone',
+          byCompetitor: [
+            countUp('c1', 'Ann', score: 600, ppr: 70.0),
+            countUp('c2', 'Bob', score: 600, ppr: 50.0),
+          ],
+        ),
+      )));
+
+      expect(find.text('TIE'), findsNothing);
+      expect(find.byType(PostGameHeroCard), findsNothing);
+    });
+
     testWidgets('count-up ended early on equal scores stays ENDED EARLY',
         (tester) async {
       await tester.pumpWidget(_wrap(GameSummarySectionWidget(
