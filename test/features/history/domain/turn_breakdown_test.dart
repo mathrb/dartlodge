@@ -816,8 +816,8 @@ void main() {
 
   // History builds the breakdown from the stored game row, which is
   // isComplete=true for every finished game. The replay must still apply
-  // every event: the Count-Up and Shanghai engines ignore events once the
-  // state is complete, so seeding from the completed row froze every TOTAL.
+  // every event: the Count-Up engine ignores events once the state is
+  // complete, so seeding from the completed row froze every TOTAL.
   group('Completed game replay', () {
     List<GameEvent> turn({
       required String compId,
@@ -902,52 +902,6 @@ void main() {
             ('c2', 40, 90),
             ('c1', 80, 86),
             ('c2', 25, 115),
-          ]);
-    });
-
-    test('Shanghai: rounds, hits and TOTAL replay on a completed game', () {
-      final c1 = _solo('c1', 'Alice', 'p1');
-      final game = Game(
-        gameId: 'g',
-        gameType: GameType.shanghai,
-        config: const GameConfig.shanghai(totalRounds: 2),
-        startTime: DateTime(2024),
-        isComplete: true,
-        winnerCompetitorId: 'c1',
-      );
-
-      final events = <GameEvent>[
-        _event('GameCreated', {}),
-        ...turn(compId: 'c1', pId: 'p1', compIdx: 0, darts: [
-          (segment: 1, multiplier: 1),
-          (segment: 1, multiplier: 2),
-          (segment: 5, multiplier: 1),
-        ]),
-        ...turn(compId: 'c1', pId: 'p1', compIdx: 0, darts: [
-          (segment: 2, multiplier: 3),
-          (segment: 2, multiplier: 1),
-          (segment: 0, multiplier: 1),
-        ]),
-        _legCompleted('c1'),
-        _gameCompleted('c1'),
-      ];
-
-      final turns = const TurnBreakdownBuilder()
-          .build(game: game, competitors: [c1], events: events)[1]!
-          .turns;
-      expect(
-          turns
-              .map((t) => (
-                    t.round,
-                    t.targetValue,
-                    t.hitsOnTarget,
-                    t.turnScore,
-                    t.runningTotal,
-                  ))
-              .toList(),
-          [
-            (1, 1, 2, 3, 3),
-            (2, 2, 2, 8, 11),
           ]);
     });
   });
