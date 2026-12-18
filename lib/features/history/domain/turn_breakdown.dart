@@ -119,7 +119,12 @@ class TurnBreakdownBuilder {
     final isCatch40 = game.gameType == GameType.catch40;
 
     final engine = GameEngineFactory.createEngine(game.gameType);
-    var state = GameState.initial(game, competitors);
+    // Seed as in progress: History passes the stored row, which is
+    // isComplete=true for a finished game, and the Count-Up / Shanghai
+    // engines ignore every event once the state is complete. The replay
+    // reaches completion on its own through LegCompleted / GameCompleted.
+    var state =
+        GameState.initial(game.copyWith(isComplete: false), competitors);
 
     final result = <int, LegTurnBreakdown>{};
     var legNumber = 1;

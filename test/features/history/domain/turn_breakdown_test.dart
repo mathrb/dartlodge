@@ -814,6 +814,144 @@ void main() {
     });
   });
 
+  // History builds the breakdown from the stored game row, which is
+  // isComplete=true for every finished game. The replay must still apply
+  // every event: the Count-Up and Shanghai engines ignore events once the
+  // state is complete, so seeding from the completed row froze every TOTAL.
+  group('Completed game replay', () {
+    List<GameEvent> turn({
+      required String compId,
+      required String pId,
+      required int compIdx,
+      required List<({int segment, int multiplier})> darts,
+    }) {
+      return [
+        _event('TurnStarted', {
+          'competitor_id': compId,
+          'player_id': pId,
+          'turn_index': compIdx,
+          'leg_index': 0,
+        }),
+        ...darts.map((d) => _event('DartThrown', {
+              'competitor_id': compId,
+              'player_id': pId,
+              'segment': d.segment,
+              'multiplier': d.multiplier,
+              'score': d.segment * d.multiplier,
+              'input_method': 'manual',
+            })),
+        _event('TurnEnded', {
+          'competitor_id': compId,
+          'player_id': pId,
+          'reason': 'normal',
+        }),
+      ];
+    }
+
+    test('Count-Up: TOTAL accumulates from the handicap on a completed game',
+        () {
+      final c1 = _solo('c1', 'Alice', 'p1');
+      final c2 = _solo('c2', 'Bob', 'p2');
+      final game = Game(
+        gameId: 'g',
+        gameType: GameType.countUp,
+        config: const GameConfig.countUp(
+          totalRounds: 2,
+          handicaps: {'c1': 0, 'c2': 50},
+        ),
+        startTime: DateTime(2024),
+        isComplete: true,
+        winnerCompetitorId: 'c2',
+      );
+
+      final events = <GameEvent>[
+        _event('GameCreated', {}),
+        ...turn(compId: 'c1', pId: 'p1', compIdx: 0, darts: [
+          (segment: 5, multiplier: 1),
+          (segment: 1, multiplier: 1),
+          (segment: 0, multiplier: 1),
+        ]),
+        ...turn(compId: 'c2', pId: 'p2', compIdx: 1, darts: [
+          (segment: 20, multiplier: 1),
+          (segment: 10, multiplier: 2),
+          (segment: 0, multiplier: 1),
+        ]),
+        ...turn(compId: 'c1', pId: 'p1', compIdx: 0, darts: [
+          (segment: 20, multiplier: 3),
+          (segment: 20, multiplier: 1),
+          (segment: 0, multiplier: 1),
+        ]),
+        ...turn(compId: 'c2', pId: 'p2', compIdx: 1, darts: [
+          (segment: 25, multiplier: 1),
+          (segment: 0, multiplier: 1),
+          (segment: 0, multiplier: 1),
+        ]),
+        _legCompleted('c2'),
+        _gameCompleted('c2'),
+      ];
+
+      final turns = const TurnBreakdownBuilder()
+          .build(game: game, competitors: [c1, c2], events: events)[1]!
+          .turns;
+      expect(
+          turns
+              .map((t) => (t.competitorId, t.turnScore, t.runningTotal))
+              .toList(),
+          [
+            ('c1', 6, 6),
+            ('c2', 40, 90),
+            ('c1', 80, 86),
+            ('c2', 25, 115),
+          ]);
+    });
+
+    test('Shanghai: rounds, hits and TOTAL replay on a completed game', () {
+      final c1 = _solo('c1', 'Alice', 'p1');
+      final game = Game(
+        gameId: 'g',
+        gameType: GameType.shanghai,
+        config: const GameConfig.shanghai(totalRounds: 2),
+        startTime: DateTime(2024),
+        isComplete: true,
+        winnerCompetitorId: 'c1',
+      );
+
+      final events = <GameEvent>[
+        _event('GameCreated', {}),
+        ...turn(compId: 'c1', pId: 'p1', compIdx: 0, darts: [
+          (segment: 1, multiplier: 1),
+          (segment: 1, multiplier: 2),
+          (segment: 5, multiplier: 1),
+        ]),
+        ...turn(compId: 'c1', pId: 'p1', compIdx: 0, darts: [
+          (segment: 2, multiplier: 3),
+          (segment: 2, multiplier: 1),
+          (segment: 0, multiplier: 1),
+        ]),
+        _legCompleted('c1'),
+        _gameCompleted('c1'),
+      ];
+
+      final turns = const TurnBreakdownBuilder()
+          .build(game: game, competitors: [c1], events: events)[1]!
+          .turns;
+      expect(
+          turns
+              .map((t) => (
+                    t.round,
+                    t.targetValue,
+                    t.hitsOnTarget,
+                    t.turnScore,
+                    t.runningTotal,
+                  ))
+              .toList(),
+          [
+            (1, 1, 2, 3, 3),
+            (2, 2, 2, 8, 11),
+          ]);
+    });
+  });
+
   group('multi-leg slicing', () {
     test('emits one breakdown entry per LegCompleted', () {
       final c1 = _solo('c1', 'Alice', 'p1');

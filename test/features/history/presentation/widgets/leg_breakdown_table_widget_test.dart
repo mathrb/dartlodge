@@ -213,6 +213,78 @@ void main() {
       expect(find.text('DB'), findsOneWidget);
     });
 
+    testWidgets(
+        'completed Count-Up game: TOTAL adds the visit to the handicap',
+        (tester) async {
+      var seq = 0;
+      GameEvent e(String type, Map<String, dynamic> payload) => GameEvent(
+            eventId: 'evt-${++seq}',
+            gameId: 'g',
+            eventType: type,
+            localSequence: seq,
+            occurredAt: DateTime(2024),
+            payload: payload,
+            synced: false,
+            actorId: 'system',
+            source: EventSource.client,
+          );
+      await tester.pumpWidget(_wrap(LegBreakdownTableWidget(
+        legs: [
+          _leg(
+            number: 1,
+            winnerId: 'c1',
+            winnerName: 'Alice',
+            aliceDarts: 3,
+            bobDarts: 0,
+          ),
+        ],
+        // The stored row of a finished game, as History passes it.
+        game: Game(
+          gameId: 'g',
+          gameType: GameType.countUp,
+          config: const GameConfig.countUp(
+            totalRounds: 1,
+            handicaps: {'c1': 50},
+          ),
+          startTime: DateTime(2024),
+          isComplete: true,
+          winnerCompetitorId: 'c1',
+        ),
+        competitors: [_solo('c1', 'Alice', 'p1')],
+        events: [
+          e('GameCreated', {}),
+          e('TurnStarted', {
+            'competitor_id': 'c1',
+            'player_id': 'p1',
+            'turn_index': 0,
+            'leg_index': 0,
+          }),
+          for (final (segment, multiplier) in const [(20, 3), (20, 1), (0, 1)])
+            e('DartThrown', {
+              'competitor_id': 'c1',
+              'player_id': 'p1',
+              'segment': segment,
+              'multiplier': multiplier,
+              'score': segment * multiplier,
+              'input_method': 'manual',
+            }),
+          e('TurnEnded', {
+            'competitor_id': 'c1',
+            'player_id': 'p1',
+            'reason': 'normal',
+          }),
+          e('LegCompleted', {'winner_competitor_id': 'c1'}),
+          e('GameCompleted', {'winner_id': 'c1'}),
+        ],
+      )));
+
+      expect(find.byType(TurnBreakdownTableWidget), findsOneWidget);
+      // Visit 80 on top of the 50 handicap.
+      expect(find.text('80'), findsOneWidget);
+      expect(find.text('130'), findsOneWidget);
+      expect(find.text('50'), findsNothing);
+    });
+
     testWidgets('cricket: no turns to show renders nothing at all',
         (tester) async {
       await tester.pumpWidget(_wrap(LegBreakdownTableWidget(
