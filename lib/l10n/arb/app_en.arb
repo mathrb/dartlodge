@@ -1081,9 +1081,18 @@
   "@setupSectionTargetSuccesses": {
     "description": "Config field label: checkout-practice target successes"
   },
-  "setupExpandRounds": "Expand rounds",
-  "@setupExpandRounds": {
-    "description": "Accessibility label for the rounds dropdown expander"
+  "setupExpandField": "Expand {field}",
+  "@setupExpandField": {
+    "description": "Accessibility label for a config dropdown expander; field is that dropdown's field label (ROUNDS, CHECKOUT, FROM, ...)",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "setupNoLimit": "No limit",
+  "@setupNoLimit": {
+    "description": "Accessibility label for the ∞ option of a config dropdown (no round or success limit)"
   },
   "setupActiveLineup": "ACTIVE LINEUP",
   "@setupActiveLineup": {

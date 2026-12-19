@@ -259,6 +259,7 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
             child: _FieldSection(
               label: l10n.setupSectionRounds,
               child: _RoundsDropdown(
+                fieldLabel: l10n.setupSectionRounds,
                 value: c.totalRounds,
                 items: const [null, 10, 15, 20, 25, 50],
                 onChanged: (v) =>
@@ -325,6 +326,7 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
             child: _FieldSection(
               label: l10n.setupSectionRounds,
               child: _RoundsDropdown(
+                fieldLabel: l10n.setupSectionRounds,
                 value: c.totalRounds,
                 items: const [null, 10, 15, 20, 25, 50],
                 onChanged: (v) =>
@@ -398,6 +400,7 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
         _FieldSection(
           label: l10n.setupSectionCheckout,
           child: _RoundsDropdown(
+            fieldLabel: l10n.setupSectionCheckout,
             value: c.fixedTarget,
             items: const [40, 60, 80, 100, 120, 140, 160, 170],
             onChanged: (v) {
@@ -413,6 +416,7 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
               child: _FieldSection(
                 label: l10n.setupSectionFrom,
                 child: _RoundsDropdown(
+                  fieldLabel: l10n.setupSectionFrom,
                   value: c.minTarget,
                   items: const [2, 40, 60, 80, 100],
                   onChanged: (v) {
@@ -427,6 +431,7 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
               child: _FieldSection(
                 label: l10n.setupSectionTo,
                 child: _RoundsDropdown(
+                  fieldLabel: l10n.setupSectionTo,
                   value: c.maxTarget,
                   items: const [100, 120, 140, 160, 170],
                   onChanged: (v) {
@@ -442,6 +447,7 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
           _FieldSection(
             label: l10n.setupSectionStep,
             child: _RoundsDropdown(
+              fieldLabel: l10n.setupSectionStep,
               value: c.progressionStep,
               items: const [5, 10, 15, 20],
               onChanged: (v) {
@@ -454,6 +460,7 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
       _FieldSection(
         label: l10n.setupSectionTargetSuccesses,
         child: _RoundsDropdown(
+          fieldLabel: l10n.setupSectionTargetSuccesses,
           value: c.targetSuccesses,
           items: const [null, 1, 2, 3, 5, 10, 20],
           onChanged: (v) {
@@ -469,6 +476,7 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
       _FieldSection(
         label: l10n.setupSectionRounds,
         child: _RoundsDropdown(
+          fieldLabel: l10n.setupSectionRounds,
           // `7` is the default on `ShanghaiGameConfig.totalRounds` (the
           // classic Shanghai rule plays the 20→bull set in 7 rounds), so
           // it must be selectable in the dropdown — otherwise the config
@@ -496,6 +504,7 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
       _FieldSection(
         label: l10n.setupSectionRounds,
         child: _RoundsDropdown(
+          fieldLabel: l10n.setupSectionRounds,
           value: c.totalRounds,
           items: GameConfigurationConstants.countUpAllowedRounds,
           onChanged: (v) {
@@ -633,11 +642,16 @@ class _StepperContainer extends StatelessWidget {
 
 class _RoundsDropdown extends StatelessWidget {
   const _RoundsDropdown({
+    required this.fieldLabel,
     required this.value,
     required this.items,
     required this.onChanged,
   });
 
+  /// The label of the [_FieldSection] this dropdown sits in (ROUNDS,
+  /// CHECKOUT, FROM, ...). Names the expander for screen readers, so each
+  /// dropdown announces its own field rather than "rounds" for all of them.
+  final String fieldLabel;
   final int? value;
   final List<int?> items;
   final ValueChanged<int?> onChanged;
@@ -646,6 +660,7 @@ class _RoundsDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
     return Container(
       height: 52,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space3),
@@ -663,7 +678,7 @@ class _RoundsDropdown extends StatelessWidget {
           icon: Icon(
             Icons.expand_more,
             color: cs.primaryFixed,
-            semanticLabel: AppLocalizations.of(context).setupExpandRounds,
+            semanticLabel: l10n.setupExpandField(fieldLabel),
           ),
           dropdownColor: cs.surfaceContainerLow,
           style: tt.bodyLarge?.copyWith(color: cs.onSurface),
@@ -671,7 +686,9 @@ class _RoundsDropdown extends StatelessWidget {
               .map(
                 (item) => DropdownMenuItem<int?>(
                   value: item,
-                  child: Text(item == null ? '∞' : '$item'),
+                  child: item == null
+                      ? Text('∞', semanticsLabel: l10n.setupNoLimit)
+                      : Text('$item'),
                 ),
               )
               .toList(),
