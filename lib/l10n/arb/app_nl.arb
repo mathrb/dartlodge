@@ -225,6 +225,7 @@
   "summaryLastTargetHit": "Laatste doel geraakt",
   "summaryFinished": "Voltooid",
   "summaryNoWinner": "Geen winnaar",
+  "summaryTie": "Gelijkspel",
   "summaryEndedEarly": "Vroeg beëindigd",
   "summaryDoublesOnly": "Alleen dubbels",
   "summaryTotalScore": "Totaalscore",

@@ -765,6 +765,7 @@
   "summaryLastTargetHit": "Last target hit",
   "summaryFinished": "Finished",
   "summaryNoWinner": "No winner",
+  "summaryTie": "Tie",
   "summaryEndedEarly": "Ended early",
   "summaryDoublesOnly": "Doubles only",
   "summaryTotalScore": "Total score",

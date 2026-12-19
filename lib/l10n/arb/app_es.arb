@@ -225,6 +225,7 @@
   "summaryLastTargetHit": "Último objetivo alcanzado",
   "summaryFinished": "Terminado",
   "summaryNoWinner": "Sin ganador",
+  "summaryTie": "Empate",
   "summaryEndedEarly": "Terminado antes de tiempo",
   "summaryDoublesOnly": "Solo dobles",
   "summaryTotalScore": "Puntuación total",

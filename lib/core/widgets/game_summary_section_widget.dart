@@ -26,6 +26,31 @@ class GameSummarySectionWidget extends StatelessWidget {
     return b.threeDartAverage.compareTo(a.threeDartAverage);
   }
 
+  /// Count-Up ordinal for each competitor of [ordered] (already sorted by
+  /// [_byCountUpRank]), keyed by competitor id. With a final score for
+  /// everyone this is standard competition ranking (1, 1, 3): equal scores
+  /// share a rank and PPR only orders them inside it. Without final scores
+  /// (older games) the ordinal is the list position. A [winnerId] always
+  /// ranks above everyone else, so nobody else can share its #1.
+  static Map<String, int> _countUpOrdinals(
+    List<CompetitorStats> ordered,
+    String? winnerId,
+  ) {
+    final scored = ordered.every((c) => c.finalScore != null);
+    return {
+      for (final (i, c) in ordered.indexed)
+        c.competitorId: scored
+            ? 1 +
+                ordered
+                    .where((o) =>
+                        o.competitorId != c.competitorId &&
+                        (o.competitorId == winnerId ||
+                            o.finalScore! > c.finalScore!))
+                    .length
+            : i + 1,
+    };
+  }
+
   /// PPR shown for [c]: "—" (null) for a competitor who threw no dart,
   /// rather than a 0 average they never earned.
   static double? _ppr(CompetitorStats c) =>
@@ -77,9 +102,31 @@ class GameSummarySectionWidget extends StatelessWidget {
             .where((c) => c.competitorId != winner.competitorId)
             .toList();
     // Count-Up runner-ups are 2nd, 3rd, … by final score, which includes
-    // the handicap; PPR doesn't, so it is only the tie-break. Drives the
-    // per-card ordinal label below (#261).
+    // the handicap; PPR doesn't, so it only orders players who share a
+    // score. Drives the per-card ordinal label below (#261).
     if (isCountUp) opponents.sort(_byCountUpRank);
+    // Count-Up: the same order drives the cards, the breakdown columns and
+    // their rows, and one ordinal map labels both so they cannot drift.
+    final ordered = isCountUp
+        ? ([...gameStats.byCompetitor]..sort(_byCountUpRank))
+        : gameStats.byCompetitor;
+    final ordinals = isCountUp
+        ? _countUpOrdinals(ordered, winner?.competitorId)
+        : const <String, int>{};
+    // A natural Count-Up tie: no recorded winner, not ended early, and two
+    // or more competitors share the top final score. The game records it
+    // as a tie with no winner (count-up.md §7), so the summary says so.
+    final topScore = isCountUp ? ordered.firstOrNull?.finalScore : null;
+    final tiedLeaders = topScore == null ||
+            winner != null ||
+            gameStats.winnerCompetitorId != null ||
+            endedEarly
+        ? const <String>{}
+        : ordered
+            .where((c) => c.finalScore == topScore)
+            .map((c) => c.competitorId)
+            .toSet();
+    final isTie = tiedLeaders.length > 1;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -89,6 +136,21 @@ class GameSummarySectionWidget extends StatelessWidget {
             badge: l10n.summaryEndedEarly.toUpperCase(),
             headline: l10n.summaryNoWinner,
             muted: true,
+          ),
+          const SizedBox(height: 16),
+        ],
+        if (isTie) ...[
+          PostGameHeroCard(
+            badge: l10n.summaryTie.toUpperCase(),
+            headline: l10n.summaryNoWinner,
+            muted: true,
+            sideStats: [
+              PostGameHeroStat(
+                label: l10n.summaryScore.toUpperCase(),
+                value: StatFormatter.fmtInt(topScore),
+                emphasize: true,
+              ),
+            ],
           ),
           const SizedBox(height: 16),
         ],
@@ -126,21 +188,19 @@ class GameSummarySectionWidget extends StatelessWidget {
           const SizedBox(height: 16),
         ],
         if (opponents.isNotEmpty) ...[
-          ...opponents.asMap().entries.map((entry) {
-            final rank = entry.key;
+          ...opponents.map((c) {
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: _OpponentCard(
-                stats: entry.value,
+                stats: c,
                 isCricket: isCricket,
-                // Count-Up: opponents are sorted by score above, so index 0
-                // is 2nd place behind the winner card, or 1st when there is
-                // no winner (a tie), matching the breakdown columns. Other
-                // modes keep the generic "OPPONENT" subtitle.
+                // Count-Up: the ordinal from the shared map, matching the
+                // breakdown columns. Other modes keep the generic
+                // "OPPONENT" subtitle.
                 label: endedEarly
-                    ? endedEarlyLabel(entry.value)
+                    ? endedEarlyLabel(c)
                     : isCountUp
-                        ? '#${rank + (winner == null ? 1 : 2)}'
+                        ? '#${ordinals[c.competitorId]}'
                         : l10n.summaryOpponent.toUpperCase(),
               ),
             );
@@ -148,27 +208,23 @@ class GameSummarySectionWidget extends StatelessWidget {
           const SizedBox(height: 16),
         ],
         Builder(builder: (_) {
-          // Count-Up: order competitors by final score descending so
-          // columns appear left → right in the same order as the ordinal-
-          // labelled cards above. CRITICAL: the same ordering must drive
-          // BOTH columns and rows — `PostGameBreakdownRow.values` is
+          // Count-Up: columns appear left → right in the same order as the
+          // ordinal-labelled cards above. CRITICAL: the same ordering must
+          // drive BOTH columns and rows — `PostGameBreakdownRow.values` is
           // index-aligned to `columns`, so passing the unsorted list to
           // `_buildRows` would put each competitor's stats in the wrong
           // column header. Other modes keep the original order with a
           // binary WINNER / OPPONENT subtitle.
-          final ordered = isCountUp
-              ? ([...gameStats.byCompetitor]..sort(_byCountUpRank))
-              : gameStats.byCompetitor;
           return PostGameStatsBreakdown(
-            columns: ordered.asMap().entries.map((entry) {
-              final c = entry.value;
+            columns: ordered.map((c) {
               final isWinner = c.competitorId == winner?.competitorId;
               final String? subtitle;
               if (endedEarly) {
                 subtitle = endedEarlyLabel(c);
               } else if (isCountUp) {
-                subtitle =
-                    isWinner ? l10n.summaryWinner.toUpperCase() : '#${entry.key + 1}';
+                subtitle = isWinner
+                    ? l10n.summaryWinner.toUpperCase()
+                    : '#${ordinals[c.competitorId]}';
               } else {
                 subtitle = (isWinner ? l10n.summaryWinner : l10n.summaryOpponent)
                     .toUpperCase();
@@ -183,6 +239,7 @@ class GameSummarySectionWidget extends StatelessWidget {
               l10n: l10n,
               allCompetitors: ordered,
               winnerId: winner?.competitorId,
+              tiedLeaders: tiedLeaders,
               isCricket: isCricket,
               isCountUp: isCountUp,
             ),
@@ -196,6 +253,7 @@ class GameSummarySectionWidget extends StatelessWidget {
     required AppLocalizations l10n,
     required List<CompetitorStats> allCompetitors,
     required String? winnerId,
+    required Set<String> tiedLeaders,
     required bool isCricket,
     required bool isCountUp,
   }) {
@@ -211,7 +269,12 @@ class GameSummarySectionWidget extends StatelessWidget {
             values: allCompetitors
                 .map((c) => StatFormatter.fmtInt(c.finalScore))
                 .toList(),
-            highlights: winnerHighlights,
+            // A tie highlights the players who share the top score.
+            highlights: tiedLeaders.length > 1
+                ? allCompetitors
+                    .map((c) => tiedLeaders.contains(c.competitorId))
+                    .toList()
+                : winnerHighlights,
           ),
         PostGameBreakdownRow(
           category: l10n.statAvgPpr,

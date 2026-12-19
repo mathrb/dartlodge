@@ -225,6 +225,7 @@
   "summaryLastTargetHit": "Dernière cible touchée",
   "summaryFinished": "Terminé",
   "summaryNoWinner": "Aucun vainqueur",
+  "summaryTie": "Égalité",
   "summaryEndedEarly": "Terminé tôt",
   "summaryDoublesOnly": "Doubles uniquement",
   "summaryTotalScore": "Score total",
