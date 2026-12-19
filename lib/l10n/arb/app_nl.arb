@@ -83,6 +83,7 @@
   "historyTitle": "Geschiedenis",
   "historyLoadFailed": "Geschiedenis laden mislukt. Tik op opnieuw.",
   "historyEmpty": "Nog geen voltooide games",
+  "historyNoMatches": "Geen games komen overeen met deze filters",
   "historyGameDetailTitle": "Speldetails",
   "historyGameNotFound": "Game niet gevonden",
   "historyGameLoadError": "Fout: {error}",

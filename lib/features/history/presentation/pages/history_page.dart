@@ -5,6 +5,7 @@ import 'package:dart_lodge/app/app_router.dart';
 import 'package:dart_lodge/core/widgets/error_retry_widget.dart';
 import 'package:dart_lodge/core/widgets/loading_spinner_widget.dart';
 import 'package:dart_lodge/features/history/presentation/providers/game_history_provider.dart';
+import 'package:dart_lodge/features/history/presentation/state/game_history_state.dart';
 import 'package:dart_lodge/features/history/presentation/widgets/game_summary_card_widget.dart';
 import 'package:dart_lodge/features/history/presentation/widgets/history_filter_bar_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
@@ -38,6 +39,13 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
       ref.read(gameHistoryProvider.notifier).loadNextPage();
     }
   }
+
+  /// An empty list under an active filter means "no match", not "no games
+  /// yet" — the two get distinct copy so the player knows to clear filters.
+  static bool _hasActiveFilter(GameHistoryState state) =>
+      state.filterGameType != null ||
+      state.filterDateFrom != null ||
+      state.filterDateTo != null;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +100,22 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
                                 .onSurfaceVariant,
                           ),
                           const SizedBox(height: 8),
-                          Text(l10n.historyEmpty),
+                          Text(
+                            _hasActiveFilter(historyState)
+                                ? l10n.historyNoMatches
+                                : l10n.historyEmpty,
+                            textAlign: TextAlign.center,
+                          ),
+                          if (_hasActiveFilter(historyState)) ...[
+                            const SizedBox(height: 8),
+                            TextButton.icon(
+                              icon: const Icon(Icons.clear),
+                              label: Text(l10n.historyFilterClear),
+                              onPressed: () => ref
+                                  .read(gameHistoryProvider.notifier)
+                                  .clearFilters(),
+                            ),
+                          ],
                         ],
                       ),
                     )

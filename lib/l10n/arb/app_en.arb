@@ -357,6 +357,10 @@
   "@historyEmpty": {
     "description": "Empty state on the history list"
   },
+  "historyNoMatches": "No games match these filters",
+  "@historyNoMatches": {
+    "description": "Empty state on the history list when an active filter matches no game"
+  },
   "historyGameDetailTitle": "Game Detail",
   "@historyGameDetailTitle": {
     "description": "Game detail screen title"

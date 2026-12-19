@@ -68,7 +68,12 @@ class GameSummaryCardWidget extends StatelessWidget {
         if (c.scoring == 'standard') return c.targetMode;
         return '${c.targetMode} · ${c.scoring}';
       },
-      aroundTheClock: (c) => c.variant,
+      // Same lowercase convention as Cricket; the stored value is a
+      // camelCase slug (`doublesOnly`) that must never reach the UI.
+      aroundTheClock: (c) => switch (c.variant) {
+            'doublesOnly' => 'doubles only',
+            final v => v,
+          },
       orElse: () => '',
     );
   }
@@ -100,27 +105,48 @@ class GameSummaryCardWidget extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
+              // Wrap, not Row: at large text scales the date moves to its own
+              // line instead of running off the card edge.
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 4,
                 children: [
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      gameTypeName(game.gameType),
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: theme.colorScheme.onPrimaryContainer,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primaryContainer,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            gameTypeName(game.gameType),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.onPrimaryContainer,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
+                      if (variant.isNotEmpty) ...[
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            variant,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                  if (variant.isNotEmpty) ...[
-                    const SizedBox(width: 6),
-                    Text(variant, style: theme.textTheme.bodySmall),
-                  ],
-                  const Spacer(),
                   Text(
                     _formatDate(context, game.endTime),
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -140,12 +166,16 @@ class GameSummaryCardWidget extends StatelessWidget {
                         Icon(Icons.emoji_events,
                             size: 16, color: AppTheme.award(context)),
                       if (isWinner) const SizedBox(width: 4),
-                      Text(
-                        c.name,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: isWinner
-                              ? FontWeight.bold
-                              : FontWeight.normal,
+                      Flexible(
+                        child: Text(
+                          c.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: isWinner
+                                ? FontWeight.bold
+                                : FontWeight.normal,
+                          ),
                         ),
                       ),
                     ],
