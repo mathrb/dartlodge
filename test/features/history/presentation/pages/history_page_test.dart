@@ -88,4 +88,38 @@ void main() {
         findsOneWidget);
     expect(find.text('Aucune partie terminée'), findsNothing);
   });
+
+  testWidgets(
+      'the no-match empty state does not overflow in landscape at 3.0x '
+      'with a range chip', (tester) async {
+    tester.view.physicalSize = const Size(915, 412);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final fake = _FakeGameHistoryNotifier(GameHistoryState(
+      hasMore: false,
+      filterDateFrom: DateTime(2026, 12, 14),
+      filterDateTo: DateTime(2026, 12, 16),
+    ));
+    await tester.pumpWidget(ProviderScope(
+      overrides: [gameHistoryProvider.overrideWith(() => fake)],
+      child: MaterialApp(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: kSupportedLocales,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: const TextScaler.linear(3.0)),
+          child: child!,
+        ),
+        home: const HistoryPage(),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Aucune partie ne correspond à ces filtres'),
+        findsOneWidget);
+  });
 }
+

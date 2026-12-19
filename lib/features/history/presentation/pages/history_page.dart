@@ -88,35 +88,47 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
             ),
             Expanded(
               child: historyState.games.isEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.history,
-                            size: 64,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurfaceVariant,
+                  // Scrollable so the empty state never overflows a short
+                  // (landscape) viewport at large text scales.
+                  ? LayoutBuilder(
+                      builder: (context, constraints) =>
+                          SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight,
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            _hasActiveFilter(historyState)
-                                ? l10n.historyNoMatches
-                                : l10n.historyEmpty,
-                            textAlign: TextAlign.center,
-                          ),
-                          if (_hasActiveFilter(historyState)) ...[
-                            const SizedBox(height: 8),
-                            TextButton.icon(
-                              icon: const Icon(Icons.clear),
-                              label: Text(l10n.historyFilterClear),
-                              onPressed: () => ref
-                                  .read(gameHistoryProvider.notifier)
-                                  .clearFilters(),
+                          child: Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.history,
+                                  size: 64,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  _hasActiveFilter(historyState)
+                                      ? l10n.historyNoMatches
+                                      : l10n.historyEmpty,
+                                  textAlign: TextAlign.center,
+                                ),
+                                if (_hasActiveFilter(historyState)) ...[
+                                  const SizedBox(height: 8),
+                                  TextButton.icon(
+                                    icon: const Icon(Icons.clear),
+                                    label: Text(l10n.historyFilterClear),
+                                    onPressed: () => ref
+                                        .read(gameHistoryProvider.notifier)
+                                        .clearFilters(),
+                                  ),
+                                ],
+                              ],
                             ),
-                          ],
-                        ],
+                          ),
+                        ),
                       ),
                     )
                   : RefreshIndicator(
