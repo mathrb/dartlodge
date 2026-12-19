@@ -83,6 +83,7 @@
   "historyTitle": "Historial",
   "historyLoadFailed": "No se pudo cargar el historial. Toca reintentar.",
   "historyEmpty": "Aún no hay partidas terminadas",
+  "historyNoMatches": "Ninguna partida coincide con estos filtros",
   "historyGameDetailTitle": "Detalle de la partida",
   "historyGameNotFound": "Partida no encontrada",
   "historyGameLoadError": "Error: {error}",

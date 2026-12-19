@@ -83,6 +83,7 @@
   "historyTitle": "Verlauf",
   "historyLoadFailed": "Verlauf konnte nicht geladen werden. Tippe auf Wiederholen.",
   "historyEmpty": "Noch keine abgeschlossenen Spiele",
+  "historyNoMatches": "Keine Spiele passen zu diesen Filtern",
   "historyGameDetailTitle": "Spieldetails",
   "historyGameNotFound": "Spiel nicht gefunden",
   "historyGameLoadError": "Fehler: {error}",

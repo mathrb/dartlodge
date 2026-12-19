@@ -83,6 +83,7 @@
   "historyTitle": "Cronologia",
   "historyLoadFailed": "Caricamento della cronologia non riuscito. Tocca riprova.",
   "historyEmpty": "Ancora nessuna partita completata",
+  "historyNoMatches": "Nessuna partita corrisponde a questi filtri",
   "historyGameDetailTitle": "Dettagli partita",
   "historyGameNotFound": "Partita non trovata",
   "historyGameLoadError": "Errore: {error}",

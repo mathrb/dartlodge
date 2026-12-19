@@ -83,6 +83,7 @@
   "historyTitle": "Histórico",
   "historyLoadFailed": "Falha ao carregar o histórico. Toque em tentar novamente.",
   "historyEmpty": "Ainda não há jogos concluídos",
+  "historyNoMatches": "Nenhum jogo corresponde a estes filtros",
   "historyGameDetailTitle": "Detalhes do jogo",
   "historyGameNotFound": "Jogo não encontrado",
   "historyGameLoadError": "Erro: {error}",

@@ -83,6 +83,7 @@
   "historyTitle": "Historique",
   "historyLoadFailed": "Échec du chargement de l'historique. Touchez réessayer.",
   "historyEmpty": "Aucune partie terminée",
+  "historyNoMatches": "Aucune partie ne correspond à ces filtres",
   "historyGameDetailTitle": "Détail de la partie",
   "historyGameNotFound": "Partie introuvable",
   "historyGameLoadError": "Erreur : {error}",
