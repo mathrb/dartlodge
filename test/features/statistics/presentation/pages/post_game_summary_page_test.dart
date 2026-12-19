@@ -208,6 +208,98 @@ void main() {
     // avoids (#337).
   });
 
+  group('PostGameSummaryPage sticky footer', () {
+    Future<void> pumpCatch40(
+      WidgetTester tester, {
+      Locale? locale,
+      double textScale = 1.0,
+    }) async {
+      tester.view.physicalSize = const Size(412, 915);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      final router = GoRouter(
+        initialLocation: '/post-game/game-1',
+        routes: _routes,
+      );
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          gameStatsProvider('game-1').overrideWith(
+              (_) async => _statsForGameType(GameType.catch40)),
+          gameResultProvider('game-1').overrideWith(
+            (_) async => const GameResult.catch40(
+              competitorName: 'Alice',
+              score: 12,
+              targetsCleared: 4,
+              endedEarly: true,
+            ),
+          ),
+        ],
+        child: MaterialApp.router(
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: kSupportedLocales,
+          theme: AppTheme.light(),
+          routerConfig: router,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('sits at the screen bottom at 2.0x as well', (tester) async {
+      await pumpCatch40(tester, textScale: 2.0);
+
+      expect(tester.takeException(), isNull);
+      final footer = find
+          .ancestor(
+            of: find.text('PLAY AGAIN'),
+            matching: find.byType(BackdropFilter),
+          )
+          .first;
+      expect(tester.getBottomLeft(footer).dy, 915);
+    });
+
+    testWidgets('sits at the screen bottom under a short practice body',
+        (tester) async {
+      await pumpCatch40(tester);
+
+      expect(find.byType(PracticeSummaryWidget), findsOneWidget);
+      final footer = find
+          .ancestor(
+            of: find.text('PLAY AGAIN'),
+            matching: find.byType(BackdropFilter),
+          )
+          .first;
+      expect(tester.getBottomLeft(footer).dy, 915);
+      // The short body ends well above the footer.
+      expect(
+        tester.getBottomLeft(find.byType(PracticeSummaryWidget)).dy,
+        lessThan(tester.getTopLeft(footer).dy),
+      );
+    });
+
+    testWidgets('de PLAY AGAIN fits inside its button at 2.0x',
+        (tester) async {
+      await pumpCatch40(tester, locale: const Locale('de'), textScale: 2.0);
+
+      expect(tester.takeException(), isNull);
+      final label = find.text('NOCHMAL SPIELEN');
+      expect(label, findsOneWidget);
+      final button = find
+          .ancestor(of: label, matching: find.byType(InkWell))
+          .first;
+      final labelRect = tester.getRect(label);
+      final buttonRect = tester.getRect(button);
+      expect(labelRect.left, greaterThanOrEqualTo(buttonRect.left));
+      expect(labelRect.right, lessThanOrEqualTo(buttonRect.right));
+      expect(buttonRect.right, lessThanOrEqualTo(412));
+    });
+  });
+
   group('PostGameSummaryPage body branching', () {
     testWidgets('shanghai renders ShanghaiSummaryWidget',
         (tester) async {

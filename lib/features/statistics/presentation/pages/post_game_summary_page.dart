@@ -59,7 +59,13 @@ class PostGameSummaryPage extends ConsumerWidget {
                 Center(child: Text(l10n.statsError(err.toString()))),
             data: (gameStats) {
               final usesGameStats = isGameStatsBacked(gameStats.gameType);
+              // StackFit.expand: the Scaffold body hands the Stack loose
+              // constraints, so without it the Stack shrinks to the scroll
+              // view's content height and the "sticky" footer floats right
+              // under a short practice / Shanghai body instead of sitting at
+              // the bottom of the screen.
               return Stack(
+                fit: StackFit.expand,
                 children: [
                   // Game-stats-backed types (X01 / Cricket / Count-Up) have
                   // rich content that already fills the viewport. Practice
@@ -264,13 +270,24 @@ class _FooterButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, color: fgColor, size: 20, semanticLabel: label),
+              // Decorative: the Text below already labels the button.
+              ExcludeSemantics(
+                child: Icon(icon, color: fgColor, size: 20),
+              ),
               const SizedBox(width: 8),
-              Text(
-                label,
-                style: AppTextStyles.labelLarge.copyWith(
-                  color: fgColor,
-                  fontWeight: FontWeight.w700,
+              // Long labels at large text (de "NOCHMAL SPIELEN" at 2.0x)
+              // scale down on one line instead of being cut at the edge.
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: AppTextStyles.labelLarge.copyWith(
+                      color: fgColor,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ),
             ],

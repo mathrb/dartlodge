@@ -572,6 +572,53 @@ void main() {
     });
   });
 
+  group('Config dropdown accessible names', () {
+    testWidgets('Checkout Practice dropdowns name their own field',
+        (tester) async {
+      await _openPanel(tester, initial: const GameConfig.checkoutPractice());
+
+      expect(find.bySemanticsLabel(RegExp(r'^170\nOptions: Checkout$')),
+          findsOneWidget);
+      expect(find.bySemanticsLabel(
+              RegExp(r'^No limit\nOptions: Target successes$')),
+          findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('rounds', caseSensitive: false)),
+          findsNothing);
+    });
+
+    testWidgets('Random Checkout Practice names FROM and TO', (tester) async {
+      await _openPanel(
+        tester,
+        initial: const GameConfig.checkoutPractice(targetMode: 'random'),
+      );
+
+      expect(find.bySemanticsLabel(RegExp(r'\nOptions: From$')),
+          findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'\nOptions: To$')), findsOneWidget);
+    });
+
+    testWidgets('the ∞ option is announced as "No limit"', (tester) async {
+      await _openPanel(tester, initial: const GameConfig.checkoutPractice());
+
+      expect(find.bySemanticsLabel(RegExp(r'^No limit\n')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('∞')), findsNothing);
+    });
+
+    testWidgets('the X01 rounds dropdown still names Rounds', (tester) async {
+      await _openPanel(
+        tester,
+        initial: const GameConfig.x01(
+          startingScore: 501,
+          inStrategy: 'straight',
+          outStrategy: 'double',
+        ),
+      );
+
+      expect(find.bySemanticsLabel(RegExp(r'^No limit\nOptions: Rounds$')),
+          findsOneWidget);
+    });
+  });
+
   // ── Large text (DESIGN_SYSTEM §13) ────────────────────────────────────────
 
   group('Sheet title at large text', () {
