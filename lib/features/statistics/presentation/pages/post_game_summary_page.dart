@@ -270,7 +270,10 @@ class _FooterButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, color: fgColor, size: 20, semanticLabel: label),
+              // Decorative: the Text below already labels the button.
+              ExcludeSemantics(
+                child: Icon(icon, color: fgColor, size: 20),
+              ),
               const SizedBox(width: 8),
               // Long labels at large text (de "NOCHMAL SPIELEN" at 2.0x)
               // scale down on one line instead of being cut at the edge.

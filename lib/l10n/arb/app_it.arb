@@ -294,7 +294,7 @@
   "setupSectionFrom": "DA",
   "setupSectionTo": "A",
   "setupSectionStep": "PASSO",
-  "setupExpandField": "Mostra {field}",
+  "setupExpandField": "Opzioni: {field}",
   "setupNoLimit": "Nessun limite",
   "setupActiveLineup": "FORMAZIONE ATTIVA",
   "setupRoster": "ROSA",

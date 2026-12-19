@@ -294,7 +294,7 @@
   "setupSectionFrom": "DESDE",
   "setupSectionTo": "HASTA",
   "setupSectionStep": "PASO",
-  "setupExpandField": "Mostrar {field}",
+  "setupExpandField": "Opciones: {field}",
   "setupNoLimit": "Sin límite",
   "setupActiveLineup": "ALINEACIÓN ACTIVA",
   "setupRoster": "PLANTILLA",

@@ -294,7 +294,7 @@
   "setupSectionFrom": "DE",
   "setupSectionTo": "À",
   "setupSectionStep": "PAS",
-  "setupExpandField": "Afficher {field}",
+  "setupExpandField": "Options : {field}",
   "setupNoLimit": "Sans limite",
   "setupActiveLineup": "JOUEURS ACTIFS",
   "setupRoster": "EFFECTIF",

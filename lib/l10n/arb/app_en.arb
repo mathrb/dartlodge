@@ -1081,9 +1081,9 @@
   "@setupSectionTargetSuccesses": {
     "description": "Config field label: checkout-practice target successes"
   },
-  "setupExpandField": "Expand {field}",
+  "setupExpandField": "Options: {field}",
   "@setupExpandField": {
-    "description": "Accessibility label for a config dropdown expander; field is that dropdown's field label (ROUNDS, CHECKOUT, FROM, ...)",
+    "description": "Accessibility label for a config dropdown expander; field is that dropdown's field label in sentence case (Rounds, Checkout, From, ...); the template names the field without a verb because some labels are prepositions (FROM / TO)",
     "placeholders": {
       "field": {
         "type": "String"

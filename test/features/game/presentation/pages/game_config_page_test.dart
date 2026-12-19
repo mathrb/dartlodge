@@ -577,10 +577,10 @@ void main() {
         (tester) async {
       await _openPanel(tester, initial: const GameConfig.checkoutPractice());
 
-      expect(find.bySemanticsLabel(RegExp(r'^170\nExpand CHECKOUT$')),
+      expect(find.bySemanticsLabel(RegExp(r'^170\nOptions: Checkout$')),
           findsOneWidget);
       expect(find.bySemanticsLabel(
-              RegExp(r'^No limit\nExpand TARGET SUCCESSES$')),
+              RegExp(r'^No limit\nOptions: Target successes$')),
           findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('rounds', caseSensitive: false)),
           findsNothing);
@@ -592,9 +592,9 @@ void main() {
         initial: const GameConfig.checkoutPractice(targetMode: 'random'),
       );
 
-      expect(
-          find.bySemanticsLabel(RegExp(r'\nExpand FROM$')), findsOneWidget);
-      expect(find.bySemanticsLabel(RegExp(r'\nExpand TO$')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'\nOptions: From$')),
+          findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'\nOptions: To$')), findsOneWidget);
     });
 
     testWidgets('the ∞ option is announced as "No limit"', (tester) async {
@@ -604,7 +604,7 @@ void main() {
       expect(find.bySemanticsLabel(RegExp('∞')), findsNothing);
     });
 
-    testWidgets('the X01 rounds dropdown still names ROUNDS', (tester) async {
+    testWidgets('the X01 rounds dropdown still names Rounds', (tester) async {
       await _openPanel(
         tester,
         initial: const GameConfig.x01(
@@ -614,7 +614,7 @@ void main() {
         ),
       );
 
-      expect(find.bySemanticsLabel(RegExp(r'^No limit\nExpand ROUNDS$')),
+      expect(find.bySemanticsLabel(RegExp(r'^No limit\nOptions: Rounds$')),
           findsOneWidget);
     });
   });

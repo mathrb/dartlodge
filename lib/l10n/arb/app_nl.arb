@@ -294,7 +294,7 @@
   "setupSectionFrom": "VAN",
   "setupSectionTo": "TOT",
   "setupSectionStep": "STAP",
-  "setupExpandField": "{field} tonen",
+  "setupExpandField": "Opties: {field}",
   "setupNoLimit": "Geen limiet",
   "setupActiveLineup": "ACTIEVE OPSTELLING",
   "setupRoster": "SELECTIE",

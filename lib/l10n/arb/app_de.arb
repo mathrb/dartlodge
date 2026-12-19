@@ -294,7 +294,7 @@
   "setupSectionFrom": "VON",
   "setupSectionTo": "BIS",
   "setupSectionStep": "SCHRITT",
-  "setupExpandField": "{field} anzeigen",
+  "setupExpandField": "Optionen: {field}",
   "setupNoLimit": "Unbegrenzt",
   "setupActiveLineup": "AUFSTELLUNG",
   "setupRoster": "KADER",

@@ -294,7 +294,7 @@
   "setupSectionFrom": "DE",
   "setupSectionTo": "ATÉ",
   "setupSectionStep": "PASSO",
-  "setupExpandField": "Mostrar {field}",
+  "setupExpandField": "Opções: {field}",
   "setupNoLimit": "Sem limite",
   "setupActiveLineup": "ESCALAÇÃO ATIVA",
   "setupRoster": "ELENCO",

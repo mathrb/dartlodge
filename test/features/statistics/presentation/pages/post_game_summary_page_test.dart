@@ -209,7 +209,11 @@ void main() {
   });
 
   group('PostGameSummaryPage sticky footer', () {
-    Future<void> pumpCatch40(WidgetTester tester, {Locale? locale}) async {
+    Future<void> pumpCatch40(
+      WidgetTester tester, {
+      Locale? locale,
+      double textScale = 1.0,
+    }) async {
       tester.view.physicalSize = const Size(412, 915);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -236,17 +240,28 @@ void main() {
           supportedLocales: kSupportedLocales,
           theme: AppTheme.light(),
           routerConfig: router,
-          builder: locale == null
-              ? null
-              : (context, child) => MediaQuery(
-                    data: MediaQuery.of(context)
-                        .copyWith(textScaler: const TextScaler.linear(2.0)),
-                    child: child!,
-                  ),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
         ),
       ));
       await tester.pumpAndSettle();
     }
+
+    testWidgets('sits at the screen bottom at 2.0x as well', (tester) async {
+      await pumpCatch40(tester, textScale: 2.0);
+
+      expect(tester.takeException(), isNull);
+      final footer = find
+          .ancestor(
+            of: find.text('PLAY AGAIN'),
+            matching: find.byType(BackdropFilter),
+          )
+          .first;
+      expect(tester.getBottomLeft(footer).dy, 915);
+    });
 
     testWidgets('sits at the screen bottom under a short practice body',
         (tester) async {
@@ -269,7 +284,7 @@ void main() {
 
     testWidgets('de PLAY AGAIN fits inside its button at 2.0x',
         (tester) async {
-      await pumpCatch40(tester, locale: const Locale('de'));
+      await pumpCatch40(tester, locale: const Locale('de'), textScale: 2.0);
 
       expect(tester.takeException(), isNull);
       final label = find.text('NOCHMAL SPIELEN');

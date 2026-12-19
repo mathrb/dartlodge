@@ -656,6 +656,12 @@ class _RoundsDropdown extends StatelessWidget {
   final List<int?> items;
   final ValueChanged<int?> onChanged;
 
+  /// The section captions are all caps (ROUNDS, TO); screen readers may spell
+  /// short all-caps words letter by letter, so speak them in sentence case.
+  static String _sentenceCase(String label) => label.isEmpty
+      ? label
+      : label[0].toUpperCase() + label.substring(1).toLowerCase();
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -678,7 +684,7 @@ class _RoundsDropdown extends StatelessWidget {
           icon: Icon(
             Icons.expand_more,
             color: cs.primaryFixed,
-            semanticLabel: l10n.setupExpandField(fieldLabel),
+            semanticLabel: l10n.setupExpandField(_sentenceCase(fieldLabel)),
           ),
           dropdownColor: cs.surfaceContainerLow,
           style: tt.bodyLarge?.copyWith(color: cs.onSurface),
