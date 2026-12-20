@@ -39,7 +39,11 @@ const segmentValue = (seg: string): number => {
   if (seg === 'SB') return 25;
   if (seg === 'DB') return 50;
   const mult = seg[0] === 'T' ? 3 : seg[0] === 'D' ? 2 : 1;
-  return mult * Number(mult === 1 ? seg : seg.slice(1));
+  const base = Number(mult === 1 ? seg : seg.slice(1));
+  if (!Number.isInteger(base) || base < 1 || base > 20) {
+    throw new Error(`segmentValue: unparseable segment '${seg}'`);
+  }
+  return mult * base;
 };
 
 async function boot(browser: Browser, theme: 'light' | 'dark'): Promise<Page> {
@@ -164,9 +168,11 @@ for (const theme of ['light', 'dark'] as const) {
       await page.getByText(/Double Out/i).first().click({ force: true });
       await expect(page.getByText('LEGS TO WIN', { exact: true })).toBeVisible({ timeout: 10000 });
       await page.getByRole('button', { name: 'Increase legs to win' }).click({ force: true });
-      // Wait for the stepper to show 2 before APPLY: a tap that lands while the
-      // sheet is still rebuilding is lost and leaves the sheet open.
-      await expect(page.getByText('2', { exact: true }).first()).toBeVisible();
+      // Wait for the stepper to reach 2 before APPLY: a tap that lands while the
+      // sheet is still rebuilding is lost and leaves the sheet open. Decrement is
+      // enabled only once legs to win > 1.
+      await expect(page.getByRole('button', { name: 'Decrease legs to win' }))
+        .toBeEnabled();
       await page.getByRole('button', { name: /APPLY/i }).click({ force: true });
 
       await page.getByRole('button', { name: /NEW PLAYER/ }).click();
