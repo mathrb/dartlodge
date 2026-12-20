@@ -26,6 +26,13 @@ export default defineConfig({
     ['html', { outputFolder: '../.playwright-cli/test-results' }],
     ['json', { outputFolder: '../.playwright-cli/test-results' }],
   ],
+  /* Timeout for each test. Top-level options: Playwright ignores `timeout`
+   * and `expect` inside `use`. */
+  timeout: 60000,
+  /* Wait for elements to appear */
+  expect: {
+    timeout: 5000,
+  },
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
@@ -47,16 +54,8 @@ export default defineConfig({
     /* Record screenshot on failure */
     screenshot: 'only-on-failure',
     
-    /* Timeout for each test */
-    timeout: 60000,
-    
     /* Wait for actions to complete */
     actionTimeout: 10000,
-    
-    /* Wait for elements to appear */
-    expect: {
-      timeout: 5000,
-    },
     
     /* Viewport size — Pixel 6a logical resolution (portrait), phone-first app.
      * Flutter-web gotcha: set viewport ONLY. Do NOT use devices['Pixel ...']

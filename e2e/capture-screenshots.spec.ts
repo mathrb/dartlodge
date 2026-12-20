@@ -33,6 +33,19 @@ const phone = (theme: 'light' | 'dark') => ({
 const sim = (page: Page, call: string) =>
   page.evaluate(`window.dartlodgeSim.${call}`);
 
+/** Points scored by one dart in the segment format ('T20', 'D16', 'SB', 'MISS'). */
+const segmentValue = (seg: string): number => {
+  if (seg === 'MISS') return 0;
+  if (seg === 'SB') return 25;
+  if (seg === 'DB') return 50;
+  const mult = seg[0] === 'T' ? 3 : seg[0] === 'D' ? 2 : 1;
+  const base = Number(mult === 1 ? seg : seg.slice(1));
+  if (!Number.isInteger(base) || base < 1 || base > 20) {
+    throw new Error(`segmentValue: unparseable segment '${seg}'`);
+  }
+  return mult * base;
+};
+
 async function boot(browser: Browser, theme: 'light' | 'dark'): Promise<Page> {
   const context = await browser.newContext(phone(theme));
   const page = await context.newPage();
@@ -120,6 +133,8 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.getByRole('button', { name: /Start camera/i }))
         .toBeVisible({ timeout: 15000 });
       for (const seg of ['T20', 'T20', 'T20']) await sim(page, `emit('${seg}')`);
+      // Let the visit land before advancing (see playOne below).
+      await expect(page.getByText('121').first()).toBeVisible({ timeout: 10000 });
       await sim(page, 'advance()');
       for (const seg of ['T20', 'T11', 'D14']) await sim(page, `emit('${seg}')`);
       await expect(page.getByRole('button', { name: /DONE/i }))
@@ -153,6 +168,11 @@ for (const theme of ['light', 'dark'] as const) {
       await page.getByText(/Double Out/i).first().click({ force: true });
       await expect(page.getByText('LEGS TO WIN', { exact: true })).toBeVisible({ timeout: 10000 });
       await page.getByRole('button', { name: 'Increase legs to win' }).click({ force: true });
+      // Wait for the stepper to reach 2 before APPLY: a tap that lands while the
+      // sheet is still rebuilding is lost and leaves the sheet open. Decrement is
+      // enabled only once legs to win > 1.
+      await expect(page.getByRole('button', { name: 'Decrease legs to win' }))
+        .toBeEnabled();
       await page.getByRole('button', { name: /APPLY/i }).click({ force: true });
 
       await page.getByRole('button', { name: /NEW PLAYER/ }).click();
@@ -239,9 +259,19 @@ test.describe('Store screenshots — stats page', { tag: '@screenshots' }, () =>
       await page.getByRole('button', { name: /START GAME/i }).click();
       await expect(page.getByRole('button', { name: /Start camera/i }))
         .toBeVisible({ timeout: 15000 });
+      // `emit()` resolves before its dart is applied (the sink queues it), so
+      // wait for the visit's remaining score before `advance()`. Otherwise the
+      // advance can run while the turn still has no dart, which makes it a
+      // no-op, and the next visit's darts are dropped as a full turn.
+      let remaining = 301;
       for (let t = 0; t < recipe.length; t++) {
         for (const seg of recipe[t]) await sim(page, `emit('${seg}')`);
-        if (t < recipe.length - 1) await sim(page, 'advance()');
+        if (t < recipe.length - 1) {
+          remaining -= recipe[t].reduce((sum, seg) => sum + segmentValue(seg), 0);
+          await expect(page.getByText(String(remaining), { exact: true }).first())
+            .toBeVisible({ timeout: 10000 });
+          await sim(page, 'advance()');
+        }
       }
       await expect(page.getByRole('button', { name: /DONE/i }))
         .toBeVisible({ timeout: 15000 });
