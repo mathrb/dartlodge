@@ -194,11 +194,11 @@ The project migrated from the deprecated `WebDatabase` (IndexedDB-only) to the
 **Improvements delivered:**
 - Cross-platform consistency: the same SQLite engine (via `drift`) on web and native platforms
 - Persistent storage on web through IndexedDB (`IndexedDbFileSystem` in `database_factory_web.dart`); there is no OPFS path
-- Better performance than the IndexedDB adapter overhead
-- Simplified architecture: no manual web-worker configuration in app code
+- The SQLite engine runs in WASM over an IndexedDB-backed virtual file system, instead of the old IndexedDB-only adapter
+- Simplified architecture: no web worker at runtime
 
 **Implementation outcome:**
-- Web factory uses `package:drift/wasm.dart` with `WasmDatabase.open()`
+- Web factory uses `package:drift/wasm.dart` with the `WasmDatabase(...)` factory constructor on the main thread, not `WasmDatabase.open()` (its worker handshake hangs in Firefox and Edge during development)
 - Identical schema and behaviour across platforms
-- Requires `sqlite3.wasm` and `drift_worker.dart.js` assets to be served (see the web one-time asset setup in `CLAUDE.md`)
+- Requires the `sqlite3.wasm` asset to be served; the one-time web asset setup in `CLAUDE.md` also builds `drift_worker.dart.js`, which the current factory does not load
 - All repository implementations wrap engine errors in `DriftWrappedException`

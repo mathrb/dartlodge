@@ -4,7 +4,7 @@
 **Scope:** Core local SQLite schema (mobile) — the authoritative source for all CREATE TABLE statements
 **Derived from:** [DATA.md](docs/DATA.md), [GAME-EVENT-SPECIFICATIONS.md](docs/GAME-EVENT-SPECIFICATIONS.md), [BACKEND_INTEGRATION.md](docs/BACKEND_INTEGRATION.md)
 
-> **Web target note:** When running as a Flutter Web debug build, these statements are executed against a `drift`-managed SQLite WASM backend with storage persisted in IndexedDB (`IndexedDbFileSystem`, see `lib/core/persistence/drift/database_factory_web.dart`; there is no OPFS path). The schema is identical; only the underlying storage engine differs. See [ARCHITECTURE.md](docs/ARCHITECTURE.md) — Decision #3.
+> **Web target note:** When running as a Flutter Web debug build, these statements are executed against a `drift`-managed SQLite WASM backend with storage persisted in IndexedDB (`IndexedDbFileSystem`, see `lib/core/persistence/drift/database_factory_web.dart`; there is no OPFS path). The schema is identical; only the underlying storage engine differs. See [ARCHITECTURE.md](docs/ARCHITECTURE.md) — Appendix: Historical — Web Database Migration.
 
 ---
 
@@ -178,7 +178,7 @@ CREATE INDEX idx_dart_throws_turn_order    ON dart_throws(game_id, turn_number, 
 ```
 
 **Notes:**
-- `dart_throws` is the primary source for all statistics computation. Rows are never updated after insertion. The only removal is undo of the latest dart of an active game (`DartThrowRepository.deleteDart`, called by `UndoLastDartUseCase`); rows of a completed game are never deleted.
+- `dart_throws` is the primary source for all statistics computation. Rows are never updated after insertion. During play, the only removal is undo of the latest dart of an active game (`DartThrowRepository.deleteDart`, called by `UndoLastDartUseCase`; it refuses completed games). Outside play, rows go away only with the whole game (`ON DELETE CASCADE` from `games`) or with the local data erase (`AppDatabase.clearAllData()`).
 - Dart ordering within a game is defined by `(turn_number, dart_number)` — not by `dart_id` or insertion order.
 - `segment` uses the canonical string format: single = `'20'`, double = `'D20'`, triple = `'T20'`, single bull = `'SB'`, double bull = `'DB'`, miss = `'MISS'`.
 - `score` is stored as a derived value at throw time to avoid recomputing it during statistics queries.
@@ -433,7 +433,7 @@ CREATE TABLE unlocked_achievements (
 
 **Booleans stored as INTEGER.** SQLite has no boolean type. `0 = false`, `1 = true` throughout. Dart code maps these via `== 1` checks.
 
-**JSON stored as TEXT.** `config_json`, `game_state_json`, and `payload_json` are opaque blobs from SQLite's perspective. Application code is responsible for serialization and validation. This is intentional — the schema does not couple to game-type-specific structure.
+**JSON stored as TEXT.** `config_json` and `payload_json` (and the inactive, always-`NULL` `game_state_json`) are opaque blobs from SQLite's perspective. Application code is responsible for serialization and validation. This is intentional — the schema does not couple to game-type-specific structure.
 
 **`ON DELETE CASCADE` on game-owned tables.** Deleting a game row (if ever needed for cleanup) removes its competitors, competitor_players, dart_throws, and game_events automatically.
 
