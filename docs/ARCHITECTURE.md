@@ -193,7 +193,7 @@ The project migrated from the deprecated `WebDatabase` (IndexedDB-only) to the
 
 **Improvements delivered:**
 - Cross-platform consistency: the same SQLite engine (via `drift`) on web and native platforms
-- Automatic storage selection on web: OPFS (preferred) → IndexedDB → Memory fallback
+- Persistent storage on web through IndexedDB (`IndexedDbFileSystem` in `database_factory_web.dart`); there is no OPFS path
 - Better performance than the IndexedDB adapter overhead
 - Simplified architecture: no manual web-worker configuration in app code
 

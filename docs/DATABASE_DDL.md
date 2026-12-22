@@ -4,7 +4,7 @@
 **Scope:** Core local SQLite schema (mobile) — the authoritative source for all CREATE TABLE statements
 **Derived from:** [DATA.md](docs/DATA.md), [GAME-EVENT-SPECIFICATIONS.md](docs/GAME-EVENT-SPECIFICATIONS.md), [BACKEND_INTEGRATION.md](docs/BACKEND_INTEGRATION.md)
 
-> **Web target note:** When running as a Flutter Web debug build, these statements are executed against a `drift`-managed SQLite WASM backend with automatic OPFS/IndexedDB fallback. The schema is identical; only the underlying storage engine differs. See [ARCHITECTURE.md](docs/ARCHITECTURE.md) — Decision #3.
+> **Web target note:** When running as a Flutter Web debug build, these statements are executed against a `drift`-managed SQLite WASM backend with storage persisted in IndexedDB (`IndexedDbFileSystem`, see `lib/core/persistence/drift/database_factory_web.dart`; there is no OPFS path). The schema is identical; only the underlying storage engine differs. See [ARCHITECTURE.md](docs/ARCHITECTURE.md) — Decision #3.
 
 ---
 
@@ -19,7 +19,7 @@ Version 1 created all base tables together (including backend sync scaffolding).
 
 > **Migration testing:** schema snapshots live in `drift_schemas/` (`drift_schema_v1.json`, `drift_schema_v2.json`) and the generated verifier helpers in `test/drift_schemas/`. Regenerate after any schema change with `dart run drift_dev schema dump lib/core/persistence/drift/database.dart drift_schemas/` then `dart run drift_dev schema generate drift_schemas/ test/drift_schemas/`; `test/core/persistence/drift/migration_test.dart` validates each upgrade with drift's `SchemaVerifier`.
 
-> **Inactive scaffolding (as of 2026-04-27):** The `accounts`, `sync_queue`, and `game_sessions` tables and the `players.account_id` / `players.avatar_url` columns are created in v1 but are **not yet wired into application code** — no repository, provider, use case, or UI reads or writes them. They exist so backend-integration work (see `BACKEND_INTEGRATION.md`) can land without a schema migration. Treat them as authoritative shapes for future use, not as descriptions of current behaviour. Sections describing these tables/columns are flagged with **"Inactive"** below.
+> **Inactive scaffolding (as of 2026-04-27):** The `accounts`, `sync_queue`, and `game_sessions` tables and the `players.account_id` / `players.avatar_url` columns are created in v1 but are **not yet wired into application code** — no repository, provider, use case, or UI reads or writes them. They exist so backend-integration work (see `BACKEND_INTEGRATION.md`) can land without a schema migration. Treat them as authoritative shapes for future use, not as descriptions of current behaviour. Sections describing these tables/columns are flagged with **"Inactive"** below. The `games.game_state_json` column is also inactive: it was reserved for a resumable runtime snapshot, but nothing writes or reads it, because an active game is resumed by replaying its `game_events` (see `DATA.md §8`).
 
 ---
 
@@ -31,10 +31,12 @@ SQLite does not enforce foreign keys by default. This pragma **must** be execute
 PRAGMA foreign_keys = ON;
 ```
 
-In `sqflite`, set this in `onOpen`:
+The drift database runs it in both `onCreate` and `beforeOpen` (`lib/core/persistence/drift/database.dart`):
 
 ```dart
-await db.execute('PRAGMA foreign_keys = ON;');
+beforeOpen: (OpeningDetails details) async {
+  await customStatement('PRAGMA foreign_keys = ON;');
+},
 ```
 
 ---
@@ -52,7 +54,7 @@ await db.execute('PRAGMA foreign_keys = ON;');
 ```sql
 CREATE TABLE accounts (
     account_id     TEXT  NOT NULL PRIMARY KEY,  -- UUID, assigned by backend
-    email          TEXT  NOT NULL UNIQUE,
+    email          TEXT  NOT NULL,
     access_token   TEXT,                        -- Short-lived JWT, NULL when logged out
     refresh_token  TEXT,                        -- Long-lived refresh token
     backend_url    TEXT  NOT NULL,              -- Self-hosted backend base URL
@@ -99,7 +101,7 @@ CREATE TABLE games (
     end_time              TEXT,                           -- ISO 8601, NULL while game is active
     winner_competitor_id  TEXT,                           -- UUID, NULL until game is complete
     is_complete           INTEGER  NOT NULL DEFAULT 0,    -- 0 = active, 1 = complete (SQLite boolean)
-    game_state_json       TEXT                            -- JSON: resumable runtime state (see DATA.md §8), NULL once complete
+    game_state_json       TEXT                            -- Inactive: reserved, never written (always NULL); see DATA.md §8
 );
 
 -- Unique partial index to enforce single active game constraint
@@ -110,7 +112,7 @@ WHERE is_complete = 0;
 
 **Notes:**
 - `config_json` stores the full game configuration object. Schema varies by `game_type`; see `DATA.md §7` for each variant's JSON structure.
-- `game_state_json` is only present for active games. It is set to `NULL` on completion. It is never used for statistics queries.
+- `game_state_json` is **inactive**: no code path writes or reads it, so it is always `NULL`. An active game is resumed by replaying its `game_events` (`loadedGameStateProvider`), not from a stored snapshot. See `DATA.md §8`.
 - `is_complete = 1` makes a game read-only. Application logic enforces this; no database trigger is used.
 - `winner_competitor_id` is not a foreign key because the referenced `competitors` row is game-scoped and may be queried infrequently. Application logic ensures consistency.
 - **Single active game constraint**: The `idx_games_single_active` unique partial index enforces that at most one game can have `is_complete = 0` at any time. This prevents "ghost game" scenarios where multiple incomplete games could accumulate.
@@ -176,7 +178,7 @@ CREATE INDEX idx_dart_throws_turn_order    ON dart_throws(game_id, turn_number, 
 ```
 
 **Notes:**
-- `dart_throws` is the primary source for all statistics computation. It is never updated after insertion.
+- `dart_throws` is the primary source for all statistics computation. Rows are never updated after insertion. The only removal is undo of the latest dart of an active game (`DartThrowRepository.deleteDart`, called by `UndoLastDartUseCase`); rows of a completed game are never deleted.
 - Dart ordering within a game is defined by `(turn_number, dart_number)` — not by `dart_id` or insertion order.
 - `segment` uses the canonical string format: single = `'20'`, double = `'D20'`, triple = `'T20'`, single bull = `'SB'`, double bull = `'DB'`, miss = `'MISS'`.
 - `score` is stored as a derived value at throw time to avoid recomputing it during statistics queries.
@@ -295,7 +297,7 @@ PRAGMA foreign_keys = ON;
 -- accounts must be created first: players.account_id references it
 CREATE TABLE accounts (
     account_id     TEXT  NOT NULL PRIMARY KEY,
-    email          TEXT  NOT NULL UNIQUE,
+    email          TEXT  NOT NULL,
     access_token   TEXT,
     refresh_token  TEXT,
     backend_url    TEXT  NOT NULL,
