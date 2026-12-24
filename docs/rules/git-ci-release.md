@@ -12,6 +12,9 @@ Every PR — including small or "obvious" ones — gets reviewed via the `code-r
 ### Releases are tag-driven
 Pushing a tag triggers `release.yml`. A pre-release tag `vX.Y.Z-rcN` builds the signed APK + AAB, publishes them to GitHub Releases and uploads the AAB to Play closed testing. A stable tag `vX.Y.Z` never rebuilds: it goes on a commit that already has an RC, republishes that RC's binaries and promotes its versionCode to Play production. Every merge to `main` whose `Test` run passes also auto-tags `v<pubspec-version>-rc<N>` (N = next-available rc number) via `auto-rc.yml` (a `workflow_run` trigger on `Test`; a red `main` commit gets no RC) and publishes a pre-release — devs do not push RC tags manually. Never manually upload an APK to a release. Tags must point to a commit that's reachable from `main` (`release.yml` enforces this). A stable tag also needs Play release notes in `distribution/whatsnew/` for every app language, rewritten since the previous stable and merged before the RC you promote (checked by `tools/release/check-whatsnew.sh` in `release.yml`; `test.yml` checks presence and length). Full process in `docs/RELEASES.md`.
 
+### Android builds in CI go through `tools/retry-on-network-error.sh`
+Maven Central rate-limits CI runners (HTTP 429), and `flutter build` only retries after 100 ms. The wrapper in `build-apk.yml` and `release.yml` retries after 30 s, then 90 s, only on download errors; a compilation error still fails at once. The Gradle cache lowers the risk but does not remove it: only `main` writes it, from a release build, so debug-only dependencies of PR builds are never cached.
+
 ### Version bumps
 When asked to bump the version, edit only `pubspec.yaml`'s `version:` field (e.g. `1.0.0+0` → `1.1.0+0`) in a `chore: bump version to X.Y.Z` PR. The `+N` suffix is a placeholder; CI overrides `versionCode` from `github.run_number` on tag builds.
 

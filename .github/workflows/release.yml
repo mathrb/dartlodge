@@ -181,12 +181,12 @@ jobs:
           SENTRY_ENVIRONMENT: production
           VERSION: ${{ needs.resolve.outputs.version }}
         run: |
-          flutter build apk --release \
+          bash tools/retry-on-network-error.sh flutter build apk --release \
             --build-name="$VERSION" \
             --build-number="$GITHUB_RUN_NUMBER" \
             --dart-define=SENTRY_DSN="$SENTRY_DSN" \
             --dart-define=SENTRY_ENVIRONMENT="$SENTRY_ENVIRONMENT"
-          flutter build appbundle --release \
+          bash tools/retry-on-network-error.sh flutter build appbundle --release \
             --build-name="$VERSION" \
             --build-number="$GITHUB_RUN_NUMBER" \
             --dart-define=SENTRY_DSN="$SENTRY_DSN" \
