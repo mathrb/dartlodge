@@ -88,4 +88,4 @@ final class ClearRecordingsProvider
   }
 }
 
-String _$clearRecordingsHash() => r'8478839e3d053427e0e1748e57c21dec829c8951';
+String _$clearRecordingsHash() => r'1e3fc245d9c441abab760af1cf50dfd2b94f2fe3';

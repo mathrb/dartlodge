@@ -69,7 +69,7 @@ final class ActiveCountUpNotifierProvider
 }
 
 String _$activeCountUpNotifierHash() =>
-    r'2804ac67a7c8aa262f25e47f005f71e2f59787f5';
+    r'51b0d31a644f2cee24e95629b02c7360adce54ad';
 
 /// Active-game notifier for count-up.
 ///

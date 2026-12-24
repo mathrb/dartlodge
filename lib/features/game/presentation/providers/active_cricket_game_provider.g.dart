@@ -56,7 +56,7 @@ final class ActiveCricketGameNotifierProvider
 }
 
 String _$activeCricketGameNotifierHash() =>
-    r'3954d9e5e6ccb7a082eec045db12ddd0dbcf0ed7';
+    r'ff61e44a2cacbf061a2eaeacf3024782b7450d88';
 
 final class ActiveCricketGameNotifierFamily extends $Family
     with
