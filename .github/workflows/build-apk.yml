@@ -74,7 +74,7 @@ jobs:
       # can be sideloaded and verified from the PR without merging to main.
       - name: Build debug APK (PR)
         if: github.event_name == 'pull_request'
-        run: flutter build apk --debug
+        run: bash tools/retry-on-network-error.sh flutter build apk --debug
 
       - name: Upload PR debug APK artifact
         if: github.event_name == 'pull_request'
@@ -105,7 +105,7 @@ jobs:
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
           SENTRY_ENVIRONMENT: production
         run: |
-          flutter build apk --release \
+          bash tools/retry-on-network-error.sh flutter build apk --release \
             --dart-define=SENTRY_DSN="$SENTRY_DSN" \
             --dart-define=SENTRY_ENVIRONMENT="$SENTRY_ENVIRONMENT"
 
