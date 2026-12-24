@@ -51,7 +51,7 @@ final class ActiveGameNotifierProvider
 }
 
 String _$activeGameNotifierHash() =>
-    r'20f2be660e8cd294588e339d0060ea4b49879aba';
+    r'9f6211f3729cbfd6791fba2fc707e9725e25ef9d';
 
 final class ActiveGameNotifierFamily extends $Family
     with

@@ -53,7 +53,7 @@ final class ActivePracticeNotifierProvider
 }
 
 String _$activePracticeNotifierHash() =>
-    r'1bfa696b29ce8867d8f84e0d5389d18edc894f33';
+    r'2a369ffc3440256e7e102bd9128a2f7a1cbfaa59';
 
 final class ActivePracticeNotifierFamily extends $Family
     with

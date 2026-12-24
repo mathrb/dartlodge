@@ -10,6 +10,8 @@ part of 'game_replay_provider.dart';
 // ignore_for_file: type=lint, type=warning
 /// Loads a game from persistence and replays all recorded events to produce
 /// the current [GameState]. Returns null when no game exists for [gameId].
+/// A trailing visit-closing `TurnEnded` is held back (see
+/// [holdPendingTurnEnd]) so a resumed board can still tap NEXT.
 ///
 /// Each active-game notifier delegates its [build] to this provider so the
 /// fetch → initial-state → replay sequence lives in exactly one place.
@@ -19,6 +21,8 @@ final loadedGameStateProvider = LoadedGameStateFamily._();
 
 /// Loads a game from persistence and replays all recorded events to produce
 /// the current [GameState]. Returns null when no game exists for [gameId].
+/// A trailing visit-closing `TurnEnded` is held back (see
+/// [holdPendingTurnEnd]) so a resumed board can still tap NEXT.
 ///
 /// Each active-game notifier delegates its [build] to this provider so the
 /// fetch → initial-state → replay sequence lives in exactly one place.
@@ -33,6 +37,8 @@ final class LoadedGameStateProvider
     with $FutureModifier<GameState?>, $FutureProvider<GameState?> {
   /// Loads a game from persistence and replays all recorded events to produce
   /// the current [GameState]. Returns null when no game exists for [gameId].
+  /// A trailing visit-closing `TurnEnded` is held back (see
+  /// [holdPendingTurnEnd]) so a resumed board can still tap NEXT.
   ///
   /// Each active-game notifier delegates its [build] to this provider so the
   /// fetch → initial-state → replay sequence lives in exactly one place.
@@ -79,10 +85,12 @@ final class LoadedGameStateProvider
   }
 }
 
-String _$loadedGameStateHash() => r'e505dbb44a0eec01506e4e0e4ee95b96965107ef';
+String _$loadedGameStateHash() => r'4ad84dcdd2a6b9df213abfd7d0589795350e4563';
 
 /// Loads a game from persistence and replays all recorded events to produce
 /// the current [GameState]. Returns null when no game exists for [gameId].
+/// A trailing visit-closing `TurnEnded` is held back (see
+/// [holdPendingTurnEnd]) so a resumed board can still tap NEXT.
 ///
 /// Each active-game notifier delegates its [build] to this provider so the
 /// fetch → initial-state → replay sequence lives in exactly one place.
@@ -100,6 +108,8 @@ final class LoadedGameStateFamily extends $Family
 
   /// Loads a game from persistence and replays all recorded events to produce
   /// the current [GameState]. Returns null when no game exists for [gameId].
+  /// A trailing visit-closing `TurnEnded` is held back (see
+  /// [holdPendingTurnEnd]) so a resumed board can still tap NEXT.
   ///
   /// Each active-game notifier delegates its [build] to this provider so the
   /// fetch → initial-state → replay sequence lives in exactly one place.

@@ -41,7 +41,7 @@ final class GameSetupNotifierProvider
   }
 }
 
-String _$gameSetupNotifierHash() => r'a90d867e9adee168d1ed7496ca0a77844a1a2ee6';
+String _$gameSetupNotifierHash() => r'f4f25bdcdc9206beb73bca8395f2063953fd859f';
 
 abstract class _$GameSetupNotifier extends $Notifier<GameSetupState> {
   GameSetupState build();
