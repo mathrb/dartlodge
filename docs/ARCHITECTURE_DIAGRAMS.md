@@ -144,13 +144,12 @@ classDiagram
     class Games {
         TEXT game_id PK
         TEXT game_type
-        TEXT game_config
-        TEXT participants_json  // Contains both players and teams
+        TEXT config_json
         TEXT start_time
         TEXT end_time
-        TEXT winner
-        INTEGER is_completed
-        TEXT game_state
+        TEXT winner_competitor_id
+        INTEGER is_complete
+        TEXT game_state_json  // inactive, always NULL
     }
     
 

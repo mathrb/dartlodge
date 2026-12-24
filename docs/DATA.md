@@ -222,44 +222,14 @@ Every variant supports an optional `startingPlayerId` (UUID, nullable). Only the
 
 ---
 
-## 8. Game State (JSON, Runtime Only)
+## 8. Game State (Runtime Only, Not Persisted)
 
-Game state represents the **current, resumable state** of an active game. It is persisted as a JSON blob in `games.game_state_json` and is set to `NULL` once the game completes.
+Game state is the **current, resumable state** of an active game. It lives only in memory and is **not stored** in the database.
 
-The persisted blob is a `GameStateSnapshot` (`lib/features/game/domain/models/game_state_snapshot.dart`) — a thin envelope around game-specific runtime state.
-
-### GameStateSnapshot envelope
-
-```json
-{
-  "gameId": "<uuid>",
-  "gameType": "<gameType.name>",
-  "stateData": { /* freezed GameState — see below */ },
-  "timestamp": "2026-04-27T14:30:00.000Z",
-  "isComplete": false,
-  "winnerId": "<competitor_id>" | null
-}
-```
-
-### `stateData` — runtime `GameState`
-
-`stateData` is the JSON-serialised `GameState` (`lib/features/game/domain/models/game_state.dart`), which is the single source of truth for what the engine and presentation layer need to resume an active game. The exact field set evolves with the engines; the canonical reference is the freezed class. Stable top-level fields include:
-
-* `gameId`, `gameType` — identifiers.
-* `competitors` — array of `CompetitorState` (per-competitor score, dart history, marks, leg progress, practice counters, etc.).
-* `currentTurnIndex`, `dartsThrownInTurn`, `turnActive`, `status` — turn cursor and engine status.
-* `isComplete`, `winnerCompetitorId` — terminal state.
-* `legsToWin`, `currentLegIndex`, `currentRoundInLeg` — leg/round bookkeeping.
-* `x01TotalRounds`, `cricketTotalRounds` — per-leg round caps when applicable.
-* `inStrategy`, `outStrategy`, `startingScore` — X01 configuration carried into runtime state.
-* `cricketScoring`, `cricketTargetMode`, `cricketTargets`, `cricketLockedTargets`, `aroundTheClockVariant`, `shanghaiTotalRounds`, `catch40TargetRemaining`, `catch40DartsOnTarget`, `checkoutTargetSuccesses` — game-type-specific runtime fields. `cricketTargets` carries the 6 active number-slots (Bull implicit); `cricketLockedTargets` is the globally-locked set for Crazy Cricket (empty under `fixed`/`random`).
-
-### Rules
-
-* Only present for active games.
-* `game_state_json` is set to `NULL` when the game completes; it is not retained afterwards.
-* Never used as a source for historical statistics — those are projections over `game_events`.
-* Treated as an opaque blob by the database; serialisation/validation is an application-layer concern.
+* Resume works by replaying the game's `game_events` through its engine: `loadedGameStateProvider` (`lib/features/game/presentation/providers/game_replay_provider.dart`) loads the game and replays its recorded events (`replayEvents` in `lib/features/game/domain/engines/event_replay.dart`) to rebuild the `GameState`.
+* The runtime state is the freezed `GameState` (`lib/features/game/domain/models/game_state.dart`); that class is the canonical reference for its fields.
+* The `games.game_state_json` column exists in the schema but is **inactive**: no code path writes or reads it, so it is always `NULL` (see the "Inactive scaffolding" note in `DATABASE_DDL.md`).
+* Game state is never a source for historical statistics; those are projections over `game_events`.
 
 ---
 

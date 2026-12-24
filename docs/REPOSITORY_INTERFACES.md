@@ -68,8 +68,7 @@ class Game {
   final DateTime startTime;
   final DateTime? endTime;
   final String? winnerCompetitorId;
-  final bool isComplete;
-  final GameStateSnapshot? activeState;  // null when complete
+  final bool? isComplete;        // nullable in the entity; stored as INTEGER 0/1
 }
 
 // lib/features/game/domain/entities/competitor.dart
