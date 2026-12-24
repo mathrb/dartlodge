@@ -64,7 +64,7 @@ On a board with auto-scoring, the preview is the detector. It stays visible, at 
 | Tone: cards, keys, chips | `surfaceContainer` and its variants | `#DFE9E5` | |
 | Text | `onSurface` | `#17302B` | 13.3 / 11.3 |
 | Secondary text | `onSurfaceVariant` | `#4A625B` | 6.2 / 5.3 |
-| Outline, divider | `outline`, `outlineVariant` | `#7A938B` | 3.1 / 2.6 |
+| Outline, divider | `outline`, `outlineVariant` | `#7A938B` | 3.1 / 2.7 |
 | Accent | `primary` | `#1F4A41` | 9.4 / 8.0 |
 | Text on accent | `onPrimary` | `#FFFFFF` | 9.9 on accent |
 | Error, danger, Miss | `error` | `#B3261E` | 6.2 / 5.3 |
