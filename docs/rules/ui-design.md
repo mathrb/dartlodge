@@ -15,7 +15,7 @@ Always use themed color tokens from `docs/design/DESIGN_SYSTEM.md`. Never hardco
 
 ### DESIGN_SYSTEM specifics the review repeatedly catches
 The app is moving to the design in `docs/design/DESIGN_SYSTEM.md` screen by screen. On a screen that has not moved yet, a small fix keeps its current look; never mix both in one screen. In both cases:
-- Waiting players' scores use `cs.onSurfaceVariant`, the active one `cs.onSurface`. Accent text goes through `AppTheme.accentForeground(context)` / `AppTheme.boardAccent(context)`.
+- Waiting players' scores use `cs.onSurfaceVariant`, the active one `cs.onSurface`, except on a solid accent fill (DESIGN_SYSTEM §2.4). Accent text goes through `AppTheme.accentForeground(context)` / `AppTheme.boardAccent(context)`.
 - Score numerals never scale or wrap: constrain the container, never wrap a score in `FittedBox(scaleDown)`. They also ignore the user's text scale (`textScaler: AppTheme.scoreNumeralTextScaler(context)`, `maxLines: 1`, `softWrap: false`, DESIGN_SYSTEM §13). Two sanctioned exceptions (#801), both scaling a whole block, never a numeral on its own: `CameraFirstBody` scales its content block as a last resort once the camera is at its floor (scores never scroll off), and `X01OtherPlayersStripWidget` scales its single row of ≤3 opponents to the width instead of wrapping.
 
 On a screen that has moved: the accent is reserved for the uses listed in DESIGN_SYSTEM P4; a selected option uses the solid text colour; sentence case; no shadow, gradient or avatar.
