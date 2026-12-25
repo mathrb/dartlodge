@@ -139,10 +139,10 @@ class PracticeTargetDisplayWidget extends StatelessWidget {
         if (currentPlayerName != null) ...[
           Text(
             l10n.gamePlayerTurn(currentPlayerName!.toUpperCase()),
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   color: colorScheme.primary,
                   letterSpacing: 2,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                 ),
             textAlign: TextAlign.center,
           ),
@@ -167,7 +167,7 @@ class PracticeTargetDisplayWidget extends StatelessWidget {
           style: showBust
               ? secondaryStyle?.copyWith(
                   color: colorScheme.error,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: 2,
                 )
               : secondaryStyle?.copyWith(color: secondaryColor),

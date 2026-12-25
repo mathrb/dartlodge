@@ -60,10 +60,10 @@ void main() {
     final text = tester.widget<Text>(find.text('1001'));
     expect(text.maxLines, 1);
   });
-  // The over-line used the brand neon `primaryFixed` in both themes (~1.2:1
+  // The over-line used the former brand neon `primaryFixed` in both themes (~1.2:1
   // on the light board surfaces); it is accent text, so it goes through
   // `AppTheme.boardAccent`.
-  testWidgets('over-line is primary on light and the neon on dark',
+  testWidgets('over-line is primary on light and on dark',
       (tester) async {
     Color? overline() =>
         tester.widget<Text>(find.text('TARGET')).style?.color;

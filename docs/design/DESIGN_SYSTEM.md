@@ -102,7 +102,7 @@ Contrast: 7.5:1 for the accent name and 5.4:1 for secondary text on the 12 % row
 
 ### 2.6 Semantic Aliases (game-specific)
 
-Reach them through an `AppTheme` helper, which resolves the brightness at call time. `activePlayerBg`, `inactiveScore`, `cricketClosed` and `win` are plain constants today: they get a helper with the theme foundation, or widgets keep reading the `ColorScheme` role.
+An alias with an `AppTheme` helper (`accentForeground`, `boardAccent`, `award`, `awardForeground`, `onAward`, `success`, `onSuccess`, `cameraArea`) is read through it. The others name a meaning: read the `ColorScheme` role they resolve to.
 
 | Alias | Resolves to | Meaning |
 |---|---|---|
@@ -126,7 +126,7 @@ Players no longer have an avatar or a colour. A player is identified by name, an
 
 **Barlow Semi Condensed**, weights Medium (500), SemiBold (600) and Bold (700), for everything. Its narrow figures leave room for large scores. Fallback: `system-ui, sans-serif`.
 
-The font is **bundled** in `assets/fonts/google_fonts/` with its SIL OFL 1.1 licence, and `main.dart` sets `GoogleFonts.config.allowRuntimeFetching = false`: nothing is fetched from Google's servers. **Using another weight means adding its `.ttf` to that folder.** `test/core/utils/app_text_styles_assets_test.dart` fails otherwise, because a missing variant crashes the app instead of falling back.
+The font is **bundled** in `assets/fonts/barlow_semi_condensed/` with its SIL OFL 1.1 licence and declared in `pubspec.yaml`: nothing is fetched at run time. **Using another weight means adding its `.ttf` there**, otherwise the nearest of the three is drawn. `test/core/utils/app_text_styles_assets_test.dart` checks the weights of the scale. Tests lay text out with the real font (`test/flutter_test_config.dart`).
 
 ### 3.2 Type Scale
 

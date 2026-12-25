@@ -229,7 +229,7 @@ class _CapturedBadge extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               '+1',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: AppTheme.onSuccess(context),
                     fontWeight: FontWeight.w700,
                   ),
@@ -272,8 +272,6 @@ class _DartSlot extends StatelessWidget {
         : InkWell(
             onTap: onTap,
             borderRadius: radius,
-            splashColor: AppTheme.kineticSplashColor,
-            highlightColor: AppTheme.kineticSplashColor,
             child: child,
           );
 

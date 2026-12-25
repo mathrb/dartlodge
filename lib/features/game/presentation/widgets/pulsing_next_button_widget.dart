@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_theme.dart';
 
 /// Primary "NEXT PLAYER / NEXT ROUND / NEXT TARGET" button.
@@ -87,7 +86,7 @@ class _PulsingNextButtonWidgetState extends State<PulsingNextButtonWidget>
     final button = FilledButton.icon(
       style: FilledButton.styleFrom(
         backgroundColor: cs.primaryFixed,
-        foregroundColor: AppColors.onPrimaryFixed,
+        foregroundColor: cs.onPrimaryFixed,
         // Material 3 disabled state — neutral tint on `onSurface` rather
         // than a faded primary. Faded primary (0.38 alpha) still read as
         // a slightly muted "GO" green at glance, so users tapped the

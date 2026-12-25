@@ -40,7 +40,9 @@ String widestScoreNumeral(
   var widest = '0';
   var widestWidth = 0.0;
   for (var d = 0; d <= 9; d++) {
-    final w = scoreNumeralWidth(context, AppTextStyles.scoreMedium, '$d');
+    // Measured repeated: kerning makes a pair wider or narrower than twice
+    // the digit alone.
+    final w = scoreNumeralWidth(context, AppTextStyles.scoreMedium, '$d$d$d');
     if (w > widestWidth) {
       widest = '$d';
       widestWidth = w;

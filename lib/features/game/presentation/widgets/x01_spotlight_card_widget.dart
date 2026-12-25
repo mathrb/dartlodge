@@ -183,9 +183,7 @@ class X01SpotlightCardWidget extends StatelessWidget {
                             textAlign: TextAlign.end,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            // The route is accent TEXT: the neon on dark,
-                            // `primary` on light.
-                            style: AppTextStyles.headlineSmall.copyWith(
+                            style: AppTextStyles.titleMedium.copyWith(
                               color: accent,
                               height: 1.2,
                             ),

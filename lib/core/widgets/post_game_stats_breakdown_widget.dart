@@ -191,7 +191,7 @@ class PostGameSectionLabel extends StatelessWidget {
               style: tt.labelSmall?.copyWith(
                 color: cs.onSurfaceVariant,
                 letterSpacing: 3,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -220,14 +220,14 @@ class _BreakdownStyles {
   final ColorScheme cs;
   final TextTheme tt;
 
-  /// Winner-column text colour: neon in dark, `primary` in light
+  /// Winner-column text colour: the accent
   /// (DESIGN_SYSTEM §2.6).
   final Color accent;
 
   TextStyle? get header => tt.labelSmall?.copyWith(
         color: cs.onSurfaceVariant,
         letterSpacing: 1.5,
-        fontWeight: FontWeight.w900,
+        fontWeight: FontWeight.w700,
       );
 
   TextStyle? get category => tt.labelSmall?.copyWith(
@@ -248,9 +248,8 @@ class _BreakdownStyles {
         letterSpacing: 1.2,
       );
 
-  TextStyle value(bool highlight) => AppTextStyles.headlineSmall.copyWith(
+  TextStyle value(bool highlight) => AppTextStyles.titleMedium.copyWith(
         color: highlight ? accent : cs.onSurface,
-        fontSize: 20,
       );
 }
 

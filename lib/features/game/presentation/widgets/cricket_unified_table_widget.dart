@@ -258,7 +258,7 @@ class _PlayerHeaderCell extends StatelessWidget {
             competitor.name.toUpperCase(),
             style: AppTextStyles.labelSmall.copyWith(
               letterSpacing: 2.0,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: isActive ? cs.primary : cs.onSurfaceVariant,
             ),
             overflow: TextOverflow.ellipsis,
@@ -317,8 +317,6 @@ class _MissCell extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return InkWell(
       onTap: onTap,
-      splashColor: AppTheme.kineticSplashColor,
-      highlightColor: AppTheme.kineticSplashColor,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
         // Scales down on one line at large text rather than clipping "MISS".
@@ -337,9 +335,9 @@ class _MissCell extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 'MISS',
-                style: AppTextStyles.labelLarge.copyWith(
+                style: AppTextStyles.labelMedium.copyWith(
                   color: cs.error,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: 1.5,
                 ),
               ),
@@ -567,8 +565,6 @@ class _InputCell extends StatelessWidget {
         message: isRowClosed ? AppLocalizations.of(context).gameNumberClosed : '',
         child: InkWell(
           onTap: onTap,
-          splashColor: AppTheme.kineticSplashColor,
-          highlightColor: AppTheme.kineticSplashColor,
           child: Container(
             decoration: hasBorderRight
                 ? BoxDecoration(

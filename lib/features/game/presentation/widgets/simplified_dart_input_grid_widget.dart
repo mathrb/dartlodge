@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
-import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_theme.dart';
 import 'dot_row_widget.dart';
@@ -179,8 +178,6 @@ class _SimplifiedDartInputGridWidgetState
       child: InkWell(
         onTap: widget.enabled ? () => _tapNumber(n) : null,
         borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-        splashColor: AppTheme.kineticSplashColor,
-        highlightColor: AppTheme.kineticSplashColor,
         child: Container(
           decoration: BoxDecoration(
             color: cs.surfaceContainerHighest,
@@ -199,7 +196,7 @@ class _SimplifiedDartInputGridWidgetState
               const SizedBox(height: 4),
               DotRow(
                 count: _dotCount,
-                color: AppTheme.boardAccent(context, darkAlpha: 0.7),
+                color: AppTheme.boardAccent(context),
               ),
             ],
           ),
@@ -221,8 +218,6 @@ class _SimplifiedDartInputGridWidgetState
       child: InkWell(
         onTap: widget.enabled ? onTap : null,
         borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-        splashColor: AppTheme.kineticSplashColor,
-        highlightColor: AppTheme.kineticSplashColor,
         child: Container(
           decoration: BoxDecoration(
             color: armed ? cs.primary : cs.surfaceContainer,
@@ -254,8 +249,8 @@ class _SimplifiedDartInputGridWidgetState
         bgColor = cs.primaryFixed;
         child = _bullLabel(
           '50',
-          AppColors.onPrimaryFixed,
-          AppColors.onPrimaryFixed,
+          cs.onPrimaryFixed,
+          cs.onPrimaryFixed,
           dots: 2,
         );
       case _Armed.triple:
@@ -271,7 +266,7 @@ class _SimplifiedDartInputGridWidgetState
         child = _bullLabel(
           '25',
           cs.onSurface,
-          AppTheme.boardAccent(context, darkAlpha: 0.7),
+          AppTheme.boardAccent(context),
           dots: 1,
         );
     }
@@ -286,8 +281,6 @@ class _SimplifiedDartInputGridWidgetState
             ? () => _tapSpecial(_armed == _Armed.double ? 'DB' : 'SB')
             : null,
         borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-        splashColor: AppTheme.kineticSplashColor,
-        highlightColor: AppTheme.kineticSplashColor,
         child: Container(
           decoration: BoxDecoration(
             color: bgColor,
@@ -311,8 +304,6 @@ class _SimplifiedDartInputGridWidgetState
       child: InkWell(
         onTap: widget.enabled ? onTap : null,
         borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-        splashColor: AppTheme.kineticSplashColor,
-        highlightColor: AppTheme.kineticSplashColor,
         child: Container(
           decoration: BoxDecoration(
             color: bgColor,
@@ -341,7 +332,7 @@ class _SimplifiedDartInputGridWidgetState
         ),
         Text(
           'BULL',
-          style: AppTextStyles.multiplierLabel.copyWith(color: subColor),
+          style: AppTextStyles.labelSmall.copyWith(color: subColor),
         ),
         if (dots > 0) ...[
           const SizedBox(height: 4),

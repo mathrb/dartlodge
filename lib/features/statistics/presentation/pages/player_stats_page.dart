@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/utils/app_spacing.dart';
-import '../../../../core/utils/app_theme.dart';
 import '../../../../core/widgets/error_retry_widget.dart';
 import '../../../../core/widgets/loading_spinner_widget.dart';
 import '../../../../core/utils/app_text_styles.dart';
@@ -174,10 +173,13 @@ class _PlayerStatsPageState extends ConsumerState<PlayerStatsPage>
                 // row; otherwise (long locales, large system text) the row
                 // scrolls so no label is clipped (DESIGN_SYSTEM §13).
                 final measure = TextMeasurer.of(context);
+                final selectedLabel = AppTextStyles.labelMedium.copyWith(
+                  fontWeight: FontWeight.w700,
+                );
                 final share = constraints.maxWidth / tabs.length;
                 final fits = tabs.every(
                   (t) =>
-                      measure.width(t.text!, AppTextStyles.labelLarge) +
+                      measure.width(t.text!, selectedLabel) +
                           kTabLabelPadding.horizontal <=
                       share,
                 );
@@ -186,12 +188,7 @@ class _PlayerStatsPageState extends ConsumerState<PlayerStatsPage>
                   tabs: tabs,
                   isScrollable: !fits,
                   tabAlignment: fits ? null : TabAlignment.start,
-                  indicatorColor: cs.primaryFixed,
-                  indicatorWeight: 2,
-                  labelColor: AppTheme.accentForeground(context),
-                  unselectedLabelColor: cs.onSurfaceVariant,
-                  labelStyle: AppTextStyles.labelLarge,
-                  unselectedLabelStyle: AppTextStyles.labelLarge,
+                  indicatorWeight: 3,
                 );
               },
             ),

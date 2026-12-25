@@ -81,7 +81,7 @@ class AchievementsEntryWidget extends ConsumerWidget {
                   children: [
                     Text(
                       l10n.achievementsPageTitle,
-                      style: tt.labelLarge?.copyWith(color: cs.onSurface),
+                      style: tt.titleSmall?.copyWith(color: cs.onSurface),
                     ),
                     Text(
                       subtitle,

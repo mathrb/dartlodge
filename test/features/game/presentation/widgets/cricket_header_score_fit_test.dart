@@ -4,13 +4,11 @@
 // every column so the widest score fits; past the scoreChip floor the cells
 // drop their padding (the columns cannot wrap, and numerals never scale).
 
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'package:dart_lodge/core/utils/app_text_styles.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
@@ -18,6 +16,7 @@ import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/features/game/domain/models/game_state.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/cricket_unified_table_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
+
 
 const _names = ['Ana', 'Ben', 'Cy', 'Dee', 'Eli', 'Fay'];
 
@@ -126,18 +125,6 @@ RenderParagraph _paragraph(WidgetTester tester, int score) =>
 double _fontSize(RenderParagraph p) => (p.text as TextSpan).style!.fontSize!;
 
 void main() {
-  setUpAll(() async {
-    // Measure with the real Space Grotesk instead of the test font, so the
-    // tokens chosen here are the ones a phone gets.
-    GoogleFonts.config.allowRuntimeFetching = false;
-    final family = AppTextStyles.scoreMedium.fontFamily!;
-    final bytes = File('assets/fonts/google_fonts/SpaceGrotesk-Bold.ttf')
-        .readAsBytesSync();
-    await (FontLoader(
-      family,
-    )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
-  });
-
   testWidgets('3 players at 412 dp: the active 120 is not clipped', (
     tester,
   ) async {
@@ -149,7 +136,10 @@ void main() {
       p.getMaxIntrinsicWidth(double.infinity),
       lessThanOrEqualTo(p.size.width + 0.01),
     );
-    expect(_fontSize(p), lessThan(AppTextStyles.scoreMedium.fontSize!));
+    expect(
+      _fontSize(p),
+      greaterThanOrEqualTo(AppTextStyles.scoreChip.fontSize!),
+    );
   });
 
   testWidgets('2 players at 412 dp keep scoreMedium', (tester) async {

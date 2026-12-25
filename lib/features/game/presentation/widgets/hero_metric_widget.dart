@@ -70,9 +70,7 @@ class HeroMetricWidget extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (label != null) ...[
-          // Over-line above the hero numeral → label-sm in the board accent
-          // (DESIGN_SYSTEM §3): the neon on dark, `primary` on light, where
-          // the neon is ~1.2:1. The token carries the over-line tracking.
+          // Over-line above the hero numeral, in the board accent.
           Text(
             label!.toUpperCase(),
             style: AppTextStyles.labelSmall.copyWith(

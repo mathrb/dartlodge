@@ -52,11 +52,8 @@ class StatsTableWidget extends StatelessWidget {
   /// single-column layout.
   final double valueColumnWidth;
 
-  /// Text colour of the second (BEST) value column: `secondary` in dark;
-  /// `onSurfaceVariant` in light, where `secondary` is only ~2.2:1 on the
-  /// light surfaces (WCAG 1.4.3 asks for 4.5:1).
-  static Color bestColumnColor(ColorScheme cs) =>
-      cs.brightness == Brightness.dark ? cs.secondary : cs.onSurfaceVariant;
+  /// Text colour of the second (BEST) value column.
+  static Color bestColumnColor(ColorScheme cs) => cs.onSurfaceVariant;
 
   @override
   Widget build(BuildContext context) {

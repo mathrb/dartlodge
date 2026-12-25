@@ -1,9 +1,7 @@
 // The game boards' accent FOREGROUNDS (closed Cricket mark, X01 keypad
-// double/triple dots, status-bar dart badges, active player name) used the
-// fixed brand neon `primaryFixed` (#00FFAB) in both themes. On the light
-// greys that is 1.16–1.29:1, below WCAG 1.4.11 (3:1, graphics) and 1.4.3
-// (4.5:1, text). They now resolve through `AppTheme.boardAccent`: the
-// adaptive `primary` on light, the neon (unchanged) on dark.
+// double/triple dots, status-bar dart badges, active player name) resolve
+// through `AppTheme.boardAccent`, which must stay readable in both themes
+// (WCAG 1.4.3, 4.5:1 for text).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,13 +36,6 @@ double _contrast(Color fg, Color bg) {
   final lo = a > b ? b : a;
   return (hi + 0.05) / (lo + 0.05);
 }
-
-// The light board surfaces these foregrounds sit on.
-const _lightSurfaces = [
-  AppColors.surface,
-  AppColors.surfaceContainerLow,
-  AppColors.surfaceContainer,
-];
 
 GameState _cricketState() => const GameState(
       gameId: 'g1',
@@ -86,33 +77,24 @@ GameState _x01State() => const GameState(
 
 void main() {
   group('AppTheme.boardAccent', () {
-    testWidgets('light → primary; dark → primaryFixed (dimmed on request)',
-        (tester) async {
-      late Color light, dark, darkDim;
-      await tester.pumpWidget(_wrap(Builder(builder: (c) {
-        light = AppTheme.boardAccent(c, darkAlpha: 0.7);
-        return const SizedBox();
-      }), dark: false));
-      await tester.pumpAndSettle();
-      await tester.pumpWidget(_wrap(Builder(builder: (c) {
-        dark = AppTheme.boardAccent(c);
-        darkDim = AppTheme.boardAccent(c, darkAlpha: 0.7);
-        return const SizedBox();
-      }), dark: true));
-      await tester.pumpAndSettle();
-
-      expect(light, AppColors.primary,
-          reason: 'darkAlpha must not dim the light-theme accent');
-      expect(dark, AppColorsDark.primaryFixed);
-      expect(darkDim, AppColorsDark.primaryFixed.withValues(alpha: 0.7));
+    testWidgets('resolves to the accent of each theme', (tester) async {
+      for (final dark in [false, true]) {
+        late Color accent;
+        await tester.pumpWidget(_wrap(Builder(builder: (c) {
+          accent = AppTheme.boardAccent(c);
+          return const SizedBox();
+        }), dark: dark));
+        await tester.pumpAndSettle();
+        expect(accent, dark ? AppColorsDark.primary : AppColors.primary);
+      }
     });
 
-    test('light accent meets 4.5:1 on every light board surface', () {
-      for (final bg in _lightSurfaces) {
-        expect(_contrast(AppColors.primary, bg), greaterThanOrEqualTo(4.5),
-            reason: 'primary on $bg');
-        // Sanity: the old neon fails even the 3:1 graphics threshold.
-        expect(_contrast(AppColors.primaryFixed, bg), lessThan(3));
+    test('meets 4.5:1 on the background and on the tone, in both themes', () {
+      for (final bg in const [AppColors.surface, AppColors.tone]) {
+        expect(_contrast(AppColors.primary, bg), greaterThanOrEqualTo(4.5));
+      }
+      for (final bg in const [AppColorsDark.surface, AppColorsDark.tone]) {
+        expect(_contrast(AppColorsDark.primary, bg), greaterThanOrEqualTo(4.5));
       }
     });
   });
@@ -125,7 +107,7 @@ void main() {
         .firstWhere((p) => p.marks >= 3)
         .color;
 
-    testWidgets('unified table: primary on light, neon on dark',
+    testWidgets('unified table: primary on light, accent on dark',
         (tester) async {
       Widget table(bool dark) => _wrap(
           CricketUnifiedTableWidget(
@@ -141,7 +123,7 @@ void main() {
 
       await tester.pumpWidget(table(true));
       await tester.pumpAndSettle();
-      expect(closedColour(tester), AppColorsDark.primaryFixed);
+      expect(closedColour(tester), AppColorsDark.primary);
     });
 
     testWidgets('camera-first strip: closed mark + active name follow theme',
@@ -179,14 +161,14 @@ void main() {
 
       await tester.pumpWidget(strip(true));
       await tester.pumpAndSettle();
-      expect(closedColour(tester), AppColorsDark.primaryFixed);
+      expect(closedColour(tester), AppColorsDark.primary);
       expect(tester.widget<Text>(find.text('ALICE')).style?.color,
-          AppColorsDark.primaryFixed);
+          AppColorsDark.primary);
     });
   });
 
   group('X01 keypad double/triple dots', () {
-    testWidgets('primary on light, 70% neon on dark', (tester) async {
+    testWidgets('follow the accent of each theme', (tester) async {
       Widget grid(bool dark) =>
           _wrap(DartInputGridWidget(onSegmentTapped: (_) {}), dark: dark);
 
@@ -201,7 +183,7 @@ void main() {
       await tester.pumpWidget(grid(true));
       await tester.pumpAndSettle();
       expect(dotColours(),
-          {AppColorsDark.primaryFixed.withValues(alpha: 0.7)});
+          {AppColorsDark.primary});
     });
 
     testWidgets('BULL subtext follows the theme', (tester) async {
@@ -209,7 +191,7 @@ void main() {
           _wrap(DartInputGridWidget(onSegmentTapped: (_) {}), dark: false));
       await tester.pumpAndSettle();
       // Two BULL labels: the outer-bull subtext (accent) and the 50 key's
-      // label (onPrimaryFixed on the neon fill, unchanged).
+      // label (onPrimaryFixed on the accent fill, unchanged).
       final colours = tester
           .widgetList<Text>(find.text('BULL'))
           .map((t) => t.style?.color)
@@ -219,7 +201,7 @@ void main() {
   });
 
   group('status-bar dart badge text', () {
-    testWidgets('primary on light, neon on dark', (tester) async {
+    testWidgets('primary on light, accent on dark', (tester) async {
       Widget bar(bool dark) => _wrap(
           const GameStatusBarWidget(
             configLabel: '501',
@@ -236,7 +218,7 @@ void main() {
       await tester.pumpWidget(bar(true));
       await tester.pumpAndSettle();
       expect(tester.widget<Text>(find.text('T20')).style?.color,
-          AppColorsDark.primaryFixed);
+          AppColorsDark.primary);
     });
   });
 
@@ -268,7 +250,7 @@ void main() {
       await tester.pumpWidget(section(true));
       await tester.pumpAndSettle();
       expect(tester.widget<Text>(find.text('ALICE')).style?.color,
-          AppColorsDark.primaryFixed);
+          AppColorsDark.primary);
     });
   });
 }

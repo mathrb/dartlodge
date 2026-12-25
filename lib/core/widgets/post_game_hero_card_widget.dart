@@ -81,11 +81,11 @@ class PostGameHeroCard extends StatelessWidget {
   static const double _badgeIconGap = 8;
   static const double _badgeIconSize = 20;
 
-  static TextStyle _headlineStyle(ColorScheme cs) => AppTextStyles.headlineSmall
-      .copyWith(color: cs.onSurface, fontWeight: FontWeight.w900);
+  static TextStyle _headlineStyle(ColorScheme cs) => AppTextStyles.titleMedium
+      .copyWith(color: cs.onSurface, fontWeight: FontWeight.w700);
 
   static TextStyle? _badgeStyle(TextTheme tt, Color onAccent) =>
-      tt.labelSmall?.copyWith(color: onAccent, fontWeight: FontWeight.w900);
+      tt.labelSmall?.copyWith(color: onAccent, fontWeight: FontWeight.w700);
 
   static TextStyle? _sublineStyle(TextTheme tt, ColorScheme cs) =>
       tt.bodySmall?.copyWith(
@@ -99,8 +99,6 @@ class PostGameHeroCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final accent = accentColor ?? (muted ? cs.outlineVariant : cs.primaryFixed);
-    // Text and icons need the theme-aware accent: the neon fill colour is
-    // ~1.2:1 on the light surfaces (DESIGN_SYSTEM §2.6).
     final accentText = accentColor ??
         (muted ? cs.outlineVariant : AppTheme.accentForeground(context));
     final onAccent = muted ? cs.onSurface : cs.onPrimaryFixed;

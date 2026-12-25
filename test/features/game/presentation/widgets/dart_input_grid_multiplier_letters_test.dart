@@ -99,6 +99,6 @@ void main() {
     await tester.pumpWidget(_wrap(dark: true));
     await tester.pumpAndSettle();
     expect(letterColours(),
-        {AppColorsDark.primaryFixed.withValues(alpha: 0.7)});
+        {AppColorsDark.primary});
   });
 }

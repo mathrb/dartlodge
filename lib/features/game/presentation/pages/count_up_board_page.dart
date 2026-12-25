@@ -504,8 +504,6 @@ class _BottomActionBar extends StatelessWidget {
               child: InkWell(
                 onTap: canUndo ? onUndo : null,
                 borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
-                splashColor: AppTheme.kineticSplashColor,
-                highlightColor: AppTheme.kineticSplashColor,
                 child: Container(
                   width: 56,
                   height: 56,

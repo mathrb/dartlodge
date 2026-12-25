@@ -155,7 +155,7 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
             duration: const Duration(seconds: 2),
             content: Text(
               AppLocalizations.of(context).gameTurnBust,
-              style: AppTextStyles.headlineSmall.copyWith(
+              style: AppTextStyles.titleMedium.copyWith(
                 color: cs.onErrorContainer,
               ),
             ),
@@ -772,13 +772,10 @@ class _CheckoutBanner extends StatelessWidget {
                           style:
                               (highlight
                                       ? AppTextStyles.headlineMedium
-                                      : AppTextStyles.labelLarge)
+                                      : AppTextStyles.labelSmall)
                                   .copyWith(
-                                    // The route is accent TEXT: the neon
-                                    // on dark, `primary` on light (the neon
-                                    // is 1.16:1 on the light grey). The
-                                    // placeholder is a full-opacity hint
-                                    // (~4.5:1 on light; 0.25 was 1.36:1).
+                                    // The route is accent text; the
+                                    // placeholder a full-opacity hint.
                                     color: highlight
                                         ? AppTheme.boardAccent(context)
                                         : cs.onSurfaceVariant,
@@ -845,8 +842,6 @@ class _BottomActionBar extends StatelessWidget {
               child: InkWell(
                 onTap: canUndo ? onUndo : null,
                 borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
-                splashColor: AppTheme.kineticSplashColor,
-                highlightColor: AppTheme.kineticSplashColor,
                 child: Container(
                   width: 56,
                   height: 56,
@@ -868,7 +863,7 @@ class _BottomActionBar extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            // Next player / round — primary neon button
+            // Next player / round — main action
             Expanded(
               child: PulsingNextButtonWidget(
                 label: isMultiplayer ? l10n.gameNextPlayer : l10n.gameNextRound,

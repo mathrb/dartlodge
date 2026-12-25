@@ -80,6 +80,7 @@ class PprTrendChartWidget extends ConsumerWidget {
         maxY: 180,
         lineTouchData: LineTouchData(
           touchTooltipData: LineTouchTooltipData(
+            getTooltipColor: (_) => theme.colorScheme.onSurface,
             getTooltipItems: (touchedSpots) {
               return touchedSpots.map((spot) {
                 final idx = spot.x.toInt();
@@ -92,7 +93,7 @@ class PprTrendChartWidget extends ConsumerWidget {
                   return LineTooltipItem(
                     '${StatFormatter.fmtDouble(leg.ppr)} PPR\n$dateStr',
                     TextStyle(
-                      color: theme.colorScheme.onPrimaryContainer,
+                      color: theme.colorScheme.surface,
                       fontSize: 12,
                     ),
                   );
@@ -100,7 +101,7 @@ class PprTrendChartWidget extends ConsumerWidget {
                 return LineTooltipItem(
                   '${spot.y.toInt()} checkout',
                   TextStyle(
-                    color: theme.colorScheme.onSecondaryContainer,
+                    color: theme.colorScheme.surface,
                     fontSize: 12,
                   ),
                 );

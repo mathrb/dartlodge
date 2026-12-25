@@ -887,8 +887,6 @@ class _BottomBar extends StatelessWidget {
               child: InkWell(
                 onTap: canUndo ? onUndo : null,
                 borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
-                splashColor: AppTheme.kineticSplashColor,
-                highlightColor: AppTheme.kineticSplashColor,
                 child: Container(
                   width: 56,
                   height: 56,
@@ -910,7 +908,7 @@ class _BottomBar extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            // Next — wide primary neon button
+            // Next — main action
             Expanded(
               child: PulsingNextButtonWidget(
                 label: nextLabel,
@@ -1022,8 +1020,8 @@ class _ShanghaiBonusState extends State<_ShanghaiBonus>
             ),
             child: Text(
               'SHANGHAI!',
-              style: AppTextStyles.displayLarge.copyWith(
-                color: colorScheme.primary,
+              style: AppTextStyles.scoreSlot.copyWith(
+                color: colorScheme.onPrimaryContainer,
               ),
             ),
           ),

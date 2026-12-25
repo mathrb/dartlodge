@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/app/app_router.dart';
 import 'package:dart_lodge/core/error/repository_exception.dart';
-import 'package:dart_lodge/core/utils/app_colors.dart';
 import 'package:dart_lodge/core/utils/app_spacing.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
@@ -320,8 +319,6 @@ class _PlayerSelectionPageState extends ConsumerState<PlayerSelectionPage> {
                   InkWell(
                     onTap: () => _openCreatePlayerSheet(context),
                     borderRadius: BorderRadius.circular(AppTheme.radiusFull),
-                    splashColor: AppTheme.kineticSplashColor,
-                    highlightColor: AppTheme.kineticSplashColor,
                     // 48 dp minimum hit area (the label alone is ~16 px).
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(
@@ -334,8 +331,6 @@ class _PlayerSelectionPageState extends ConsumerState<PlayerSelectionPage> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            // Accent TEXT on a plain surface: the neon
-                            // `primaryFixed` is ~1.3:1 on the light greys.
                             Icon(
                               Icons.person_add_outlined,
                               size: 14,
@@ -405,11 +400,11 @@ class _PlayerSelectionPageState extends ConsumerState<PlayerSelectionPage> {
                   child: FilledButton.icon(
                     style: FilledButton.styleFrom(
                       backgroundColor: cs.primaryFixed,
-                      foregroundColor: AppColors.onPrimaryFixed,
+                      foregroundColor: cs.onPrimaryFixed,
                       disabledBackgroundColor:
                           cs.primaryFixed.withValues(alpha: AppTheme.opacityDisabled),
                       disabledForegroundColor:
-                          AppColors.onPrimaryFixed.withValues(alpha: AppTheme.opacityDisabled),
+                          cs.onPrimaryFixed.withValues(alpha: AppTheme.opacityDisabled),
                       minimumSize: const Size.fromHeight(56),
                       textStyle: tt.labelLarge?.copyWith(
                         fontSize: 16,
@@ -565,8 +560,6 @@ class _ConfigSummaryChip extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-      splashColor: AppTheme.kineticSplashColor,
-      highlightColor: AppTheme.kineticSplashColor,
       child: Container(
         constraints: const BoxConstraints(minHeight: 48),
         decoration: BoxDecoration(
@@ -748,7 +741,7 @@ class _ActivePlayerCard extends ConsumerWidget {
 
     final isFirst = index == 0;
     final badgeBg = isFirst ? cs.primaryFixed : cs.surfaceContainerHighest;
-    final badgeFg = isFirst ? AppColors.onPrimaryFixed : cs.onSurface;
+    final badgeFg = isFirst ? cs.onPrimaryFixed : cs.onSurface;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.space2),
@@ -1253,11 +1246,11 @@ class _CreatePlayerSheetState extends ConsumerState<_CreatePlayerSheet> {
             child: FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: cs.primaryFixed,
-                foregroundColor: AppColors.onPrimaryFixed,
+                foregroundColor: cs.onPrimaryFixed,
                 disabledBackgroundColor:
                     cs.primaryFixed.withValues(alpha: AppTheme.opacityDisabled),
                 disabledForegroundColor:
-                    AppColors.onPrimaryFixed.withValues(alpha: AppTheme.opacityDisabled),
+                    cs.onPrimaryFixed.withValues(alpha: AppTheme.opacityDisabled),
                 minimumSize: const Size.fromHeight(56),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppTheme.radiusMedium),

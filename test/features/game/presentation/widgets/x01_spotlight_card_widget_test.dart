@@ -3,18 +3,17 @@
 // The remaining must never clip, at any phone width, for 3- and 4-digit
 // scores.
 
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'package:dart_lodge/core/utils/app_colors.dart';
 import 'package:dart_lodge/core/utils/app_text_styles.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/x01_spotlight_card_widget.dart';
+
 
 Future<void> _pump(
   WidgetTester tester, {
@@ -92,16 +91,6 @@ void _expectNotClipped(RenderParagraph p, String label) {
 double _fontSize(RenderParagraph p) => (p.text as TextSpan).style!.fontSize!;
 
 void main() {
-  setUpAll(() async {
-    GoogleFonts.config.allowRuntimeFetching = false;
-    final family = AppTextStyles.scoreMedium.fontFamily!;
-    final bytes = File('assets/fonts/google_fonts/SpaceGrotesk-Bold.ttf')
-        .readAsBytesSync();
-    await (FontLoader(
-      family,
-    )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
-  });
-
   testWidgets('line 1 shows the name and PPR; legs only in a match', (
     tester,
   ) async {

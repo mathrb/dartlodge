@@ -1,11 +1,8 @@
-// The post-game and stats surfaces drew their accent TEXT (the hero's
-// emphasised stat, the breakdown winner column, the selected stats tab label
-// and the impact-heatmap title) in the fixed brand neon `primaryFixed`
-// (#00FFAB) in both themes. On the light greys that is 1.16–1.29:1, below
-// WCAG 1.4.3 (4.5:1 text). They now resolve through
-// `AppTheme.accentForeground`: the adaptive `primary` on light, the neon
-// (unchanged) on dark. The stats table's BEST column used `secondary`
-// (#1FC46A, 2.2:1 on light) and now uses `onSurfaceVariant` on light.
+// The post-game and stats surfaces draw their accent TEXT (the hero's
+// emphasised stat, the breakdown winner column, the impact-heatmap title)
+// through `AppTheme.accentForeground`, which must stay readable in both
+// themes (WCAG 1.4.3, 4.5:1). The stats table's BEST column is secondary
+// text.
 
 import 'dart:async';
 
@@ -109,50 +106,33 @@ final _table = StatsTableWidget(
 
 void main() {
   group('AppTheme.accentForeground', () {
-    testWidgets('light → primary; dark → primaryFixed (dimmed on request)', (
-      tester,
-    ) async {
-      late Color light;
-      late Color dark;
-      late Color darkDim;
-      late Color board;
-      await tester.pumpWidget(
-        _wrap(
-          Builder(
-            builder: (context) {
-              light = AppTheme.accentForeground(context);
-              board = AppTheme.boardAccent(context);
-              return const SizedBox();
-            },
+    testWidgets('is the accent of each theme, on boards too', (tester) async {
+      for (final dark in [false, true]) {
+        late Color accent;
+        late Color board;
+        await tester.pumpWidget(
+          _wrap(
+            Builder(
+              builder: (context) {
+                accent = AppTheme.accentForeground(context);
+                board = AppTheme.boardAccent(context);
+                return const SizedBox();
+              },
+            ),
+            dark: dark,
           ),
-          dark: false,
-        ),
-      );
-      await tester.pumpWidget(
-        _wrap(
-          Builder(
-            builder: (context) {
-              dark = AppTheme.accentForeground(context);
-              darkDim = AppTheme.accentForeground(context, darkAlpha: 0.7);
-              return const SizedBox();
-            },
-          ),
-          dark: true,
-        ),
-      );
-      // Let the light → dark theme animation finish.
-      await tester.pumpAndSettle();
-
-      expect(light, AppColors.primary);
-      expect(board, light);
-      expect(dark, AppColorsDark.primaryFixed);
-      expect(darkDim, AppColorsDark.primaryFixed.withValues(alpha: 0.7));
+        );
+        // Let the light → dark theme animation finish.
+        await tester.pumpAndSettle();
+        expect(accent, dark ? AppColorsDark.primary : AppColors.primary);
+        expect(board, accent);
+      }
     });
   });
 
   group('post-game hero card', () {
     testWidgets('light: emphasised stat and badge icon are readable; '
-        'the pill and accent bar keep the neon fill', (tester) async {
+        'the pill and accent bar keep the accent fill', (tester) async {
       await tester.pumpWidget(_wrap(_hero, dark: false));
 
       expect(_textColor(tester, '150.5'), AppColors.primary);
@@ -166,12 +146,12 @@ void main() {
             .ancestor(of: find.text('WINNER'), matching: find.byType(Container))
             .first,
       );
-      expect((pill.decoration! as BoxDecoration).color, AppColors.primaryFixed);
+      expect((pill.decoration! as BoxDecoration).color, AppColors.primary);
     });
 
-    testWidgets('dark: emphasised stat stays neon', (tester) async {
+    testWidgets('dark: emphasised stat keeps the accent', (tester) async {
       await tester.pumpWidget(_wrap(_hero, dark: true));
-      expect(_textColor(tester, '150.5'), AppColorsDark.primaryFixed);
+      expect(_textColor(tester, '150.5'), AppColorsDark.primary);
     });
   });
 
@@ -191,10 +171,10 @@ void main() {
       expect(_textColor(tester, 'Bob'), isNot(AppColors.primary));
     });
 
-    testWidgets('dark: winner column stays neon', (tester) async {
+    testWidgets('dark: winner column keeps the accent', (tester) async {
       await tester.pumpWidget(_wrap(_breakdown, dark: true));
-      expect(_textColor(tester, 'Alexandra'), AppColorsDark.primaryFixed);
-      expect(_textColor(tester, '150.5'), AppColorsDark.primaryFixed);
+      expect(_textColor(tester, 'Alexandra'), AppColorsDark.primary);
+      expect(_textColor(tester, '150.5'), AppColorsDark.primary);
     });
   });
 
@@ -209,9 +189,9 @@ void main() {
       expect(_contrast(fg!, AppColors.surface), greaterThanOrEqualTo(4.5));
     });
 
-    testWidgets('dark: secondary, unchanged', (tester) async {
+    testWidgets('dark: onSurfaceVariant too', (tester) async {
       await tester.pumpWidget(_wrap(_table, dark: true));
-      expect(_textColor(tester, '75.2'), AppColorsDark.secondary);
+      expect(_textColor(tester, '75.2'), AppColorsDark.onSurfaceVariant);
     });
   });
 
@@ -230,7 +210,7 @@ void main() {
       ),
     );
 
-    testWidgets('light → primary; dark → neon', (tester) async {
+    testWidgets('light → primary; dark → its accent', (tester) async {
       final l10n = await AppLocalizations.delegate.load(const Locale('en'));
       final title = l10n.statsHeatmapTitle.toUpperCase();
 
@@ -240,7 +220,7 @@ void main() {
 
       await tester.pumpWidget(host(dark: true));
       await tester.pumpAndSettle();
-      expect(_textColor(tester, title), AppColorsDark.primaryFixed);
+      expect(_textColor(tester, title), AppColorsDark.primary);
     });
   });
 
@@ -271,25 +251,23 @@ void main() {
       ),
     );
 
-    testWidgets('light: selected label is primary; the indicator keeps '
-        'the neon', (tester) async {
-      await tester.pumpWidget(host(dark: false));
-      await tester.pump();
-      final bar = tester.widget<TabBar>(find.byType(TabBar));
-      expect(bar.labelColor, AppColors.primary);
-      // The tab bar sits on the page `surface`.
-      expect(
-        _contrast(bar.labelColor!, AppColors.surface),
-        greaterThanOrEqualTo(4.5),
-      );
-      expect(bar.indicatorColor, AppColors.primaryFixed);
-    });
-
-    testWidgets('dark: selected label stays neon', (tester) async {
-      await tester.pumpWidget(host(dark: true));
-      await tester.pump();
-      final bar = tester.widget<TabBar>(find.byType(TabBar));
-      expect(bar.labelColor, AppColorsDark.primaryFixed);
+    testWidgets('label and bar take the text colour, not the accent', (
+      tester,
+    ) async {
+      for (final dark in [false, true]) {
+        await tester.pumpWidget(host(dark: dark));
+        // One frame to start the theme animation, one past its end.
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        final tabs = Theme.of(tester.element(find.byType(TabBar))).tabBarTheme;
+        final text = dark ? AppColorsDark.onSurface : AppColors.onSurface;
+        expect(tabs.labelColor, text);
+        expect(tabs.indicatorColor, text);
+        // The page must not override the theme.
+        final bar = tester.widget<TabBar>(find.byType(TabBar));
+        expect(bar.labelColor, isNull);
+        expect(bar.indicatorColor, isNull);
+      }
     });
   });
 }

@@ -51,7 +51,7 @@ class RulesBottomSheet extends StatelessWidget {
           children: [
             Text(
               rules.title,
-              style: AppTextStyles.headlineLarge.copyWith(color: cs.onSurface),
+              style: AppTextStyles.headlineMedium.copyWith(color: cs.onSurface),
             ),
             const SizedBox(height: 6),
             Text(

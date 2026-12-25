@@ -120,13 +120,11 @@ class _KineticGameCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return Container(
       clipBehavior: Clip.antiAlias,
-      decoration: AppTheme.kineticCardDecoration(cs),
+      decoration: AppTheme.outlinedCardDecoration(cs),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          splashColor: AppTheme.kineticSplashColor,
-          highlightColor: AppTheme.kineticSplashColor,
           child: SizedBox(
             height: 80,
             child: Row(
@@ -213,7 +211,7 @@ class _FlatNavRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   label.toUpperCase(),
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         color: cs.onSurface,
                         letterSpacing: 0.8,
                       ),

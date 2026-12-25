@@ -1,17 +1,16 @@
 // The X01 manual board's opponent chips: seat order, 36 px with a single
 // opponent, one row up to 5 opponents on a phone, never a clipped digit.
 
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'package:dart_lodge/core/utils/app_text_styles.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/x01_opponent_chips_widget.dart';
+
 
 const _names = ['Bob', 'Charlotte', 'Dmitri', 'Eve', 'Farid'];
 
@@ -53,16 +52,6 @@ double _top(WidgetTester tester, String name) =>
     tester.getTopLeft(find.text(name.toUpperCase())).dy;
 
 void main() {
-  setUpAll(() async {
-    GoogleFonts.config.allowRuntimeFetching = false;
-    final family = AppTextStyles.scoreMedium.fontFamily!;
-    final bytes = File('assets/fonts/google_fonts/SpaceGrotesk-Bold.ttf')
-        .readAsBytesSync();
-    await (FontLoader(
-      family,
-    )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
-  });
-
   testWidgets('chips keep the given (seat) order, left to right', (
     tester,
   ) async {

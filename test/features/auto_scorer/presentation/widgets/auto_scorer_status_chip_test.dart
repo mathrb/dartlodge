@@ -1,3 +1,4 @@
+import 'package:dart_lodge/core/utils/app_text_styles.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/tracking/tracker_status.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/auto_scorer_status_chip.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
@@ -94,9 +95,9 @@ void main() {
     ));
 
     final label = tester.widget<Text>(find.text('2 darts detected'));
-    // titleMedium = 18px — the chip is the at-distance status/alert line now
+    // titleMedium — the chip is the at-distance status/alert line now
     // that the camera preview collapses to a vignette.
-    expect(label.style?.fontSize, 18);
+    expect(label.style?.fontSize, AppTextStyles.titleMedium.fontSize);
   });
 
   testWidgets(

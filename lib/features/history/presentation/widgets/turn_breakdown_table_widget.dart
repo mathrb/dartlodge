@@ -160,7 +160,7 @@ class _TurnTable extends StatelessWidget {
             softWrap: false,
             style: theme.textTheme.labelSmall?.copyWith(
               color: color,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
               letterSpacing: 0.2,
             ),
           ),
@@ -225,7 +225,7 @@ class _TurnTable extends StatelessWidget {
                   softWrap: false,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: cs.primary,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: 1.2,
                   ),
                 )
@@ -308,7 +308,7 @@ class _TurnTable extends StatelessWidget {
     const cellPadding = EdgeInsets.symmetric(horizontal: 8, vertical: 8);
     final headingStyle = theme.textTheme.labelSmall?.copyWith(
       color: cs.onSurfaceVariant,
-      fontWeight: FontWeight.w900,
+      fontWeight: FontWeight.w700,
       letterSpacing: 1.1,
     );
     Widget heading(String h) => Text(
@@ -559,7 +559,7 @@ class _AtcSegmentTable extends StatelessWidget {
     const cellPadding = EdgeInsets.symmetric(horizontal: 12, vertical: 8);
     final headingStyle = theme.textTheme.labelSmall?.copyWith(
       color: cs.onSurfaceVariant,
-      fontWeight: FontWeight.w900,
+      fontWeight: FontWeight.w700,
       letterSpacing: 1.1,
     );
     Widget headCell(String s) =>

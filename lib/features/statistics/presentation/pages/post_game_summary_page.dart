@@ -254,8 +254,6 @@ class _FooterButton extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppTheme.radiusXLarge),
-        splashColor: AppTheme.kineticSplashColor,
-        highlightColor: AppTheme.kineticSplashColor,
         child: Container(
           height: 56,
           decoration: BoxDecoration(

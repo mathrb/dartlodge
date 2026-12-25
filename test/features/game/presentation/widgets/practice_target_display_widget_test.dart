@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:dart_lodge/core/utils/app_text_styles.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/hero_metric_widget.dart';
@@ -165,7 +166,7 @@ void main() {
         score: 12,
       );
       final cs = Theme.of(tester.element(find.byWidget(t))).colorScheme;
-      expect(t.style?.fontSize, 28);
+      expect(t.style?.fontSize, AppTextStyles.headlineMedium.fontSize);
       expect(t.style?.color, cs.onSurface);
     });
 
@@ -178,14 +179,14 @@ void main() {
         score: -5,
       );
       final cs = Theme.of(tester.element(find.byWidget(t))).colorScheme;
-      expect(t.style?.fontSize, 28);
+      expect(t.style?.fontSize, AppTextStyles.headlineMedium.fontSize);
       expect(t.style?.color, cs.error);
     });
 
     testWidgets('ATC round counter stays a caption', (tester) async {
       final t = await secondary(tester, GameType.aroundTheClock, 'Round 3');
       final cs = Theme.of(tester.element(find.byWidget(t))).colorScheme;
-      expect(t.style?.fontSize, 14);
+      expect(t.style?.fontSize, AppTextStyles.bodyMedium.fontSize);
       expect(t.style?.color, cs.onSurfaceVariant);
     });
   });

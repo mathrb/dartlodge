@@ -83,6 +83,7 @@ class PracticeTrendChartWidget extends ConsumerWidget {
         maxY: isPct ? 1 : null,
         lineTouchData: LineTouchData(
           touchTooltipData: LineTouchTooltipData(
+            getTooltipColor: (_) => theme.colorScheme.onSurface,
             getTooltipItems: (touchedSpots) {
               return touchedSpots.map((spot) {
                 final idx = spot.x.toInt();
@@ -97,7 +98,7 @@ class PracticeTrendChartWidget extends ConsumerWidget {
                 return LineTooltipItem(
                   '$valStr $label\n$dateStr',
                   TextStyle(
-                    color: theme.colorScheme.onPrimaryContainer,
+                    color: theme.colorScheme.surface,
                     fontSize: 12,
                   ),
                 );
