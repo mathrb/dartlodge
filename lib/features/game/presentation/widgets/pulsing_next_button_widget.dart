@@ -59,14 +59,10 @@ class _PulsingNextButtonWidgetState extends State<PulsingNextButtonWidget>
   void _syncAnimation() {
     final highlighted = widget.pulse && widget.onPressed != null;
     final disableAnimations = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (highlighted) {
-      if (disableAnimations) {
-        _controller
-          ..stop()
-          ..value = 1.0;
-      } else if (!_controller.isAnimating) {
-        _controller.repeat(reverse: true);
-      }
+    // With animations off the button stays as it is: a fixed 4 % growth would
+    // say nothing, and the full dart slots already show that the turn is over.
+    if (highlighted && !disableAnimations) {
+      if (!_controller.isAnimating) _controller.repeat(reverse: true);
     } else {
       _controller
         ..stop()
