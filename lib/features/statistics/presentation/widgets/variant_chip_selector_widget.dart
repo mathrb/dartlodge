@@ -19,7 +19,7 @@ class VariantChipSelectorWidget extends ConsumerWidget {
     if (pageState.activeTab != StatsTabIndex.x01) return const SizedBox.shrink();
 
     return asyncScores.when(
-      loading: () => const SizedBox(height: 40),
+      loading: () => const SizedBox(height: 56),
       error: (_, __) => const SizedBox.shrink(),
       data: (scores) {
         if (scores.isEmpty) return const SizedBox.shrink();

@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/utils/app_spacing.dart';
+import '../../../../core/widgets/empty_state_widget.dart';
 import '../../../../core/widgets/error_retry_widget.dart';
 import '../../../../core/widgets/loading_spinner_widget.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/constants.dart';
 import '../../../../core/utils/stat_formatter.dart';
 import '../../../../core/widgets/app_header.dart';
+import '../../../../core/widgets/post_game_stats_breakdown_widget.dart';
 import '../../../../core/widgets/text_measurer.dart';
 import 'package:dart_lodge/app/app_router.dart';
 import 'package:dart_lodge/core/providers/player_achievements_entry_provider.dart';
@@ -27,9 +29,8 @@ import '../widgets/practice_game_type_chip_selector_widget.dart';
 import '../widgets/practice_stats_detail_table_widget.dart';
 import '../widgets/practice_trend_chart_widget.dart';
 import '../widgets/ppr_trend_chart_widget.dart';
-import '../widgets/stats_card_row_widget.dart';
-import '../widgets/stats_card_widget.dart';
 import '../widgets/stats_detail_table_widget.dart';
+import '../widgets/stats_figures_widget.dart';
 import '../widgets/stats_heatmap_section_widget.dart';
 import '../widgets/summary_cards_row_widget.dart';
 import '../widgets/time_range_selector_widget.dart';
@@ -82,24 +83,14 @@ class _PlayerStatsPageState extends ConsumerState<PlayerStatsPage>
     _leave();
   }
 
-  /// Back, or the Player List when this page is the only route (deep link,
-  /// web reload, app restoration), where there is nothing to pop.
-  void _leave() {
-    if (context.canPop()) {
-      context.pop();
-    } else {
-      context.go(GameRoutes.players);
-    }
-  }
+  /// Back, or the Player List when this page is the only route.
+  void _leave() => popOrGo(context, GameRoutes.players);
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
     final player = ref.watch(playerProvider(widget.playerId)).value;
-    final playerName = player?.name ?? l10n.statsPlayerFallback;
-    final achievementsEntry = ref.watch(playerAchievementsEntryBuilderProvider);
     final tabs = [
       const Tab(text: 'X01'),
       const Tab(text: 'Cricket'),
@@ -116,6 +107,7 @@ class _PlayerStatsPageState extends ConsumerState<PlayerStatsPage>
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space4),
               child: AppHeader(
                 showBack: true,
+                title: player?.name ?? l10n.statsPlayerFallback,
                 onBack: _leave,
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -141,32 +133,6 @@ class _PlayerStatsPageState extends ConsumerState<PlayerStatsPage>
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.space4,
-                AppSpacing.space2,
-                AppSpacing.space4,
-                AppSpacing.space2,
-              ),
-              child: Text(
-                playerName.toUpperCase(),
-                style: tt.labelSmall?.copyWith(
-                  color: cs.onSurfaceVariant,
-                  letterSpacing: 1.2,
-                ),
-              ),
-            ),
-            // Achievements summary row (core seam, wired in main.dart).
-            if (achievementsEntry != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.space4,
-                  0,
-                  AppSpacing.space4,
-                  AppSpacing.space2,
-                ),
-                child: achievementsEntry(context, widget.playerId),
-              ),
             LayoutBuilder(
               builder: (context, constraints) {
                 // Equal-width tabs while every label fits its share of the
@@ -209,6 +175,110 @@ class _PlayerStatsPageState extends ConsumerState<PlayerStatsPage>
   }
 }
 
+/// The scrolling body of a tab: [children] on the page margins.
+class _TabBody extends StatelessWidget {
+  const _TabBody({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    padding: const EdgeInsets.fromLTRB(
+      AppSpacing.space4,
+      AppSpacing.space3,
+      AppSpacing.space4,
+      AppSpacing.space6,
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    ),
+  );
+}
+
+const _gap = SizedBox(height: AppSpacing.space3);
+const _sectionGap = SizedBox(height: AppSpacing.space6);
+
+/// The main figures of a tab. Nothing without games, or when the stats cannot
+/// be read: [_Details] then says so.
+class _Headline extends StatelessWidget {
+  const _Headline({required this.stats, required this.builder});
+
+  final AsyncValue<PlayerStats> stats;
+  final Widget Function(PlayerStats) builder;
+
+  /// Height of the block with labels on one line, kept while it loads.
+  static const double _loadingHeight = 124;
+
+  @override
+  Widget build(BuildContext context) => stats.when(
+    loading: () => const SizedBox(height: _loadingHeight),
+    error: (_, _) => const SizedBox.shrink(),
+    data: (stats) => stats.totalGames == 0
+        ? const SizedBox.shrink()
+        : Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.space3),
+            child: builder(stats),
+          ),
+  );
+}
+
+/// What follows the filters: the chart, the table and the heatmap, or one
+/// sentence when there is no game to show.
+class _Details extends StatelessWidget {
+  const _Details({
+    required this.stats,
+    required this.gameName,
+    required this.onRetry,
+    required this.builder,
+  });
+
+  final AsyncValue<PlayerStats> stats;
+  final String gameName;
+  final VoidCallback onRetry;
+  final List<Widget> Function(PlayerStats) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return stats.when(
+      loading: () => const LoadingSpinnerWidget(height: 200),
+      error: (e, _) => ErrorRetryWidget(
+        message: l10n.statsLoadFailed(e.toString()),
+        onRetry: onRetry,
+      ),
+      data: (stats) => stats.totalGames == 0
+          ? Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.space12),
+              child: EmptyStateWidget(
+                icon: Icons.bar_chart_outlined,
+                title: l10n.statsNoGamesToShow(gameName),
+              ),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: builder(stats),
+            ),
+    );
+  }
+}
+
+class _DetailTable extends StatelessWidget {
+  const _DetailTable(this.table);
+
+  final Widget table;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      PostGameSectionLabel(AppLocalizations.of(context).statisticsBreakdown),
+      const SizedBox(height: AppSpacing.space1),
+      table,
+    ],
+  );
+}
+
 class _X01TabContent extends ConsumerWidget {
   final String playerId;
 
@@ -217,60 +287,37 @@ class _X01TabContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncStats = ref.watch(filteredPlayerStatsProvider(playerId));
-    final l10n = AppLocalizations.of(context);
+    // Achievements row (core seam, wired in main.dart).
+    final achievementsEntry = ref.watch(playerAchievementsEntryBuilderProvider);
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: AppSpacing.space6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SizedBox(height: AppSpacing.space4),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-            child: asyncStats.when(
-              loading: () => const LoadingSpinnerWidget(height: 80),
-              error: (e, _) => ErrorRetryWidget(
-                message: l10n.statsLoadFailed(e.toString()),
-                onRetry: () =>
-                    ref.invalidate(filteredPlayerStatsProvider(playerId)),
-              ),
-              data: (stats) => stats.totalGames == 0
-                  ? const SizedBox.shrink()
-                  : SummaryCardsRowWidget(stats: stats),
-            ),
-          ),
-          VariantChipSelectorWidget(playerId: playerId),
-          TimeRangeSelectorWidget(playerId: playerId),
-          const SizedBox(height: AppSpacing.space2),
-          asyncStats.when(
-            loading: () => const LoadingSpinnerWidget(height: 200),
-            error: (e, _) => ErrorRetryWidget(
-              message: l10n.statsLoadFailed(e.toString()),
-              onRetry: () =>
-                  ref.invalidate(filteredPlayerStatsProvider(playerId)),
-            ),
-            data: (stats) => stats.totalGames == 0
-                ? const _NoGamesState(gameType: 'X01')
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.space4,
-                        ),
-                        child: PprTrendChartWidget(playerId: playerId),
-                      ),
-                      const SizedBox(height: AppSpacing.space4),
-                      StatsDetailTableWidget(stats: stats),
-                      StatsHeatmapSectionWidget(
-                        playerId: playerId,
-                        gameType: GameType.x01,
-                      ),
-                    ],
-                  ),
-          ),
+    return _TabBody(
+      children: [
+        if (achievementsEntry != null) ...[
+          achievementsEntry(context, playerId),
+          _gap,
         ],
-      ),
+        VariantChipSelectorWidget(playerId: playerId),
+        TimeRangeSelectorWidget(playerId: playerId),
+        _gap,
+        _Headline(
+          stats: asyncStats,
+          builder: (stats) => SummaryCardsRowWidget(stats: stats),
+        ),
+        _Details(
+          stats: asyncStats,
+          gameName: 'X01',
+          onRetry: () => ref.invalidate(filteredPlayerStatsProvider(playerId)),
+          builder: (stats) => [
+            PprTrendChartWidget(playerId: playerId),
+            _sectionGap,
+            _DetailTable(StatsDetailTableWidget(stats: stats)),
+            StatsHeatmapSectionWidget(
+              playerId: playerId,
+              gameType: GameType.x01,
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -283,61 +330,35 @@ class _CricketTabContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncStats = ref.watch(filteredCricketStatsProvider(playerId));
-    final l10n = AppLocalizations.of(context);
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: AppSpacing.space6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SizedBox(height: AppSpacing.space4),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-            child: asyncStats.when(
-              loading: () => const LoadingSpinnerWidget(height: 80),
-              error: (e, _) => ErrorRetryWidget(
-                message: l10n.statsLoadFailed(e.toString()),
-                onRetry: () =>
-                    ref.invalidate(filteredCricketStatsProvider(playerId)),
-              ),
-              data: (stats) => stats.totalGames == 0
-                  ? const SizedBox.shrink()
-                  : SummaryCardsRowWidget(stats: stats),
+    return _TabBody(
+      children: [
+        _Headline(
+          stats: asyncStats,
+          builder: (stats) => SummaryCardsRowWidget(stats: stats),
+        ),
+        // The variants below only exist for the fixed targets: in this order,
+        // choosing a mode never moves the chip under the finger.
+        CricketTargetModeChipSelectorWidget(playerId: playerId),
+        CricketVariantChipSelectorWidget(playerId: playerId),
+        TimeRangeSelectorWidget(playerId: playerId),
+        _sectionGap,
+        _Details(
+          stats: asyncStats,
+          gameName: 'Cricket',
+          onRetry: () =>
+              ref.invalidate(filteredCricketStatsProvider(playerId)),
+          builder: (stats) => [
+            MptTrendChartWidget(playerId: playerId),
+            _sectionGap,
+            _DetailTable(CricketStatsDetailTableWidget(stats: stats)),
+            StatsHeatmapSectionWidget(
+              playerId: playerId,
+              gameType: GameType.cricket,
             ),
-          ),
-          CricketTargetModeChipSelectorWidget(playerId: playerId),
-          CricketVariantChipSelectorWidget(playerId: playerId),
-          TimeRangeSelectorWidget(playerId: playerId),
-          const SizedBox(height: AppSpacing.space2),
-          asyncStats.when(
-            loading: () => const LoadingSpinnerWidget(height: 200),
-            error: (e, _) => ErrorRetryWidget(
-              message: l10n.statsLoadFailed(e.toString()),
-              onRetry: () =>
-                  ref.invalidate(filteredCricketStatsProvider(playerId)),
-            ),
-            data: (stats) => stats.totalGames == 0
-                ? const _NoGamesState(gameType: 'Cricket')
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.space4,
-                        ),
-                        child: MptTrendChartWidget(playerId: playerId),
-                      ),
-                      const SizedBox(height: AppSpacing.space4),
-                      CricketStatsDetailTableWidget(stats: stats),
-                      StatsHeatmapSectionWidget(
-                        playerId: playerId,
-                        gameType: GameType.cricket,
-                      ),
-                    ],
-                  ),
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -350,74 +371,39 @@ class _PracticeTabContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncStats = ref.watch(filteredPracticeStatsProvider(playerId));
-    final l10n = AppLocalizations.of(context);
-    final pageState = ref.watch(playerStatsPageProvider(playerId));
-    final isAtc =
-        pageState.selectedPracticeGameType == GameType.aroundTheClock;
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: AppSpacing.space6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SizedBox(height: AppSpacing.space4),
-          PracticeGameTypeChipSelectorWidget(playerId: playerId),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-            child: asyncStats.when(
-              loading: () => const LoadingSpinnerWidget(height: 80),
-              error: (e, _) => ErrorRetryWidget(
-                message: l10n.statsLoadFailed(e.toString()),
-                onRetry: () =>
-                    ref.invalidate(filteredPracticeStatsProvider(playerId)),
-              ),
-              data: (stats) => stats.totalGames == 0
-                  ? const SizedBox.shrink()
-                  : _PracticeSummaryCards(stats: stats),
-            ),
-          ),
-          TimeRangeSelectorWidget(playerId: playerId),
-          const SizedBox(height: AppSpacing.space2),
-          asyncStats.when(
-            loading: () => const LoadingSpinnerWidget(height: 200),
-            error: (e, _) => ErrorRetryWidget(
-              message: l10n.statsLoadFailed(e.toString()),
-              onRetry: () =>
-                  ref.invalidate(filteredPracticeStatsProvider(playerId)),
-            ),
-            data: (stats) {
-              if (stats.totalGames == 0) {
-                return _NoGamesState(
-                  gameType: PracticeGameTypeChipSelectorWidget.labelFor(
-                    pageState.selectedPracticeGameType,
-                  ),
-                );
-              }
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (isAtc)
-                    _AtcBoardAndSummary(stats: stats)
-                  else ...[
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.space4,
-                      ),
-                      child: PracticeTrendChartWidget(playerId: playerId),
-                    ),
-                    const SizedBox(height: AppSpacing.space4),
-                    PracticeStatsDetailTableWidget(stats: stats),
-                  ],
-                  StatsHeatmapSectionWidget(
-                    playerId: playerId,
-                    gameType: pageState.selectedPracticeGameType,
-                  ),
-                ],
-              );
-            },
-          ),
-        ],
+    final gameType = ref.watch(
+      playerStatsPageProvider(playerId).select(
+        (s) => s.selectedPracticeGameType,
       ),
+    );
+
+    return _TabBody(
+      children: [
+        PracticeGameTypeChipSelectorWidget(playerId: playerId),
+        const SizedBox(height: AppSpacing.space1),
+        _Headline(
+          stats: asyncStats,
+          builder: (stats) => _PracticeFigures(stats: stats),
+        ),
+        TimeRangeSelectorWidget(playerId: playerId),
+        _sectionGap,
+        _Details(
+          stats: asyncStats,
+          gameName: PracticeGameTypeChipSelectorWidget.labelFor(gameType),
+          onRetry: () =>
+              ref.invalidate(filteredPracticeStatsProvider(playerId)),
+          builder: (stats) => [
+            if (gameType == GameType.aroundTheClock)
+              _AtcBoardAndSummary(stats: stats)
+            else ...[
+              PracticeTrendChartWidget(playerId: playerId),
+              _sectionGap,
+              _DetailTable(PracticeStatsDetailTableWidget(stats: stats)),
+            ],
+            StatsHeatmapSectionWidget(playerId: playerId, gameType: gameType),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -427,38 +413,58 @@ class _AtcBoardAndSummary extends StatelessWidget {
 
   const _AtcBoardAndSummary({required this.stats});
 
+  /// Narrowest summary column, at the default text size.
+  static const double _summaryWidth = 98;
+  static const double _minBoardWidth = 200;
+
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            flex: 4,
-            child: AtcAnnotatedDartboardWidget(
-              hits: stats.atcSegmentHits,
-              attempts: stats.atcSegmentAttempts,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            flex: 1,
-            child: AtcSummaryColumnWidget(
-              hits: stats.atcSegmentHits,
-              attempts: stats.atcSegmentAttempts,
-            ),
-          ),
-        ],
-      ),
+    final board = AtcAnnotatedDartboardWidget(
+      hits: stats.atcSegmentHits,
+      attempts: stats.atcSegmentAttempts,
+    );
+    final summary = AtcSummaryColumnWidget(
+      hits: stats.atcSegmentHits,
+      attempts: stats.atcSegmentAttempts,
+    );
+    final summaryWidth = MediaQuery.textScalerOf(context).scale(_summaryWidth);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PostGameSectionLabel(
+          AppLocalizations.of(context).statsHitRateByNumber,
+        ),
+        const SizedBox(height: AppSpacing.space2),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final boardWidth =
+                constraints.maxWidth - summaryWidth - AppSpacing.space3;
+            // The summary goes under the board when it leaves it too little.
+            if (boardWidth < _minBoardWidth) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [board, _gap, summary],
+              );
+            }
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: board),
+                const SizedBox(width: AppSpacing.space3),
+                SizedBox(width: summaryWidth, child: summary),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 }
 
-class _PracticeSummaryCards extends StatelessWidget {
+class _PracticeFigures extends StatelessWidget {
   final PlayerStats stats;
 
-  const _PracticeSummaryCards({required this.stats});
+  const _PracticeFigures({required this.stats});
 
   @override
   Widget build(BuildContext context) {
@@ -514,44 +520,12 @@ class _PracticeSummaryCards extends StatelessWidget {
         ),
     };
 
-    return StatsCardRowWidget(
-      cards: [
-        StatsCardWidget(label: label1, value: val1),
-        StatsCardWidget(label: label2, value: val2),
-        StatsCardWidget(label: label3, value: val3),
+    return StatsFiguresWidget(
+      figures: [
+        (label: label1, value: val1),
+        (label: label2, value: val2),
+        (label: label3, value: val3),
       ],
-    );
-  }
-}
-
-/// A stats tab with no games for the selected game type and filters: one
-/// line instead of a table of dashes (the filters above stay usable).
-class _NoGamesState extends StatelessWidget {
-  final String gameType;
-
-  const _NoGamesState({required this.gameType});
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.space4,
-        vertical: AppSpacing.space8,
-      ),
-      child: Column(
-        children: [
-          Icon(Icons.bar_chart_outlined, size: 48, color: cs.onSurfaceVariant),
-          const SizedBox(height: AppSpacing.space4),
-          Text(
-            AppLocalizations.of(context).statsNoGamesToShow(gameType),
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: cs.onSurfaceVariant,
-                ),
-          ),
-        ],
-      ),
     );
   }
 }

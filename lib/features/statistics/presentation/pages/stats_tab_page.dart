@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
-import 'package:dart_lodge/l10n/relative_date.dart';
 import 'package:dart_lodge/app/app_router.dart';
 import 'package:dart_lodge/core/providers/players_providers.dart';
-import 'package:dart_lodge/core/utils/app_colors.dart';
 import 'package:dart_lodge/core/utils/app_spacing.dart';
+import 'package:dart_lodge/core/utils/app_text_styles.dart';
+import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/widgets/app_header.dart';
+import 'package:dart_lodge/core/widgets/empty_state_widget.dart';
 import 'package:dart_lodge/core/widgets/error_retry_widget.dart';
 import 'package:dart_lodge/core/widgets/loading_spinner_widget.dart';
 import 'package:dart_lodge/features/players/domain/entities/player.dart';
@@ -63,84 +63,77 @@ class _PlayerPickerList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    final l10n = AppLocalizations.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.space4,
-            AppSpacing.space4,
-            AppSpacing.space4,
-            AppSpacing.space2,
-          ),
-          child: Text(
-            l10n.statsSelectPlayer,
-            style: tt.labelSmall?.copyWith(
-              color: cs.onSurfaceVariant,
-              letterSpacing: 1.2,
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.space4,
+        AppSpacing.space1,
+        AppSpacing.space4,
+        AppSpacing.space4,
+      ),
+      itemCount: players.length + 1,
+      itemBuilder: (context, i) {
+        if (i == 0) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.space1),
+            child: Text(
+              AppLocalizations.of(context).statsSelectPlayer,
+              style: AppTextStyles.labelMedium.copyWith(
+                color: cs.onSurfaceVariant,
+              ),
             ),
-          ),
-        ),
-        Expanded(
-          child: ListView.builder(
-            itemCount: players.length,
-            itemBuilder: (context, i) {
-              final p = players[i];
-              return _StatsPlayerTile(
-                player: p,
-                onTap: () => context.push(GameRoutes.playerStats(p.playerId)),
-              );
-            },
-          ),
-        ),
-      ],
+          );
+        }
+        final player = players[i - 1];
+        return _PlayerRow(
+          name: player.name,
+          onTap: () => context.push(GameRoutes.playerStats(player.playerId)),
+        );
+      },
     );
   }
 }
 
-/// Compact roster cell for the stats tab. Inlined here (rather than importing
-/// `PlayerCardWidget` from the players feature) to keep stats from depending
-/// on another feature's presentation layer.
-class _StatsPlayerTile extends StatelessWidget {
-  final Player player;
-  final VoidCallback onTap;
+class _PlayerRow extends StatelessWidget {
+  const _PlayerRow({required this.name, required this.onTap});
 
-  const _StatsPlayerTile({required this.player, required this.onTap});
+  final String name;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppColors.avatarPalette;
-    final color = palette[player.playerId.hashCode.abs() % palette.length];
-    final initial =
-        player.name.isNotEmpty ? player.name[0].toUpperCase() : '?';
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      minTileHeight: 64,
-      leading: CircleAvatar(
-        radius: 20,
-        backgroundColor: color,
-        child: Text(
-          initial,
-          style: const TextStyle(fontSize: 18, color: AppColors.onAvatar),
+    final cs = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 64),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.space2),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: cs.outline,
+                width: AppTheme.dividerWidth,
+              ),
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  name,
+                  style: AppTextStyles.titleLarge.copyWith(
+                    color: cs.onSurface,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.space2),
+              Icon(Icons.chevron_right, color: cs.onSurfaceVariant),
+            ],
+          ),
         ),
       ),
-      title: Text(player.name),
-      subtitle: Text(
-        AppLocalizations.of(context)
-            .playersCardLastActive(_formatLastActive(context)),
-      ),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: onTap,
     );
-  }
-
-  String _formatLastActive(BuildContext context) {
-    return relativeDayLabel(context, player.lastActive) ??
-        DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag())
-            .format(player.lastActive.toLocal());
   }
 }
 
@@ -150,35 +143,15 @@ class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.bar_chart_outlined,
-            size: 64,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            l10n.playersNoPlayersYet,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.statsAddPlayersHint,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-          ),
-          const SizedBox(height: AppSpacing.space4),
-          ElevatedButton(
-            // push, not go: Back from player creation returns here, and the
-            // roster (allPlayersProvider) refreshes with the new player.
-            onPressed: () => context.push(GameRoutes.addPlayer),
-            child: Text(l10n.playersAddFirstPlayer),
-          ),
-        ],
+    return EmptyStateWidget(
+      icon: Icons.bar_chart_outlined,
+      title: l10n.playersNoPlayersYet,
+      message: l10n.statsAddPlayersHint,
+      action: FilledButton(
+        // push, not go: Back from player creation returns here, and the
+        // roster (allPlayersProvider) refreshes with the new player.
+        onPressed: () => context.push(GameRoutes.addPlayer),
+        child: Text(l10n.playersAddFirstPlayer),
       ),
     );
   }

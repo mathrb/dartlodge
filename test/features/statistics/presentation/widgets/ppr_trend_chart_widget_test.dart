@@ -34,7 +34,7 @@ Widget _wrap(List<PlayerLegSnapshot> history) => ProviderScope(
     );
 
 void main() {
-  testWidgets('renders both PPR and checkout-score series with legend',
+  testWidgets('draws the PPR alone, between three round values',
       (tester) async {
     await tester.pumpWidget(_wrap([
       _snap(legIndex: 1, ppr: 60.5, checkoutScore: 121),
@@ -43,48 +43,28 @@ void main() {
     ]));
     await tester.pumpAndSettle();
 
-    expect(find.byType(LineChart), findsOneWidget);
+    expect(find.text('PPR per leg'), findsOneWidget);
+    for (final text in ['60', '80', '100', 'Leg 1', 'Leg 3']) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
 
-    // Legend identifies both series.
-    expect(find.text('PPR'), findsOneWidget);
-    expect(find.text('Checkout score'), findsOneWidget);
-
-    // Y-axis label and graduations 0, 60, 120, 180.
-    expect(find.text('Points'), findsOneWidget);
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('60'), findsOneWidget);
-    expect(find.text('120'), findsOneWidget);
-    expect(find.text('180'), findsOneWidget);
-
-    // X-axis label only.
-    expect(find.text('Legs'), findsOneWidget);
-
-    // No overlay toggle remains.
-    expect(find.byType(FilterChip), findsNothing);
-
-    final chart = tester.widget<LineChart>(find.byType(LineChart));
-    expect(chart.data.minY, 0);
-    expect(chart.data.maxY, 180);
-    expect(chart.data.lineBarsData, hasLength(2));
-    // Both series render the same number of legs (3).
-    expect(chart.data.lineBarsData[0].spots, hasLength(3));
-    expect(chart.data.lineBarsData[1].spots, hasLength(3));
+    final data = tester.widget<LineChart>(find.byType(LineChart)).data;
+    expect((data.minY, data.maxY), (60, 100));
+    expect(data.lineBarsData.single.spots.map((s) => s.y), [60.5, 75, 90]);
   });
 
-  testWidgets('omits points for legs without a checkout score', (tester) async {
+  testWidgets('a screen reader gets the last value', (tester) async {
+    final handle = tester.ensureSemantics();
     await tester.pumpWidget(_wrap([
-      _snap(legIndex: 1, ppr: 60.0, checkoutScore: 100),
-      _snap(legIndex: 2, ppr: 65.0), // lost leg, no checkout
-      _snap(legIndex: 3, ppr: 70.0, checkoutScore: 50),
+      _snap(legIndex: 1, ppr: 60),
+      _snap(legIndex: 2, ppr: 71.6),
     ]));
     await tester.pumpAndSettle();
-
-    final chart = tester.widget<LineChart>(find.byType(LineChart));
-    expect(chart.data.lineBarsData[0].spots, hasLength(3)); // PPR every leg
-    expect(chart.data.lineBarsData[1].spots, hasLength(2)); // checkout 2 of 3
+    expect(find.bySemanticsLabel('PPR per leg, Leg 2: 71.6'), findsOneWidget);
+    handle.dispose();
   });
 
-  testWidgets('shows empty-state shell when there is not enough data',
+  testWidgets('one line when there is not enough data',
       (tester) async {
     await tester.pumpWidget(_wrap([
       _snap(legIndex: 1, ppr: 60.0, checkoutScore: 100),
@@ -93,9 +73,7 @@ void main() {
 
     expect(find.text('Need ≥2 games for a trend'), findsOneWidget);
     expect(find.byType(LineChart), findsNothing);
-    // Legend is hidden too when chart is hidden.
-    expect(find.text('PPR'), findsNothing);
-    expect(find.text('Checkout score'), findsNothing);
+    expect(find.text('Leg 1'), findsNothing);
   });
 
   testWidgets('the PPR line is drawn straight so it cannot overshoot its legs',

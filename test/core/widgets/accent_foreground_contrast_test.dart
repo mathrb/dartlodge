@@ -13,7 +13,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:dart_lodge/core/providers/players_providers.dart';
 import 'package:dart_lodge/core/utils/app_colors.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
-import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/core/widgets/post_game_hero_card_widget.dart';
 import 'package:dart_lodge/core/widgets/post_game_stats_breakdown_widget.dart';
 import 'package:dart_lodge/core/widgets/stats_table_widget.dart';
@@ -27,7 +26,6 @@ import 'package:dart_lodge/features/statistics/presentation/providers/player_sta
         filteredPlayerStatsProvider,
         playerLegHistoryProvider,
         playerX01StartingScoresProvider;
-import 'package:dart_lodge/features/statistics/presentation/widgets/stats_heatmap_section_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
 Widget _wrap(Widget child, {required bool dark}) => MaterialApp(
@@ -210,35 +208,6 @@ void main() {
     testWidgets('dark: onSurfaceVariant too', (tester) async {
       await tester.pumpWidget(_wrap(_table, dark: true));
       expect(_textColor(tester, '75.2'), AppColorsDark.onSurfaceVariant);
-    });
-  });
-
-  group('stats heatmap title', () {
-    Widget host({required bool dark}) => ProviderScope(
-      overrides: [
-        dartHeatmapProvider.overrideWith(
-          (ref, filter) => const [
-            DartPosition(x: 0.1, y: -0.2, segment: 'T20'),
-          ],
-        ),
-      ],
-      child: _wrap(
-        const StatsHeatmapSectionWidget(playerId: 'p1', gameType: GameType.x01),
-        dark: dark,
-      ),
-    );
-
-    testWidgets('light → primary; dark → its accent', (tester) async {
-      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
-      final title = l10n.statsHeatmapTitle.toUpperCase();
-
-      await tester.pumpWidget(host(dark: false));
-      await tester.pumpAndSettle();
-      expect(_textColor(tester, title), AppColors.primary);
-
-      await tester.pumpWidget(host(dark: true));
-      await tester.pumpAndSettle();
-      expect(_textColor(tester, title), AppColorsDark.primary);
     });
   });
 

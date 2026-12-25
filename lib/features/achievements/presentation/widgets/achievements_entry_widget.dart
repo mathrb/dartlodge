@@ -12,7 +12,7 @@ import 'package:dart_lodge/features/achievements/presentation/providers/unlocked
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
 /// The achievements row on a player's Statistics page: "Achievements",
-/// "3 / 15 unlocked · Latest: First Win" and a chevron. Tapping it pushes the
+/// "3 / 15 unlocked, latest: First Win" and a chevron. Tapping it pushes the
 /// player's achievements page. Wired into the statistics feature through the
 /// `playerAchievementsEntryBuilder` core seam (`main.dart`).
 ///
@@ -40,7 +40,7 @@ class AchievementsEntryWidget extends ConsumerWidget {
     );
     final subtitle = latest == null
         ? count
-        : '$count · ${l10n.achievementsEntryLatest(achievementTitle(l10n, latest))}';
+        : '$count, ${l10n.achievementsEntryLatest(achievementTitle(l10n, latest))}';
 
     // One announced button ("Achievements, 3 / 15 unlocked …").
     return MergeSemantics(
@@ -55,7 +55,7 @@ class AchievementsEntryWidget extends ConsumerWidget {
       AppLocalizations l10n, bool anyUnlocked, String subtitle) {
     return Material(
       color: cs.surfaceContainer,
-      borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
+      borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => context.push(GameRoutes.achievements(playerId)),
@@ -67,10 +67,8 @@ class AchievementsEntryWidget extends ConsumerWidget {
           child: Row(
             children: [
               Icon(
-                anyUnlocked ? Icons.emoji_events : Icons.emoji_events_outlined,
-                color: anyUnlocked
-                    ? AppTheme.award(context)
-                    : cs.onSurfaceVariant,
+                Icons.emoji_events_outlined,
+                color: anyUnlocked ? cs.onSurface : cs.onSurfaceVariant,
                 size: 24,
               ),
               const SizedBox(width: AppSpacing.space3),

@@ -3,8 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
-// Pure (canvas-free) KDE density computation and cold→hot colormap for the
-// dartboard heatmap.
+// Pure (canvas-free) KDE density computation for the dartboard heatmap.
 //
 // All functions here are deliberately free of any `dart:ui` / `Canvas`
 // dependency so they can be unit-tested off-screen. The widget
@@ -196,68 +195,22 @@ Float64List _gaussianBlur(Float64List src, int n, int radius) {
   return out;
 }
 
-/// Maps a normalised density `t` (`0..1`) to an RGBA colour on a cold→hot
-/// scale: transparent → blue → cyan → yellow → red, with rising alpha.
-///
-/// Returns a 4-tuple `(r, g, b, a)` with channels in `0..255`. Kept as plain
-/// ints (no `Color`) so the colormap is testable without `dart:ui` colour
-/// semantics and can be packed straight into an RGBA buffer.
-({int r, int g, int b, int a}) heatColor(double t) {
-  final v = t.clamp(0.0, 1.0);
-
-  // Colour stops (RGB) along the cold→hot ramp.
-  // 0.00 blue  · 0.40 cyan · 0.65 yellow · 1.00 red
-  const stops = <({double pos, int r, int g, int b})>[
-    (pos: 0.0, r: 0, g: 0, b: 255), // blue
-    (pos: 0.40, r: 0, g: 255, b: 255), // cyan
-    (pos: 0.65, r: 255, g: 255, b: 0), // yellow
-    (pos: 1.0, r: 255, g: 0, b: 0), // red
-  ];
-
-  int r = stops.last.r, g = stops.last.g, b = stops.last.b;
-  for (var i = 0; i < stops.length - 1; i++) {
-    final lo = stops[i];
-    final hi = stops[i + 1];
-    if (v <= hi.pos) {
-      final span = hi.pos - lo.pos;
-      final f = span <= 0 ? 0.0 : (v - lo.pos) / span;
-      r = _lerpByte(lo.r, hi.r, f);
-      g = _lerpByte(lo.g, hi.g, f);
-      b = _lerpByte(lo.b, hi.b, f);
-      break;
-    }
-  }
-
-  // Alpha rises with density; a soft ease-in so the low-density tail fades
-  // toward transparent rather than a hard floor.
-  final alpha = (math.pow(v, 0.6) * 230).round().clamp(0, 255);
-
-  return (r: r, g: g, b: b, a: alpha);
-}
-
-int _lerpByte(int a, int b, double f) =>
-    (a + (b - a) * f).round().clamp(0, 255);
+/// Opacity (`0..255`) of a normalised density `t` (`0..1`). A soft ease-in, so
+/// the low-density tail fades out rather than stopping at a hard floor.
+int heatAlpha(double t) =>
+    (math.pow(t.clamp(0.0, 1.0), 0.6) * 230).round().clamp(0, 255);
 
 /// Renders a [HeatGrid] into a tightly-packed RGBA byte buffer of size
-/// `resolution * resolution * 4`, applying [heatColor] per cell. Row-major,
-/// matching the grid layout. The widget wraps this in a `ui.Image`.
+/// `resolution * resolution * 4`: white, with the [heatAlpha] of each cell.
+/// Row-major, matching the grid layout. The widget wraps this in a `ui.Image`
+/// and tints it with the accent of the theme.
 ///
-/// The buffer is **premultiplied**: each colour channel is scaled by the
-/// cell's alpha. `ui.decodeImageFromPixels` with `PixelFormat.rgba8888` reads
-/// premultiplied pixels, so packing [heatColor]'s straight values would turn
-/// a transparent cell `(0, 0, 255, 0)` into additive blue over the board.
+/// The buffer is **premultiplied**, as `ui.decodeImageFromPixels` reads it
+/// with `PixelFormat.rgba8888`: every channel equals the alpha.
 Uint8List heatGridToRgba(HeatGrid grid) {
-  final n = grid.resolution;
-  final out = Uint8List(n * n * 4);
-  for (var i = 0; i < grid.values.length; i++) {
-    final c = heatColor(grid.values[i]);
-    final o = i * 4;
-    out[o] = _premultiply(c.r, c.a);
-    out[o + 1] = _premultiply(c.g, c.a);
-    out[o + 2] = _premultiply(c.b, c.a);
-    out[o + 3] = c.a;
+  final out = Uint8List(grid.resolution * grid.resolution * 4);
+  for (final (i, value) in grid.values.indexed) {
+    out.fillRange(i * 4, i * 4 + 4, heatAlpha(value));
   }
   return out;
 }
-
-int _premultiply(int channel, int alpha) => (channel * alpha / 255).round();

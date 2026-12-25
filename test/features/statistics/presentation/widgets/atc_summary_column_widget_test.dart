@@ -71,8 +71,8 @@ void main() {
   // WEAKEST section header wrapped mid-word ("WEAKES" / "T"). Each header
   // must be exactly one line of its own style tall; a wrap doubles it.
   for (final (locale, headers) in [
-    (const Locale('en'), ['OVERALL', 'BEST', 'WEAKEST']),
-    (const Locale('fr'), ['GLOBAL', 'MEILLEURS', 'PLUS FAIBLES']),
+    (const Locale('en'), ['Overall', 'Best', 'Weakest']),
+    (const Locale('fr'), ['Global', 'Meilleurs', 'Plus faibles']),
   ]) {
     testWidgets(
         'section headers stay on one line at 70px column width '

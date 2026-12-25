@@ -162,9 +162,10 @@ void main() {
       final bytes = await _render(tester, List.filled(40, _on20(0.6024)));
       // Middle of the outer single band, in wedge centres away from the 20.
       final r = (kBoardRTripleOuter + kBoardRDoubleInner) / 2;
-      const faceColours = {'212121', 'e0d5c1'}; // segment black / cream
+      final face = ThemeData().colorScheme.surfaceContainer.toARGB32();
+      final faceColour = (face & 0xFFFFFF).toRadixString(16).padLeft(6, '0');
       for (final deg in [90.0, 180.0, 270.0]) {
-        expect(faceColours, contains(pixelAt(bytes, r, deg)),
+        expect(pixelAt(bytes, r, deg), faceColour,
             reason: 'pixel at $deg degrees');
       }
     });

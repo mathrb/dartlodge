@@ -599,7 +599,7 @@
   },
   "commonDone": "Done",
   "commonYes": "Yes",
-  "statsSelectPlayer": "SELECT A PLAYER",
+  "statsSelectPlayer": "Select a player",
   "statsAddPlayersHint": "Add players to start tracking stats",
   "statsPlayersLoadFailed": "Failed to load players: {error}",
   "@statsPlayersLoadFailed": {
@@ -633,16 +633,16 @@
       }
     }
   },
-  "statsDrillsPlayed": "Drills Played",
+  "statsDrillsPlayed": "Drills played",
   "statsCompletions": "Completions",
-  "statsHitRate": "Hit Rate",
-  "statsBestScore": "Best Score",
-  "statsAvgScore": "Avg Score",
+  "statsHitRate": "Hit rate",
+  "statsBestScore": "Best score",
+  "statsAvgScore": "Avg score",
   "statsShanghais": "Shanghais",
   "statsAttempts": "Attempts",
   "statsSuccesses": "Successes",
-  "statsSuccessRate": "Success Rate",
-  "statsGamesPlayed": "Games Played",
+  "statsSuccessRate": "Success rate",
+  "statsGamesPlayed": "Games played",
   "statsError": "Error: {error}",
   "@statsError": {
     "placeholders": {
@@ -683,12 +683,10 @@
       }
     }
   },
-  "statsColAverage": "AVERAGE",
-  "statsColBest": "BEST",
-  "statsColTotal": "TOTAL",
-  "statsColPerLeg": "PER LEG",
-  "statsColValue": "VALUE",
-  "statsColMetric": "METRIC",
+  "statsColAverage": "Average",
+  "statsColBest": "Best",
+  "statsColTotal": "Total",
+  "statsColPerLeg": "Per leg",
   "statsFirst9Ppr": "First 9 PPR",
   "statsCheckoutPct": "Checkout %",
   "statsCheckoutPoints": "Checkout points",
@@ -698,18 +696,18 @@
   "stats7PlusMarkTurns": "7+ mark turns",
   "stats8PlusMarkTurns": "8+ mark turns",
   "stats9PlusMarkTurns": "9+ mark turns",
-  "statsAvgTurnsToComplete": "Avg Turns to Complete",
-  "statsBestTurnsToComplete": "Best Turns to Complete",
-  "statsCompletionRate": "Completion Rate",
-  "statsDoublesHitRate": "Doubles Hit Rate",
-  "statsShanghaiCount": "Shanghai Count",
-  "statsCatch40AvgScore": "Avg Score (/ 120)",
+  "statsAvgTurnsToComplete": "Avg turns to complete",
+  "statsBestTurnsToComplete": "Best turns to complete",
+  "statsCompletionRate": "Completion rate",
+  "statsDoublesHitRate": "Doubles hit rate",
+  "statsShanghaiCount": "Shanghai count",
+  "statsCatch40AvgScore": "Avg score (/ 120)",
   "stats2DartCheckouts": "2-dart checkouts",
   "stats3DartCheckouts": "3-dart checkouts",
   "stats46DartCheckouts": "4–6 dart checkouts",
   "statsFailed": "Failed",
-  "statsTotalAttempts": "Total Attempts",
-  "statsTotalSuccesses": "Total Successes",
+  "statsTotalAttempts": "Total attempts",
+  "statsTotalSuccesses": "Total successes",
   "statsRangeLast10": "Last 10",
   "statsRangeLast100": "Last 100",
   "statsRangeAll": "All",
@@ -729,9 +727,46 @@
       }
     }
   },
-  "statsChartPoints": "Points",
-  "statsChartLegs": "Legs",
-  "statsChartCheckoutScore": "Checkout score",
+  "statsTrendPerLeg": "{stat} per leg",
+  "@statsTrendPerLeg": {
+    "description": "Title of a trend chart, one point per leg",
+    "placeholders": {
+      "stat": {
+        "type": "String"
+      }
+    }
+  },
+  "statsTrendPerDrill": "{stat} per drill",
+  "@statsTrendPerDrill": {
+    "description": "Title of a trend chart, one point per practice drill",
+    "placeholders": {
+      "stat": {
+        "type": "String"
+      }
+    }
+  },
+  "statsTrendLeg": "Leg {number}",
+  "@statsTrendLeg": {
+    "description": "Name of a point under a trend chart",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "statsTrendDrill": "Drill {number}",
+  "@statsTrendDrill": {
+    "description": "Name of a point under a trend chart",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "statsHitRateByNumber": "Hit rate by number, in %",
+  "@statsHitRateByNumber": {
+    "description": "Title of the Around the Clock board with a rate around each number"
+  },
   "statsNeedTwoGames": "Need ≥2 games for a trend",
   "statsChartScore": "Score",
   "summaryScore": "Score",
@@ -2659,7 +2694,7 @@
       }
     }
   },
-  "achievementsEntryLatest": "Latest: {title}",
+  "achievementsEntryLatest": "latest: {title}",
   "@achievementsEntryLatest": {
     "description": "Statistics page achievements row: the most recently unlocked achievement",
     "placeholders": {

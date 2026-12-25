@@ -56,7 +56,7 @@ void main() {
     expect(find.byType(HeatmapDartboardWidget), findsOneWidget);
     final l10n =
         await AppLocalizations.delegate.load(const Locale('en'));
-    expect(find.text(l10n.statsHeatmapTitle.toUpperCase()), findsOneWidget);
+    expect(find.text(l10n.statsHeatmapTitle), findsOneWidget);
   });
 
   testWidgets('hides the whole section (no title, no board) when empty',
@@ -69,7 +69,7 @@ void main() {
     expect(find.byType(HeatmapDartboardWidget), findsNothing);
     final l10n =
         await AppLocalizations.delegate.load(const Locale('en'));
-    expect(find.text(l10n.statsHeatmapTitle.toUpperCase()), findsNothing);
+    expect(find.text(l10n.statsHeatmapTitle), findsNothing);
   });
 
   testWidgets(
