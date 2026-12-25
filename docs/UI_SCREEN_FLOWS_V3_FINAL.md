@@ -166,33 +166,31 @@ For full layout details, typography, and color usage see `docs/design/SCREEN_SPE
 
 ```
 ┌─────────────────────────────┐
-│  AppBar: "Players"          │
+│  ← DartLodge             ⚙ │
+│  [501  Double Out, 1 leg  ✎] │  ← configuration summary, tone block
+│  Active lineup    2 / 6 players │
+│  [⠿ 1 Luke   Avg 51.2 HCP 0 ⊖] │  ← one card per player, throwing order
+│  [⠿ 2 Fallon Avg —    HCP 0 ⊖] │
+│  Roster         + New player │
+│  [✓ Luke ] [✓ Fallon] [Hugo ] │  ← names, three per row
+│  [Inès   ] [Nora    ]        │
 ├─────────────────────────────┤
-│  [501 · Double Out · Best of 3  ▾]  ← config chip, full-width, tappable
-├─────────────────────────────┤
-│  Selected players (drag to reorder) │
-│  [Avatar] [Avatar] …        │
-│   NAME     NAME             │
-├─────────────────────────────┤
-│  ┌─────────────────────┐    │
-│  │ [Av][Av][Av][Av]    │    │  ← 4-col roster grid
-│  │ NAME NAME NAME NAME │    │    ~2.33 rows visible (scroll cue)
-│  │ [Av][Av][Av][ + ]   │    │
-│  └─────────────────────┘    │
-├─────────────────────────────┤
-│  [START GAME]               │  ← full-width, SafeArea, 38% opacity when empty
+│  [Start game]               │  ← footer, disabled while the lineup is empty
 └─────────────────────────────┘
 ```
 
-- Config chip taps open the Game Config bottom sheet (Screen 4). The ⚙ icon is **not** present here.
-- Roster "+" cell opens an inline modal: avatar preview + name field + CREATE PLAYER. New player auto-selected.
-- Turn order matters — drag to reorder selected players.
+- Everything between the header and the footer is one scrollable. Dragging a card near an edge scrolls it.
+- The summary opens the Game Config bottom sheet (Screen 4). Catch 40 and Bob's 27 have nothing to configure: it has no edit icon and cannot be tapped.
+- Tapping a name of the roster adds the player to the lineup or takes them out. When the lineup is full, the other names are disabled and a tooltip says why.
+- "New player" opens a bottom sheet with one field (`CreatePlayerSheetWidget`). The new player joins the lineup, if it is not full.
+- An empty lineup shows a dashed box; an empty roster shows a button to add a player.
+- Turn order matters: drag a card by its handle to reorder.
 
 ---
 
 ### 4. Game Config — Modal Bottom Sheet (no route)
 
-> Game Config is **not** a routed screen. It is a `showModalBottomSheet<GameConfig>` opened from the config-summary chip on Player Selection (`player_selection_page.dart`). There is no `/game/config` URL.
+> Game Config is **not** a routed screen. It is a `showModalBottomSheet<GameConfig>` opened from the configuration summary on Player Selection (`player_selection_page.dart`). There is no `/game/config` URL.
 
 ```
 ┌─────────────────────────────┐

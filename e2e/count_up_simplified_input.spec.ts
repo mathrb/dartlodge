@@ -48,7 +48,7 @@ test.describe('Count-Up simplified keypad (#720)', { tag: ['@countup'] }, () => 
       // off (default), so the manual simplified keypad is up.
       await page.getByRole('button', { name: /Casual/i }).click();
       await page.getByRole('button', { name: /Select Count-Up/i }).click();
-      await page.getByRole('button', { name: /NEW PLAYER/ }).click();
+      await page.getByRole('button', { name: 'New player', exact: true }).click();
       await page.getByRole('textbox', { name: /Player name/i }).fill('Cody720');
       await page.getByRole('button', { name: /CREATE PLAYER/i }).click();
       await page.getByRole('button', { name: /START GAME/i }).click();

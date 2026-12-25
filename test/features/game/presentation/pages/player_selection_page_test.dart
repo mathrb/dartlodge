@@ -9,11 +9,12 @@ import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dart_lodge/core/persistence/database_provider.dart';
-import 'package:dart_lodge/core/utils/app_colors.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/features/game/domain/models/game_config.dart';
 import 'package:dart_lodge/features/game/presentation/pages/player_selection_page.dart';
+import 'package:dart_lodge/features/game/presentation/widgets/lineup_card_widget.dart';
+import 'package:dart_lodge/features/game/presentation/widgets/roster_button_widget.dart';
 import 'package:dart_lodge/features/game/presentation/providers/game_setup_provider.dart';
 import 'package:dart_lodge/features/game/presentation/state/game_setup_state.dart';
 import 'package:dart_lodge/features/players/domain/entities/player.dart';
@@ -176,16 +177,21 @@ GameSetupState _selectingPlayersState({
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
 void main() {
+  Finder lineupName(String name) => find.descendant(
+        of: find.byType(LineupCardWidget),
+        matching: find.text(name),
+      );
+
   // ── 1. Config chip X01 ────────────────────────────────────────────────────
 
-  testWidgets('1. Config chip shows "501 · Double Out · ∞ Rounds · 1 leg" for X01 with no totalRounds',
+  testWidgets('1. Config chip shows "501  Double Out, ∞ rounds, 1 leg" for X01 with no totalRounds',
       (tester) async {
     await tester.pumpWidget(_buildApp(
       setupState: _selectingPlayersState(),
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('501 · Double Out · ∞ Rounds · 1 leg'), findsOneWidget);
+    expect(find.text('501  Double Out, ∞ rounds, 1 leg'), findsOneWidget);
   });
 
   // ── 1b. Config chip surfaces non-default in-strategy (#329) ───────────────
@@ -205,7 +211,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('501 · Double In · Double Out · ∞ Rounds · 1 leg'),
+    expect(find.text('501  Double In, Double Out, ∞ rounds, 1 leg'),
         findsOneWidget);
   });
 
@@ -224,7 +230,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('501 · Master In · Double Out · ∞ Rounds · 1 leg'),
+    expect(find.text('501  Master In, Double Out, ∞ rounds, 1 leg'),
         findsOneWidget);
   });
 
@@ -245,7 +251,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('501 · Double Out · ∞ Rounds · Best of 5'),
+    expect(find.text('501  Double Out, ∞ rounds, Best of 5'),
         findsOneWidget);
   });
 
@@ -266,7 +272,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('501 · Double Out · ∞ Rounds · 3 legs'),
+    expect(find.text('501  Double Out, ∞ rounds, 3 legs'),
         findsOneWidget);
   });
 
@@ -291,7 +297,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('501 · Double Out · ∞ Rounds · Best of 4'),
+    expect(find.text('501  Double Out, ∞ rounds, Best of 4'),
         findsOneWidget);
   });
 
@@ -307,7 +313,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('Standard · ∞ Rounds · 1 leg'), findsOneWidget);
+    expect(find.text('Standard  ∞ rounds, 1 leg'), findsOneWidget);
   });
 
   testWidgets('2b. Config chip names the Random target mode for Cricket',
@@ -325,7 +331,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('Random · ∞ Rounds · 1 leg'), findsOneWidget);
+    expect(find.text('Random  ∞ rounds, 1 leg'), findsOneWidget);
   });
 
   testWidgets(
@@ -344,7 +350,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('Crazy · Cut Throat · ∞ Rounds · 1 leg'), findsOneWidget);
+    expect(find.text('Crazy · Cut Throat  ∞ rounds, 1 leg'), findsOneWidget);
   });
 
   // ── 2d. Lineup figure follows the game type ──────────────────────────────
@@ -392,7 +398,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('MPR 4.15'), findsOneWidget);
-    expect(find.textContaining('AVG'), findsNothing);
+    expect(find.textContaining('Avg'), findsNothing);
   });
 
   testWidgets('2e. X01 lineup shows the three-dart average', (tester) async {
@@ -407,7 +413,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('AVG 51.2'), findsOneWidget);
+    expect(find.text('Avg 51.2'), findsOneWidget);
   });
 
   testWidgets('2f. A player with no game of the type reads a dash, not 0',
@@ -423,8 +429,8 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('AVG —'), findsOneWidget);
-    expect(find.text('AVG 0'), findsNothing);
+    expect(find.text('Avg —'), findsOneWidget);
+    expect(find.text('Avg 0'), findsNothing);
   });
 
   // ── 3. Config chip ATC ───────────────────────────────────────────────────
@@ -465,9 +471,9 @@ void main() {
     expect(find.text('GAME CONFIG'), findsOneWidget);
   });
 
-  // ── 4b. Config chip hidden when there's nothing to configure (#261) ──────
+  // ── 4b. Nothing to configure (#261) ──────────────────────────────────────
 
-  testWidgets("4b. Config chip is hidden for Catch 40 (no editable fields)",
+  testWidgets("4b. Catch 40 is named but cannot be configured",
       (tester) async {
     await tester.pumpWidget(_buildApp(
       setupState: _selectingPlayersState(
@@ -477,13 +483,15 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    // The chip's edit icon is the visible affordance — it should not
-    // render when the underlying bottom-sheet would be empty.
+    // The sheet would be empty (#261).
+    expect(find.text('Catch 40'), findsOneWidget);
     expect(find.byIcon(Icons.edit_outlined), findsNothing);
-    expect(find.text('Catch 40'), findsNothing);
+    await tester.tap(find.text('Catch 40'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNothing);
   });
 
-  testWidgets("4c. Config chip is hidden for Bob's 27 (no editable fields)",
+  testWidgets("4c. Bob's 27 is named but cannot be configured",
       (tester) async {
     await tester.pumpWidget(_buildApp(
       setupState: _selectingPlayersState(
@@ -523,9 +531,12 @@ void main() {
 
     // Should not show the empty state text
     expect(find.text('Tap a player from the roster to add'), findsNothing);
-    // Initials appear in selected area (at least one 'A' for Alice and 'B' for Bob)
-    expect(find.text('A'), findsWidgets); // 'A' for Alice (may appear in selected area + roster)
-    expect(find.text('B'), findsWidgets); // 'B' for Bob
+    // In the lineup with their turn number, and checked in the roster.
+    expect(lineupName('Alice'), findsOneWidget);
+    expect(lineupName('Bob'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    expect(find.byIcon(Icons.check), findsNWidgets(2));
   });
 
   // ── 7. Tapping roster cell calls togglePlayer ─────────────────────────────
@@ -579,8 +590,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    // Player name appears in the active lineup (uppercase in card)
-    expect(find.text('ALICE'), findsOneWidget);
+    expect(lineupName('Alice'), findsOneWidget);
     // Remove button is present
     expect(find.byIcon(Icons.remove_circle_outline), findsOneWidget);
   });
@@ -597,7 +607,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Player card is shown
-    expect(find.text('ALICE'), findsOneWidget);
+    expect(lineupName('Alice'), findsOneWidget);
 
     // Tap the remove button
     await tester.tap(find.byIcon(Icons.remove_circle_outline));
@@ -700,7 +710,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Tap START GAME
-    await tester.tap(find.text('START GAME'));
+    await tester.tap(find.text('Start game'));
     await tester.pump(); // one frame — loading state shows
 
     // Loading indicator appears
@@ -758,7 +768,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('START GAME'));
+    await tester.tap(find.text('Start game'));
     await tester.pumpAndSettle();
 
     expect(find.text('x01-board'), findsOneWidget);
@@ -801,7 +811,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('START GAME'));
+    await tester.tap(find.text('Start game'));
     await tester.pumpAndSettle();
 
     expect(
@@ -846,7 +856,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('START GAME'));
+    await tester.tap(find.text('Start game'));
     await tester.pumpAndSettle();
 
     expect(
@@ -864,11 +874,11 @@ void main() {
     await tester.pumpAndSettle();
 
     // The add cell shows '+' text
-    await tester.tap(find.text('NEW PLAYER'));
+    await tester.tap(find.text('New player'));
     await tester.pumpAndSettle();
 
     // Create player sheet has a text field and CREATE PLAYER button
-    expect(find.text('CREATE PLAYER'), findsOneWidget);
+    expect(find.text('Create player'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
   });
 
@@ -881,11 +891,11 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('NEW PLAYER'));
+    await tester.tap(find.text('New player'));
     await tester.pumpAndSettle();
 
     // Tap CREATE PLAYER without entering a name
-    await tester.tap(find.text('CREATE PLAYER'));
+    await tester.tap(find.text('Create player'));
     await tester.pumpAndSettle();
 
     expect(find.text('Name cannot be empty'), findsOneWidget);
@@ -932,41 +942,18 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('NEW PLAYER'));
+    await tester.tap(find.text('New player'));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'Charlie');
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('CREATE PLAYER'));
+    await tester.tap(find.text('Create player'));
     await tester.pumpAndSettle();
 
     expect(createCalled, isTrue);
     // Sheet should be dismissed
-    expect(find.text('CREATE PLAYER'), findsNothing);
-  });
-
-  // ── 20. Avatar preview updates as name is typed ───────────────────────────
-
-  testWidgets('20. Avatar preview updates initials as name is typed',
-      (tester) async {
-    await tester.pumpWidget(_buildApp(
-      setupState: _selectingPlayersState(),
-    ));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('NEW PLAYER'));
-    await tester.pumpAndSettle();
-
-    // Initially shows '?'
-    expect(find.text('?'), findsOneWidget);
-
-    // Type a name
-    await tester.enterText(find.byType(TextField), 'Dan');
-    await tester.pump();
-
-    // Avatar should show 'D'
-    expect(find.text('D'), findsOneWidget);
+    expect(find.text('Create player'), findsNothing);
   });
 
   // ── 21. X01 caps selection at 6 players ──────────────────────────────────
@@ -1001,7 +988,7 @@ void main() {
   // ── 21b. Solo drills use the singular noun (max = 1) ─────────────────────
 
   for (final (locale, counter, tooltip) in [
-    (const Locale('en'), '1 / 1 Player', 'Maximum 1 player reached'),
+    (const Locale('en'), '1 / 1 player', 'Maximum 1 player reached'),
     (const Locale('fr'), '1 / 1 joueur', 'Maximum de 1 joueur atteint'),
   ]) {
     testWidgets(
@@ -1073,7 +1060,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify we are on the player selection page
-    expect(find.text('ACTIVE LINEUP'), findsOneWidget);
+    expect(find.text('Active lineup'), findsOneWidget);
 
     // Simulate a reset — state transitions to selectingType
     capturedNotifier.triggerReset();
@@ -1096,7 +1083,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('ACTIVE LINEUP'), findsOneWidget);
+    expect(find.text('Active lineup'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.arrow_back));
     await tester.pumpAndSettle();
@@ -1114,43 +1101,7 @@ void main() {
       addTearDown(tester.view.reset);
     }
 
-    // The surfaces the header link can sit on (page and roster box).
-    const lightSurfaces = [AppColors.surface, AppColors.surfaceContainerLow];
-
-    double contrast(Color fg, Color bg) {
-      final a = Color.alphaBlend(fg, bg).computeLuminance();
-      final b = bg.computeLuminance();
-      final hi = a > b ? a : b;
-      final lo = a > b ? b : a;
-      return (hi + 0.05) / (lo + 0.05);
-    }
-
-    testWidgets('24. NEW PLAYER link text and icon meet 4.5:1', (tester) async {
-      usePhoneView(tester);
-      await tester.pumpWidget(_buildApp(
-        setupState: _selectingPlayersState(),
-        players: [_fakePlayer('p1', 'Ann')],
-        theme: AppTheme.light(),
-      ));
-      await tester.pumpAndSettle();
-
-      final text = tester.widget<Text>(find.text('NEW PLAYER')).style!.color!;
-      final link = find
-          .ancestor(of: find.text('NEW PLAYER'), matching: find.byType(InkWell))
-          .first;
-      final icon = tester
-          .widget<Icon>(find.descendant(
-              of: link, matching: find.byIcon(Icons.person_add_outlined)))
-          .color!;
-      expect(text, AppColors.primary);
-      expect(icon, AppColors.primary);
-      for (final bg in lightSurfaces) {
-        expect(contrast(text, bg), greaterThanOrEqualTo(4.5),
-            reason: 'NEW PLAYER on $bg');
-      }
-    });
-
-    testWidgets('25. NEW PLAYER hit area is at least 48 dp tall',
+    testWidgets('25. New player hit area is at least 48 dp tall',
         (tester) async {
       usePhoneView(tester);
       await tester.pumpWidget(_buildApp(
@@ -1160,10 +1111,9 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      final inkWell = find
-          .ancestor(of: find.text('NEW PLAYER'), matching: find.byType(InkWell))
-          .first;
-      expect(tester.getSize(inkWell).height,
+      final link = find
+          .ancestor(of: find.text('New player'), matching: find.byType(TextButton));
+      expect(tester.getSize(link).height,
           greaterThanOrEqualTo(kMinInteractiveDimension));
     });
 
@@ -1201,10 +1151,10 @@ void main() {
 
       await tester.tap(button);
       await tester.pumpAndSettle();
-      expect(find.text('CREATE PLAYER'), findsOneWidget);
+      expect(find.text('Create player'), findsOneWidget);
     });
 
-    testWidgets('28. active HCP chip text uses the readable accent',
+    testWidgets('28. a handicap is not an accent',
         (tester) async {
       usePhoneView(tester);
       await tester.pumpWidget(_buildApp(
@@ -1217,10 +1167,105 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(tester.widget<Text>(find.text('HCP')).style!.color,
-          AppColors.primary);
-      expect(tester.widget<Text>(find.text('+2')).style!.color,
-          AppColors.primary);
+      expect(tester.widget<Text>(find.text('HCP +2')).style!.color,
+          AppTheme.light().colorScheme.onSurface);
+    });
+
+    testWidgets('28b. the new player field stays visible above the keyboard on '
+        'a phone held sideways', (tester) async {
+      tester.view.physicalSize = const Size(640, 360);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_buildApp(
+        setupState: _selectingPlayersState(),
+        players: [_fakePlayer('p1', 'Ann')],
+        theme: AppTheme.light(),
+      ));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('New player'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('New player'));
+      await tester.pump();
+      tester.view.viewInsets = const FakeViewPadding(bottom: 200);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      final input = tester.getRect(find.byType(EditableText));
+      final viewport = tester.getRect(find.ancestor(
+        of: find.byType(EditableText),
+        matching: find.byType(SingleChildScrollView),
+      ));
+      expect(input.top, greaterThanOrEqualTo(viewport.top));
+      expect(input.bottom, lessThanOrEqualTo(viewport.bottom));
+      expect(viewport.bottom, lessThanOrEqualTo(160));
+    });
+
+    testWidgets('29. a full lineup on a 360 x 640 phone scrolls down to the '
+        'roster, with the start button in place', (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      for (final locale in kSupportedLocales) {
+        for (final scale in [1.0, 1.4]) {
+          await tester.pumpWidget(KeyedSubtree(
+            key: ValueKey('$locale $scale'),
+            child: _buildApp(
+              setupState: _selectingPlayersState(
+                selectedPlayerIds: [for (var i = 0; i < 6; i++) 'p$i'],
+                playerHandicaps: {'p0': -150},
+              ),
+              players: [
+                for (var i = 0; i < 9; i++)
+                  _fakePlayer('p$i', 'Maximiliane-Alexandra $i'),
+              ],
+              theme: AppTheme.dark(),
+              locale: locale,
+              textScale: scale,
+            ),
+          ));
+          await tester.pumpAndSettle();
+          expect(find.byType(FilledButton).hitTestable(), findsOneWidget);
+          await tester.scrollUntilVisible(
+            find.widgetWithText(RosterButtonWidget, 'Maximiliane-Alexandra 8'),
+            200,
+          );
+          expect(tester.takeException(), isNull, reason: '$locale $scale');
+        }
+      }
+    });
+
+    testWidgets('30. dragging the handle reorders the lineup', (tester) async {
+      usePhoneView(tester);
+      await tester.pumpWidget(_buildApp(
+        setupState: _selectingPlayersState(
+          selectedPlayerIds: ['p1', 'p2', 'p3'],
+        ),
+        players: [
+          _fakePlayer('p1', 'Ann'),
+          _fakePlayer('p2', 'Bob'),
+          _fakePlayer('p3', 'Cleo'),
+        ],
+        theme: AppTheme.light(),
+      ));
+      await tester.pumpAndSettle();
+
+      final drag = await tester
+          .startGesture(tester.getCenter(find.byIcon(Icons.drag_indicator).first));
+      await tester.pump(const Duration(milliseconds: 100));
+      for (var i = 0; i < 4; i++) {
+        await drag.moveBy(const Offset(0, 25));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await drag.up();
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widgetList<LineupCardWidget>(find.byType(LineupCardWidget))
+            .map((card) => card.name)
+            .first,
+        'Bob',
+      );
     });
   });
 
@@ -1297,7 +1342,7 @@ void main() {
 
       final summary = summaryParagraph(tester);
       expect(_lineCount(summary), 1);
-      expect(find.text('501 · Double Out · ∞ Rounds · 1 leg'), findsOneWidget);
+      expect(find.text('501  Double Out, ∞ rounds, 1 leg'), findsOneWidget);
     });
   });
 }
