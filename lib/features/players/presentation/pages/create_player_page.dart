@@ -7,6 +7,7 @@ import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import '../providers/players_provider.dart';
 import '../state/player_form_state.dart';
 import '../widgets/player_form_field_widget.dart';
+import '../widgets/player_form_layout_widget.dart';
 
 class CreatePlayerPage extends ConsumerStatefulWidget {
   const CreatePlayerPage({super.key});
@@ -64,26 +65,19 @@ class _CreatePlayerPageState extends ConsumerState<CreatePlayerPage> {
         ),
         title: Text(l10n.playersNewPlayer),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            PlayerFormFieldWidget(
-              controller: _controller,
-              focusNode: _focusNode,
-              error: state.nameError,
-              onChanged: (v) =>
-                  ref.read(createPlayerProvider.notifier).setName(v),
-              onSubmitted: _submit,
-            ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: state.isSubmitting ? null : _submit,
-              child: Text(l10n.playersCreatePlayer),
-            ),
-          ],
-        ),
+      body: PlayerFormLayoutWidget(
+        submitLabel: l10n.playersCreatePlayer,
+        onSubmit: state.isSubmitting ? null : _submit,
+        children: [
+          PlayerFormFieldWidget(
+            controller: _controller,
+            focusNode: _focusNode,
+            error: state.nameError,
+            onChanged: (v) =>
+                ref.read(createPlayerProvider.notifier).setName(v),
+            onSubmitted: _submit,
+          ),
+        ],
       ),
     );
   }

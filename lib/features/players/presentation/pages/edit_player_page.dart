@@ -4,10 +4,14 @@ import 'package:go_router/go_router.dart';
 
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import '../../../../app/app_router.dart';
+import '../../../../core/utils/app_spacing.dart';
+import '../../../../core/utils/app_text_styles.dart';
+import '../../../../core/utils/app_theme.dart';
 import '../providers/players_provider.dart';
 import '../state/player_form_state.dart';
 import '../widgets/delete_player_flow_widget.dart';
 import '../widgets/player_form_field_widget.dart';
+import '../widgets/player_form_layout_widget.dart';
 
 class EditPlayerPage extends ConsumerStatefulWidget {
   final String playerId;
@@ -86,7 +90,7 @@ class _EditPlayerPageState extends ConsumerState<EditPlayerPage> {
 
     final state = ref.watch(editPlayerProvider);
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
+    final cs = Theme.of(context).colorScheme;
     // A player with games can never be deleted: keep the button visible (so
     // the rule can be found) but disabled, with the reason under it. While
     // the check loads the button is disabled too; if the check fails it
@@ -101,8 +105,6 @@ class _EditPlayerPageState extends ConsumerState<EditPlayerPage> {
     };
     final showHistoryHint = hasHistory.value ?? false;
     final deleteEnabled = !state.isSubmitting && !deleteBlocked;
-    final errorColor =
-        deleteEnabled ? theme.colorScheme.error : theme.disabledColor;
 
     return Scaffold(
       appBar: AppBar(
@@ -111,48 +113,42 @@ class _EditPlayerPageState extends ConsumerState<EditPlayerPage> {
         ),
         title: Text(l10n.playersEditPlayer),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            PlayerFormFieldWidget(
-              controller: _controller,
-              focusNode: _focusNode,
-              error: state.nameError,
-              onChanged: (v) =>
-                  ref.read(editPlayerProvider.notifier).setName(v),
-              onSubmitted: _save,
-            ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: state.isSubmitting ? null : _save,
-              child: Text(l10n.commonSave),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: deleteEnabled ? _delete : null,
-              icon: Icon(Icons.delete_outline, color: errorColor),
-              label: Text(
-                l10n.playersDeleteButton,
-                style: TextStyle(color: errorColor),
-              ),
-              style: OutlinedButton.styleFrom(
-                side: BorderSide(color: errorColor),
+      body: PlayerFormLayoutWidget(
+        submitLabel: l10n.commonSave,
+        onSubmit: state.isSubmitting ? null : _save,
+        children: [
+          PlayerFormFieldWidget(
+            controller: _controller,
+            focusNode: _focusNode,
+            error: state.nameError,
+            onChanged: (v) => ref.read(editPlayerProvider.notifier).setName(v),
+            onSubmitted: _save,
+          ),
+          const SizedBox(height: 28),
+          OutlinedButton.icon(
+            onPressed: deleteEnabled ? _delete : null,
+            icon: const Icon(Icons.delete_outline),
+            label: Text(l10n.playersDeleteButton),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+              foregroundColor: cs.error,
+              disabledForegroundColor: cs.onSurfaceVariant,
+              side: BorderSide(
+                color: deleteEnabled ? cs.error : cs.outline,
+                width: AppTheme.outlineWidth,
               ),
             ),
-            if (showHistoryHint) ...[
-              const SizedBox(height: 8),
-              Text(
-                l10n.playersCannotDeleteHint,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-                textAlign: TextAlign.center,
+          ),
+          if (showHistoryHint) ...[
+            const SizedBox(height: AppSpacing.space3),
+            Text(
+              l10n.playersCannotDeleteHint,
+              style: AppTextStyles.bodyMedium.copyWith(
+                color: cs.onSurfaceVariant,
               ),
-            ],
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

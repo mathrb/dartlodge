@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:dart_lodge/core/utils/app_spacing.dart';
+import 'package:dart_lodge/core/utils/app_text_styles.dart';
+import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/features/players/domain/entities/player.dart';
-import 'package:dart_lodge/features/players/presentation/widgets/player_avatar_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/relative_date.dart';
 
+/// A player of the list: name, last activity, [trailing] action.
 class PlayerCardWidget extends StatelessWidget {
   final Player player;
   final VoidCallback? onTap;
@@ -26,14 +29,51 @@ class PlayerCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      minTileHeight: 64,
-      leading: PlayerAvatarWidget(player: player, size: 40),
-      title: Text(player.name),
-      subtitle: Text(l10n.playersCardLastActive(_formatLastActive(context))),
-      trailing: trailing,
-      onTap: onTap,
+    final cs = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: cs.outline, width: AppTheme.dividerWidth),
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              button: onTap != null,
+              child: InkWell(
+                onTap: onTap,
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 68),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppSpacing.space2,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        player.name,
+                        style: AppTextStyles.titleLarge.copyWith(
+                          color: cs.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.space1),
+                      Text(
+                        l10n.playersCardLastActive(_formatLastActive(context)),
+                        style: AppTextStyles.labelSmall.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          ?trailing,
+        ],
+      ),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:dart_lodge/app/app_router.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/features/achievements/domain/achievement_metrics.dart';
 import 'package:dart_lodge/features/achievements/presentation/pages/achievements_page.dart';
@@ -14,7 +15,8 @@ import 'package:dart_lodge/l10n/supported_locales.dart';
 /// Regression for MY-DARTS-J: the header back button must never call
 /// `context.pop()` on an empty navigation stack. A rapid multi-tap used to
 /// dispatch extra pops that dropped below the root route → `GoError: There is
-/// nothing to pop`. The back handler now guards on `context.canPop()`.
+/// nothing to pop`. The back handler (`popOrGo`) guards against
+/// it.
 void main() {
   final overrides = [
     achievementMetricsProvider('p1').overrideWith(
@@ -25,7 +27,7 @@ void main() {
 
   Finder backButton() => find.bySemanticsLabel('Back');
 
-  testWidgets('back tap on the root route is a no-op, not a crash',
+  testWidgets('back on the only route goes to the player statistics',
       (tester) async {
     // Achievements is the ONLY route, so `canPop()` is false — the exact
     // condition that produced "nothing to pop".
@@ -33,7 +35,11 @@ void main() {
       routes: [
         GoRoute(
           path: '/',
-          builder: (_, __) => const AchievementsPage(playerId: 'p1'),
+          builder: (_, _) => const AchievementsPage(playerId: 'p1'),
+        ),
+        GoRoute(
+          path: GameRoutes.playerStats('p1'),
+          builder: (_, _) => const Text('player stats'),
         ),
       ],
     );
@@ -54,6 +60,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
+    expect(find.text('player stats'), findsOneWidget);
   });
 
   testWidgets('rapid double back tap on a pushed route does not crash',

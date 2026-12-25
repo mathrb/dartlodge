@@ -128,13 +128,16 @@ void main() {
         'first_180': DateTime(2026, 1, 2),
         'first_win': DateTime(2026, 1, 3),
       });
-      expect(find.text('SAM · 2 / $total UNLOCKED'), findsOneWidget);
+      expect(find.text('Achievements'), findsOneWidget);
+      expect(find.text('Sam'), findsOneWidget);
+      expect(find.text('2 / $total unlocked'), findsOneWidget);
     });
 
-    testWidgets('an unknown player falls back to the page title',
+    testWidgets('an unknown player leaves the count alone',
         (tester) async {
       await pumpHeader(tester);
-      expect(find.text('ACHIEVEMENTS · 0 / $total UNLOCKED'), findsOneWidget);
+      expect(find.text('Achievements'), findsOneWidget);
+      expect(find.text('0 / $total unlocked'), findsOneWidget);
     });
 
     testWidgets('reads in the app locale (fr)', (tester) async {
@@ -142,7 +145,8 @@ void main() {
           player: sam,
           unlocked: {'first_180': DateTime(2026, 1, 2)},
           locale: const Locale('fr'));
-      expect(find.text('SAM · 1 / $total DÉBLOQUÉS'), findsOneWidget);
+      expect(find.text('Succès'), findsOneWidget);
+      expect(find.text('1 / $total débloqués'), findsOneWidget);
     });
   });
 }
