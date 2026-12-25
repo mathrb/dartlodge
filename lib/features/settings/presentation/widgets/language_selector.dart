@@ -87,16 +87,19 @@ class LanguageSelector extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: AppSpacing.space2,
         children: [
-          // A long value at large text wraps instead of pushing out the name.
+          // A long value at large text shrinks: it neither pushes out the name
+          // nor breaks inside a word.
           ConstrainedBox(
             constraints: BoxConstraints(
-              maxWidth: MediaQuery.sizeOf(context).width * 0.45,
+              maxWidth: MediaQuery.sizeOf(context).width * 0.42,
             ),
-            child: Text(
-              _currentLabel(l10n),
-              textAlign: TextAlign.end,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                _currentLabel(l10n),
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
           ),

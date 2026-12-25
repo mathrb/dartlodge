@@ -76,20 +76,29 @@ class _AutoScorerSetupTipsViewState extends State<AutoScorerSetupTipsView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.autoScorerSetupTipsTitle)),
-      body: ListView(
-        children: [
-          // The markers come first: every tip below talks about them, and until
-          // #740 nothing on this screen said what they were (#736 S1.4).
-          _MarkerDiagramSection(l10n: l10n),
-          const Divider(
-            height: AppSpacing.space4,
-            indent: AppSpacing.space4,
-            endIndent: AppSpacing.space4,
-          ),
-          for (final tip in _tips(l10n)) _Tip(tip.icon, tip.title, tip.body),
-          const SizedBox(height: AppSpacing.space4),
-        ],
+      appBar: AppBar(title: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(l10n.autoScorerSetupTipsTitle),
+        )),
+      // Rows, sliders and choices share one left edge in landscape.
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: ListView(
+          children: [
+            // The markers come first: every tip below talks about them, and until
+            // #740 nothing on this screen said what they were (#736 S1.4).
+            _MarkerDiagramSection(l10n: l10n),
+            const Divider(
+              height: AppSpacing.space4,
+              indent: AppSpacing.space4,
+              endIndent: AppSpacing.space4,
+            ),
+            for (final tip in _tips(l10n)) _Tip(tip.icon, tip.title, tip.body),
+            const SizedBox(height: AppSpacing.space4),
+          ],
+        ),
       ),
       // Checkbox + action live in the bottom bar so they stay reachable without
       // scrolling past every tip. Hidden in review mode (Settings): there's no
@@ -174,7 +183,14 @@ class _MarkerDiagramSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.autoScorerMarkersTitle, style: theme.textTheme.titleMedium),
+          Semantics(
+            container: true,
+            header: true,
+            child: Text(
+              l10n.autoScorerMarkersTitle,
+              style: theme.textTheme.titleMedium,
+            ),
+          ),
           const SizedBox(height: AppSpacing.space3),
           Center(
             child: ConstrainedBox(

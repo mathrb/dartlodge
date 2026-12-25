@@ -103,153 +103,158 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         ),
         title: Text(l10n.settingsTitle),
       ),
-      body: ListView(
-        children: [
-          SettingGroupWidget(
-            title: l10n.settingsThemeSection,
-            divided: false,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.space4,
-                  vertical: AppSpacing.space2,
+      // Rows, sliders and choices share one left edge in landscape.
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: ListView(
+          children: [
+            SettingGroupWidget(
+              title: l10n.settingsThemeSection,
+              divided: false,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.space4,
+                    vertical: AppSpacing.space2,
+                  ),
+                  child: SegmentedChoiceWidget<ThemeMode>(
+                    values: const [
+                      ThemeMode.light,
+                      ThemeMode.system,
+                      ThemeMode.dark,
+                    ],
+                    labels: [
+                      l10n.settingsThemeLight,
+                      l10n.settingsThemeSystem,
+                      l10n.settingsThemeDark,
+                    ],
+                    selected: themeMode,
+                    onSelected: (mode) =>
+                        ref.read(settingsProvider.notifier).setThemeMode(mode),
+                  ),
                 ),
-                child: SegmentedChoiceWidget<ThemeMode>(
-                  values: const [
-                    ThemeMode.light,
-                    ThemeMode.system,
-                    ThemeMode.dark,
-                  ],
-                  labels: [
-                    l10n.settingsThemeLight,
-                    l10n.settingsThemeSystem,
-                    l10n.settingsThemeDark,
-                  ],
-                  selected: themeMode,
-                  onSelected: (mode) =>
-                      ref.read(settingsProvider.notifier).setThemeMode(mode),
+              ],
+            ),
+            SettingGroupWidget(
+              title: l10n.settingsLanguageLabel,
+              children: [
+                LanguageSelector(
+                  value: locale,
+                  onChanged: (locale) =>
+                      ref.read(localeSettingProvider.notifier).setLocale(locale),
                 ),
-              ),
-            ],
-          ),
-          SettingGroupWidget(
-            title: l10n.settingsLanguageLabel,
-            children: [
-              LanguageSelector(
-                value: locale,
-                onChanged: (locale) =>
-                    ref.read(localeSettingProvider.notifier).setLocale(locale),
-              ),
-            ],
-          ),
-          SettingGroupWidget(
-            title: l10n.settingsSoundSection,
-            children: [
-              SwitchListTile(
-                title: Text(l10n.settingsSoundEffectsTitle),
-                subtitle: Text(l10n.settingsSoundEffectsSubtitle),
-                value: soundEnabled,
-                onChanged: (v) =>
-                    ref.read(soundEnabledProvider.notifier).setEnabled(v),
-              ),
-            ],
-          ),
-          SettingGroupWidget(
-            title: l10n.settingsScoringSection,
-            children: [
-              SwitchListTile(
-                title: Text(l10n.settingsSimplifiedInputTitle),
-                subtitle: Text(l10n.settingsSimplifiedInputSubtitle),
-                value: simplifiedInput,
-                onChanged: (v) => ref
-                    .read(simplifiedInputEnabledProvider.notifier)
-                    .setEnabled(v),
-              ),
-            ],
-          ),
-          SettingGroupWidget(
-            title: l10n.settingsAutoScoringSection,
-            children: [
-              ListTile(
-                title: Text(l10n.settingsAutoScoringTitle),
-                subtitle: Text(l10n.settingsAutoScoringSubtitle),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push(GameRoutes.autoScorerSettings),
-              ),
-            ],
-          ),
-          SettingGroupWidget(
-            title: l10n.settingsAboutSection,
-            children: [
-              ListTile(
-                title: Text(l10n.settingsVersion),
-                trailing: Text(
-                  ref.watch(appVersionProvider).value ?? '…',
-                  style: tt.labelMedium?.merge(secondary),
+              ],
+            ),
+            SettingGroupWidget(
+              title: l10n.settingsSoundSection,
+              children: [
+                SwitchListTile(
+                  title: Text(l10n.settingsSoundEffectsTitle),
+                  subtitle: Text(l10n.settingsSoundEffectsSubtitle),
+                  value: soundEnabled,
+                  onChanged: (v) =>
+                      ref.read(soundEnabledProvider.notifier).setEnabled(v),
                 ),
-              ),
-            ],
-          ),
-          SettingGroupWidget(
-            title: l10n.settingsFeedbackSection,
-            children: [
-              SwitchListTile(
-                title: Text(l10n.settingsCrashReportingTitle),
-                subtitle: Text(l10n.settingsCrashReportingSubtitle),
-                value: crashReportingEnabled,
-                onChanged: _setCrashReporting,
-              ),
-              // Always enabled: unlike Report a Bug it does not need Sentry,
-              // so it is the way to reach the project with crash reporting off.
-              ListTile(
-                title: Text(l10n.settingsContact),
-                subtitle: const Text(kDartLodgeContactEmail),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => openContactEmail(
-                  context,
-                  version: ref.read(appVersionProvider).value,
+              ],
+            ),
+            SettingGroupWidget(
+              title: l10n.settingsScoringSection,
+              children: [
+                SwitchListTile(
+                  title: Text(l10n.settingsSimplifiedInputTitle),
+                  subtitle: Text(l10n.settingsSimplifiedInputSubtitle),
+                  value: simplifiedInput,
+                  onChanged: (v) => ref
+                      .read(simplifiedInputEnabledProvider.notifier)
+                      .setEnabled(v),
                 ),
-              ),
-              ListTile(
-                title: Text(l10n.settingsReportBug),
-                subtitle: Text(
-                  sentryActive
-                      ? l10n.settingsReportBugSubtitle
-                      : l10n.settingsReportBugDisabled,
-                  // Not dimmed with the row: it says how to enable it.
-                  style: secondary,
+              ],
+            ),
+            SettingGroupWidget(
+              title: l10n.settingsAutoScoringSection,
+              children: [
+                ListTile(
+                  title: Text(l10n.settingsAutoScoringTitle),
+                  subtitle: Text(l10n.settingsAutoScoringSubtitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(GameRoutes.autoScorerSettings),
                 ),
-                trailing: const Icon(Icons.chevron_right),
-                enabled: sentryActive,
-                onTap: sentryActive ? () => showReportBugDialog(context) : null,
-              ),
-            ],
-          ),
-          SettingGroupWidget(
-            title: l10n.settingsDangerZoneSection,
-            children: [
-              ListTile(
-                title: Text(
-                  l10n.settingsEraseAllData,
-                  style: TextStyle(color: cs.error),
+              ],
+            ),
+            SettingGroupWidget(
+              title: l10n.settingsAboutSection,
+              children: [
+                ListTile(
+                  title: Text(l10n.settingsVersion),
+                  trailing: Text(
+                    ref.watch(appVersionProvider).value ?? '…',
+                    style: tt.labelMedium?.merge(secondary),
+                  ),
                 ),
-                subtitle: Text(l10n.settingsEraseAllDataSubtitle),
-                trailing: _erasing
-                    ? SizedBox.square(
-                        dimension: 24,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: cs.error,
-                        ),
-                      )
-                    : null,
-                enabled: !_erasing,
-                onTap: () => _confirmAndErase(context),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.space4),
-        ],
+              ],
+            ),
+            SettingGroupWidget(
+              title: l10n.settingsFeedbackSection,
+              children: [
+                SwitchListTile(
+                  title: Text(l10n.settingsCrashReportingTitle),
+                  subtitle: Text(l10n.settingsCrashReportingSubtitle),
+                  value: crashReportingEnabled,
+                  onChanged: _setCrashReporting,
+                ),
+                // Always enabled: unlike Report a Bug it does not need Sentry,
+                // so it is the way to reach the project with crash reporting off.
+                ListTile(
+                  title: Text(l10n.settingsContact),
+                  subtitle: const Text(kDartLodgeContactEmail),
+                  trailing: const Icon(Icons.mail_outline),
+                  onTap: () => openContactEmail(
+                    context,
+                    version: ref.read(appVersionProvider).value,
+                  ),
+                ),
+                ListTile(
+                  title: Text(l10n.settingsReportBug),
+                  subtitle: Text(
+                    sentryActive
+                        ? l10n.settingsReportBugSubtitle
+                        : l10n.settingsReportBugDisabled,
+                    // Not dimmed with the row: it says how to enable it.
+                    style: secondary,
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  enabled: sentryActive,
+                  onTap: sentryActive ? () => showReportBugDialog(context) : null,
+                ),
+              ],
+            ),
+            SettingGroupWidget(
+              title: l10n.settingsDangerZoneSection,
+              children: [
+                ListTile(
+                  title: Text(
+                    l10n.settingsEraseAllData,
+                    style: TextStyle(color: cs.error),
+                  ),
+                  subtitle: Text(l10n.settingsEraseAllDataSubtitle),
+                  trailing: _erasing
+                      ? SizedBox.square(
+                          dimension: 24,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: cs.error,
+                          ),
+                        )
+                      : Icon(Icons.delete_outline, color: cs.error),
+                  enabled: !_erasing,
+                  onTap: () => _confirmAndErase(context),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.space4),
+          ],
+        ),
       ),
     );
   }

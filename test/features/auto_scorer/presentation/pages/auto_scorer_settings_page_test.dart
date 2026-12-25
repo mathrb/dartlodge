@@ -1,4 +1,5 @@
 import 'package:dart_lodge/core/widgets/segmented_choice_widget.dart';
+import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/features/auto_scorer/data/model_update/model_update_service.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/detection/dart_detector.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/capture/capture_record.dart';
@@ -124,7 +125,8 @@ void main() {
       bool realCaptureCount = false,
       List<Override> extraOverrides = const [],
       Size size = const Size(1080, 3000),
-      double scale = 1}) async {
+      double scale = 1,
+      Locale? locale}) async {
     // Tall viewport so the whole settings list fits without scrolling — the
     // controls below the fold (capture-mode, toggles) stay tappable.
     tester.view.physicalSize = size;
@@ -140,6 +142,8 @@ void main() {
           ...extraOverrides,
         ],
         child: MaterialApp(
+      theme: AppTheme.dark(),
+      locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: kSupportedLocales,
       builder: (context, child) => MediaQuery.withClampedTextScaling(
@@ -479,19 +483,24 @@ void main() {
     expect(find.text('${(saved! * 100).round()}%'), findsOneWidget);
   });
 
-  testWidgets('holds on a small phone at 1.4x text', (tester) async {
-    SharedPreferences.setMockInitialValues(const {});
-    await pump(
-      tester,
-      extraOverrides: [
-        modelUpdateServiceProvider.overrideWith(
-            (ref) async => _FakeModelUpdateService(ModelUpdateStatus.upToDate)),
-      ],
-      size: const Size(360, 5000),
-      scale: 1.4,
-    );
-    expect(tester.takeException(), isNull);
-    expect(find.text('Detection model'), findsOneWidget);
+  testWidgets('holds on a small phone at 1.4x text in every language',
+      (tester) async {
+    for (final locale in kSupportedLocales) {
+      SharedPreferences.setMockInitialValues(const {});
+      await pump(
+        tester,
+        extraOverrides: [
+          modelUpdateServiceProvider.overrideWith((ref) async =>
+              _FakeModelUpdateService(ModelUpdateStatus.upToDate)),
+        ],
+        size: const Size(360, 5000),
+        scale: 1.4,
+        locale: locale,
+      );
+      expect(tester.takeException(), isNull, reason: '$locale');
+      expect(find.text(lookupAppLocalizations(locale).autoScorerModelTitle),
+          findsOneWidget);
+    }
   });
 
   group('Delete recordings', () {

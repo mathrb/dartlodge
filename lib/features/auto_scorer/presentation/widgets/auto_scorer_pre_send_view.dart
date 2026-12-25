@@ -2,6 +2,7 @@ import 'package:dart_lodge/core/feedback/community_link.dart';
 import 'package:dart_lodge/core/feedback/contact_email.dart';
 import 'package:dart_lodge/core/feedback/contact_us.dart';
 import 'package:dart_lodge/core/utils/app_spacing.dart';
+import 'package:dart_lodge/core/widgets/text_measurer.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/skippable_footer_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -87,7 +88,10 @@ class _AutoScorerPreSendViewState extends State<AutoScorerPreSendView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Its own node: merged with the text below, the whole section would
+          // be read as a heading.
           Semantics(
+            container: true,
             header: true,
             child: Text(title, style: tt.titleMedium),
           ),
@@ -109,83 +113,131 @@ class _AutoScorerPreSendViewState extends State<AutoScorerPreSendView> {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.autoScorerPreSendTitle)),
-      body: ListView(
-        children: [
-          _section(context, l10n.autoScorerPreSendContentsTitle, [
-            Text(l10n.autoScorerPreSendPhotos(widget.photoCount)),
-            Text(l10n.autoScorerPreSendSessions(widget.sessionCount)),
-            Text(l10n.autoScorerPreSendSize(widget.sizeLabel)),
-          ]),
-          // The photos are of the player's room, not just their board. Saying
-          // so before the share sheet is the whole point of this screen.
-          _section(context, l10n.autoScorerPreSendPhotosTitle, [
-            Text(l10n.autoScorerPreSendPhotosBody),
-          ]),
-          // Sessions were counted above but never explained, while the photos
-          // beside them were (#763). And what a session does NOT contain is
-          // the reassuring half: no images at all, only numbers.
-          //
-          // Only when there is one to describe: recording sessions is its own
-          // opt-in, so for most senders this section would explain a file that
-          // is not in their zip.
-          if (widget.sessionCount > 0)
-            _section(context, l10n.autoScorerPreSendSessionsTitle, [
-              Text(l10n.autoScorerPreSendSessionsBody),
+      // Rows, sliders and choices share one left edge in landscape.
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: ListView(
+          children: [
+            _section(context, l10n.autoScorerPreSendContentsTitle, [
+              Text(l10n.autoScorerPreSendPhotos(widget.photoCount)),
+              Text(l10n.autoScorerPreSendSessions(widget.sessionCount)),
+              Text(l10n.autoScorerPreSendSize(widget.sizeLabel)),
             ]),
-          _section(context, l10n.autoScorerPreSendWhereTitle, [
-            Text(l10n.autoScorerPreSendStep1),
-            // The address is interpolated from one constant, and the reason
-            // for the Drive detour is stated: without it, players try to
-            // e-mail the zip, fail on the attachment limit, and give up.
-            Text(l10n.autoScorerPreSendStep2(kDartLodgeContactEmail)),
-            _TextLink(
-              icon: Icons.copy,
-              label: l10n.autoScorerPreSendCopyAddress,
-              onPressed: _copyAddress,
-            ),
-          ]),
-          _section(context, l10n.autoScorerPreSendNextTitle, [
-            Text(l10n.autoScorerPreSendNextBody),
-            // "It reaches the app" leaves the sender with no way to hear when
-            // it does: the community page is where that is announced.
-            _TextLink(
-              icon: Icons.open_in_new,
-              label: l10n.autoScorerCommunityTitle,
-              onPressed: _openCommunity,
-            ),
-          ]),
-          const SizedBox(height: AppSpacing.space2),
-        ],
+            // The photos are of the player's room, not just their board. Saying
+            // so before the share sheet is the whole point of this screen.
+            _section(context, l10n.autoScorerPreSendPhotosTitle, [
+              Text(l10n.autoScorerPreSendPhotosBody),
+            ]),
+            // Sessions were counted above but never explained, while the photos
+            // beside them were (#763). And what a session does NOT contain is
+            // the reassuring half: no images at all, only numbers.
+            //
+            // Only when there is one to describe: recording sessions is its own
+            // opt-in, so for most senders this section would explain a file that
+            // is not in their zip.
+            if (widget.sessionCount > 0)
+              _section(context, l10n.autoScorerPreSendSessionsTitle, [
+                Text(l10n.autoScorerPreSendSessionsBody),
+              ]),
+            _section(context, l10n.autoScorerPreSendWhereTitle, [
+              Text(l10n.autoScorerPreSendStep1),
+              // The address is interpolated from one constant, and the reason
+              // for the Drive detour is stated: without it, players try to
+              // e-mail the zip, fail on the attachment limit, and give up.
+              Text(l10n.autoScorerPreSendStep2(kDartLodgeContactEmail)),
+              _TextLink(
+                icon: Icons.copy,
+                label: l10n.autoScorerPreSendCopyAddress,
+                onPressed: _copyAddress,
+              ),
+            ]),
+            _section(context, l10n.autoScorerPreSendNextTitle, [
+              Text(l10n.autoScorerPreSendNextBody),
+              // "It reaches the app" leaves the sender with no way to hear when
+              // it does: the community page is where that is announced.
+              _TextLink(
+                icon: Icons.open_in_new,
+                label: l10n.autoScorerCommunityTitle,
+                onPressed: _openCommunity,
+              ),
+            ]),
+            const SizedBox(height: AppSpacing.space2),
+          ],
+        ),
       ),
       bottomNavigationBar: SkippableFooterWidget(
         dontShowAgain: _dontShowAgain,
         onChanged: (v) => setState(() => _dontShowAgain = v),
-        actions: Row(
-          spacing: AppSpacing.space2,
-          children: [
-            OutlinedButton(
-              style: OutlinedButton.styleFrom(minimumSize: const Size(64, 56)),
-              onPressed: () => Navigator.of(
-                context,
-              ).pop((send: false, dontShowAgain: _dontShowAgain)),
-              child: Text(l10n.autoScorerPreSendNotNow),
-            ),
-            Expanded(
-              child: FilledButton.icon(
-                style: FilledButton.styleFrom(minimumSize: const Size(64, 56)),
-                onPressed: () => Navigator.of(
-                  context,
-                ).pop((send: true, dontShowAgain: _dontShowAgain)),
-                icon: const Icon(Icons.ios_share),
-                label: Text(
-                  l10n.autoScorerPreSendShare,
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ),
-          ],
+        actions: _PreSendActions(
+          onNotNow: () => Navigator.of(
+            context,
+          ).pop((send: false, dontShowAgain: _dontShowAgain)),
+          onShare: () => Navigator.of(
+            context,
+          ).pop((send: true, dontShowAgain: _dontShowAgain)),
         ),
       ),
+    );
+  }
+}
+
+/// "Not now" beside the main action, or below it when the labels do not fit on
+/// one line each.
+class _PreSendActions extends StatelessWidget {
+  const _PreSendActions({required this.onNotNow, required this.onShare});
+
+  final VoidCallback onNotNow;
+  final VoidCallback onShare;
+
+  static const _height = 56.0;
+  static const _padding = AppSpacing.space4;
+  static const _iconSize = 20.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tt = Theme.of(context).textTheme;
+    const padding = EdgeInsets.symmetric(horizontal: _padding);
+    final notNow = OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(64, _height),
+        padding: padding,
+      ),
+      onPressed: onNotNow,
+      child: Text(l10n.autoScorerPreSendNotNow, textAlign: TextAlign.center),
+    );
+    final share = FilledButton.icon(
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(64, _height),
+        padding: padding,
+      ),
+      onPressed: onShare,
+      icon: const Icon(Icons.ios_share, size: _iconSize),
+      label: Text(l10n.autoScorerPreSendShare, textAlign: TextAlign.center),
+    );
+    final measure = TextMeasurer.of(context);
+    final needed =
+        measure.width(l10n.autoScorerPreSendNotNow, tt.labelLarge) +
+        measure.width(l10n.autoScorerPreSendShare, tt.labelLarge) +
+        4 * _padding +
+        _iconSize +
+        2 * AppSpacing.space2;
+    return LayoutBuilder(
+      builder: (context, constraints) => needed <= constraints.maxWidth
+          ? Row(
+              spacing: AppSpacing.space2,
+              children: [
+                notNow,
+                Expanded(child: share),
+              ],
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.space2,
+              children: [share, notNow],
+            ),
     );
   }
 }
