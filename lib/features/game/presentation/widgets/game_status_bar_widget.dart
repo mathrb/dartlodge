@@ -181,7 +181,7 @@ class GameStatusBarWidget extends StatelessWidget {
                 segment: i < currentTurnDarts.length ? currentTurnDarts[i] : '',
                 onTap: onDartTapped == null ? null : () => onDartTapped!(i),
                 tapEmpty: tapEmptySlots,
-                minWidth: narrow && showTurnTotal ? 36 : 44,
+                minWidth: narrow && showTotal ? 36 : 44,
               ),
           ],
         ],

@@ -194,14 +194,14 @@ void main() {
   });
 
   group('CricketUnifiedTableWidget — player columns', () {
-    GameState players(int n) => GameState(
+    GameState players(int n, {String? name}) => GameState(
           gameId: 'g1',
           gameType: GameType.cricket,
           competitors: [
             for (var i = 0; i < n; i++)
               CompetitorState(
                 competitorId: 'c$i',
-                name: 'Player $i',
+                name: name ?? 'Player $i',
                 playerIds: ['p$i'],
                 score: 0,
                 startingScore: 0,
@@ -249,6 +249,37 @@ void main() {
           reason: '$n players',
         );
         expect(tester.takeException(), isNull, reason: '$n players');
+      }
+    });
+
+    testWidgets('a long vertical name does not take the height of the keys',
+        (tester) async {
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      for (final size in const [Size(360, 444), Size(800, 230)]) {
+        tester.view.physicalSize = size;
+        for (final scale in [1.0, 2.0]) {
+          Future<double> keyHeight(String name) async {
+            await tester.pumpWidget(_wrap(MediaQuery(
+              data: MediaQueryData(
+                size: size,
+                textScaler: TextScaler.linear(scale),
+              ),
+              child: CricketUnifiedTableWidget(
+                gameState: players(6, name: name),
+                onMiss: () {},
+                onSegmentTapped: (_) {},
+              ),
+            )));
+            expect(tester.takeException(), isNull, reason: '$size x$scale');
+            return tester.getSize(keyOf('Triple 20')).height;
+          }
+
+          final short = await keyHeight('Al');
+          final long = await keyHeight('Bartholomew Vandenberghe-Smith');
+          // The cap: the name may add a little to the header, not its length.
+          expect(short - long, lessThan(10), reason: '$size x$scale');
+        }
       }
     });
 

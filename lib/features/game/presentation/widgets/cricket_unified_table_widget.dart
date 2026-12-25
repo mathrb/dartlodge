@@ -123,6 +123,7 @@ class _TableLayout {
     required this.keyGap,
     required this.headerHeight,
     required this.verticalNames,
+    required this.maxNameExtent,
     required this.scoreStyle,
     required this.nameSize,
     required this.glyphSize,
@@ -155,7 +156,7 @@ class _TableLayout {
     // column (§3.2). The last steps only serve scores of 1000 and more, or
     // six players on a narrow phone.
     final ladder = [
-      for (final s in const [50, 40, 36, 32, 28, 24, 22, 20, 18, 16])
+      for (final s in const [50, 40, 36, 32, 28, 24, 22, 20, 18, 16, 14])
         AppTextStyles.scoreMedium.copyWith(fontSize: s.toDouble()),
     ];
     final scoreStyle =
@@ -175,6 +176,7 @@ class _TableLayout {
       // Landscape leaves no room to spare: the header takes what it needs.
       headerHeight: size.height < 360 ? 0 : (verticalNames ? 122 : 112),
       verticalNames: verticalNames,
+      maxNameExtent: math.min(90, size.height * 0.2),
       scoreStyle: scoreStyle,
       nameSize: n <= 2 ? 17 : (n == 4 ? 14 : 16),
       glyphSize: math.min(columnWidth, n <= 2 ? 34 : (n <= 4 ? 28 : 25)),
@@ -190,6 +192,10 @@ class _TableLayout {
   /// Minimum: the header grows with the text size and the legs readout.
   final double headerHeight;
   final bool verticalNames;
+
+  /// Room for a vertical name, which is cut past it: the header must not take
+  /// the height of the keys when a name is long.
+  final double maxNameExtent;
   final TextStyle scoreStyle;
   final double nameSize;
   final double glyphSize;
@@ -336,7 +342,10 @@ class _PlayerHeaderCell extends StatelessWidget {
             Expanded(
               child: Align(
                 alignment: Alignment.bottomCenter,
-                child: RotatedBox(quarterTurns: 3, child: name),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: layout.maxNameExtent),
+                  child: RotatedBox(quarterTurns: 3, child: name),
+                ),
               ),
             ),
           ],

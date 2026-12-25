@@ -163,7 +163,7 @@ The font is **bundled** in `assets/fonts/barlow_semi_condensed/` with its SIL OF
 
 - **X01 manual board** — `X01SpotlightCardWidget`: name on the left, `PPR 58.4` and the legs on the right; then the remaining score, and the visit total on the right (`BUST` in `error` once busted, secondary text at 0); then the checkout line, whose height is fixed so the card never jumps. On a short screen the two numerals are `scoreMedium` and `scoreSmall`. A double-in visit that never got in, or three misses, reads 0, not BUST. Below, `X01OpponentChipsWidget` in seat order without the active player: one full-width row for a single opponent, otherwise equal chips on one row (`X01ManualOpponentsWidget`; score 32 up to four opponents, 28 with five). Target: five opponents of `444` on one row at 360 dp.
 - **Count-Up card row** — `PlayerScoreSectionWidget`. Largest token by player count, active / waiting: 1 player `scoreActive` / `scoreInactive`, 2 `scoreLarge` / `scoreMedium`, 3 or 4 `scoreMedium` / `scoreSmall`, 5 or 6 `scoreSmall` / `scoreSmall`. Floor: `scoreCompact`, then the cards wrap onto two rows of 3.
-- **Cricket table header** — `CricketUnifiedTableWidget`: score, name, MPR and legs above each mark column. Columns are 82 dp wide with 1 or 2 players, then 64, 52, 44 and 38; they get narrower on a small phone, so that the three keys of a number keep 48 dp each (40 with 6 players). The score takes the largest size that fits, from 50 down to 24 (22 with 6 players at 360 dp; lower only for a score of 1000 or more). **From 5 players on, names are written vertically**, bottom to top, and the MPR is left out.
+- **Cricket table header** — `CricketUnifiedTableWidget`: score, name, MPR and legs above each mark column. Columns are 82 dp wide with 1 or 2 players, then 64, 52, 44 and 38; they get narrower on a small phone, so that the three keys of a number keep 48 dp each (40 with 6 players). The score takes the largest size that fits, from 50 down to 24 (22 with 6 players at 360 dp; lower only for a score of 1000 or more). **From 5 players on, names are written vertically**, bottom to top, cut past 90 dp or a fifth of the table height, and the MPR is left out.
 - **Cricket camera-first strip** — `CricketMarksStripWidget`: score 46 up to 2 players, 36 up to 4, 30 beyond, one step less when the target columns would get narrower than their marks. On a short screen the legs take the place of the MPR.
 
 The earlier width measurements were made with another font: re-measure at 360 and 412 dp when a board moves, and pin the result in a test.
@@ -205,7 +205,7 @@ There is no elevation. `elevation: 0` and a transparent `surfaceTintColor` and `
 
 ### `AppTheme.opacity*` Tokens vs. Component-Local Alpha
 
-Opacity is not a way to make a new colour: use a token. What remains allowed is ripple tuning on an `InkWell`, the active-row tint (§2.4), the scrim, chart grid lines (§7.3), the heatmap (§7.6) and the disabled state (§10.3), which includes Cricket numbers out of play. Always start from a theme colour, never from a raw `Color(0xFF…)`. A literal that appears in three widgets with the same meaning becomes an `AppTheme.opacity*` token.
+Opacity is not a way to make a new colour: use a token. What remains allowed is ripple tuning on an `InkWell`, the active-row tint (§2.4), the scrim, chart grid lines (§7.3), the heatmap (§7.6) and the disabled state (§10.3). Always start from a theme colour, never from a raw `Color(0xFF…)`. A literal that appears in three widgets with the same meaning becomes an `AppTheme.opacity*` token.
 
 ---
 
@@ -316,7 +316,7 @@ The phone is mounted near the board and read from the oche, 2.4 m away. The layo
 - **Dart band** (`ProminentDartBandWidget`) — three slots 110 dp high. Thrown: tone fill, `scoreSlot`; a long label (`MISS`) may scale down. Empty: dashed, with a plus sign when a missed dart can be entered.
 - **Other players** — X01 and Count-Up: one chip for one opponent, a row of equal chips for more; the live PPR is shown up to three opponents, and not in the compact size with several of them. With five, names are 14 and the row reaches 10 dp from the edges (8 dp in the compact size). Cricket: one row per player with the marks, in the order of the targets of the game, never a hard-coded 15 to 20. Practice: chips.
 - **Camera** — takes what is left, 140 dp at least. Frame 3 dp: `success` when the board is recognised, `onSurfaceVariant` otherwise, `error` when it is lost. "beta" tag in a corner. Below, a dot and a sentence that say what the camera sees, and its menu.
-- **Compact size** — when the body between status bar and bottom bar is under 530 dp (`kCompactBodyHeight`), hero, checkout band, chips and dart band (70 dp slots) switch to a smaller size through `CameraFirstDensity`, instead of shrinking touch targets and outlines.
+- **Compact size** — when the body between status bar and bottom bar is under 530 dp (`kCompactBodyHeight`), hero, checkout band, chips, Cricket marks and dart band (70 dp slots) switch to a smaller size through `CameraFirstDensity`, instead of shrinking touch targets and outlines.
 - **Giving way** — nothing scrolls. The camera shrinks first, down to 140 dp; past that, the block above it scales down as a whole (`CameraFirstBody`, #801).
 
 ### 7.6 Heatmap / dartboard widget
@@ -356,7 +356,8 @@ Impacts are drawn over a line-drawn dartboard (`HeatmapDartboardWidget`); the de
 
 | Element | Touch target |
 |---|---|
-| Segment cell, 3-cell bar (practice, Cricket input) | 56 dp × ⅓ of the row |
+| Segment cell, 3-cell bar (practice) | 56 dp × ⅓ of the row |
+| Cricket key | 48 dp wide (40 with 6 players under 400 dp); the rows share the height of the table |
 | Segment cell, 10-column grid (X01, Catch 40, Checkout Practice) | 48 dp × one tenth of the row: 36 dp on a 360 dp screen, 41 dp on 412 dp, gaps included |
 | Undo | 56 × 56 dp |
 | Next player, footer button | 56 dp high |
