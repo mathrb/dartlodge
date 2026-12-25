@@ -16,6 +16,17 @@ import '../models/game_state.dart';
 import '../entities/game_event.dart';
 import 'base_game_engine.dart';
 
+/// The Catch 40 target of [practiceRound] (1 = 61, 40 = 100).
+int catch40TargetFor(int practiceRound) => 60 + practiceRound;
+
+/// Whether a dart worth [dartValue] busts with [remaining] left: it would
+/// leave the remaining below 0, at exactly 1, or at 0 without a double.
+/// The single source of the bust rule, shared with the board's visit total.
+bool catch40DartBusts(int remaining, int dartValue, {required bool isDouble}) {
+  final next = remaining - dartValue;
+  return next < 0 || (next == 0 && !isDouble) || next == 1;
+}
+
 class StatelessCatch40Engine implements GameEngine {
   @override
   EngineResult apply(GameState state, GameEvent event) {
@@ -75,14 +86,12 @@ class StatelessCatch40Engine implements GameEngine {
     final segValue = _dartValue(segmentNum, multiplier);
 
     final remaining = state.catch40TargetRemaining;
-    final currentTarget =
-        60 + state.competitors[state.currentTurnIndex].practiceRound;
+    final currentTarget = catch40TargetFor(
+        state.competitors[state.currentTurnIndex].practiceRound);
 
     // Bust detection
     final newRemaining = remaining - segValue;
-    final bust = newRemaining < 0 ||
-        (newRemaining == 0 && !isDouble) ||
-        newRemaining == 1;
+    final bust = catch40DartBusts(remaining, segValue, isDouble: isDouble);
 
     final effectiveRemaining = bust ? currentTarget : newRemaining;
     final checkout = !bust && newRemaining == 0;

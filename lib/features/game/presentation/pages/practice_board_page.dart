@@ -20,6 +20,7 @@ import '../providers/active_practice_provider.dart';
 import '../sound/wire_game_sounds.dart';
 import '../state/active_practice_state.dart';
 import '../widgets/camera_first_body_widget.dart';
+import '../widgets/catch40_visit_total.dart';
 import '../widgets/checkout_practice_turn_total.dart';
 import '../widgets/dartboard_highlight_widget.dart';
 import '../widgets/end_game_dialog_widget.dart';
@@ -175,10 +176,10 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
       },
     );
 
-    // Catch 40 bust feedback (#325): flash a BUST snackbar when the
-    // showBust flag transitions false→true, then clear the flag so it
-    // doesn't fire again on unrelated rebuilds. Mirrors the x01 board's
-    // bust handling.
+    // Bust feedback (#325): the target readout shows BUST while the
+    // showBust flag is set (see `PracticeTargetDisplayWidget.showBust`);
+    // clear the flag 2 s after it turns on. Not a SnackBar: it would cover
+    // Undo / NEXT or the keypad, and swallow the tap a mis-tap bust needs.
     ref.listen<AsyncValue<ActivePracticeState?>>(
       activePracticeProvider(widget.gameId),
       (prev, next) {
@@ -186,19 +187,6 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
         final nextShowBust = next.value?.showBust ?? false;
         if (prevShowBust || !nextShowBust) return;
 
-        final cs = Theme.of(context).colorScheme;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: cs.errorContainer,
-            duration: const Duration(seconds: 2),
-            content: Text(
-              'BUST',
-              style: AppTextStyles.headlineSmall.copyWith(
-                color: cs.onErrorContainer,
-              ),
-            ),
-          ),
-        );
         Future.delayed(const Duration(seconds: 2), () {
           if (!context.mounted) return;
           ref
@@ -358,6 +346,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
           roundScore: roundScore,
           catch40DartsOnTarget: gs.catch40DartsOnTarget,
           catch40TargetRemaining: gs.catch40TargetRemaining,
+          showBust: practiceState.showBust,
         );
 
         // Multi-player ATC / Shanghai: the non-active players' progress (ATC
@@ -476,6 +465,10 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
                     // raw busted-dart sum in the readout (#604). Derived from
                     // the game state so it survives correction and resume.
                     turnBusted: checkoutPracticeTurnScoredZero(gs),
+                    // Catch 40: a bust resets the remaining and the visit goes
+                    // on, so the visit total counts only the darts after its
+                    // latest bust (0 right after one), not the raw pin sum.
+                    turnTotal: isCatch40 ? catch40VisitTotal(gs) : null,
                     // The pin sum is the turn's score only in the checkout
                     // drills (it comes off the remaining). Around the Clock,
                     // Bob's 27 and Shanghai score differently — hide it.

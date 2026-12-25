@@ -1999,17 +1999,107 @@ void main() {
         final gs = _practiceState(
           gameType: type,
           dartsThrownInTurn: 2,
-          competitor: _practiceCompetitor(dartThrows: const ['T19', '18']),
-        ).copyWith(turnActive: true);
+          // 57 of Catch 40's target 63 (practiceRound 3): no bust.
+          competitor: _practiceCompetitor(dartThrows: const ['T13', '18']),
+        ).copyWith(turnActive: true, catch40DartsOnTarget: 2);
         final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
         await tester.pumpWidget(_buildApp(notifier));
         await tester.pumpAndSettle();
 
-        expect(inBar('T19'), findsOneWidget);
-        expect(inBar('75'), shown ? findsOneWidget : findsNothing);
+        expect(inBar('T13'), findsOneWidget);
+        expect(inBar('57'), shown ? findsOneWidget : findsNothing);
       });
     }
+
+    // Catch 40, target 62: visit 1 = 20 20 20 leaves 2; visit 2 opens.
+    GameState catch40Visit2(List<String> visit2, int remaining) =>
+        _practiceState(
+          gameType: GameType.catch40,
+          dartsThrownInTurn: visit2.length,
+          competitor: _practiceCompetitor(
+            practiceRound: 2,
+            currentTarget: 62,
+            dartThrows: ['20', '20', '20', ...visit2],
+          ),
+        ).copyWith(
+          turnActive: visit2.length < 3,
+          catch40DartsOnTarget: 3 + visit2.length,
+          catch40TargetRemaining: remaining,
+        );
+
+    testWidgets('catch40: a visit whose last dart busted reads 0', (
+      tester,
+    ) async {
+      _setTallViewport(tester);
+      // 2 busts (0 left, no double), 20 -> 42, T20 busts again -> 62.
+      final notifier = _FakeActivePracticeNotifier(
+        _activeState(gameState: catch40Visit2(const ['2', '20', 'T20'], 62)),
+      );
+      await tester.pumpWidget(_buildApp(notifier));
+      await tester.pumpAndSettle();
+
+      expect(inBar('T20'), findsOneWidget);
+      expect(inBar('0'), findsOneWidget);
+      expect(inBar('82'), findsNothing);
+    });
+
+    testWidgets('catch40: after a bust the visit counts only later darts', (
+      tester,
+    ) async {
+      _setTallViewport(tester);
+      // 2 busts -> 62, T19 -> 5 left: the visit has taken 57 off.
+      final notifier = _FakeActivePracticeNotifier(
+        _activeState(gameState: catch40Visit2(const ['2', 'T19'], 5)),
+      );
+      await tester.pumpWidget(_buildApp(notifier));
+      await tester.pumpAndSettle();
+
+      expect(inBar('57'), findsOneWidget);
+      expect(inBar('59'), findsNothing);
+    });
   });
+
+  // ── A bust shows inline and leaves Undo / NEXT and the keypad usable ──────
+
+  for (final type in [GameType.catch40, GameType.checkoutPractice]) {
+    testWidgets('${type.name}: BUST shows in the target readout, Undo works', (
+      tester,
+    ) async {
+      final gs = _practiceState(
+        gameType: type,
+        dartsThrownInTurn: 1,
+        competitor: _practiceCompetitor(dartThrows: const ['T20']),
+      ).copyWith(turnActive: true, catch40DartsOnTarget: 1);
+      final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
+      await tester.pumpWidget(_buildApp(notifier));
+      await tester.pumpAndSettle();
+      expect(find.text('BUST'), findsNothing);
+
+      notifier.emit(_activeState(gameState: gs, showBust: true));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      // The caption under the target says BUST; nothing is drawn over the
+      // board (a SnackBar covered Undo / NEXT and took their taps).
+      expect(
+        find.descendant(
+          of: find.byType(PracticeTargetDisplayWidget),
+          matching: find.text('BUST'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(SnackBar), findsNothing);
+
+      await tester.tap(find.byIcon(Icons.undo));
+      await tester.pump();
+      expect(notifier.undoCalls, 1);
+
+      // The board clears the flag after 2 s and the caption comes back.
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      expect(find.text('BUST'), findsNothing);
+    });
+  }
 
   // ── Manual layout: standings + score readable from the oche ──────────────────
 
