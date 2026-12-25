@@ -102,7 +102,7 @@ Contrast: 7.5:1 for the accent name and 5.4:1 for secondary text on the 12 % row
 
 ### 2.6 Semantic Aliases (game-specific)
 
-An alias with an `AppTheme` helper (`accentForeground`, `boardAccent`, `award`, `awardForeground`, `onAward`, `success`, `onSuccess`, `cameraArea`) is read through it. The others name a meaning: read the `ColorScheme` role they resolve to.
+An alias with an `AppTheme` helper (`accentForeground`, `boardAccent`, `award`, `onAward`, `success`, `onSuccess`, `cameraArea`) is read through it. The others name a meaning: read the `ColorScheme` role they resolve to.
 
 | Alias | Resolves to | Meaning |
 |---|---|---|
@@ -110,13 +110,13 @@ An alias with an `AppTheme` helper (`accentForeground`, `boardAccent`, `award`, 
 | `activePlayerBg` | §2.4, active row | Active player's row or column |
 | `inactiveScore` | `onSurfaceVariant` | Score of a player who is waiting |
 | `cricketClosed` | `onSurface`; `#FFFFFF` on the Encre active row | Cricket mark, closed or not. For a number closed by everybody, the marks fade to `outline` (`#7FA196` on the Encre active row) and the keys are struck through: it is out of play |
-| `win`, `award`, `awardForeground` | `primary` | Winner badge, trophies (text colour in the history list), achievement date |
+| `win`, `award` | `primary` | Winner badge, trophy of an unlocked achievement |
 | `onAward` | `onPrimary` | Text and icons on that fill |
 | `success`, `onSuccess` | `AppColors.success`, `surface` | Detection OK, camera frame when calibrated |
 
 ### 2.7 Identity Palette (removed)
 
-Players no longer have an avatar or a colour. A player is identified by name, and by turn number in the line-up. `AppColors.avatarPalette`, `onAvatar` and `PlayerAvatarWidget` go away with the last screen that uses them. Do not add a colour per player.
+Players no longer have an avatar or a colour. A player is identified by name, and by turn number in the line-up. Do not add a colour per player.
 
 ---
 
@@ -286,6 +286,10 @@ When a main and a secondary button share a row, the secondary comes first with i
 **Setting row** — name in `titleSmall`, explanation in `bodySmall`, control on the right. Groups have a small secondary-text title and a divider above.
 
 **List row** — 60 dp or more, divider between rows. A list of tappable cards (choices, history) uses outlined cards 12 dp apart instead.
+
+**Player row** (`PlayerCardWidget`) — 68 dp, divider, name in `titleLarge`, last activity in `labelSmall` secondary, menu button on the right.
+
+**Achievement** (`AchievementCard`) — unlocked: tone block, trophy in the accent, date in secondary text. Locked: outlined, trophy in the outline colour, and for a counter a progress bar in the text colour with its numbers on the right.
 
 **Home entry** — outlined card, 76 dp, drawing of the game family, name in `titleLarge`, content in `bodyMedium` secondary, chevron in the text colour. The page has 24 dp margins and no bottom padding, so that it fits 360 × 640. The pages below are plain 50 dp rows: 20 dp icon, name in `titleSmall`, descriptor in secondary text on the right.
 

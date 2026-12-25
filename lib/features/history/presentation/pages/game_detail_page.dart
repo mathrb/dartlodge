@@ -55,18 +55,20 @@ class GameDetailPage extends ConsumerWidget {
         ),
         title: Text(l10n.historyGameDetailTitle),
       ),
-      body: asyncState.when(
-        loading: () => const LoadingSpinnerWidget(),
-        error: (e, _) => ErrorRetryWidget(
-          message: l10n.historyGameLoadError(e.toString()),
-          onRetry: () => ref.invalidate(gameDetailProvider(gameId)),
+      body: SafeArea(
+        child: asyncState.when(
+          loading: () => const LoadingSpinnerWidget(),
+          error: (e, _) => ErrorRetryWidget(
+            message: l10n.historyGameLoadError(e.toString()),
+            onRetry: () => ref.invalidate(gameDetailProvider(gameId)),
+          ),
+          data: (detail) {
+            if (detail == null) {
+              return Center(child: Text(l10n.historyGameNotFound));
+            }
+            return _buildBody(context, ref, detail);
+          },
         ),
-        data: (detail) {
-          if (detail == null) {
-            return Center(child: Text(l10n.historyGameNotFound));
-          }
-          return _buildBody(context, ref, detail);
-        },
       ),
     );
   }

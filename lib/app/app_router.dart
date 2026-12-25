@@ -38,7 +38,11 @@ part 'app_router.g.dart';
 
 /// Back to the previous page, or to [fallback] when this page is the only one
 /// (deep link, web reload, app restoration).
+///
+/// Does nothing once the page is on its way out: the second tap of a fast
+/// double tap would otherwise leave the page below too.
 void popOrGo(BuildContext context, String fallback) {
+  if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
   if (context.canPop()) {
     context.pop();
   } else {

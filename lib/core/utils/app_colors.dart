@@ -1,28 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Identity palette — formalized exception to the no-hardcoded-colors rule.
-///
-/// Stable, distinguishable hues used to color-code player identity (avatar
-/// rings/fills, lineup chips). Indexed by `playerId.hashCode % length`, so
-/// the same player always receives the same color across sessions.
-///
-/// Not part of the semantic color system — these colors carry no state or
-/// action meaning. Foreground text on any of these MUST use a fixed dark or
-/// light "on" color (e.g. `Colors.white` for the avatar initial) because the
-/// hue palette is theme-independent.
-///
-/// See DESIGN_SYSTEM.md §2.7 "Identity palette".
-const List<Color> kAvatarPalette = [
-  Color(0xFF1976D2), // blue
-  Color(0xFF388E3C), // green
-  Color(0xFFF57C00), // orange
-  Color(0xFF7B1FA2), // purple
-  Color(0xFFC62828), // red
-  Color(0xFF00838F), // cyan
-  Color(0xFF558B2F), // light green
-  Color(0xFF6D4C41), // brown
-];
-
 /// Colour constants of the light theme, Encre (DESIGN_SYSTEM.md §2.2).
 abstract final class AppColors {
   // Two surface levels, and only two (DESIGN_SYSTEM.md §2.3): background
@@ -78,12 +55,7 @@ abstract final class AppColors {
   static const success = Color(0xFF1F6B4F);
   static const onSuccess = surface;
   static const award = primary;
-  static const awardForeground = primary;
   static const onAward = onPrimary;
-
-  // Identity palette, until the last avatar goes away (§2.7).
-  static const List<Color> avatarPalette = kAvatarPalette;
-  static const Color onAvatar = Color(0xFFFFFFFF);
 }
 
 /// Colour constants of the dark theme, Ardoise (DESIGN_SYSTEM.md §2.1).
@@ -137,10 +109,5 @@ abstract final class AppColorsDark {
   static const success = Color(0xFF8FD6B4);
   static const onSuccess = surface;
   static const award = primary;
-  static const awardForeground = primary;
   static const onAward = onPrimary;
-
-  // Identity palette, until the last avatar goes away (§2.7).
-  static const List<Color> avatarPalette = kAvatarPalette;
-  static const Color onAvatar = Color(0xFFFFFFFF);
 }

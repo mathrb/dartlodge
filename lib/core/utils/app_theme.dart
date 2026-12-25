@@ -435,12 +435,6 @@ abstract final class AppTheme {
           ? AppColorsDark.award
           : AppColors.award;
 
-  /// `awardForeground`: award text on plain surfaces (achievement date).
-  static Color awardForeground(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark
-          ? AppColorsDark.awardForeground
-          : AppColors.awardForeground;
-
   /// `onAward`: text and icons on an `award` fill.
   static Color onAward(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark

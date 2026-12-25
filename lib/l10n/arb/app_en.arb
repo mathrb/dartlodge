@@ -216,10 +216,6 @@
   "@statsPracticeTab": {
     "description": "Practice tab label on the player statistics page"
   },
-  "commonName": "Name",
-  "@commonName": {
-    "description": "Generic Name field label"
-  },
   "playersTitle": "Players",
   "@playersTitle": {
     "description": "Players list screen title"
@@ -294,6 +290,15 @@
   "playersAddPlayerTooltip": "Add player",
   "@playersAddPlayerTooltip": {
     "description": "Tooltip for the add-player buttons"
+  },
+  "playersOptionsTooltip": "Options for {name}",
+  "@playersOptionsTooltip": {
+    "description": "Tooltip of the menu button of a player in the list",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "playersNoPlayersYet": "No players yet",
   "@playersNoPlayersYet": {
@@ -2699,21 +2704,6 @@
     "description": "Statistics page achievements row: the most recently unlocked achievement",
     "placeholders": {
       "title": {
-        "type": "String"
-      }
-    }
-  },
-  "achievementsPageHeader": "{player} · {unlocked} / {total} unlocked",
-  "@achievementsPageHeader": {
-    "description": "Achievements page header: player name and unlocked count",
-    "placeholders": {
-      "player": {
-        "type": "String"
-      },
-      "unlocked": {
-        "type": "String"
-      },
-      "total": {
         "type": "String"
       }
     }

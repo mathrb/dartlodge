@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dart_lodge/app/app_router.dart';
 import 'package:dart_lodge/core/providers/players_providers.dart';
+import 'package:dart_lodge/core/utils/app_spacing.dart';
 import 'package:dart_lodge/core/widgets/error_retry_widget.dart';
+import 'package:dart_lodge/core/widgets/loading_spinner_widget.dart';
 import 'package:dart_lodge/features/players/domain/entities/player.dart';
 import 'package:dart_lodge/features/players/presentation/widgets/delete_player_flow_widget.dart';
 import 'package:dart_lodge/features/players/presentation/widgets/player_card_widget.dart';
@@ -26,25 +28,22 @@ class PlayerListPage extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.add),
             tooltip: l10n.playersAddPlayerTooltip,
-            onPressed: () => context.push('/players/add'),
+            onPressed: () => context.push(GameRoutes.addPlayer),
           ),
         ],
       ),
-      body: ref.watch(allPlayersProvider).when(
-        data: (players) => players.isEmpty
-            ? const _EmptyState()
-            : _PlayerList(players: players),
-        loading: () => const _SkeletonList(),
-        error: (error, _) => ErrorRetryWidget(
-          title: l10n.playersLoadListFailed,
-          message: error.toString(),
-          onRetry: () => ref.invalidate(allPlayersProvider),
+      body: SafeArea(
+        child: ref.watch(allPlayersProvider).when(
+          data: (players) => players.isEmpty
+              ? const _EmptyState()
+              : _PlayerList(players: players),
+          loading: () => const LoadingSpinnerWidget(),
+          error: (error, _) => ErrorRetryWidget(
+            title: l10n.playersLoadListFailed,
+            message: error.toString(),
+            onRetry: () => ref.invalidate(allPlayersProvider),
+          ),
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => context.push('/players/add'),
-        tooltip: l10n.playersAddPlayerTooltip,
-        child: const Icon(Icons.add),
       ),
     );
   }
@@ -57,11 +56,12 @@ class _EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return EmptyStateWidget(
-      icon: Icons.people_outline,
+      icon: Icons.person_outline,
       title: l10n.playersNoPlayersYet,
-      action: FilledButton(
-        onPressed: () => context.push('/players/add'),
-        child: Text(l10n.playersAddFirstPlayer),
+      action: FilledButton.icon(
+        onPressed: () => context.push(GameRoutes.addPlayer),
+        icon: const Icon(Icons.add),
+        label: Text(l10n.playersAddFirstPlayer),
       ),
     );
   }
@@ -75,7 +75,14 @@ class _PlayerList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final cs = Theme.of(context).colorScheme;
     return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.space4,
+        0,
+        AppSpacing.space4,
+        AppSpacing.space4,
+      ),
       itemCount: players.length,
       itemBuilder: (context, index) {
         final p = players[index];
@@ -83,6 +90,8 @@ class _PlayerList extends ConsumerWidget {
           player: p,
           onTap: () => context.push(GameRoutes.playerStats(p.playerId)),
           trailing: PopupMenuButton<String>(
+            tooltip: l10n.playersOptionsTooltip(p.name),
+            iconColor: cs.onSurfaceVariant,
             onSelected: (value) {
               if (value == 'edit') {
                 context.push(
@@ -102,8 +111,21 @@ class _PlayerList extends ConsumerWidget {
               }
             },
             itemBuilder: (_) => [
-              PopupMenuItem(value: 'edit', child: Text(l10n.commonEdit)),
-              PopupMenuItem(value: 'delete', child: Text(l10n.commonDelete)),
+              PopupMenuItem(
+                value: 'edit',
+                child: _MenuRow(
+                  icon: Icons.edit_outlined,
+                  label: l10n.commonEdit,
+                ),
+              ),
+              PopupMenuItem(
+                value: 'delete',
+                child: _MenuRow(
+                  icon: Icons.delete_outline,
+                  label: l10n.commonDelete,
+                  color: cs.error,
+                ),
+              ),
             ],
           ),
         );
@@ -112,67 +134,23 @@ class _PlayerList extends ConsumerWidget {
   }
 }
 
-class _SkeletonList extends StatelessWidget {
-  const _SkeletonList();
+class _MenuRow extends StatelessWidget {
+  const _MenuRow({required this.icon, required this.label, this.color});
+
+  final IconData icon;
+  final String label;
+
+  /// The menu's text colour when null.
+  final Color? color;
 
   @override
-  Widget build(BuildContext context) {
-    return ListView.builder(
-      itemCount: 4,
-      itemBuilder: (_, __) => const _SkeletonCard(),
-    );
-  }
-}
-
-class _SkeletonCard extends StatelessWidget {
-  const _SkeletonCard();
-
-  @override
-  Widget build(BuildContext context) {
-    // The card is the tone, so the placeholders are the background colour.
-    final color = Theme.of(context).colorScheme.surface;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      height: 14,
-                      width: 120,
-                      decoration: BoxDecoration(
-                        color: color,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Container(
-                      height: 11,
-                      width: 80,
-                      decoration: BoxDecoration(
-                        color: color,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+  Widget build(BuildContext context) => Row(
+    children: [
+      Icon(icon, color: color),
+      const SizedBox(width: 14),
+      Flexible(
+        child: Text(label, style: color == null ? null : TextStyle(color: color)),
       ),
-    );
-  }
+    ],
+  );
 }
-

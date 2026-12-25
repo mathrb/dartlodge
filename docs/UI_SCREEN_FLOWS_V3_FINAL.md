@@ -324,19 +324,18 @@ Up to 6 players in Around the Clock and Shanghai. Games saved with more before t
 
 ```
 ┌─────────────────────────────┐
-│  AppBar: "Players"  [+]    │
+│  [←]  Players          [+]  │
+│  Alice                    ⋮ │
+│  Last active: Today         │
 ├─────────────────────────────┤
-│  [Avatar] ALICE             │
-│           3-dart avg 54.3   │
-│  [Avatar] BOB               │
-│           3-dart avg 41.0   │
-│  …                          │
+│  Bob                      ⋮ │
+│  Last active: 3 days ago    │
 └─────────────────────────────┘
 ```
 
-- Minimum row height 64dp. Tap row → Player Statistics (Screen 14).
+- Minimum row height 68 dp. Tap row → Player Statistics (Screen 14).
 - Each row has a ⋮ menu: **Edit** → Edit Player (Screen 11); **Delete** → the delete-player flow below.
-- Empty state: icon + "No players yet. Tap + to add your first player."
+- Empty state: icon, "No players yet" and a button that adds the first player.
 
 **Delete-player flow** (shared by the Player List menu and Edit Player — `showDeletePlayerFlow`). A player who belongs to any game (completed, in progress or abandoned) can never be deleted, so past games and stats stay correct. The flow checks `PlayerRepository.hasGameHistory` *before* offering a destructive action:
 - **No games** → confirmation dialog "Delete {name}? This cannot be undone." with a `colorError` Delete button → delete.
@@ -355,16 +354,16 @@ Merged into Player Statistics (Screen 14), the only player page: a Player List r
 
 ```
 ┌─────────────────────────────┐
-│  AppBar: "New Player"       │
+│  [←]  New player            │
+│  Player name                │
+│  [ Name field             ] │
+│  ⚠ error message            │
 ├─────────────────────────────┤
-│  Avatar preview (60dp)      │
-│  [      Name field      ]   │
-│  [CREATE PLAYER]            │
+│  [ Create player ]          │  ← footer
 └─────────────────────────────┘
 ```
 
-- Button disabled until name is non-empty and unique. Max 24 chars; counter shown at 80% limit.
-- Avatar initials update live as user types.
+- An empty or already used name is refused on submit, with the reason under the field. Max 30 characters; the counter shows from 24.
 
 ---
 
@@ -372,7 +371,7 @@ Merged into Player Statistics (Screen 14), the only player page: a Player List r
 
 Edits an existing player's name. Reached from the Player List ⋮ menu, the Edit action (✏) on Player Statistics (Screen 14) and the **Rename** action of the delete-player flow; the route receives the current name via `extra`. Save validation mirrors Create Player (non-empty, unique). Save and Back return to the previous screen. After a successful delete the page pops with `true`, and Player Statistics then closes too, so the user returns to the screen that opened Player Statistics (the Player List or the `/stats` picker; the Player List when it was the only route) rather than to the statistics of a deleted player.
 
-The **Delete player** button runs the delete-player flow (Screen 8). For a player with games it stays visible but disabled, with the hint "Players with games can't be deleted." under it; it is also disabled while that check loads, and enabled if the check fails.
+Same layout as Create Player, with Save in the footer. The **Delete player** button, under the field, runs the delete-player flow (Screen 8). For a player with games it stays visible but disabled, with the hint "Players with games can't be deleted." under it; it is also disabled while that check loads, and enabled if the check fails.
 
 ---
 
@@ -420,7 +419,7 @@ The **Delete player** button runs the delete-player flow (Screen 8). For a playe
 
 ### 14a. Achievements (`/achievements/:playerId`)
 
-`AchievementsPage`. Reached from the achievements row or the trophy action on Player Statistics, or from the "View" action of an unlock toast. The header names the player and counts the unlocks ("ALICE · 3 / 15 UNLOCKED"). Lists the player's unlocked / locked achievements (epic #521) as one full-width card per row (trophy, title, full description, then the unlock date or the counter progress), unlocked first. Back returns to the previous screen.
+`AchievementsPage`. Reached from the achievements row or the trophy action on Player Statistics, or from the "View" action of an unlock toast. Under the page title, the player's name and the count of unlocks ("3 / 15 unlocked"). Lists the player's unlocked / locked achievements (epic #521) as one full-width card per row (trophy, title, full description, then the unlock date or the counter progress), unlocked first. Back returns to the previous screen, or to Player Statistics when the page is the only route.
 
 **Unlock toast.** When a completed game unlocks achievements, each player who unlocked something gets one toast that names them and every achievement they unlocked with a trophy icon ("Sam unlocked First 180", or "Sam unlocked 3 achievements: First 180, First Win, Nine-Darter"). Its "View" action pushes that player's `/achievements/:playerId`. The toast still dismisses itself after 4 s (`persist: false`); toasts for several players queue one at a time.
 
@@ -571,8 +570,7 @@ Dart-impact heatmaps render located dart positions on a mock dartboard. There ar
 
 | Context | Pattern |
 |---|---|
-| Full page initial load | Centered `CircularProgressIndicator` in `colorPrimary` on `colorBackground` |
-| List initial load | 3 shimmer skeleton cards in `colorSurfaceVariant`, `radiusMedium` |
+| Page or list initial load | Centred spinner (`LoadingSpinnerWidget`, DESIGN_SYSTEM §7.4) |
 | List pagination | Small `CircularProgressIndicator` centered below last item |
 | Button async action | `SizedBox(20×20)` `CircularProgressIndicator(strokeWidth: 2)` replaces button text |
 
