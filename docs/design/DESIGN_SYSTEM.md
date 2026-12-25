@@ -155,13 +155,13 @@ The font is **bundled** in `assets/fonts/barlow_semi_condensed/` with its SIL OF
 | `scoreSlot` | 54 | Dart slot in the camera-first band, visit total on the manual card |
 | `scoreMedium` | 52 | Visit total in the camera-first hero, Cricket header with 1 or 2 players, end-of-game figure |
 | `scoreSmall` | 40 | Single opponent, Cricket rows, history result |
-| `scoreCompact` | 28 | Opponent chips with 2 or more opponents |
+| `scoreCompact` | 28 | Opponent chips with 2 or more opponents (32 on the manual X01 board up to four) |
 | `scoreChip` | 24 | Floor of the X01 opponent chips and of the Cricket header |
 | `segmentButton` | 20 | Keypad figure (23 on the Cricket keypad) |
 
 **Fitting rule.** A score numeral never shrinks to fit, wraps or gets clipped. Its widget measures the widest numeral the game can show (at least `888`, more digits for a 1001 start or a Count-Up past 999) and steps down the ladder until it fits the container; past the floor, the container changes (chips wrap onto rows of equal width, header cells drop their padding). All the numerals of one row use the same token, so the size does not change on a turn switch.
 
-- **X01 manual board** — `X01SpotlightCardWidget`: name on the left, `PPR 58.4` and the legs on the right; then the remaining score, and the visit total on the right (`BUST` in `error` once busted, secondary text at 0); then the checkout line, whose height is fixed so the card never jumps. A double-in visit that never got in, or three misses, reads 0, not BUST. Below, `X01OpponentChipsWidget` in seat order without the active player: one full-width row for a single opponent, otherwise equal chips on one row (`X01ManualOpponentsWidget`; score 32 up to four opponents, 28 with five). Target: five opponents of `444` on one row at 360 dp.
+- **X01 manual board** — `X01SpotlightCardWidget`: name on the left, `PPR 58.4` and the legs on the right; then the remaining score, and the visit total on the right (`BUST` in `error` once busted, secondary text at 0); then the checkout line, whose height is fixed so the card never jumps. On a short screen the two numerals are `scoreMedium` and `scoreSmall`. A double-in visit that never got in, or three misses, reads 0, not BUST. Below, `X01OpponentChipsWidget` in seat order without the active player: one full-width row for a single opponent, otherwise equal chips on one row (`X01ManualOpponentsWidget`; score 32 up to four opponents, 28 with five). Target: five opponents of `444` on one row at 360 dp.
 - **Count-Up card row** — `PlayerScoreSectionWidget`. Largest token by player count, active / waiting: 1 player `scoreActive` / `scoreInactive`, 2 `scoreLarge` / `scoreMedium`, 3 or 4 `scoreMedium` / `scoreSmall`, 5 or 6 `scoreSmall` / `scoreSmall`. Floor: `scoreCompact`, then the cards wrap onto two rows of 3.
 - **Cricket table header** — `CricketUnifiedTableWidget`: score, name, MPR and legs above each mark column. Columns share the width equally and cannot wrap. **With 6 players in manual mode, names are written vertically.**
 
@@ -229,7 +229,7 @@ No other value.
 
 **Header** — 62 dp, 48 dp with a 26 title on a screen shorter than 700 dp; back arrow, page title, then icon buttons (menu, settings).
 
-**Game status bar** — 40 dp on a camera-first board (34 dp on a screen shorter than 700 dp), 48 dp on a manual one so that the dart badges can be tapped (40 dp on a short screen), divider below, `labelSmall` in secondary text: configuration, round, leg. On a manual board, the darts of the visit sit on the right: thrown = tone badge 30 dp high, missing = dashed. The badges open the correction. The **turn total** follows the unit of the game: pin sum on Count-Up, Catch 40 and Checkout Practice; marks on Cricket; hidden on Around the Clock, Bob's 27 and Shanghai, and on X01, whose card already shows the visit total. A busted visit reads what it scored, 0, while its darts stay shown.
+**Game status bar** — 40 dp on a camera-first board (34 dp on a screen shorter than 700 dp), 48 dp on a manual one so that the dart badges can be tapped (40 dp on a short screen), divider below, `labelSmall` in secondary text: configuration, round, leg. On a manual board, the darts of the visit sit on the right: thrown = tone badge 30 dp high, missing = dashed. The badges open the correction. On a phone narrower than 400 dp, margins are smaller, and so are the slots when a turn total is shown, so that the metadata stays readable. The **turn total** follows the unit of the game: pin sum on Count-Up, Catch 40 and Checkout Practice; marks on Cricket; hidden on Around the Clock, Bob's 27 and Shanghai, and on X01, whose card already shows the visit total. A busted visit reads what it scored, 0, while its darts stay shown.
 
 **Active player** — X01 manual: card with a 2 dp accent outline. Cricket: active row or column (§2.4). Other players: 1.5 dp outline or no container, everything in secondary text, full opacity.
 
@@ -243,7 +243,7 @@ No other value.
 | 25, 50 | tone | none | text | |
 | Miss | none | 1 dp | `error` | |
 
-**Simplified keypad** — seven keys per row, tone fill, text 30, 6 dp dots that follow the armed multiplier; `Bull` ends the third row and is disabled while Triple is armed. Below, Miss, Double and Triple: 60 dp high, 6 dp apart, 1.5 dp outline, radius 6 dp. Armed: like a selected segment.
+**Simplified keypad** — seven keys per row, tone fill, text 30, 6 dp dots that follow the armed multiplier; `Bull` ends the third row and is disabled while Triple is armed. Below, Miss, Double and Triple: 60 dp high (48 dp on a short screen), 6 dp apart, 1.5 dp outline, radius 6 dp. Armed: like a selected segment.
 
 On the Cricket keypad every key has the tone fill, and dots (1, 2, 3) tell the multiplier; the keys of a number closed by everybody lose their fill and are struck through.
 

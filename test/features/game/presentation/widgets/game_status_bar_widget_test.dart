@@ -194,4 +194,29 @@ void main() {
     expect(find.text('60'), findsNothing);
     expect(find.text('20'), findsNWidgets(3));
   });
+
+  testWidgets('metadata keeps its size on a 360 dp phone, slots included',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    for (final (label, showTotal, leg) in [
+      ('501', false, 0),
+      ('Count-Up', true, null),
+    ]) {
+      await tester.pumpWidget(_wrap(GameStatusBarWidget(
+        configLabel: label,
+        roundInLeg: 6,
+        currentTurnDarts: const [],
+        currentLegIndex: leg,
+        maxLegs: leg == null ? null : 3,
+        showTurnTotal: showTotal,
+      )));
+      final natural = tester.getSize(find.text(label)).height;
+      // At least 14 out of 15 once painted (DESIGN_SYSTEM §3.3).
+      expect(tester.getRect(find.text(label)).height,
+          greaterThanOrEqualTo(natural * 14 / 15),
+          reason: label);
+    }
+  });
 }

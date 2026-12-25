@@ -108,7 +108,9 @@ class GameStatusBarWidget extends StatelessWidget {
     final labelStyle = AppTextStyles.labelSmall.copyWith(
       color: cs.onSurfaceVariant,
     );
-    const gap = SizedBox(width: 14);
+    // On a narrow phone the metadata needs the room more than the margins do.
+    final narrow = MediaQuery.sizeOf(context).width < 400;
+    final gap = SizedBox(width: narrow ? 10 : 14);
 
     // A busted turn scored 0 — show 0, not the raw sum of the busted darts.
     final shownTotal =
@@ -123,7 +125,7 @@ class GameStatusBarWidget extends StatelessWidget {
       // The dart slots bring their own touch margin, vertically and on the
       // right.
       padding: showDarts
-          ? const EdgeInsets.only(left: 24, right: 13)
+          ? EdgeInsets.only(left: narrow ? 16 : 24, right: 13)
           : const EdgeInsets.fromLTRB(24, 4, 16, 4),
       decoration: BoxDecoration(
         border: Border(
@@ -175,6 +177,7 @@ class GameStatusBarWidget extends StatelessWidget {
                 segment: i < currentTurnDarts.length ? currentTurnDarts[i] : '',
                 onTap: onDartTapped == null ? null : () => onDartTapped!(i),
                 tapEmpty: tapEmptySlots,
+                minWidth: narrow && showTurnTotal ? 36 : 44,
               ),
           ],
         ],
@@ -191,6 +194,7 @@ class _DartSlot extends StatelessWidget {
     required this.segment,
     required this.onTap,
     required this.tapEmpty,
+    required this.minWidth,
   });
 
   /// `''` for a dart not thrown. The Checkout Practice engine also pads
@@ -199,6 +203,7 @@ class _DartSlot extends StatelessWidget {
   final String segment;
   final VoidCallback? onTap;
   final bool tapEmpty;
+  final double minWidth;
 
   static const double _gap = 6;
 
@@ -212,12 +217,8 @@ class _DartSlot extends StatelessWidget {
     // A minimum, not a fixed size: a badge grows with the text size instead of
     // being clipped.
     Widget badge = Container(
-      constraints: const BoxConstraints(minWidth: 44, minHeight: 30),
+      constraints: BoxConstraints(minWidth: minWidth, minHeight: 30),
       padding: const EdgeInsets.symmetric(horizontal: 6),
-      decoration: BoxDecoration(
-        color: thrown ? cs.surfaceContainer : null,
-        borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-      ),
       child: Center(
         widthFactor: 1,
         heightFactor: 1,
@@ -241,14 +242,19 @@ class _DartSlot extends StatelessWidget {
             : Semantics(label: l10n.gameDartNotThrown),
       ),
     );
-    if (!thrown) {
-      badge = DashedOutlineWidget(
-        radius: AppTheme.radiusSmall,
-        child: badge,
-      );
-    }
+    badge = thrown
+        // Ink, not a filled Container, which would hide the ripple.
+        ? Ink(
+            decoration: BoxDecoration(
+              color: cs.surfaceContainer,
+              borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
+            ),
+            child: badge,
+          )
+        : DashedOutlineWidget(radius: AppTheme.radiusSmall, child: badge);
     return InkWell(
       onTap: action,
+      borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minHeight: AppHeader.compactOf(context) ? 40 : 48,
