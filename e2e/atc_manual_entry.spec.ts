@@ -2,8 +2,8 @@
  * End-to-End: Around the Clock via manual entry (#NNN).
  *
  * With auto-scoring OFF the practice board shows the ATC input bar — a single
- * cell per multiplier for the CURRENT target, labelled `S-N` / `D-N` / `T-N`
- * (+ MISS), where N relabels as the target advances. We close a Standard game
+ * cell per multiplier for the CURRENT target, named `Single N` / `Double N` /
+ * `Triple N` (+ Miss), where N relabels as the target advances. We close a Standard game
  * by tapping the single cell for each target 1→20, advancing the turn every 3
  * darts, and assert the game completes — the input path the sim specs skip.
  *
@@ -40,14 +40,14 @@ test.describe('Around the Clock — manual entry', { tag: ['@atc'] }, () => {
     await page.getByRole('button', { name: /CREATE PLAYER/i }).click();
     await page.getByRole('button', { name: /START GAME/i }).click();
 
-    // Manual board up: the single cell for target 1 is "S-1".
-    await expect(page.getByText('S-1', { exact: true })).toBeVisible({ timeout: 15000 });
+    // Manual board up: the single cell for target 1 is "Single 1".
+    await expect(page.getByRole('button', { name: 'Single 1', exact: true })).toBeVisible({ timeout: 15000 });
 
     for (let n = 1; n <= 20; n++) {
-      await page.getByText(`S-${n}`, { exact: true }).click({ force: true });
+      await page.getByRole('button', { name: `Single ${n}`, exact: true }).click({ force: true });
       if (n < 20) {
         // The cell relabels to the next target — proof the hit advanced it.
-        await expect(page.getByText(`S-${n + 1}`, { exact: true }))
+        await expect(page.getByRole('button', { name: `Single ${n + 1}`, exact: true }))
           .toBeVisible({ timeout: 8000 });
         // Solo = 3 darts/turn; advance after every 3rd before tapping again.
         if (n % 3 === 0) {

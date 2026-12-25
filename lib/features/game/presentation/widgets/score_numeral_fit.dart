@@ -6,8 +6,8 @@ import '../../../../core/utils/app_theme.dart';
 // Measure-then-step-down sizing for game-board score numerals
 // (DESIGN_SYSTEM.md §3.2). Numerals never shrink to fit: a numeral gets the
 // largest score token, at most the preferred one, whose widest possible value
-// fits its slot. Shared by the Count-Up card row, the X01 spotlight card and
-// the X01 opponent chips so every board measures the same way.
+// fits its slot. Shared by the X01 and Count-Up spotlight card, the
+// opponent chips and the Cricket boards so every board measures the same way.
 
 /// Width of [sample] rendered in [style], with the score-numeral text scaler
 /// (numerals ignore the system text size, DESIGN_SYSTEM §13).

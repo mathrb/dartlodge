@@ -3,14 +3,15 @@
  * boundary, a status-chip correction, and the post-game breakdown.
  *
  * Manual entry (auto-scoring off): the ATC input bar shows one cell per
- * multiplier for the CURRENT player's target (`S-N` / `D-N` / `T-N` + MISS),
+ * multiplier for the CURRENT player's target (named `Single N` / `Double N` /
+ * `Triple N`, + Miss),
  * and the status bar above the board shows the current turn's darts as chips.
  *
  * Script (Standard 1→20):
- *   Round 1  Ana  1, MISS, MISS → NEXT ROUND → undo (back to Ana's 3rd dart)
- *                 → re-throw it as S-2 → target 3
- *            Ben  T-1 → tap the "T1" chip → correct to MISS (target falls back
- *                 to 1) → S-1, MISS → target 2
+ *   Round 1  Ana  1, MISS, MISS → Next player → undo (back to Ana's 3rd dart)
+ *                 → re-throw it as a single 2 → target 3
+ *            Ben  T1 → tap the "T1" chip → correct to MISS (target falls back
+ *                 to 1) → 1, MISS → target 2
  *            Cal  MISS ×3
  *   Rounds 2–7    Ana hits her target three times a turn and wins on the 3rd
  *                 dart of round 7 (target 20); Ben and Cal miss.
@@ -40,29 +41,35 @@ async function boot(browser: Browser): Promise<Page> {
   return page;
 }
 
-/** Board readout "<NAME>'S TURN" + the input bar labelled for [target]. */
-async function expectTurn(page: Page, name: string, target: number): Promise<void> {
-  await expect(page.getByText(`${name.toUpperCase()}'S TURN`, { exact: true }))
-    .toBeVisible({ timeout: 8000 });
-  await expect(page.getByText(`S-${target}`, { exact: true }).first())
-    .toBeVisible({ timeout: 8000 });
+const PLAYERS = ['Ana', 'Ben', 'Cal'];
+
+/** The player at the oche: the first name on the board, above the target. */
+async function expectActive(page: Page, name: string, timeout: number): Promise<void> {
+  await expect(page.getByText(new RegExp(`^(${PLAYERS.join('|')})$`)).first())
+    .toHaveText(name, { timeout });
 }
 
-/** Tap a cell of the input bar (`S-N` / `D-N` / `T-N` / `MISS`). */
+/** [name] is up, and the input bar is labelled for [target]. */
+async function expectTurn(page: Page, name: string, target: number): Promise<void> {
+  await expectActive(page, name, 8000);
+  await expect(cell(page, `Single ${target}`)).toBeVisible({ timeout: 8000 });
+}
+
+/** A cell of the input bar; disabled after a turn's 3rd dart, still there. */
+const cell = (page: Page, name: string) =>
+  page.getByRole('button', { name, exact: true });
+
+/** Tap a cell of the input bar (`Single N` / `Double N` / `Triple N` / `Miss`). */
 async function tapCell(page: Page, label: string): Promise<void> {
-  // A status chip can also be named "MISS"; the input bar's cell comes last.
-  await page.getByRole('button', { name: label, exact: true }).last()
-    .click({ force: true });
+  await cell(page, label).click({ force: true });
   await page.waitForTimeout(400); // let the async DartThrown settle
 }
 
 /** Hit the current target [n] with a single and wait for the bar to relabel. */
 async function hit(page: Page, n: number): Promise<void> {
-  await tapCell(page, `S-${n}`);
+  await tapCell(page, `Single ${n}`);
   if (n < 20) {
-    // Matched as text: after a turn's 3rd dart the cells are no longer buttons.
-    await expect(page.getByText(`S-${n + 1}`, { exact: true }).first())
-      .toBeVisible({ timeout: 8000 });
+    await expect(cell(page, `Single ${n + 1}`)).toBeVisible({ timeout: 8000 });
   }
 }
 
@@ -70,19 +77,18 @@ async function hit(page: Page, n: number): Promise<void> {
 async function nextRound(page: Page, nextName: string): Promise<void> {
   // Only tap once the turn's 3rd dart has landed (no empty chip slot left).
   await expect(page.getByText('dart not thrown')).toHaveCount(0, { timeout: 8000 });
-  const next = page.getByRole('button', { name: /NEXT ROUND/i });
-  const turn = page.getByText(`${nextName.toUpperCase()}'S TURN`, { exact: true });
+  const next = page.getByRole('button', { name: /Next player/i });
   // A tap that races the button's entry animation is dropped, so retry until
-  // the next turn shows. An extra tap is harmless: NEXT ROUND is disabled
+  // the next turn shows. An extra tap is harmless: Next player is disabled
   // until the new player's first dart.
   await expect(async () => {
     await next.click({ force: true });
-    await expect(turn).toBeVisible({ timeout: 2000 });
+    await expectActive(page, nextName, 2000);
   }).toPass({ timeout: 15000 });
 }
 
 async function missTurn(page: Page, nextName: string): Promise<void> {
-  for (let i = 0; i < 3; i++) await tapCell(page, 'MISS');
+  for (let i = 0; i < 3; i++) await tapCell(page, 'Miss');
   await nextRound(page, nextName);
 }
 
@@ -94,7 +100,7 @@ test.describe('Around the Clock — multiplayer', { tag: ['@atc', '@correction']
     const page = await boot(browser); // no auto-scoring → manual ATC input bar
     await page.getByRole('button', { name: /Practice/i }).click();
     await page.getByRole('button', { name: /Select Around the Clock/i }).click();
-    for (const name of ['Ana', 'Ben', 'Cal']) {
+    for (const name of PLAYERS) {
       await page.getByRole('button', { name: /NEW PLAYER/ }).click();
       await page.getByRole('textbox', { name: /Player name/i }).fill(name);
       await page.getByRole('button', { name: /CREATE PLAYER/i }).click();
@@ -106,8 +112,8 @@ test.describe('Around the Clock — multiplayer', { tag: ['@atc', '@correction']
     // ── Round 1 ──────────────────────────────────────────────────────────────
     await expectTurn(page, 'Ana', 1);
     await hit(page, 1);
-    await tapCell(page, 'MISS');
-    await tapCell(page, 'MISS');
+    await tapCell(page, 'Miss');
+    await tapCell(page, 'Miss');
     await nextRound(page, 'Ben');
     await expectTurn(page, 'Ben', 1);
 
@@ -117,17 +123,17 @@ test.describe('Around the Clock — multiplayer', { tag: ['@atc', '@correction']
     await hit(page, 2); // replaces the undone MISS
     await nextRound(page, 'Ben');
 
-    // Ben: T-1 advances him, then the chip correction T1 → MISS takes it back.
+    // Ben: T1 advances him, then the chip correction T1 → MISS takes it back.
     await expectTurn(page, 'Ben', 1);
-    await tapCell(page, 'T-1');
+    await tapCell(page, 'Triple 1');
     await expectTurn(page, 'Ben', 2);
     await page.getByRole('button', { name: 'T1', exact: true }).click({ force: true });
     await expect(page.getByText('Correct dart 1')).toBeVisible({ timeout: 8000 });
-    await page.getByRole('button', { name: 'MISS', exact: true }).click();
+    await cell(page, 'Miss').last().click(); // the sheet's own bar
     await expect(page.getByText('Correct dart 1')).toHaveCount(0, { timeout: 8000 });
     await expectTurn(page, 'Ben', 1);
     await hit(page, 1);
-    await tapCell(page, 'MISS');
+    await tapCell(page, 'Miss');
     await nextRound(page, 'Cal');
 
     await expectTurn(page, 'Cal', 1);

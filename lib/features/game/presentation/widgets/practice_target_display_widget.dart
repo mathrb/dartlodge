@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
+
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/constants.dart';
+import 'camera_first_density.dart';
 import 'hero_metric_widget.dart';
 
+/// The practice boards' hero: whose turn it is, what to aim at, and the round or
+/// the score under it (DESIGN_SYSTEM.md §7.1). Same block on the manual and the
+/// camera-first layouts.
 class PracticeTargetDisplayWidget extends StatelessWidget {
   const PracticeTargetDisplayWidget({
     required this.gameType,
@@ -17,7 +22,6 @@ class PracticeTargetDisplayWidget extends StatelessWidget {
     this.catch40DartsOnTarget = 0,
     this.catch40TargetRemaining = 0,
     this.currentPlayerName,
-    this.heroSize = false,
     this.showBust = false,
     super.key,
   });
@@ -44,19 +48,13 @@ class PracticeTargetDisplayWidget extends StatelessWidget {
   /// target at the beginning of the round and after a bust reset.
   final int catch40TargetRemaining;
 
-  /// When non-null, renders a "<NAME>'S TURN" header above the target —
-  /// surfaces whose turn it is in multi-player ATC/Shanghai games. Solo
-  /// drills pass null and keep the previous target-only chrome (#276).
+  /// Whose turn it is, in multi-player ATC/Shanghai games; null in a solo
+  /// drill (#276).
   final String? currentPlayerName;
-
-  /// Camera-first (#445): render the primary value (`_targetLabel`) at the
-  /// large, at-distance-readable hero size via [HeroMetricWidget]. Default false
-  /// keeps the manual board's inline `scoreMedium` target unchanged.
-  final bool heroSize;
 
   /// Catch 40 / Checkout Practice: the dart just thrown busted. The caption
   /// under the target reads BUST, in the error colour, for as long as this is
-  /// set (the board clears it after 2 s). The caption keeps its style, so the
+  /// set (the board clears it after 2 s). The caption keeps its size, so the
   /// layout does not move and nothing covers Undo, NEXT or the keypad.
   final bool showBust;
 
@@ -84,12 +82,17 @@ class PracticeTargetDisplayWidget extends StatelessWidget {
         // It's actually the round (full rotation of all competitors), so
         // say that (#288).
         l10n.gamePracticeRound(practiceRound),
-      GameType.bobs27 =>
-        l10n.gamePracticeScore(score),
-      GameType.shanghai =>
-        l10n.gameShanghaiProgress(score, practiceRound, totalRounds ?? 0),
-      GameType.catch40 =>
-        l10n.gameCatch40Progress(60 + practiceRound, _catch40Visit(), score),
+      GameType.bobs27 => l10n.gamePracticeScore(score),
+      GameType.shanghai => l10n.gameShanghaiProgress(
+        score,
+        practiceRound,
+        totalRounds ?? 0,
+      ),
+      GameType.catch40 => l10n.gameCatch40Progress(
+        60 + practiceRound,
+        _catch40Visit(),
+        score,
+      ),
       GameType.checkoutPractice => _checkoutDartsThrown(l10n),
       _ => '',
     };
@@ -116,71 +119,34 @@ class PracticeTargetDisplayWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
-    // Bob's 27 and Shanghai: the secondary line carries the score that decides
-    // the game, so it is read from the oche like the target — a headline in
-    // the full-contrast foreground, not a grey caption. The other drills keep
-    // the caption (round / progress counters).
-    final scoreIsPrimary =
+    // Bob's 27 and Shanghai: the line under the target carries the score that
+    // decides the game, so it is read from the oche like the target. The other
+    // drills show a round or a progress counter there.
+    final scoreDecides =
         gameType == GameType.bobs27 || gameType == GameType.shanghai;
-    final secondaryColor = (gameType == GameType.bobs27 && score < 0)
-        ? colorScheme.error
-        : scoreIsPrimary
-            ? colorScheme.onSurface
-            : colorScheme.onSurfaceVariant;
-    final secondaryStyle = scoreIsPrimary
-        ? AppTextStyles.headlineMedium
-        : Theme.of(context).textTheme.bodyMedium;
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (currentPlayerName != null) ...[
-          Text(
-            l10n.gamePlayerTurn(currentPlayerName!.toUpperCase()),
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: colorScheme.primary,
-                  letterSpacing: 2,
-                  fontWeight: FontWeight.w700,
-                ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 8),
-        ],
-        if (heroSize)
-          HeroMetricWidget(
-            value: _targetLabel,
-            valueColor: colorScheme.primary,
+    final compact = CameraFirstDensity.compactOf(context);
+    final style = scoreDecides
+        ? AppTextStyles.headlineMedium.copyWith(
+            fontSize: compact ? 20 : 26,
+            height: 1.1,
           )
-        else
-          Text(
-            _targetLabel,
-            style: AppTextStyles.scoreMedium.copyWith(
-              color: colorScheme.primary,
-            ),
-            textAlign: TextAlign.center,
-          ),
-        const SizedBox(height: 8),
-        Text(
-          showBust ? l10n.gameTurnBust : _secondaryMetric(l10n),
-          style: showBust
-              ? secondaryStyle?.copyWith(
-                  color: colorScheme.error,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2,
-                )
-              : secondaryStyle?.copyWith(color: secondaryColor),
-          // The 28 px score headline is already the size the 14 px caption
-          // reached at 2.0x, so it does not grow further: on a small phone
-          // the manual board's only flex child is the dartboard, and a
-          // scaled headline overflowed the column.
-          textScaler: scoreIsPrimary
-              ? MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.0)
-              : null,
-          textAlign: TextAlign.center,
-        ),
-      ],
+        : AppTextStyles.labelLarge.copyWith(fontSize: 18, height: 1.1);
+    final color = showBust || (gameType == GameType.bobs27 && score < 0)
+        ? cs.error
+        : scoreDecides
+        ? cs.onSurface
+        : cs.onSurfaceVariant;
+
+    return HeroMetricWidget(
+      value: _targetLabel,
+      playerName: currentPlayerName,
+      secondary: showBust ? l10n.gameTurnBust : _secondaryMetric(l10n),
+      secondaryStyle: style.copyWith(
+        color: color,
+        fontWeight: showBust ? FontWeight.w700 : FontWeight.w600,
+      ),
     );
   }
 }

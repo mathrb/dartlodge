@@ -7,7 +7,7 @@ import 'active_player_name_widget.dart';
 import 'animated_score_numeral.dart';
 import 'score_numeral_fit.dart';
 
-/// The active player's card on the manual X01 board (DESIGN_SYSTEM.md §3.2,
+/// The active player's card on the manual X01 and Count-Up boards (DESIGN_SYSTEM.md §3.2,
 /// "X01 manual board"): the remaining score and the running visit total read
 /// together, in one glance, with the checkout route inside the card.
 ///
@@ -25,10 +25,10 @@ class X01SpotlightCardWidget extends StatelessWidget {
     required this.score,
     required this.turnTotal,
     required this.busted,
-    required this.checkoutRoute,
+    this.checkoutRoute,
     required this.turnLabel,
     required this.bustLabel,
-    required this.checkoutLabel,
+    this.checkoutLabel,
     required this.bustFlashAnim,
     this.legsWon,
     this.solo = false,
@@ -56,7 +56,10 @@ class X01SpotlightCardWidget extends StatelessWidget {
   /// Name of the visit total for screen readers.
   final String turnLabel;
   final String bustLabel;
-  final String checkoutLabel;
+
+  /// Label of the checkout line; null in a game without a checkout (Count-Up),
+  /// where the card has no such line.
+  final String? checkoutLabel;
   final Animation<double> bustFlashAnim;
 
   /// A solo game shows the remaining at `scoreActive`, otherwise at
@@ -132,44 +135,49 @@ class X01SpotlightCardWidget extends StatelessWidget {
                   _scoreLine(context, constraints.maxWidth, compact),
             ),
           ),
-          SizedBox(height: compact ? 4 : 8),
-          SizedBox(
-            // Fixed for a given text size, so the card does not jump
-            // when a route appears; it grows with large text.
-            height: MediaQuery.textScalerOf(context).scale(compact ? 24 : 28),
-            child: Row(
-              children: [
-                Text(
-                  checkoutLabel,
-                  style: AppTextStyles.bodyMedium.copyWith(
-                    fontWeight: FontWeight.w600,
-                    height: 1.2,
-                    color: cs.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                if (checkoutRoute != null)
-                  Expanded(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: Text(
-                        checkoutRoute!.replaceAll(' · ', ' '),
-                        semanticsLabel: checkoutRoute,
-                        maxLines: 1,
-                        softWrap: false,
-                        textScaler: AppTheme.scoreNumeralTextScaler(context),
-                        style:
-                            (compact
-                                    ? AppTextStyles.scoreChip
-                                    : AppTextStyles.scoreCompact)
-                                .copyWith(wordSpacing: 8, color: cs.onSurface),
-                      ),
+          if (checkoutLabel != null) ...[
+            SizedBox(height: compact ? 4 : 8),
+            SizedBox(
+              // Fixed for a given text size, so the card does not jump
+              // when a route appears; it grows with large text.
+              height: MediaQuery.textScalerOf(context).scale(compact ? 24 : 28),
+              child: Row(
+                children: [
+                  Text(
+                    checkoutLabel!,
+                    style: AppTextStyles.bodyMedium.copyWith(
+                      fontWeight: FontWeight.w600,
+                      height: 1.2,
+                      color: cs.onSurfaceVariant,
                     ),
                   ),
-              ],
+                  const SizedBox(width: 12),
+                  if (checkoutRoute != null)
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: Text(
+                          checkoutRoute!.replaceAll(' · ', ' '),
+                          semanticsLabel: checkoutRoute,
+                          maxLines: 1,
+                          softWrap: false,
+                          textScaler: AppTheme.scoreNumeralTextScaler(context),
+                          style:
+                              (compact
+                                      ? AppTextStyles.scoreChip
+                                      : AppTextStyles.scoreCompact)
+                                  .copyWith(
+                                    wordSpacing: 8,
+                                    color: cs.onSurface,
+                                  ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

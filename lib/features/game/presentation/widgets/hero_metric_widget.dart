@@ -23,6 +23,7 @@ class HeroMetricWidget extends StatelessWidget {
     this.playerName,
     this.label,
     this.secondary,
+    this.secondaryStyle,
     this.valueColor,
     this.trailingLabel,
     this.trailingValue,
@@ -44,6 +45,11 @@ class HeroMetricWidget extends StatelessWidget {
   /// caller (e.g. the active player's `'PPR 60.2'` in camera-first X01, #696).
   /// Kept small so the hero numeral stays the dominant element.
   final String? secondary;
+
+  /// Style of [secondary] when it is more than a caption (the practice boards:
+  /// the round, or the score that decides the game). It then gets more air,
+  /// and grows less with the text size: it is already a large text.
+  final TextStyle? secondaryStyle;
 
   /// Optional tint for the value; defaults to `colorScheme.onSurface`.
   final Color? valueColor;
@@ -134,15 +140,31 @@ class HeroMetricWidget extends StatelessWidget {
           else
             valueText,
           if (secondary != null) ...[
-            gap,
+            secondaryStyle == null ? gap : SizedBox(height: compact ? 3 : 8),
             // Secondary metric (e.g. PPR): small and muted, so the hero
             // numeral stays the dominant element.
-            Text(
-              secondary!,
-              maxLines: 1,
-              textAlign: TextAlign.center,
-              style: caption,
-            ),
+            if (secondaryStyle == null)
+              Text(
+                secondary!,
+                maxLines: 1,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: caption,
+              )
+            else
+              // Carries the score and the round: shrinks rather than losing
+              // its end.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  secondary!,
+                  maxLines: 1,
+                  textScaler: MediaQuery.textScalerOf(
+                    context,
+                  ).clamp(maxScaleFactor: 1.2),
+                  style: secondaryStyle,
+                ),
+              ),
           ],
         ],
       ),

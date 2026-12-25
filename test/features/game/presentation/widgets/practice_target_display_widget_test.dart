@@ -3,9 +3,9 @@
 // available or are on their final 3 darts.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:dart_lodge/core/utils/app_text_styles.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/hero_metric_widget.dart';
@@ -21,6 +21,40 @@ Widget _wrap(Widget child) => MaterialApp(
     );
 
 void main() {
+  testWidgets('a long Shanghai score line shrinks instead of losing its end',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('pt'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: kSupportedLocales,
+      theme: AppTheme.light(),
+      home: const Scaffold(
+        body: PracticeTargetDisplayWidget(
+          gameType: GameType.shanghai,
+          currentTarget: 20,
+          practiceRound: 20,
+          totalRounds: 20,
+          score: 1120,
+          practiceAttempts: 0,
+          practiceSuccesses: 0,
+        ),
+      ),
+    ));
+
+    final line = find.textContaining('1120');
+    expect(tester.renderObject<RenderParagraph>(line).didExceedMaxLines, isFalse);
+    final rect = tester.getRect(line);
+    expect(rect.left, greaterThanOrEqualTo(0));
+    expect(rect.right, lessThanOrEqualTo(360));
+    expect(tester.takeException(), isNull);
+  });
+
   group('PracticeTargetDisplayWidget — Catch 40 visit indicator (#324)', () {
     Widget makeWidget({
       required int dartsOnTarget,
@@ -44,23 +78,23 @@ void main() {
     testWidgets('shows "Visit 1/2" at start of round (0 darts)',
         (tester) async {
       await tester.pumpWidget(makeWidget(dartsOnTarget: 0));
-      expect(find.text('Target 61 | Visit 1/2 | Score 0'), findsOneWidget);
+      expect(find.text('Target 61, visit 1/2, score 0'), findsOneWidget);
     });
 
     testWidgets('shows "Visit 1/2" mid-visit-1 (2 darts)', (tester) async {
       await tester.pumpWidget(makeWidget(dartsOnTarget: 2));
-      expect(find.text('Target 61 | Visit 1/2 | Score 0'), findsOneWidget);
+      expect(find.text('Target 61, visit 1/2, score 0'), findsOneWidget);
     });
 
     testWidgets('shows "Visit 2/2" at start of visit 2 (3 darts after auto-advance)',
         (tester) async {
       await tester.pumpWidget(makeWidget(dartsOnTarget: 3));
-      expect(find.text('Target 61 | Visit 2/2 | Score 0'), findsOneWidget);
+      expect(find.text('Target 61, visit 2/2, score 0'), findsOneWidget);
     });
 
     testWidgets('shows "Visit 2/2" mid-visit-2 (5 darts)', (tester) async {
       await tester.pumpWidget(makeWidget(dartsOnTarget: 5));
-      expect(find.text('Target 61 | Visit 2/2 | Score 0'), findsOneWidget);
+      expect(find.text('Target 61, visit 2/2, score 0'), findsOneWidget);
     });
 
     testWidgets('central display shows current remaining, not original target',
@@ -76,7 +110,7 @@ void main() {
       expect(find.text('61'), findsNothing,
           reason: 'big number should NOT show the original target (#326)');
       // The secondary line still surfaces the round's target for context.
-      expect(find.text('Target 61 | Visit 1/2 | Score 0'), findsOneWidget);
+      expect(find.text('Target 61, visit 1/2, score 0'), findsOneWidget);
     });
 
     testWidgets('central display shows reset value after bust', (tester) async {
@@ -104,8 +138,8 @@ void main() {
     });
   });
 
-  group('PracticeTargetDisplayWidget — heroSize (#445)', () {
-    testWidgets('heroSize renders the target via HeroMetricWidget',
+  group('PracticeTargetDisplayWidget — hero (#445)', () {
+    testWidgets('the target is shown via HeroMetricWidget',
         (tester) async {
       await tester.pumpWidget(_wrap(const PracticeTargetDisplayWidget(
         gameType: GameType.aroundTheClock,
@@ -115,26 +149,9 @@ void main() {
         score: 0,
         practiceAttempts: 0,
         practiceSuccesses: 0,
-        heroSize: true,
       )));
 
       expect(find.byType(HeroMetricWidget), findsOneWidget);
-      expect(find.text('14'), findsOneWidget);
-    });
-
-    testWidgets('default (no heroSize) keeps the inline target, no hero',
-        (tester) async {
-      await tester.pumpWidget(_wrap(const PracticeTargetDisplayWidget(
-        gameType: GameType.aroundTheClock,
-        currentTarget: 14,
-        practiceRound: 1,
-        totalRounds: null,
-        score: 0,
-        practiceAttempts: 0,
-        practiceSuccesses: 0,
-      )));
-
-      expect(find.byType(HeroMetricWidget), findsNothing);
       expect(find.text('14'), findsOneWidget);
     });
   });
@@ -162,11 +179,11 @@ void main() {
       final t = await secondary(
         tester,
         GameType.shanghai,
-        'Score: 12 | Round 3/7',
+        'Score: 12, round 3/7',
         score: 12,
       );
       final cs = Theme.of(tester.element(find.byWidget(t))).colorScheme;
-      expect(t.style?.fontSize, AppTextStyles.headlineMedium.fontSize);
+      expect(t.style?.fontSize, 26);
       expect(t.style?.color, cs.onSurface);
     });
 
@@ -179,14 +196,14 @@ void main() {
         score: -5,
       );
       final cs = Theme.of(tester.element(find.byWidget(t))).colorScheme;
-      expect(t.style?.fontSize, AppTextStyles.headlineMedium.fontSize);
+      expect(t.style?.fontSize, 26);
       expect(t.style?.color, cs.error);
     });
 
     testWidgets('ATC round counter stays a caption', (tester) async {
       final t = await secondary(tester, GameType.aroundTheClock, 'Round 3');
       final cs = Theme.of(tester.element(find.byWidget(t))).colorScheme;
-      expect(t.style?.fontSize, AppTextStyles.bodyMedium.fontSize);
+      expect(t.style?.fontSize, 18);
       expect(t.style?.color, cs.onSurfaceVariant);
     });
   });

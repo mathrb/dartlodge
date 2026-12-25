@@ -10,24 +10,25 @@ import '../../../../core/game/dart_input_sink.dart';
 import '../../../../core/providers/auto_scorer_providers.dart';
 import '../../../../core/providers/board_camera_preview_provider.dart';
 import '../../../../core/utils/app_text_styles.dart';
-import '../../../../core/utils/app_theme.dart';
 import '../../../../core/utils/screen_wakelock.dart';
 import '../../../../core/widgets/app_header.dart';
 import '../../../../core/widgets/bottom_sheet_frame_widget.dart';
 import '../../../../core/widgets/error_retry_widget.dart';
 import '../../../../core/widgets/loading_spinner_widget.dart';
+import '../../domain/models/game_config.dart';
 import '../providers/active_count_up_provider.dart';
 import '../sound/wire_game_sounds.dart';
 import '../widgets/camera_first_body_widget.dart';
 import '../widgets/end_game_dialog_widget.dart';
+import '../widgets/game_bottom_bar_widget.dart';
 import '../widgets/game_status_bar_widget.dart';
 import '../widgets/hero_metric_widget.dart';
 import '../widgets/live_average.dart';
 import '../widgets/manual_scoring_input.dart';
-import '../widgets/player_score_section_widget.dart';
 import '../widgets/prominent_dart_band_widget.dart';
-import '../widgets/pulsing_next_button_widget.dart';
+import '../widgets/x01_manual_opponents_widget.dart';
 import '../widgets/x01_other_players_strip_widget.dart';
+import '../widgets/x01_spotlight_card_widget.dart';
 
 /// Auto-scorer → Count-Up emit sink (#601). Mirrors the X01/practice boards so
 /// the camera (and the Playwright sim bridge) can drive a Count-Up game.
@@ -182,6 +183,18 @@ class _CountUpBoardPageState extends ConsumerState<CountUpBoardPage> {
         // score + prominent dart band + live preview, mirroring X01.
         final cameraFirst = autoScoringOn && cameraPreview != null;
 
+        // No bust in Count-Up: the visit is worth the sum of its darts.
+        final turnTotal = currentTurnDarts.fold(
+          0,
+          (sum, d) => sum + Segment.parse(d).scoreValue,
+        );
+        // The largest score the game can reach, so that the numerals keep one
+        // size from the first dart to the last.
+        final sampleValues = [
+          for (final c in gameState.competitors)
+            c.startingScore + (gameState.countUpTotalRounds ?? 8) * 180,
+        ];
+
         return PopScope(
           canPop: false,
           onPopInvokedWithResult: (_, __) => _confirmBack(context),
@@ -231,7 +244,7 @@ class _CountUpBoardPageState extends ConsumerState<CountUpBoardPage> {
                     ),
                   ),
                   GameStatusBarWidget(
-                    configLabel: 'COUNT-UP',
+                    configLabel: 'Count-Up',
                     roundInLeg: gameState.currentRoundInLeg,
                     totalRounds: gameState.countUpTotalRounds,
                     currentTurnDarts: currentTurnDarts,
@@ -242,6 +255,8 @@ class _CountUpBoardPageState extends ConsumerState<CountUpBoardPage> {
                         ? null
                         : (index) => _showCorrectionSheet(context, index),
                     showDarts: !cameraFirst,
+                    // The card already shows the visit total.
+                    showTurnTotal: false,
                   ),
                   if (cameraFirst)
                     // The content keeps its natural height and never scrolls; the
@@ -258,9 +273,15 @@ class _CountUpBoardPageState extends ConsumerState<CountUpBoardPage> {
                             // with the opponents' strip and the manual layout.
                             secondary:
                                 'PPR ${countUpLivePprDisplay(activeCompetitor)}',
+                            trailingLabel: l10n.gameTurnTotalLabel,
+                            trailingValue: '$turnTotal',
+                            trailingValueColor: turnTotal > 0
+                                ? null
+                                : cs.onSurfaceVariant,
                           ),
                           if (gameState.competitors.length > 1)
                             X01OtherPlayersStripWidget(
+                              sampleValues: sampleValues,
                               players: [
                                 for (
                                   int i = 0;
@@ -298,11 +319,42 @@ class _CountUpBoardPageState extends ConsumerState<CountUpBoardPage> {
                       ),
                     )
                   else ...[
-                    PlayerScoreSectionWidget(
-                      gameState: gameState,
-                      // No bust → no flash. Pass an always-zero animation.
-                      bustFlashAnim: const AlwaysStoppedAnimation<double>(0.0),
+                    Padding(
+                      padding: AppHeader.compactOf(context)
+                          ? const EdgeInsets.fromLTRB(8, 6, 8, 0)
+                          : const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                      child: X01SpotlightCardWidget(
+                        // One card per player: a turn change shows the next
+                        // player's score at once.
+                        key: ValueKey(activeCompetitor.competitorId),
+                        name: activeCompetitor.name,
+                        pprDisplay: countUpLivePprDisplay(activeCompetitor),
+                        score: activeCompetitor.score,
+                        turnTotal: turnTotal,
+                        busted: false,
+                        turnLabel: l10n.gameTurnTotalLabel,
+                        bustLabel: l10n.gameTurnBust,
+                        // No bust, so no flash.
+                        bustFlashAnim: const AlwaysStoppedAnimation(0),
+                        solo: gameState.competitors.length == 1,
+                        sampleValues: sampleValues,
+                      ),
                     ),
+                    if (gameState.competitors.length > 1)
+                      X01ManualOpponentsWidget(
+                        opponents: [
+                          for (int i = 0; i < gameState.competitors.length; i++)
+                            if (i != gameState.currentTurnIndex)
+                              (
+                                name: gameState.competitors[i].name,
+                                score: gameState.competitors[i].score,
+                                ppr: null,
+                                legs: null,
+                              ),
+                        ],
+                        sampleValues: sampleValues,
+                      ),
+                    const SizedBox(height: 8),
                     Expanded(
                       child: ManualScoringInput(
                         onSegmentTapped: (segment) => ref
@@ -312,21 +364,30 @@ class _CountUpBoardPageState extends ConsumerState<CountUpBoardPage> {
                       ),
                     ),
                   ],
-                  _BottomActionBar(
-                    canUndo: canUndo,
-                    canNext: canNext,
-                    isMultiplayer: gameState.competitors.length > 1,
+                  GameBottomBarWidget(
+                    nextLabel: gameState.competitors.length > 1
+                        ? l10n.gameNextPlayer
+                        : l10n.gameNextRound,
                     pulseNext: canNext && turnDone,
-                    onUndo: () => ref
-                        .read(activeCountUpProvider(widget.gameId).notifier)
-                        .undoDart(),
-                    onNextRound: () {
-                      ref
-                          .read(activeCountUpProvider(widget.gameId).notifier)
-                          .advanceTurn();
-                      // Reset the auto-scorer's per-turn cap for the next player.
-                      ref.read(activeTurnSignalProvider.notifier).bump();
-                    },
+                    onUndo: canUndo
+                        ? () => ref
+                              .read(
+                                activeCountUpProvider(widget.gameId).notifier,
+                              )
+                              .undoDart()
+                        : null,
+                    onNext: !canNext
+                        ? null
+                        : () {
+                            ref
+                                .read(
+                                  activeCountUpProvider(widget.gameId).notifier,
+                                )
+                                .advanceTurn();
+                            // Reset the auto-scorer's per-turn cap for the next
+                            // player.
+                            ref.read(activeTurnSignalProvider.notifier).bump();
+                          },
                   ),
                 ],
               ),
@@ -438,85 +499,6 @@ class _CountUpBoardPageState extends ConsumerState<CountUpBoardPage> {
                 },
               ),
             ),
-      ),
-    );
-  }
-}
-
-class _BottomActionBar extends StatelessWidget {
-  const _BottomActionBar({
-    required this.canUndo,
-    required this.canNext,
-    required this.isMultiplayer,
-    required this.pulseNext,
-    required this.onUndo,
-    required this.onNextRound,
-  });
-
-  final bool canUndo;
-  final bool canNext;
-  final bool isMultiplayer;
-  final bool pulseNext;
-  final VoidCallback onUndo;
-  final VoidCallback onNextRound;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context);
-
-    return SafeArea(
-      child: Container(
-        decoration: BoxDecoration(
-          color: cs.surfaceContainerHighest.withValues(
-            alpha: AppTheme.opacityBottomBarBackground,
-          ),
-          border: Border(
-            top: BorderSide(
-              color: cs.surfaceContainer.withValues(
-                alpha: AppTheme.opacityBottomBarTopEdge,
-              ),
-            ),
-          ),
-        ),
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
-        child: Row(
-          children: [
-            Opacity(
-              opacity: canUndo ? 1.0 : 0.38,
-              child: InkWell(
-                onTap: canUndo ? onUndo : null,
-                borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
-                child: Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: cs.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
-                    border: Border.all(
-                      color: cs.outlineVariant.withValues(
-                        alpha: AppTheme.opacityGhostBorderStrong,
-                      ),
-                    ),
-                  ),
-                  child: Icon(
-                    Icons.undo,
-                    color: cs.onSurface,
-                    semanticLabel: l10n.gameUndoLastDart,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: PulsingNextButtonWidget(
-                label: isMultiplayer ? l10n.gameNextPlayer : l10n.gameNextRound,
-                onPressed: canNext ? onNextRound : null,
-                pulse: pulseNext,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

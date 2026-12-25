@@ -80,15 +80,15 @@ test.describe('Shanghai multi-player natural completion (#595)', { tag: ['@shang
 
     // Play 7 rounds × 2 players. Each turn = 3 darts then advance(). Scores are
     // irrelevant to the completion path under test, so every dart is a MISS
-    // (tie → first competitor wins). The active-player header ("NAME'S TURN")
-    // toggles every turn — gating on it before emitting keeps the (async)
+    // (tie → first competitor wins). The active player's name, the
+    // first one on the board, changes every turn — gating on it before emitting keeps the (async)
     // processDart pipeline from racing the turn transition (emits dropped on a
     // not-yet-active turn would leave dartsThrownInTurn=0, making advance no-op).
-    const players = ['ALICE595', 'BOB595'];
+    const players = ['Alice595', 'Bob595'];
     for (let round = 1; round <= 7; round++) {
       for (const name of players) {
-        await expect(page.getByText(new RegExp(`${name}.S TURN`, 'i')))
-          .toBeVisible({ timeout: 10000 });
+        await expect(page.getByText(/^(Alice595|Bob595)$/).first())
+          .toHaveText(name, { timeout: 10000 });
         for (let d = 0; d < 3; d++) {
           await sim(page, "emit('MISS')");
           await page.waitForTimeout(200);
