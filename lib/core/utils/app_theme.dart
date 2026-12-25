@@ -260,7 +260,14 @@ abstract final class AppTheme {
         shadowColor: Colors.transparent,
         elevation: 0,
         shape: floatingShape,
-        textStyle: tt.bodyLarge?.copyWith(color: cs.onSurface),
+        // Material 3 menus read `labelTextStyle` only, not `textStyle`.
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => tt.bodyLarge?.copyWith(
+            color: states.contains(WidgetState.disabled)
+                ? disabled
+                : cs.onSurface,
+          ),
+        ),
       ),
       menuTheme: MenuThemeData(
         style: MenuStyle(
@@ -277,6 +284,8 @@ abstract final class AppTheme {
         actionTextColor: cs.surface,
         closeIconColor: cs.surface,
         elevation: 0,
+        behavior: SnackBarBehavior.floating,
+        shape: controlShape,
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(

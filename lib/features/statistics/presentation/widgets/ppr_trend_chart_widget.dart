@@ -53,7 +53,7 @@ class PprTrendChartWidget extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final primary = theme.colorScheme.primary;
     final primaryContainer = theme.colorScheme.primaryContainer;
-    final secondary = theme.colorScheme.secondary;
+    final secondary = theme.colorScheme.onSurfaceVariant;
     final axisLabelStyle = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
@@ -173,6 +173,8 @@ class PprTrendChartWidget extends ConsumerWidget {
             isCurved: false,
             color: secondary,
             barWidth: 2,
+            // Dashed too: the two colours are close in the light theme.
+            dashArray: const [6, 4],
             dotData: FlDotData(
               show: true,
               getDotPainter: (spot, _, bar, idx) => FlDotCirclePainter(
@@ -199,7 +201,10 @@ class PprTrendChartWidget extends ConsumerWidget {
         const SizedBox(width: 6),
         Text('PPR', style: labelStyle),
         const SizedBox(width: 16),
-        _LegendSwatch(color: theme.colorScheme.secondary),
+        _LegendSwatch(
+          color: theme.colorScheme.onSurfaceVariant,
+          dashed: true,
+        ),
         const SizedBox(width: 6),
         Text(l10n.statsChartCheckoutScore, style: labelStyle),
       ],
@@ -209,18 +214,17 @@ class PprTrendChartWidget extends ConsumerWidget {
 
 class _LegendSwatch extends StatelessWidget {
   final Color color;
+  final bool dashed;
 
-  const _LegendSwatch({required this.color});
+  const _LegendSwatch({required this.color, this.dashed = false});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 14,
-      height: 3,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(2),
-      ),
+    Widget bar(double width) => Container(width: width, height: 3, color: color);
+    if (!dashed) return bar(16);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [bar(6), const SizedBox(width: 4), bar(6)],
     );
   }
 }

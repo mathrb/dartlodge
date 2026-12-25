@@ -23,8 +23,12 @@ Future<BoxDecoration> _pump(
   WidgetTester tester,
   RecognitionState state, {
   String message = 'Ready to score.',
+  ThemeData? theme,
 }) async {
   await tester.pumpWidget(MaterialApp(
+    // No animated change between two themes or two grades.
+    key: UniqueKey(),
+    theme: theme,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: kSupportedLocales,
     home: Scaffold(
@@ -51,14 +55,24 @@ void main() {
     }
   });
 
-  testWidgets('its colour carries the state, so no border has to',
-      (tester) async {
-    final colors = <Color>[
-      for (final grade in RecognitionGrade.values)
-        (await _pump(tester, _state(grade))).color!,
-    ];
-    expect(colors.toSet().length, RecognitionGrade.values.length);
-  });
+  for (final (name, theme) in [
+    ('Encre', AppTheme.light()),
+    ('Ardoise', AppTheme.dark()),
+  ]) {
+    testWidgets('$name: the frame carries the state, the text stays on the '
+        'plain background', (tester) async {
+      final cs = theme.colorScheme;
+      final frames = <Color>[];
+      for (final grade in RecognitionGrade.values) {
+        final decoration = await _pump(tester, _state(grade), theme: theme);
+        expect(decoration.color, cs.surface);
+        frames.add((decoration.border! as Border).top.color);
+      }
+      expect(frames.toSet(), hasLength(RecognitionGrade.values.length));
+      // The accent says whose turn it is, never what the camera sees.
+      expect(frames, isNot(contains(cs.primary)));
+    });
+  }
 
   testWidgets('it shows the message and the board diagram together',
       (tester) async {

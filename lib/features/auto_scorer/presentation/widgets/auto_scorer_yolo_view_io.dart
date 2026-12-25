@@ -488,7 +488,8 @@ class _AutoScorerYoloAimViewState extends ConsumerState<AutoScorerYoloAimView> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _zoomSlider(),
-                    FilledButton.tonalIcon(
+                    OutlinedButton.icon(
+                      style: _overCameraStyle(context),
                       onPressed: _capturing ? null : _capture,
                       icon: _capturing
                           ? const SizedBox(
@@ -505,7 +506,8 @@ class _AutoScorerYoloAimViewState extends ConsumerState<AutoScorerYoloAimView> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        FilledButton.tonal(
+                        OutlinedButton(
+                            style: _overCameraStyle(context),
                             onPressed: () => _finish(AimOutcome.cancelled),
                             child: Text(l10n.commonCancel)),
                         // Always clickable so an unsupported setup (markers
@@ -539,11 +541,22 @@ class _AutoScorerYoloAimViewState extends ConsumerState<AutoScorerYoloAimView> {
     );
   }
 
+  /// Secondary buttons sit on the camera image, so they need the background
+  /// fill that an outlined button does not have.
+  static ButtonStyle _overCameraStyle(BuildContext context) =>
+      OutlinedButton.styleFrom(
+        backgroundColor: Theme.of(context).colorScheme.surface,
+      );
+
+  // White like the icon and the value beside it: this row lies on a black page
+  // and the camera image in both themes.
   Widget _zoomSlider() => Row(
         children: [
           const Icon(Icons.zoom_out, color: Colors.white),
           Expanded(
             child: Slider(
+              activeColor: Colors.white,
+              inactiveColor: Colors.white38,
               value: _zoom.clamp(_zoomMin, _zoomMax),
               min: _zoomMin,
               max: _zoomMax,

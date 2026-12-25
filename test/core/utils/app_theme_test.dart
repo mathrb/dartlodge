@@ -50,9 +50,34 @@ void main() {
           (cs.onError, cs.error),
           (cs.onErrorContainer, cs.errorContainer),
           (cs.onInverseSurface, cs.inverseSurface),
+          // Badge of a muted end-of-game card.
+          (cs.surface, cs.onSurfaceVariant),
         ]) {
           expect(_contrast(fg, bg), greaterThanOrEqualTo(4.5));
         }
+      });
+
+      testWidgets('menu items read the body style, not the button one', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: Material(
+              child: PopupMenuButton<int>(
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: 1, child: Text('Edit')),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.byType(PopupMenuButton<int>));
+        await tester.pumpAndSettle();
+        final style = DefaultTextStyle.of(tester.element(find.text('Edit')))
+            .style;
+        expect(style.fontSize, theme.textTheme.bodyLarge!.fontSize);
+        expect(style.color, cs.onSurface);
       });
 
       test('outlines and state marks reach 3:1', () {

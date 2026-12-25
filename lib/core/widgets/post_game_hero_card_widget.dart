@@ -64,7 +64,7 @@ class PostGameHeroCard extends StatelessWidget {
   /// Override for the left border + badge background + emphasized stat
   /// color. Defaults to `cs.primaryFixed` for the fills and
   /// `AppTheme.accentForeground` for the emphasized stat and badge icon (or
-  /// `cs.outlineVariant` for both when [muted] is true).
+  /// `cs.onSurfaceVariant` and `cs.onSurface` when [muted] is true).
   final Color? accentColor;
 
   /// Decorative outline icon in the top-right of the headline area
@@ -98,10 +98,10 @@ class PostGameHeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final accent = accentColor ?? (muted ? cs.outlineVariant : cs.primaryFixed);
+    final accent = accentColor ?? (muted ? cs.onSurfaceVariant : cs.primaryFixed);
     final accentText = accentColor ??
-        (muted ? cs.outlineVariant : AppTheme.accentForeground(context));
-    final onAccent = muted ? cs.onSurface : cs.onPrimaryFixed;
+        (muted ? cs.onSurface : AppTheme.accentForeground(context));
+    final onAccent = muted ? cs.surface : cs.onPrimaryFixed;
 
     final header = _buildHeader(cs, tt, accent, accentText, onAccent);
 

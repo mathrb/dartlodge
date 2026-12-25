@@ -125,22 +125,24 @@ RenderParagraph _paragraph(WidgetTester tester, int score) =>
 double _fontSize(RenderParagraph p) => (p.text as TextSpan).style!.fontSize!;
 
 void main() {
-  testWidgets('3 players at 412 dp: the active 120 is not clipped', (
-    tester,
-  ) async {
-    await _pump(tester, _state([120, 0, 0]), 412);
-    _expectInsideColumn(tester, 120, 0, 0, 3, 412);
-    // The ladder step-down suffices here: no scale-down below the token.
-    final p = _paragraph(tester, 120);
-    expect(
-      p.getMaxIntrinsicWidth(double.infinity),
-      lessThanOrEqualTo(p.size.width + 0.01),
-    );
-    expect(
-      _fontSize(p),
-      greaterThanOrEqualTo(AppTextStyles.scoreChip.fontSize!),
-    );
-  });
+  for (final (score, size) in [
+    (120, AppTextStyles.scoreMedium),
+    (1444, AppTextStyles.scoreSmall),
+  ]) {
+    testWidgets('3 players at 412 dp: the active $score is not clipped', (
+      tester,
+    ) async {
+      await _pump(tester, _state([score, 0, 0]), 412);
+      _expectInsideColumn(tester, score, 0, 0, 3, 412);
+      // The ladder token suffices here: no scale-down below it.
+      final p = _paragraph(tester, score);
+      expect(
+        p.getMaxIntrinsicWidth(double.infinity),
+        lessThanOrEqualTo(p.size.width + 0.01),
+      );
+      expect(_fontSize(p), size.fontSize);
+    });
+  }
 
   testWidgets('2 players at 412 dp keep scoreMedium', (tester) async {
     await _pump(tester, _state([120, 444]), 412);
