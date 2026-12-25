@@ -299,7 +299,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('MISS'), findsOneWidget);
-    expect(find.text('NEXT PLAYER'), findsOneWidget);
+    expect(find.text('Next player'), findsOneWidget);
     // 7 cricket numbers: 20, 19, 18, 17, 16, 15, Bull
     expect(find.text('20'), findsWidgets);
     expect(find.text('19'), findsWidgets);
@@ -559,7 +559,7 @@ void main() {
 
     final nextPlayerBtn = find.descendant(
       of: find.byType(GestureDetector),
-      matching: find.text('NEXT PLAYER'),
+      matching: find.text('Next player'),
     );
     await tester.ensureVisible(nextPlayerBtn.first);
     await tester.tap(nextPlayerBtn.first);
@@ -592,7 +592,7 @@ void main() {
 
     final nextPlayerBtn = find.descendant(
       of: find.byType(GestureDetector),
-      matching: find.text('NEXT PLAYER'),
+      matching: find.text('Next player'),
     );
     await tester.ensureVisible(nextPlayerBtn.first);
     await tester.tap(nextPlayerBtn.first);
@@ -624,7 +624,7 @@ void main() {
 
     final nextPlayerBtn = find.descendant(
       of: find.byType(GestureDetector),
-      matching: find.text('NEXT PLAYER'),
+      matching: find.text('Next player'),
     );
     await tester.ensureVisible(nextPlayerBtn.first);
     await tester.tap(nextPlayerBtn.first);

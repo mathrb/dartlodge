@@ -7,7 +7,7 @@ import '../../domain/models/game_config.dart';
 
 /// Compact status bar shown below the app header on game boards.
 ///
-/// Displays: `[configLabel] · ROUND x [/ y] [· LEG x/y] | [total] [dart badges]`.
+/// Displays: `[configLabel]  Round x [/ y]  [Leg x / y] | [total] [dart badges]`.
 /// The trailing `| [total] [dart badges]` cluster is omitted when [showDarts]
 /// is false (camera-first layouts, where the darts move to the prominent band).
 ///
@@ -64,7 +64,7 @@ class GameStatusBarWidget extends StatelessWidget {
 
   /// When false, the trailing cluster (separator, turn total, and the
   /// three dart slots) is omitted, leaving a metadata-only bar
-  /// (`configLabel · ROUND · LEG`). Camera-first layouts set this false because
+  /// (configuration, round, leg). Camera-first layouts set this false because
   /// the darts move to the prominent dart band; default true keeps the manual
   /// status bar unchanged.
   final bool showDarts;
@@ -107,20 +107,8 @@ class GameStatusBarWidget extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final labelStyle = AppTextStyles.labelSmall.copyWith(
       color: cs.onSurfaceVariant,
-      letterSpacing: 1.2,
-      fontSize: 10,
     );
-    final dot = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Container(
-        width: 4,
-        height: 4,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: cs.outlineVariant.withValues(alpha: AppTheme.opacityStatusBarSeparator),
-        ),
-      ),
-    );
+    const gap = SizedBox(width: 14);
 
     // A busted turn scored 0 — show 0, not the raw sum of the busted darts.
     final shownTotal =
@@ -129,13 +117,11 @@ class GameStatusBarWidget extends StatelessWidget {
         turnMarks != null ? l10n.gameTurnMarks(turnMarks!) : '$shownTotal';
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+      constraints: const BoxConstraints(minHeight: 40),
+      padding: const EdgeInsets.fromLTRB(24, 4, 16, 4),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerLow.withValues(alpha: AppTheme.opacityStatusBarBackground),
         border: Border(
-          bottom: BorderSide(
-            color: cs.outlineVariant.withValues(alpha: AppTheme.opacityGhostBorderLight),
-          ),
+          bottom: BorderSide(color: cs.outline, width: AppTheme.outlineWidth),
         ),
       ),
       child: Row(
@@ -151,7 +137,7 @@ class GameStatusBarWidget extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(configLabel, style: labelStyle),
-                  dot,
+                  gap,
                   Text(
                     totalRounds != null
                         ? l10n.gameRoundOf(roundInLeg, totalRounds!)
@@ -159,7 +145,7 @@ class GameStatusBarWidget extends StatelessWidget {
                     style: labelStyle,
                   ),
                   if (currentLegIndex != null && maxLegs != null) ...[
-                    dot,
+                    gap,
                     Text(l10n.gameLegOf(currentLegIndex! + 1, maxLegs!),
                         style: labelStyle),
                   ],

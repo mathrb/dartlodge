@@ -105,8 +105,8 @@ void main() {
       closeTo(card.right - 13, 1),
     );
 
-    await _pump(tester, legsWon: 'LEGS 1');
-    expect(find.text('PPR 58.4 · LEGS 1'), findsOneWidget);
+    await _pump(tester, legsWon: 'Legs 1');
+    expect(find.text('PPR 58.4 · Legs 1'), findsOneWidget);
   });
 
   testWidgets('the TURN slot shows the total in the board accent', (
@@ -194,7 +194,7 @@ void main() {
     await _pump(
       tester,
       width: 360,
-      legsWon: 'LEGS 1',
+      legsWon: 'Legs 1',
       route: 'T20 · T19 · D12',
       textScale: 2.0,
     );

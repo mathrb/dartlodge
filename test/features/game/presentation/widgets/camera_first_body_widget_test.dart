@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dart_lodge/features/game/presentation/widgets/camera_first_body_widget.dart';
+import 'package:dart_lodge/features/game/presentation/widgets/camera_first_density.dart';
 
 /// Hosts the body in a box of [height], with [contentHeight] worth of content.
 Future<void> pump(
@@ -167,5 +168,35 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(heightOf(tester, 'content'), 100);
     expect(heightOf(tester, 'camera'), 120);
+  });
+
+  testWidgets('a short body asks its content for the compact size',
+      (tester) async {
+    Future<bool> compactAt(double height) async {
+      late bool compact;
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              height: height,
+              child: CameraFirstBody(
+                camera: const SizedBox.expand(),
+                content: [
+                  Builder(builder: (context) {
+                    compact = CameraFirstDensity.compactOf(context);
+                    return const SizedBox(height: 100);
+                  }),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ));
+      return compact;
+    }
+
+    expect(await compactAt(kCompactBodyHeight - 1), isTrue);
+    expect(await compactAt(kCompactBodyHeight), isFalse);
   });
 }

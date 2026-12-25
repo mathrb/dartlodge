@@ -244,9 +244,9 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      // The hardcoded 'NEXT ROUND' must be gone; the French label is shown.
-      expect(find.text('TOUR SUIVANT'), findsOneWidget);
-      expect(find.text('NEXT ROUND'), findsNothing);
+      // The hardcoded 'Next round' must be gone; the French label is shown.
+      expect(find.text('Tour suivant'), findsOneWidget);
+      expect(find.text('Next round'), findsNothing);
     });
 
     testWidgets('multiplayer board uses localized NEXT PLAYER (fr)',
@@ -264,8 +264,8 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('JOUEUR SUIVANT'), findsOneWidget);
-      expect(find.text('NEXT PLAYER'), findsNothing);
+      expect(find.text('Joueur suivant'), findsOneWidget);
+      expect(find.text('Next player'), findsNothing);
     });
 
     testWidgets('camera-first layout shows the hero score + camera, not the grid (#601)',
@@ -336,7 +336,7 @@ void main() {
 
       final button = tester.widget<FilledButton>(
         find.ancestor(
-          of: find.text('NEXT ROUND'),
+          of: find.text('Next round'),
           matching: find.byType(FilledButton),
         ).first,
       );
@@ -353,7 +353,7 @@ void main() {
 
       final button = tester.widget<FilledButton>(
         find.ancestor(
-          of: find.text('NEXT ROUND'),
+          of: find.text('Next round'),
           matching: find.byType(FilledButton),
         ).first,
       );
@@ -497,7 +497,7 @@ void main() {
 
       // An empty tappable slot renders an add-circle icon; tap the first to
       // open the manual-entry sheet.
-      final emptySlots = find.byIcon(Icons.add_circle_outline);
+      final emptySlots = find.byIcon(Icons.add);
       expect(emptySlots, findsNWidgets(3));
       await tester.tap(emptySlots.first);
       await tester.pumpAndSettle();

@@ -466,6 +466,13 @@ abstract final class AppTheme {
           ? AppColorsDark.cameraArea
           : AppColors.cameraArea;
 
+  /// `checkoutHighlight`: what marks the checkout route (§2.4), the underline
+  /// in the dark theme and the background in the light one.
+  static Color checkoutHighlight(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+          ? AppColorsDark.checkoutHighlight
+          : AppColors.checkoutHighlight;
+
   /// `accentForeground`: accent text and icons. The accent is readable on the
   /// background and on the tone in both themes (§2.1, §2.2).
   static Color accentForeground(BuildContext context) =>

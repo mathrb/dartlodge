@@ -23,6 +23,7 @@ import 'package:dart_lodge/features/game/presentation/state/active_game_state.da
 import 'package:dart_lodge/core/settings/simplified_input_provider.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/dart_input_grid_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/simplified_dart_input_grid_widget.dart';
+import 'package:dart_lodge/features/game/presentation/widgets/checkout_band_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/hero_metric_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/camera_first_body_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/prominent_dart_band_widget.dart';
@@ -370,7 +371,14 @@ void main() {
       Size(393, 873),
       Size(412, 892),
     ];
-    const names = ['Alice', 'Charlie', 'Dorothy', 'Eleanor'];
+    const names = [
+      'Alice',
+      'Charlie',
+      'Dorothy',
+      'Eleanor',
+      'Maximilian-Alexander',
+      'Bo',
+    ];
 
     _FakeActiveGameNotifier players(int count) => _FakeActiveGameNotifier(
           _activeState(
@@ -428,7 +436,7 @@ void main() {
 
     for (final screen in screens) {
       for (final textScale in [1.0, 1.5]) {
-        for (final playerCount in [1, 2, 3, 4]) {
+        for (final playerCount in [1, 2, 3, 4, 6]) {
           final label = '${screen.width.toInt()}x${screen.height.toInt()} '
               'at font x$textScale, $playerCount players';
           testWidgets('$label: everything on screen, nothing scrolls',
@@ -572,8 +580,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('ALICE'), findsWidgets);
-    expect(find.text('BOB'), findsWidgets);
-    expect(find.text('CAROL'), findsWidgets);
+    expect(find.text('Bob'), findsWidgets);
+    expect(find.text('Carol'), findsWidgets);
   });
 
   // ── 5. Active player card has accent bar ────────────────────────────────
@@ -623,7 +631,7 @@ void main() {
 
     // Both names are present (uppercased); no ▶ suffix in new design
     expect(find.text('ALICE'), findsWidgets);
-    expect(find.text('BOB'), findsWidgets);
+    expect(find.text('Bob'), findsWidgets);
     // No ▶ indicator in the new card design
     expect(find.textContaining('▶'), findsNothing);
   });
@@ -710,7 +718,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Checkout banner shows 'CHECKOUT' label in new design (no lightbulb icon)
-    expect(find.text('CHECKOUT'), findsOneWidget);
+    expect(find.text('Checkout'), findsOneWidget);
   });
 
   // ── 12. Checkout banner hidden for score > 170 ───────────────────────────────
@@ -723,7 +731,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Checkout banner is now always visible but dimmed when not in range
-    final checkoutText = tester.widget<Text>(find.text('CHECKOUT'));
+    final checkoutText = tester.widget<Text>(find.text('Checkout'));
     final color = checkoutText.style?.color;
     expect(color?.alpha, lessThan(255)); // Check that it's dimmed (alpha < 1.0)
   });
@@ -738,7 +746,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Checkout banner is now always visible but dimmed when not in range
-    final checkoutText = tester.widget<Text>(find.text('CHECKOUT'));
+    final checkoutText = tester.widget<Text>(find.text('Checkout'));
     final color = checkoutText.style?.color;
     expect(color?.alpha, lessThan(255)); // Check that it's dimmed (alpha < 1.0)
   });
@@ -760,9 +768,8 @@ void main() {
 
     // Suggestion text must not appear; the manual card shows the label only.
     expect(find.text('T20 · T20 · DB'), findsNothing);
-    expect(find.text('Suggestions appear in checkout range'), findsNothing);
     // CHECKOUT label is dimmed (no reachable suggestion).
-    final checkoutText = tester.widget<Text>(find.text('CHECKOUT'));
+    final checkoutText = tester.widget<Text>(find.text('Checkout'));
     expect(checkoutText.style?.color?.alpha, lessThan(255));
   });
 
@@ -780,8 +787,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('T20 · D20'), findsNothing);
-    expect(find.text('Suggestions appear in checkout range'), findsNothing);
-    expect(find.text('CHECKOUT'), findsOneWidget);
+    expect(find.text('Checkout'), findsOneWidget);
   });
 
   testWidgets(
@@ -798,8 +804,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('DB'), findsWidgets);
-    expect(
-        find.text('Suggestions appear in checkout range'), findsNothing);
   });
 
   // ── 13d. Checkout band readable in the light theme ────────────────────────
@@ -844,8 +848,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Manual mode drops the placeholder hint (label only, empty right side).
-    expect(find.text('Suggestions appear in checkout range'), findsNothing);
-    final label = tester.widget<Text>(find.text('CHECKOUT'));
+    final label = tester.widget<Text>(find.text('Checkout'));
     expect(label.style!.color!.a, lessThan(1.0),
         reason: 'the idle label stays dimmed');
     expect(_contrast(label.style!.color!, AppColors.surfaceContainerLow),
@@ -1004,7 +1007,7 @@ void main() {
     // 1–2 darts: NEXT enabled (advancing silently MISS-fills, no dialog).
     final button = tester.widget<FilledButton>(
       find.ancestor(
-        of: find.text('NEXT ROUND'),
+        of: find.text('Next round'),
         matching: find.byType(FilledButton),
       ).first,
     );
@@ -1023,7 +1026,7 @@ void main() {
 
     final button = tester.widget<FilledButton>(
       find.ancestor(
-        of: find.text('NEXT ROUND'),
+        of: find.text('Next round'),
         matching: find.byType(FilledButton),
       ).first,
     );
@@ -1043,7 +1046,7 @@ void main() {
 
     final gd = tester.widget<GestureDetector>(
       find.ancestor(
-        of: find.text('NEXT ROUND'),
+        of: find.text('Next round'),
         matching: find.byType(GestureDetector),
       ).first,
     );
@@ -1352,11 +1355,11 @@ void main() {
 
     // Active player (Alice) is the hero; the opponent (Bob) is in the strip.
     expect(find.byType(X01OtherPlayersStripWidget), findsOneWidget);
-    expect(find.text('BOB'), findsWidgets);
+    expect(find.text('Bob'), findsWidgets);
     expect(find.text('280'), findsWidgets);
     // The active player is excluded from the strip — Alice + her score 301
     // appear exactly once (the hero), never duplicated into the strip.
-    expect(find.text('ALICE'), findsOneWidget);
+    expect(find.text('Alice'), findsOneWidget);
     expect(find.text('301'), findsOneWidget);
   });
 
@@ -1412,20 +1415,24 @@ void main() {
   // at-distance size; the placeholder stays compact (it ellipsised as
   // "Suggestions app…" at headlineMedium on a 412dp device).
 
-  testWidgets('38. Camera-first: checkout placeholder stays compact',
+  testWidgets('38. Camera-first: out of range, the band keeps its label and height',
       (tester) async {
     _setPhoneViewport(tester);
-    // 301 → out of checkout range → placeholder shown.
-    final gs = _gameState(
-      competitors: [_competitor(name: 'Alice', score: 301)],
-    );
-    final notifier = _FakeActiveGameNotifier(_activeState(gameState: gs));
-    await tester.pumpWidget(_buildAppCameraFirst(notifier));
-    await tester.pumpAndSettle();
+    Future<double> bandHeight(int score) async {
+      final gs = _gameState(
+        competitors: [_competitor(name: 'Alice', score: score)],
+      );
+      await tester.pumpWidget(KeyedSubtree(
+        key: ValueKey(score),
+        child: _buildAppCameraFirst(
+            _FakeActiveGameNotifier(_activeState(gameState: gs))),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('Checkout'), findsOneWidget);
+      return tester.getSize(find.byType(CheckoutBandWidget)).height;
+    }
 
-    final placeholder = tester
-        .widget<Text>(find.text('Suggestions appear in checkout range'));
-    expect(placeholder.style?.fontSize, AppTextStyles.labelSmall.fontSize);
+    expect(await bandHeight(301), await bandHeight(40));
   });
 
   testWidgets(
@@ -1440,7 +1447,6 @@ void main() {
     await tester.pumpWidget(_buildAppCameraFirst(notifier));
     await tester.pumpAndSettle();
 
-    expect(find.text('Suggestions appear in checkout range'), findsNothing);
     final suggestion = tester.widget<Text>(find.text('D20'));
     expect(suggestion.style?.fontSize, AppTextStyles.headlineMedium.fontSize);
   });
@@ -1464,7 +1470,7 @@ void main() {
 
     // An empty tappable slot renders an add-circle icon; tap the first to open
     // the manual-entry sheet.
-    final emptySlots = find.byIcon(Icons.add_circle_outline);
+    final emptySlots = find.byIcon(Icons.add);
     expect(emptySlots, findsNWidgets(3));
     await tester.tap(emptySlots.first);
     await tester.pumpAndSettle();
@@ -1640,7 +1646,7 @@ void main() {
         .pumpWidget(_buildAppCameraFirst(notifier, simplified: true));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.add_circle_outline).first);
+    await tester.tap(find.byIcon(Icons.add).first);
     await tester.pumpAndSettle();
 
     expect(find.byType(SimplifiedDartInputGridWidget), findsOneWidget);
@@ -1665,8 +1671,8 @@ void main() {
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
 
-    expect(find.text('LEG 3 / 3'), findsOneWidget);
-    expect(find.text('LEG 3 / 2'), findsNothing);
+    expect(find.text('Leg 3 / 3'), findsOneWidget);
+    expect(find.text('Leg 3 / 2'), findsNothing);
   });
 
   testWidgets('a solo match counts its legs to win', (tester) async {
@@ -1676,7 +1682,7 @@ void main() {
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
 
-    expect(find.text('LEG 2 / 2'), findsOneWidget);
+    expect(find.text('Leg 2 / 2'), findsOneWidget);
   });
 
   // ── Leg boundary resets the auto-scorer turn (activeTurnSignal) ─────────────
@@ -2094,7 +2100,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final hero = find.byType(HeroMetricWidget);
-      expect(find.descendant(of: hero, matching: find.text('TURN')),
+      expect(find.descendant(of: hero, matching: find.text('Turn')),
           findsOneWidget);
       expect(find.descendant(of: hero, matching: find.text('34')),
           findsOneWidget);

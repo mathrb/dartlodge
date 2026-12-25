@@ -292,10 +292,7 @@ void main() {
       final tp = TextPainter(
         text: TextSpan(
           text: '501',
-          style: AppTextStyles.labelSmall.copyWith(
-            fontSize: 10,
-            letterSpacing: 1.2,
-          ),
+          style: AppTextStyles.labelSmall,
         ),
         textDirection: TextDirection.ltr,
       )..layout();

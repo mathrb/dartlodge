@@ -1,4 +1,6 @@
+import 'package:dart_lodge/core/utils/app_colors.dart';
 import 'package:dart_lodge/core/utils/app_text_styles.dart';
+import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/tracking/tracker_status.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/auto_scorer_status_chip.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
@@ -13,7 +15,7 @@ void main() {
     l10n = await AppLocalizations.delegate.load(const Locale('en'));
   });
 
-  ({String label, IconData icon}) describe(TrackerPhase phase,
+  String describe(TrackerPhase phase,
           {int onBoard = 0, bool everCalibrated = true}) =>
       AutoScorerStatusChip.describe(
           l10n,
@@ -21,12 +23,13 @@ void main() {
               phase: phase, dartsOnBoard: onBoard, dartsThisTurn: 0),
           everCalibrated: everCalibrated);
 
-  /// Pumps the chip and returns the background colour the Chip resolved to.
-  Future<Color?> chipBackground(WidgetTester tester, TrackerPhase phase,
+  /// Pumps the status line and returns the colour of its dot.
+  Future<Color?> dotColor(WidgetTester tester, TrackerPhase phase,
       {required bool everCalibrated}) async {
     await tester.pumpWidget(MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: kSupportedLocales,
+      theme: AppTheme.light(),
       home: Scaffold(
         body: AutoScorerStatusChip(
           status: TrackerStatus(
@@ -35,49 +38,51 @@ void main() {
         ),
       ),
     ));
-    return tester.widget<Chip>(find.byType(Chip)).backgroundColor;
+    final dot = tester.widget<Container>(find.descendant(
+      of: find.byType(AutoScorerStatusChip),
+      matching: find.byType(Container),
+    ));
+    return (dot.decoration! as BoxDecoration).color;
   }
 
   test('maps each phase to a label', () {
-    expect(describe(TrackerPhase.noCalibration).label, 'Aim at the board');
-    expect(describe(TrackerPhase.needsCalibration).label,
+    expect(describe(TrackerPhase.noCalibration), 'Aim at the board');
+    expect(describe(TrackerPhase.needsCalibration),
         'Calibration lost');
-    expect(describe(TrackerPhase.idle).label, 'Ready');
-    expect(describe(TrackerPhase.turnFull).label, 'Turn full');
-    expect(describe(TrackerPhase.cameraMoved).label, 'Camera moved');
-    expect(describe(TrackerPhase.rebaselined).label, 'Board cleared');
+    expect(describe(TrackerPhase.idle), 'Ready');
+    expect(describe(TrackerPhase.turnFull), 'Turn full');
+    expect(describe(TrackerPhase.cameraMoved), 'Camera moved');
+    expect(describe(TrackerPhase.rebaselined), 'Board cleared');
   });
 
   test('tracking label pluralises the dart count', () {
-    expect(describe(TrackerPhase.tracking, onBoard: 1).label, '1 dart detected');
-    expect(describe(TrackerPhase.tracking, onBoard: 3).label, '3 darts detected');
+    expect(describe(TrackerPhase.tracking, onBoard: 1), '1 dart detected');
+    expect(describe(TrackerPhase.tracking, onBoard: 3), '3 darts detected');
   });
 
   test('a never-calibrated session reads as a mode, not a fault (#741)', () {
     expect(
-        describe(TrackerPhase.needsCalibration, everCalibrated: false).label,
+        describe(TrackerPhase.needsCalibration, everCalibrated: false),
         'Learning mode');
     // Same phase, but the board HAD been recognised: that is a real loss.
-    expect(describe(TrackerPhase.needsCalibration, everCalibrated: true).label,
+    expect(describe(TrackerPhase.needsCalibration, everCalibrated: true),
         'Calibration lost');
   });
 
-  testWidgets('learning mode never renders errorContainer (#741)',
+  testWidgets('learning mode never renders as an alert (#741)',
       (tester) async {
-    final learning = await chipBackground(
+    final learning = await dotColor(
         tester, TrackerPhase.needsCalibration,
         everCalibrated: false);
-    final lost = await chipBackground(tester, TrackerPhase.needsCalibration,
+    final lost = await dotColor(tester, TrackerPhase.needsCalibration,
         everCalibrated: true);
-    final normal = await chipBackground(tester, TrackerPhase.idle,
+    final normal = await dotColor(tester, TrackerPhase.idle,
         everCalibrated: true);
 
-    final scheme = ThemeData().colorScheme;
-    expect(lost, isNot(learning));
-    // Learning mode shares the calm background of an ordinary status; only the
-    // mid-session loss keeps the alert one.
-    expect(learning, normal);
-    expect(learning, isNot(scheme.errorContainer));
+    // Only the mid-session loss is an alert; learning mode is neutral.
+    expect(lost, AppColors.error);
+    expect(learning, AppColors.onSurfaceVariant);
+    expect(normal, AppColors.success);
   });
 
   testWidgets('label uses the at-distance titleMedium size (#480)',
@@ -106,7 +111,7 @@ void main() {
     // Dutch has the longest calibration label of the seven locales, and the
     // chip only ever gets part of the camera bar: the rest goes to the
     // contribution counter and the camera actions.
-    const available = 180.0;
+    const available = 150.0;
     await tester.pumpWidget(MaterialApp(
       locale: const Locale('nl'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,

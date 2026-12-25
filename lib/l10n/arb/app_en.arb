@@ -806,15 +806,15 @@
       }
     }
   },
-  "gameNextPlayer": "NEXT PLAYER",
+  "gameNextPlayer": "Next player",
   "@gameNextPlayer": {
     "description": "Bottom-bar button: hand the turn to the next player (uppercase)"
   },
-  "gameNextRound": "NEXT ROUND",
+  "gameNextRound": "Next round",
   "@gameNextRound": {
     "description": "Bottom-bar button: advance to the next round (uppercase)"
   },
-  "gameNextTarget": "NEXT TARGET",
+  "gameNextTarget": "Next target",
   "@gameNextTarget": {
     "description": "Bottom-bar button: advance to the next Catch 40 target (uppercase)"
   },
@@ -825,10 +825,6 @@
   "gameDrillLoadFailed": "Failed to load drill.",
   "@gameDrillLoadFailed": {
     "description": "Error title when a practice drill fails to load"
-  },
-  "gameCheckoutHint": "Suggestions appear in checkout range",
-  "@gameCheckoutHint": {
-    "description": "Placeholder hint in the checkout banner when no checkout is available"
   },
   "gameRoundLimitReached": "Round limit reached",
   "@gameRoundLimitReached": {
@@ -866,7 +862,7 @@
   "@gameNextLeg": {
     "description": "Leg-complete modal button to start the next leg"
   },
-  "gameRound": "ROUND {round}",
+  "gameRound": "Round {round}",
   "@gameRound": {
     "description": "Status bar round indicator without a total (uppercase)",
     "placeholders": {
@@ -884,7 +880,7 @@
       }
     }
   },
-  "gameRoundOf": "ROUND {round} / {total}",
+  "gameRoundOf": "Round {round} / {total}",
   "@gameRoundOf": {
     "description": "Status bar round indicator with a total (uppercase)",
     "placeholders": {
@@ -896,7 +892,7 @@
       }
     }
   },
-  "gameLegOf": "LEG {leg} / {total}",
+  "gameLegOf": "Leg {leg} / {total}",
   "@gameLegOf": {
     "description": "Status bar leg indicator (uppercase); LEG kept as the darts loanword",
     "placeholders": {
@@ -908,7 +904,7 @@
       }
     }
   },
-  "gameLegsWon": "LEGS {count}",
+  "gameLegsWon": "Legs {count}",
   "@gameLegsWon": {
     "description": "Per-player legs-won readout on the X01/Cricket board in multi-leg matches (uppercase); LEGS kept as the darts loanword. count is pre-formatted.",
     "placeholders": {
@@ -2298,10 +2294,6 @@
   "@autoScorerReady": {
     "description": "Idle state label before starting the camera"
   },
-  "autoScorerTapToCorrect": "Tap a dart to correct a misread",
-  "@autoScorerTapToCorrect": {
-    "description": "Hint shown while detecting"
-  },
   "autoScorerRemoveDarts": "Remove darts",
   "@autoScorerRemoveDarts": {
     "description": "Tooltip: tell the tracker the darts were pulled"
@@ -2768,9 +2760,13 @@
   "@gameTurnCheckout": {
     "description": "Short flag for the visit that checked out (game-detail turn breakdown)"
   },
-  "gameCheckoutBandLabel": "CHECKOUT",
+  "gameCheckoutBandLabel": "Checkout",
   "@gameCheckoutBandLabel": {
     "description": "Label of the X01 board band that shows the suggested checkout route"
+  },
+  "autoScorerBetaTag": "beta",
+  "@autoScorerBetaTag": {
+    "description": "Tag in the corner of the in-game camera preview"
   },
   "autoScorerCommunityTitle": "Auto-scoring: status and news (beta)",
   "@autoScorerCommunityTitle": {

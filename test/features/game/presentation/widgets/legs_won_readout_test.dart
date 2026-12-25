@@ -87,7 +87,7 @@ void main() {
           ),
         ),
       );
-      expect(multiLabel, 'LEGS 1');
+      expect(multiLabel, 'Legs 1');
       expect(singleLabel, isNull);
     });
 
@@ -112,7 +112,7 @@ void main() {
           locale: const Locale('it'),
         ),
       );
-      expect(label, 'LEG VINTI 2');
+      expect(label, 'Leg vinti 2');
     });
   });
 
@@ -137,8 +137,8 @@ void main() {
           ),
         ),
       );
-      expect(find.text('LEGS 1'), findsOneWidget);
-      expect(find.text('LEGS 0'), findsOneWidget);
+      expect(find.text('Legs 1'), findsOneWidget);
+      expect(find.text('Legs 0'), findsOneWidget);
     });
 
     testWidgets('hide the readout in a single-leg game', (tester) async {
@@ -159,7 +159,7 @@ void main() {
           ),
         ),
       );
-      expect(find.textContaining('LEGS'), findsNothing);
+      expect(find.textContaining('Legs'), findsNothing);
     });
   });
 
@@ -183,7 +183,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('LEGS 1'), findsNWidgets(2));
+      expect(find.text('Legs 1'), findsNWidgets(2));
     });
 
     testWidgets('hides the readout in a single-leg game', (tester) async {
@@ -200,7 +200,7 @@ void main() {
           ),
         ),
       );
-      expect(find.textContaining('LEGS'), findsNothing);
+      expect(find.textContaining('Legs'), findsNothing);
     });
   });
 
@@ -212,14 +212,14 @@ void main() {
         _wrap(
           const X01OtherPlayersStripWidget(
             players: [
-              (name: 'Alex', score: 280, ppr: '50.1', legs: 'LEGS 1'),
+              (name: 'Alex', score: 280, ppr: '50.1', legs: 'Legs 1'),
               (name: 'Kim', score: 301, ppr: '40.0', legs: null),
             ],
           ),
         ),
       );
-      expect(find.text('LEGS 1'), findsOneWidget);
-      expect(find.textContaining('LEGS'), findsOneWidget);
+      expect(find.text('Legs 1'), findsOneWidget);
+      expect(find.textContaining('Legs'), findsOneWidget);
     });
 
     testWidgets('Cricket marks strip shows the readout when given', (
@@ -236,7 +236,7 @@ void main() {
                 score: 0,
                 isActive: true,
                 mpr: '0',
-                legs: 'LEGS 1',
+                legs: 'Legs 1',
               ),
               (
                 name: 'Alex',
@@ -250,8 +250,8 @@ void main() {
           ),
         ),
       );
-      expect(find.text('LEGS 1'), findsOneWidget);
-      expect(find.textContaining('LEGS'), findsOneWidget);
+      expect(find.text('Legs 1'), findsOneWidget);
+      expect(find.textContaining('Legs'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

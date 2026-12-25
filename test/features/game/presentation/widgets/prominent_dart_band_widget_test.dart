@@ -48,7 +48,7 @@ void main() {
     // 110 px per the distance-readability design (2026-06-12) — readable from
     // the oche (~2.4 m) in camera-first mode.
     final slot = tester.getSize(
-      find.ancestor(of: find.text('T20'), matching: find.byType(Container)).first,
+      find.ancestor(of: find.text('T20'), matching: find.byType(InkWell)).first,
     );
     expect(slot.height, 110);
   });
@@ -121,12 +121,15 @@ void main() {
 
   testWidgets('with onDartTapped null, a thrown dart is not tappable',
       (tester) async {
-    // No callback wired → no InkWell wraps the badge, so no gesture is dispatched.
+    // No callback wired → the slot takes no gesture.
     await tester.pumpWidget(_wrap(const ProminentDartBandWidget(
       currentTurnDarts: ['T20', '', ''],
     )));
 
-    expect(find.widgetWithText(InkWell, 'T20'), findsNothing);
+    expect(
+      tester.widget<InkWell>(find.widgetWithText(InkWell, 'T20')).onTap,
+      isNull,
+    );
   });
 
   group('training-capture acknowledgement (#762)', () {

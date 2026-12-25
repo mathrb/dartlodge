@@ -253,7 +253,7 @@ class _CountUpBoardPageState extends ConsumerState<CountUpBoardPage> {
                         content: [
                           HeroMetricWidget(
                             value: '${activeCompetitor.score}',
-                            label: activeCompetitor.name,
+                            playerName: activeCompetitor.name,
                             // Active player's live per-round average (#696), in parity
                             // with the opponents' strip and the manual layout.
                             secondary:

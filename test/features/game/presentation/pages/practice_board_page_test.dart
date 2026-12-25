@@ -447,7 +447,8 @@ void main() {
     expect(find.text('Around the Clock'), findsOneWidget);
     // ATC subtitle is now "Round N" — "Number" read as a duplicate of
     // the target number above (#288).
-    expect(find.text('Round 3'), findsOneWidget);
+    // The status bar shows the round too.
+    expect(find.text('Round 3'), findsNWidgets(2));
   });
 
   // ── 6. AppBar overflow menu shows End Drill ───────────────────────────────
@@ -552,7 +553,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final btn = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'NEXT ROUND'),
+      find.widgetWithText(FilledButton, 'Next round'),
     );
     expect(btn.onPressed, isNull,
         reason: '0-dart NEXT ROUND tap would silently skip the round');
@@ -583,7 +584,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final btn = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'NEXT ROUND'),
+      find.widgetWithText(FilledButton, 'Next round'),
     );
     expect(btn.onPressed, isNull,
         reason: 'ATC 0-dart NEXT ROUND now gated alongside Shanghai (#336)');
@@ -612,7 +613,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final btn = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'NEXT ROUND'),
+      find.widgetWithText(FilledButton, 'Next round'),
     );
     expect(btn.onPressed, isNull,
         reason: "Bob's 27 0-dart NEXT now gated alongside the others (#627)");
@@ -639,7 +640,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final btn = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'NEXT ROUND'),
+      find.widgetWithText(FilledButton, 'Next round'),
     );
     expect(btn.onPressed, isNull,
         reason: 'Checkout Practice 0-dart NEXT now gated alongside the others (#627)');
@@ -668,7 +669,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final btn = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'NEXT ROUND'),
+      find.widgetWithText(FilledButton, 'Next round'),
     );
     expect(btn.onPressed, isNotNull,
         reason: 'NEXT ROUND must enable once the player has committed a dart');
@@ -704,7 +705,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final btn = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'NEXT TARGET'),
+      find.widgetWithText(FilledButton, 'Next target'),
     );
     expect(btn.onPressed, isNotNull,
         reason: 'NEXT TARGET must be enabled after a 2-dart checkout');
@@ -811,7 +812,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final nextRoundBtn = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'NEXT ROUND'),
+      find.widgetWithText(FilledButton, 'Next round'),
     );
     expect(nextRoundBtn.onPressed, isNotNull);
   });
@@ -832,7 +833,7 @@ void main() {
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(FilledButton, 'NEXT ROUND'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Next round'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'END DRILL'), findsNothing);
   });
 
@@ -846,7 +847,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final nextRoundBtn = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'NEXT ROUND'),
+      find.widgetWithText(FilledButton, 'Next round'),
     );
     expect(nextRoundBtn.onPressed, isNotNull);
   });
@@ -1214,7 +1215,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('D1'), findsOneWidget);
-    expect(find.text('ROUND 1 / 21'), findsOneWidget);
+    expect(find.text('Round 1 / 21'), findsOneWidget);
   });
 
   testWidgets("23a. Bob's 27: bull round shows DB target and ROUND 21 / 21",
@@ -1247,7 +1248,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('DB'), findsOneWidget);
-    expect(find.text('ROUND 21 / 21'), findsOneWidget);
+    expect(find.text('Round 21 / 21'), findsOneWidget);
     expect(find.text('D21'), findsNothing);
   });
 
@@ -1294,7 +1295,7 @@ void main() {
       dartsThrownInTurn: 0,
       dartThrows: const [],
     );
-    expect(find.text('ROUND 1'), findsOneWidget);
+    expect(find.text('Round 1'), findsOneWidget);
   });
 
   testWidgets(
@@ -1305,7 +1306,7 @@ void main() {
       dartsThrownInTurn: 1,
       dartThrows: const ['T20'],
     );
-    expect(find.text('ROUND 1'), findsOneWidget);
+    expect(find.text('Round 1'), findsOneWidget);
   });
 
   testWidgets(
@@ -1318,8 +1319,8 @@ void main() {
       dartsThrownInTurn: 0,
       dartThrows: const ['T20', 'T20', 'DB'],
     );
-    expect(find.text('ROUND 2'), findsOneWidget);
-    expect(find.text('ROUND 1'), findsNothing);
+    expect(find.text('Round 2'), findsOneWidget);
+    expect(find.text('Round 1'), findsNothing);
   });
 
   // ── 23e. Checkout Practice ROUND label semantics (#327) ─────────────────
@@ -1358,10 +1359,10 @@ void main() {
 
     // 6 darts of round 1 + round 2 (3 each); after the 2nd TurnEnded
     // dartsThrownInTurn=0 with 6 darts → displayedRound=3.
-    expect(find.text('ROUND 3'), findsOneWidget);
-    expect(find.text('ROUND 3 / 3'), findsNothing,
+    expect(find.text('Round 3'), findsOneWidget);
+    expect(find.text('Round 3 / 3'), findsNothing,
         reason: 'success target must NOT appear as round denominator');
-    expect(find.text('ROUND 4 / 3'), findsNothing);
+    expect(find.text('Round 4 / 3'), findsNothing);
   });
 
   testWidgets(
@@ -1517,7 +1518,7 @@ void main() {
 
     expect(find.text('D1'), findsOneWidget,
         reason: 'Target stays on just-played D1, not the engine-bumped D2.');
-    expect(find.text('ROUND 1 / 21'), findsOneWidget,
+    expect(find.text('Round 1 / 21'), findsOneWidget,
         reason: 'Round indicator stays at 1/21 until NEXT ROUND.');
     expect(find.text('D2'), findsNothing);
   });
@@ -1684,7 +1685,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Empty slot 2 → manual entry for a dart the camera missed.
-      await tester.tap(find.byIcon(Icons.add_circle_outline).first);
+      await tester.tap(find.byIcon(Icons.add).first);
       await tester.pumpAndSettle();
       expect(find.text('Enter dart'), findsOneWidget);
 
@@ -1725,7 +1726,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Empty slots stay inert in manual mode: no "+" to add a dart.
-    expect(find.byIcon(Icons.add_circle_outline), findsNothing);
+    expect(find.byIcon(Icons.add), findsNothing);
 
     await tester.tap(inBar('D5'));
     await tester.pumpAndSettle();
