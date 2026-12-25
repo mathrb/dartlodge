@@ -143,16 +143,28 @@ class HeroMetricWidget extends StatelessWidget {
             secondaryStyle == null ? gap : SizedBox(height: compact ? 3 : 8),
             // Secondary metric (e.g. PPR): small and muted, so the hero
             // numeral stays the dominant element.
-            Text(
-              secondary!,
-              maxLines: 1,
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
-              textScaler: secondaryStyle == null
-                  ? null
-                  : MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
-              style: secondaryStyle ?? caption,
-            ),
+            if (secondaryStyle == null)
+              Text(
+                secondary!,
+                maxLines: 1,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: caption,
+              )
+            else
+              // Carries the score and the round: shrinks rather than losing
+              // its end.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  secondary!,
+                  maxLines: 1,
+                  textScaler: MediaQuery.textScalerOf(
+                    context,
+                  ).clamp(maxScaleFactor: 1.2),
+                  style: secondaryStyle,
+                ),
+              ),
           ],
         ],
       ),

@@ -60,7 +60,7 @@ abstract final class AppTextStyles {
     letterSpacing: 0,
   );
 
-  /// Opponent chips with 2 or more opponents; floor of the Count-Up cards.
+  /// Opponent chips with 2 or more opponents.
   static const TextStyle scoreCompact = TextStyle(
     fontFamily: fontFamily,
     fontSize: 28,

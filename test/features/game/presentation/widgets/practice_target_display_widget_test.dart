@@ -3,6 +3,7 @@
 // available or are on their final 3 darts.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dart_lodge/core/utils/app_theme.dart';
@@ -20,6 +21,40 @@ Widget _wrap(Widget child) => MaterialApp(
     );
 
 void main() {
+  testWidgets('a long Shanghai score line shrinks instead of losing its end',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('pt'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: kSupportedLocales,
+      theme: AppTheme.light(),
+      home: const Scaffold(
+        body: PracticeTargetDisplayWidget(
+          gameType: GameType.shanghai,
+          currentTarget: 20,
+          practiceRound: 20,
+          totalRounds: 20,
+          score: 1120,
+          practiceAttempts: 0,
+          practiceSuccesses: 0,
+        ),
+      ),
+    ));
+
+    final line = find.textContaining('1120');
+    expect(tester.renderObject<RenderParagraph>(line).didExceedMaxLines, isFalse);
+    final rect = tester.getRect(line);
+    expect(rect.left, greaterThanOrEqualTo(0));
+    expect(rect.right, lessThanOrEqualTo(360));
+    expect(tester.takeException(), isNull);
+  });
+
   group('PracticeTargetDisplayWidget — Catch 40 visit indicator (#324)', () {
     Widget makeWidget({
       required int dartsOnTarget,
