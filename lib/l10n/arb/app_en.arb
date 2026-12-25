@@ -32,7 +32,7 @@
   "@settingsAutoScoringSection": {
     "description": "Settings section header for camera auto-scoring"
   },
-  "settingsAutoScoringTitle": "Camera auto-scoring",
+  "settingsAutoScoringTitle": "Camera auto-scoring (beta)",
   "@settingsAutoScoringTitle": {
     "description": "Auto-scoring settings row title"
   },
@@ -76,7 +76,7 @@
   "@settingsFeedbackSection": {
     "description": "Settings section header for feedback"
   },
-  "settingsReportBug": "Report a Bug",
+  "settingsReportBug": "Report a bug",
   "@settingsReportBug": {
     "description": "Report-a-bug row title and dialog title"
   },
@@ -116,19 +116,23 @@
   "@settingsReportBugDisabled": {
     "description": "Report-a-bug row subtitle shown when crash reporting is off this session"
   },
-  "settingsDangerZoneSection": "Danger Zone",
+  "settingsDangerZoneSection": "Danger zone",
   "@settingsDangerZoneSection": {
     "description": "Settings section header for destructive actions"
   },
-  "settingsEraseAllData": "Erase All Data",
+  "settingsEraseAllData": "Erase all data",
   "@settingsEraseAllData": {
-    "description": "Erase-all-data row title and confirm button"
+    "description": "Erase-all-data row title"
+  },
+  "settingsEraseAllDataAction": "Erase",
+  "@settingsEraseAllDataAction": {
+    "description": "Confirm button of the erase-all-data dialog"
   },
   "settingsEraseAllDataSubtitle": "Permanently delete all players, games and camera recordings",
   "@settingsEraseAllDataSubtitle": {
     "description": "Erase-all-data row subtitle"
   },
-  "settingsEraseAllDataTitle": "Erase All Data?",
+  "settingsEraseAllDataTitle": "Erase all data?",
   "@settingsEraseAllDataTitle": {
     "description": "Title of the erase-all-data confirmation dialog"
   },
@@ -1951,7 +1955,7 @@
   "@autoScorerAutoAdvanceTitle": {
     "description": "Toggle: auto-advance turn when board cleared"
   },
-  "autoScorerAutoAdvanceSubtitle": "When all darts are removed, advance to the next player automatically instead of pressing NEXT.",
+  "autoScorerAutoAdvanceSubtitle": "When all darts are removed, advance to the next player automatically instead of pressing “Next player”.",
   "@autoScorerAutoAdvanceSubtitle": {
     "description": "Subtitle for the auto-advance toggle"
   },
@@ -2284,6 +2288,10 @@
   "autoScorerDeleteRecordingsFailed": "Could not delete the recordings. Please try again.",
   "@autoScorerDeleteRecordingsFailed": {
     "description": "Snackbar when the recordings could not be read or deleted"
+  },
+  "autoScorerSetupTipsTitle": "Place the camera",
+  "@autoScorerSetupTipsTitle": {
+    "description": "Title of the camera setup tips page; short, it has to fit the header of a phone"
   },
   "autoScorerSetupTipsTile": "Camera setup tips",
   "@autoScorerSetupTipsTile": {

@@ -1,4 +1,6 @@
+import 'package:dart_lodge/core/utils/app_spacing.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/calibration_marker_diagram_widget.dart';
+import 'package:dart_lodge/features/auto_scorer/presentation/widgets/skippable_footer_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -44,7 +46,7 @@ class _AutoScorerSetupTipsViewState extends State<AutoScorerSetupTipsView> {
           body: l10n.autoScorerTip1Body,
         ),
         (
-          icon: Icons.switch_camera_outlined,
+          icon: Icons.square_foot_outlined,
           title: l10n.autoScorerTip2Title,
           body: l10n.autoScorerTip2Body,
         ),
@@ -64,7 +66,7 @@ class _AutoScorerSetupTipsViewState extends State<AutoScorerSetupTipsView> {
           body: l10n.autoScorerTip5Body,
         ),
         (
-          icon: Icons.sports_outlined,
+          icon: Icons.track_changes,
           title: l10n.autoScorerTip6Title,
           body: l10n.autoScorerTip6Body,
         ),
@@ -74,19 +76,19 @@ class _AutoScorerSetupTipsViewState extends State<AutoScorerSetupTipsView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.autoScorerSetupTipsTile)),
+      appBar: AppBar(title: Text(l10n.autoScorerSetupTipsTitle)),
       body: ListView(
         children: [
           // The markers come first: every tip below talks about them, and until
           // #740 nothing on this screen said what they were (#736 S1.4).
           _MarkerDiagramSection(l10n: l10n),
-          const Divider(height: 1),
-          for (final tip in _tips(l10n))
-            ListTile(
-              leading: Icon(tip.icon),
-              title: Text(tip.title),
-              subtitle: Text(tip.body),
-            ),
+          const Divider(
+            height: AppSpacing.space4,
+            indent: AppSpacing.space4,
+            endIndent: AppSpacing.space4,
+          ),
+          for (final tip in _tips(l10n)) _Tip(tip.icon, tip.title, tip.body),
+          const SizedBox(height: AppSpacing.space4),
         ],
       ),
       // Checkbox + action live in the bottom bar so they stay reachable without
@@ -94,28 +96,59 @@ class _AutoScorerSetupTipsViewState extends State<AutoScorerSetupTipsView> {
       // camera to continue to and nothing to remember — back dismisses.
       bottomNavigationBar: widget.reviewOnly
           ? null
-          : SafeArea(
+          : SkippableFooterWidget(
+              dontShowAgain: _dontShowAgain,
+              onChanged: (v) => setState(() => _dontShowAgain = v),
+              actions: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(56),
+                ),
+                onPressed: () => Navigator.of(context).pop(_dontShowAgain),
+                icon: const Icon(Icons.videocam_outlined),
+                label: Text(l10n.autoScorerContinueToCamera),
+              ),
+            ),
+    );
+  }
+}
+
+class _Tip extends StatelessWidget {
+  const _Tip(this.icon, this.title, this.body);
+
+  final IconData icon;
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.space4,
+          vertical: AppSpacing.space2,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: cs.onSurfaceVariant),
+            const SizedBox(width: AppSpacing.space4),
+            Expanded(
               child: Column(
-                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CheckboxListTile(
-                    value: _dontShowAgain,
-                    onChanged: (v) =>
-                        setState(() => _dontShowAgain = v ?? false),
-                    title: Text(l10n.autoScorerDontShowAgain),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: FilledButton.icon(
-                      onPressed: () =>
-                          Navigator.of(context).pop(_dontShowAgain),
-                      icon: const Icon(Icons.videocam_outlined),
-                      label: Text(l10n.autoScorerContinueToCamera),
-                    ),
+                  Text(title, style: tt.titleSmall),
+                  Text(
+                    body,
+                    style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
                   ),
                 ],
               ),
             ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -134,24 +167,27 @@ class _MarkerDiagramSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.space4,
+        vertical: AppSpacing.space2,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(l10n.autoScorerMarkersTitle, style: theme.textTheme.titleMedium),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.space3),
           Center(
             child: ConstrainedBox(
               // Capped so the diagram doesn't eat a whole tablet screen; on a
               // phone it just takes the available width.
-              constraints: const BoxConstraints(maxWidth: 260),
+              constraints: const BoxConstraints(maxWidth: 280),
               child: CalibrationMarkerDiagram(
                 semanticsLabel: l10n.autoScorerMarkersDiagramA11y,
               ),
             ),
           ),
-          const SizedBox(height: 12),
-          Text(l10n.autoScorerMarkersBody, style: theme.textTheme.bodyMedium),
+          const SizedBox(height: AppSpacing.space3),
+          Text(l10n.autoScorerMarkersBody, style: theme.textTheme.bodyLarge),
         ],
       ),
     );

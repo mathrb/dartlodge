@@ -5,6 +5,9 @@ import '../utils/app_theme.dart';
 /// One choice out of a few, in a single outlined box with options of equal
 /// width (DESIGN_SYSTEM.md §7.2). The selected option is filled with the text
 /// colour, never with the accent.
+///
+/// A choice that governs nothing at the moment shows no selection and is
+/// disabled: [selected] and [onSelected] are null.
 class SegmentedChoiceWidget<T> extends StatelessWidget {
   const SegmentedChoiceWidget({
     required this.values,
@@ -16,8 +19,10 @@ class SegmentedChoiceWidget<T> extends StatelessWidget {
 
   final List<T> values;
   final List<String> labels;
-  final T selected;
-  final ValueChanged<T> onSelected;
+  final T? selected;
+
+  /// Null disables the choice.
+  final ValueChanged<T>? onSelected;
 
   static const double height = 52;
 
@@ -47,13 +52,19 @@ class SegmentedChoiceWidget<T> extends StatelessWidget {
 
   Widget _option(ColorScheme cs, TextTheme tt, T value, String label) {
     final isSelected = value == selected;
+    final onSelected = this.onSelected;
+    final enabled = onSelected != null;
+    final foreground = enabled
+        ? cs.onSurface
+        : cs.onSurface.withValues(alpha: AppTheme.opacityDisabled);
     return Material(
-      color: isSelected ? cs.onSurface : Colors.transparent,
+      color: isSelected ? foreground : Colors.transparent,
       child: Semantics(
         button: true,
+        enabled: enabled,
         selected: isSelected,
         child: InkWell(
-          onTap: () => onSelected(value),
+          onTap: enabled ? () => onSelected(value) : null,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Center(
@@ -65,7 +76,7 @@ class SegmentedChoiceWidget<T> extends StatelessWidget {
                   label,
                   maxLines: 1,
                   style: tt.labelMedium?.copyWith(
-                    color: isSelected ? cs.surface : cs.onSurface,
+                    color: isSelected ? cs.surface : foreground,
                     fontWeight: isSelected ? FontWeight.w700 : null,
                   ),
                 ),

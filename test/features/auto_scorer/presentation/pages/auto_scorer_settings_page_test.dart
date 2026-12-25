@@ -1,3 +1,4 @@
+import 'package:dart_lodge/core/widgets/segmented_choice_widget.dart';
 import 'package:dart_lodge/features/auto_scorer/data/model_update/model_update_service.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/detection/dart_detector.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/capture/capture_record.dart';
@@ -121,10 +122,12 @@ void main() {
   Future<void> pump(WidgetTester tester,
       {int? captureCount,
       bool realCaptureCount = false,
-      List<Override> extraOverrides = const []}) async {
+      List<Override> extraOverrides = const [],
+      Size size = const Size(1080, 3000),
+      double scale = 1}) async {
     // Tall viewport so the whole settings list fits without scrolling — the
     // controls below the fold (capture-mode, toggles) stay tappable.
-    tester.view.physicalSize = const Size(1080, 3000);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -139,14 +142,19 @@ void main() {
         child: MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: kSupportedLocales,
+      builder: (context, child) => MediaQuery.withClampedTextScaling(
+        minScaleFactor: scale,
+        maxScaleFactor: scale,
+        child: child!,
+      ),
       home: const AutoScorerSettingsPage(),
     )));
     await tester.pumpAndSettle();
   }
 
-  SegmentedButton<CaptureMode> modeButton(WidgetTester tester) =>
-      tester.widget<SegmentedButton<CaptureMode>>(
-          find.byType(SegmentedButton<CaptureMode>));
+  SegmentedChoiceWidget<CaptureMode> modeButton(WidgetTester tester) =>
+      tester.widget<SegmentedChoiceWidget<CaptureMode>>(
+          find.byType(SegmentedChoiceWidget<CaptureMode>));
 
   testWidgets('capture-mode defaults to Mistakes only and switches to All',
       (tester) async {
@@ -154,15 +162,15 @@ void main() {
         {'auto_scorer_collect_training_data': true});
     await pump(tester);
 
-    expect(modeButton(tester).selected, {CaptureMode.partial});
-    expect(modeButton(tester).onSelectionChanged, isNotNull);
+    expect(modeButton(tester).selected, CaptureMode.partial);
+    expect(modeButton(tester).onSelected, isNotNull);
 
     // The control sits below the fold on the test viewport; scroll it in first.
     await tester.ensureVisible(find.text('All'));
     await tester.tap(find.text('All'));
     await tester.pumpAndSettle();
 
-    expect(modeButton(tester).selected, {CaptureMode.all});
+    expect(modeButton(tester).selected, CaptureMode.all);
   });
 
   // Every board (X01, Cricket, Count-Up and the practice drills) is
@@ -194,7 +202,7 @@ void main() {
     expect(tile, findsOneWidget);
     expect(tester.widget<SwitchListTile>(tile).value, isFalse);
     // While recording is off, the capture-mode control is disabled.
-    expect(modeButton(tester).onSelectionChanged, isNull);
+    expect(modeButton(tester).onSelected, isNull);
 
     await tester.ensureVisible(tile);
     await tester.tap(tile);
@@ -202,7 +210,7 @@ void main() {
 
     expect(tester.widget<SwitchListTile>(tile).value, isTrue);
     // Enabling recording turns data collection on, so capture-mode is now live.
-    expect(modeButton(tester).onSelectionChanged, isNotNull);
+    expect(modeButton(tester).onSelected, isNotNull);
   });
 
   testWidgets('shows a single export tile (no separate session export)',
@@ -218,7 +226,7 @@ void main() {
     SharedPreferences.setMockInitialValues({}); // recording off (default)
     await pump(tester);
 
-    expect(modeButton(tester).onSelectionChanged, isNull);
+    expect(modeButton(tester).onSelected, isNull);
   });
 
   testWidgets('the contribution tile shows the stored training-photo total',
@@ -294,26 +302,24 @@ void main() {
 
     // Disabled AND unselected: greying it out alone still answered "we capture
     // your mistakes" when the honest answer is "nothing".
-    expect(modeButton(tester).onSelectionChanged, isNull);
-    expect(modeButton(tester).selected, isEmpty);
+    expect(modeButton(tester).onSelected, isNull);
+    expect(modeButton(tester).selected, isNull);
   });
 
-  // Showing no selection (above) means SegmentedButton is in
-  // emptySelectionAllowed mode, which turns a tap on the ALREADY selected
-  // segment into a de-select — it fires the callback with an empty set.
+  // The current option stays tappable: a second tap confirms it.
   testWidgets('re-tapping the current capture mode keeps it, without throwing',
       (tester) async {
     SharedPreferences.setMockInitialValues(
         {'auto_scorer_collect_training_data': true});
     await pump(tester);
-    expect(modeButton(tester).selected, {CaptureMode.partial});
+    expect(modeButton(tester).selected, CaptureMode.partial);
 
     await tester.ensureVisible(find.text('Mistakes only'));
     await tester.tap(find.text('Mistakes only'));
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(modeButton(tester).selected, {CaptureMode.partial});
+    expect(modeButton(tester).selected, CaptureMode.partial);
   });
 
   testWidgets('capture-mode names its mode again once collection is on',
@@ -322,7 +328,7 @@ void main() {
         {'auto_scorer_collect_training_data': true});
     await pump(tester);
 
-    expect(modeButton(tester).selected, {CaptureMode.partial});
+    expect(modeButton(tester).selected, CaptureMode.partial);
   });
 
   testWidgets('the record toggle owns up when only one pipeline is on',
@@ -413,17 +419,17 @@ void main() {
     expect(find.textContaining('how to reach the project'), findsOneWidget);
   });
 
-  SegmentedButton<BoardClearWait> clearWaitButton(WidgetTester tester) =>
-      tester.widget<SegmentedButton<BoardClearWait>>(
-          find.byType(SegmentedButton<BoardClearWait>));
+  SegmentedChoiceWidget<BoardClearWait> clearWaitButton(WidgetTester tester) =>
+      tester.widget<SegmentedChoiceWidget<BoardClearWait>>(
+          find.byType(SegmentedChoiceWidget<BoardClearWait>));
 
   testWidgets('board-clear wait names no preset while auto-advance is off',
       (tester) async {
     SharedPreferences.setMockInitialValues(const {}); // auto-advance off
     await pump(tester);
 
-    expect(clearWaitButton(tester).onSelectionChanged, isNull);
-    expect(clearWaitButton(tester).selected, isEmpty);
+    expect(clearWaitButton(tester).onSelected, isNull);
+    expect(clearWaitButton(tester).selected, isNull);
   });
 
   testWidgets('board-clear wait defaults to Normal and switches to Fast (#800)',
@@ -432,14 +438,14 @@ void main() {
         {'auto_scorer_auto_advance_on_clear': true});
     await pump(tester);
 
-    expect(clearWaitButton(tester).selected, {BoardClearWait.normal});
-    expect(clearWaitButton(tester).onSelectionChanged, isNotNull);
+    expect(clearWaitButton(tester).selected, BoardClearWait.normal);
+    expect(clearWaitButton(tester).onSelected, isNotNull);
 
     await tester.ensureVisible(find.text('Fast'));
     await tester.tap(find.text('Fast'));
     await tester.pumpAndSettle();
 
-    expect(clearWaitButton(tester).selected, {BoardClearWait.fast});
+    expect(clearWaitButton(tester).selected, BoardClearWait.fast);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('auto_scorer_board_clear_wait'), 'fast');
   });
@@ -455,7 +461,37 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(clearWaitButton(tester).selected, {BoardClearWait.normal});
+    expect(clearWaitButton(tester).selected, BoardClearWait.normal);
+  });
+
+  testWidgets('a confidence shows its value and follows the slider',
+      (tester) async {
+    SharedPreferences.setMockInitialValues(const {});
+    await pump(tester);
+    expect(find.text('25%'), findsNWidgets(2));
+
+    await tester.tap(find.byType(Slider).first); // the middle of the track
+    await tester.pumpAndSettle();
+
+    expect(find.text('25%'), findsOneWidget);
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getDouble('auto_scorer_cal_confidence');
+    expect(find.text('${(saved! * 100).round()}%'), findsOneWidget);
+  });
+
+  testWidgets('holds on a small phone at 1.4x text', (tester) async {
+    SharedPreferences.setMockInitialValues(const {});
+    await pump(
+      tester,
+      extraOverrides: [
+        modelUpdateServiceProvider.overrideWith(
+            (ref) async => _FakeModelUpdateService(ModelUpdateStatus.upToDate)),
+      ],
+      size: const Size(360, 5000),
+      scale: 1.4,
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text('Detection model'), findsOneWidget);
   });
 
   group('Delete recordings', () {

@@ -302,6 +302,7 @@ abstract final class AppTheme {
       sliderTheme: SliderThemeData(
         activeTrackColor: cs.onSurface,
         thumbColor: cs.onSurface,
+        tickMarkShape: SliderTickMarkShape.noTickMark,
         inactiveTrackColor: cs.outline,
         overlayColor: ripple,
         valueIndicatorColor: cs.onSurface,

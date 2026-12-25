@@ -33,7 +33,7 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Report a Bug'), findsOneWidget);
+    expect(find.text('Report a bug'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
     expect(find.text('Send'), findsOneWidget);
     expect(find.text('Cancel'), findsOneWidget);
@@ -47,7 +47,7 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Report a Bug'), findsNothing);
+    expect(find.text('Report a bug'), findsNothing);
   });
 
   testWidgets('entering a message and tapping Send closes the dialog',
@@ -61,6 +61,6 @@ void main() {
     await tester.pumpAndSettle();
 
     // Sentry.captureFeedback is a no-op here (hub disabled); the dialog closes.
-    expect(find.text('Report a Bug'), findsNothing);
+    expect(find.text('Report a bug'), findsNothing);
   });
 }

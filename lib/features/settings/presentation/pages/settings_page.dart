@@ -11,6 +11,8 @@ import 'package:dart_lodge/core/providers/players_providers.dart';
 import 'package:dart_lodge/core/settings/simplified_input_provider.dart';
 import 'package:dart_lodge/core/sound/sound_settings_provider.dart';
 import 'package:dart_lodge/core/utils/app_spacing.dart';
+import 'package:dart_lodge/core/widgets/segmented_choice_widget.dart';
+import 'package:dart_lodge/core/widgets/setting_group_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import '../providers/crash_reporting_provider.dart';
 import '../providers/locale_provider.dart';
@@ -52,7 +54,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             autoClose: false,
           ),
           DialogAction(
-            label: l10n.settingsEraseAllData,
+            label: l10n.settingsEraseAllDataAction,
             onPressed: () => Navigator.of(ctx).pop(true),
             isDestructive: true,
             autoClose: false,
@@ -92,6 +94,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final sentryActive = isBugReportingAvailable();
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final secondary = TextStyle(color: cs.onSurfaceVariant);
 
     return Scaffold(
       appBar: AppBar(
@@ -102,221 +105,152 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       ),
       body: ListView(
         children: [
-          _SectionHeader(label: l10n.settingsThemeSection, cs: cs, tt: tt),
-          _ThemeModeSelector(
-            value: themeMode,
-            onChanged: (mode) =>
-                ref.read(settingsProvider.notifier).setThemeMode(mode),
+          SettingGroupWidget(
+            title: l10n.settingsThemeSection,
+            divided: false,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.space4,
+                  vertical: AppSpacing.space2,
+                ),
+                child: SegmentedChoiceWidget<ThemeMode>(
+                  values: const [
+                    ThemeMode.light,
+                    ThemeMode.system,
+                    ThemeMode.dark,
+                  ],
+                  labels: [
+                    l10n.settingsThemeLight,
+                    l10n.settingsThemeSystem,
+                    l10n.settingsThemeDark,
+                  ],
+                  selected: themeMode,
+                  onSelected: (mode) =>
+                      ref.read(settingsProvider.notifier).setThemeMode(mode),
+                ),
+              ),
+            ],
           ),
-          const Divider(height: 1),
-          _SectionHeader(label: l10n.settingsLanguageLabel, cs: cs, tt: tt),
-          LanguageSelector(
-            value: locale,
-            onChanged: (locale) =>
-                ref.read(localeSettingProvider.notifier).setLocale(locale),
+          SettingGroupWidget(
+            title: l10n.settingsLanguageLabel,
+            children: [
+              LanguageSelector(
+                value: locale,
+                onChanged: (locale) =>
+                    ref.read(localeSettingProvider.notifier).setLocale(locale),
+              ),
+            ],
           ),
-          const Divider(height: 1),
-          _SectionHeader(label: l10n.settingsSoundSection, cs: cs, tt: tt),
-          SwitchListTile(
-            secondary: const Icon(Icons.volume_up_outlined),
-            title: Text(l10n.settingsSoundEffectsTitle),
-            subtitle: Text(l10n.settingsSoundEffectsSubtitle),
-            value: soundEnabled,
-            onChanged: (v) =>
-                ref.read(soundEnabledProvider.notifier).setEnabled(v),
+          SettingGroupWidget(
+            title: l10n.settingsSoundSection,
+            children: [
+              SwitchListTile(
+                title: Text(l10n.settingsSoundEffectsTitle),
+                subtitle: Text(l10n.settingsSoundEffectsSubtitle),
+                value: soundEnabled,
+                onChanged: (v) =>
+                    ref.read(soundEnabledProvider.notifier).setEnabled(v),
+              ),
+            ],
           ),
-          const Divider(height: 1),
-          _SectionHeader(label: l10n.settingsScoringSection, cs: cs, tt: tt),
-          SwitchListTile(
-            secondary: const Icon(Icons.grid_view_outlined),
-            title: Text(l10n.settingsSimplifiedInputTitle),
-            subtitle: Text(l10n.settingsSimplifiedInputSubtitle),
-            value: simplifiedInput,
-            onChanged: (v) =>
-                ref.read(simplifiedInputEnabledProvider.notifier).setEnabled(v),
+          SettingGroupWidget(
+            title: l10n.settingsScoringSection,
+            children: [
+              SwitchListTile(
+                title: Text(l10n.settingsSimplifiedInputTitle),
+                subtitle: Text(l10n.settingsSimplifiedInputSubtitle),
+                value: simplifiedInput,
+                onChanged: (v) => ref
+                    .read(simplifiedInputEnabledProvider.notifier)
+                    .setEnabled(v),
+              ),
+            ],
           ),
-          const Divider(height: 1),
-          _SectionHeader(label: l10n.settingsAutoScoringSection, cs: cs, tt: tt),
-          ListTile(
-            leading: const Icon(Icons.center_focus_strong),
-            title: Text(l10n.settingsAutoScoringTitle),
-            subtitle: Text(l10n.settingsAutoScoringSubtitle),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push(GameRoutes.autoScorerSettings),
+          SettingGroupWidget(
+            title: l10n.settingsAutoScoringSection,
+            children: [
+              ListTile(
+                title: Text(l10n.settingsAutoScoringTitle),
+                subtitle: Text(l10n.settingsAutoScoringSubtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(GameRoutes.autoScorerSettings),
+              ),
+            ],
           ),
-          const Divider(height: 1),
-          _SectionHeader(label: l10n.settingsAboutSection, cs: cs, tt: tt),
-          _InfoRow(
-            title: l10n.settingsVersion,
-            trailing: ref.watch(appVersionProvider).value ?? '…',
-            cs: cs,
-            tt: tt,
+          SettingGroupWidget(
+            title: l10n.settingsAboutSection,
+            children: [
+              ListTile(
+                title: Text(l10n.settingsVersion),
+                trailing: Text(
+                  ref.watch(appVersionProvider).value ?? '…',
+                  style: tt.labelMedium?.merge(secondary),
+                ),
+              ),
+            ],
           ),
-          const Divider(height: 1),
-          _SectionHeader(label: l10n.settingsFeedbackSection, cs: cs, tt: tt),
-          SwitchListTile(
-            secondary: const Icon(Icons.analytics_outlined),
-            title: Text(l10n.settingsCrashReportingTitle),
-            subtitle: Text(l10n.settingsCrashReportingSubtitle),
-            value: crashReportingEnabled,
-            onChanged: _setCrashReporting,
+          SettingGroupWidget(
+            title: l10n.settingsFeedbackSection,
+            children: [
+              SwitchListTile(
+                title: Text(l10n.settingsCrashReportingTitle),
+                subtitle: Text(l10n.settingsCrashReportingSubtitle),
+                value: crashReportingEnabled,
+                onChanged: _setCrashReporting,
+              ),
+              // Always enabled: unlike Report a Bug it does not need Sentry,
+              // so it is the way to reach the project with crash reporting off.
+              ListTile(
+                title: Text(l10n.settingsContact),
+                subtitle: const Text(kDartLodgeContactEmail),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => openContactEmail(
+                  context,
+                  version: ref.read(appVersionProvider).value,
+                ),
+              ),
+              ListTile(
+                title: Text(l10n.settingsReportBug),
+                subtitle: Text(
+                  sentryActive
+                      ? l10n.settingsReportBugSubtitle
+                      : l10n.settingsReportBugDisabled,
+                  // Not dimmed with the row: it says how to enable it.
+                  style: secondary,
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                enabled: sentryActive,
+                onTap: sentryActive ? () => showReportBugDialog(context) : null,
+              ),
+            ],
           ),
-          // Always enabled: unlike Report a Bug it does not need Sentry, so
-          // it is the way to reach the project with crash reporting off.
-          ListTile(
-            leading: const Icon(Icons.mail_outline),
-            title: Text(l10n.settingsContact),
-            subtitle: const Text(kDartLodgeContactEmail),
-            onTap: () => openContactEmail(
-              context,
-              version: ref.read(appVersionProvider).value,
-            ),
+          SettingGroupWidget(
+            title: l10n.settingsDangerZoneSection,
+            children: [
+              ListTile(
+                title: Text(
+                  l10n.settingsEraseAllData,
+                  style: TextStyle(color: cs.error),
+                ),
+                subtitle: Text(l10n.settingsEraseAllDataSubtitle),
+                trailing: _erasing
+                    ? SizedBox.square(
+                        dimension: 24,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: cs.error,
+                        ),
+                      )
+                    : null,
+                enabled: !_erasing,
+                onTap: () => _confirmAndErase(context),
+              ),
+            ],
           ),
-          ListTile(
-            leading: const Icon(Icons.bug_report_outlined),
-            title: Text(l10n.settingsReportBug),
-            subtitle: Text(
-              sentryActive
-                  ? l10n.settingsReportBugSubtitle
-                  : l10n.settingsReportBugDisabled,
-            ),
-            enabled: sentryActive,
-            onTap: sentryActive ? () => showReportBugDialog(context) : null,
-          ),
-          const Divider(height: 1),
-          _SectionHeader(label: l10n.settingsDangerZoneSection, cs: cs, tt: tt),
-          ListTile(
-            leading: _erasing
-                ? SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: cs.error,
-                    ),
-                  )
-                : Icon(Icons.delete_forever_outlined, color: cs.error),
-            title: Text(
-              l10n.settingsEraseAllData,
-              style: TextStyle(color: cs.error),
-            ),
-            subtitle: Text(l10n.settingsEraseAllDataSubtitle),
-            enabled: !_erasing,
-            onTap: () => _confirmAndErase(context),
-          ),
+          const SizedBox(height: AppSpacing.space4),
         ],
       ),
     );
   }
 }
-
-class _SectionHeader extends StatelessWidget {
-  final String label;
-  final ColorScheme cs;
-  final TextTheme tt;
-
-  const _SectionHeader({
-    required this.label,
-    required this.cs,
-    required this.tt,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-      child: Text(
-        label.toUpperCase(),
-        style: tt.labelMedium?.copyWith(color: cs.onSurfaceVariant),
-      ),
-    );
-  }
-}
-
-/// 3-way Light / System / Dark theme-mode selector.
-///
-/// Replaces the previous combination of a Switch ("Dark Mode") + a
-/// separate "Use system default" tile, which made System mode hard to
-/// reach (two unrelated controls competing for the same setting) and
-/// left ambiguous state when both rows looked "off".
-class _ThemeModeSelector extends StatelessWidget {
-  final ThemeMode value;
-  final ValueChanged<ThemeMode> onChanged;
-
-  const _ThemeModeSelector({
-    required this.value,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.space4,
-        vertical: AppSpacing.space2,
-      ),
-      child: SegmentedButton<ThemeMode>(
-        segments: [
-          ButtonSegment(
-            value: ThemeMode.light,
-            label: _ThemeSegmentLabel(l10n.settingsThemeLight),
-            icon: const Icon(Icons.light_mode_outlined),
-          ),
-          ButtonSegment(
-            value: ThemeMode.system,
-            label: _ThemeSegmentLabel(l10n.settingsThemeSystem),
-            icon: const Icon(Icons.brightness_auto_outlined),
-          ),
-          ButtonSegment(
-            value: ThemeMode.dark,
-            label: _ThemeSegmentLabel(l10n.settingsThemeDark),
-            icon: const Icon(Icons.dark_mode_outlined),
-          ),
-        ],
-        selected: {value},
-        onSelectionChanged: (set) => onChanged(set.first),
-      ),
-    );
-  }
-}
-
-/// A theme segment label that scales down on one line instead of breaking
-/// mid-word at large text sizes (DESIGN_SYSTEM §13).
-class _ThemeSegmentLabel extends StatelessWidget {
-  const _ThemeSegmentLabel(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(text, maxLines: 1, softWrap: false),
-      );
-}
-
-class _InfoRow extends StatelessWidget {
-  final String title;
-  final String trailing;
-  final ColorScheme cs;
-  final TextTheme tt;
-
-  const _InfoRow({
-    required this.title,
-    required this.trailing,
-    required this.cs,
-    required this.tt,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      title: Text(title),
-      trailing: Text(
-        trailing,
-        style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-      ),
-    );
-  }
-}
-

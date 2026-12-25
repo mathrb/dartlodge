@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:dart_lodge/core/persistence/local_data_erasers_provider.dart';
 
+import 'package:dart_lodge/core/widgets/segmented_choice_widget.dart';
 import 'package:dart_lodge/features/settings/presentation/pages/settings_page.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
@@ -49,7 +50,7 @@ void main() {
   RenderParagraph themeLabel(WidgetTester tester, String text) =>
       tester.renderObject<RenderParagraph>(
         find.descendant(
-          of: find.byType(SegmentedButton<ThemeMode>),
+          of: find.byType(SegmentedChoiceWidget<ThemeMode>),
           matching: find.text(text),
         ),
       );
@@ -104,18 +105,18 @@ void main() {
   testWidgets('renders English strings', (tester) async {
     await pump(tester, const Locale('en'));
     expect(find.text('Settings'), findsOneWidget); // AppBar title
-    expect(find.text('THEME'), findsOneWidget); // section header (uppercased)
-    expect(find.text('SOUND'), findsOneWidget); // section header (uppercased)
+    expect(find.text('Theme'), findsOneWidget); // section title
+    expect(find.text('Sound'), findsOneWidget); // section title
     expect(find.text('Sound effects'), findsOneWidget); // toggle title
-    expect(find.text('DANGER ZONE'), findsOneWidget);
+    expect(find.text('Danger zone'), findsOneWidget);
   });
 
   testWidgets('renders French strings', (tester) async {
     await pump(tester, const Locale('fr'));
     expect(find.text('Paramètres'), findsOneWidget); // AppBar title
-    expect(find.text('THÈME'), findsOneWidget); // section header (uppercased)
-    expect(find.text('SON'), findsOneWidget); // section header (uppercased)
-    expect(find.text('ZONE DE DANGER'), findsOneWidget);
+    expect(find.text('Thème'), findsOneWidget); // section title
+    expect(find.text('Son'), findsOneWidget); // section title
+    expect(find.text('Zone de danger'), findsOneWidget);
   });
 
   testWidgets('sound toggle is on by default and persists when turned off',
@@ -196,7 +197,7 @@ void main() {
     await pump(tester, const Locale('en'));
 
     final reportBugTile = find.ancestor(
-      of: find.text('Report a Bug'),
+      of: find.text('Report a bug'),
       matching: find.byType(ListTile),
     );
     expect(tester.widget<ListTile>(reportBugTile).enabled, isFalse);
@@ -218,6 +219,20 @@ void main() {
     expect(contactTile, findsOneWidget);
     expect(find.text('dartlodge@gmail.com'), findsOneWidget);
     expect(tester.widget<ListTile>(contactTile).enabled, isTrue);
+  });
+
+  testWidgets('a row is read apart from the title of its group', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester, const Locale('en'));
+    final row = tester
+        .getSemantics(find.text('Erase all data'))
+        .getSemanticsData();
+    expect(row.label, startsWith('Erase all data'));
+    expect(row.flagsCollection.isButton, isTrue);
+    expect(row.flagsCollection.isHeader, isFalse);
+    handle.dispose();
   });
 
   // ── Erase All Data ─────────────────────────────────────────────────────────
@@ -246,8 +261,8 @@ void main() {
         ),
       ));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Erase All Data'));
-      await tester.tap(find.text('Erase All Data'));
+      await tester.ensureVisible(find.text('Erase all data'));
+      await tester.tap(find.text('Erase all data'));
       await tester.pumpAndSettle();
       return calls;
     }
@@ -267,7 +282,7 @@ void main() {
       final calls = await pumpRouted(tester);
       await tester.tap(find.descendant(
           of: find.byType(AlertDialog),
-          matching: find.widgetWithText(FilledButton, 'Erase All Data')));
+          matching: find.widgetWithText(FilledButton, 'Erase')));
       await tester.pumpAndSettle();
       expect(calls, [1]);
       expect(find.text('HOME'), findsOneWidget);

@@ -1,3 +1,4 @@
+import 'package:dart_lodge/core/utils/app_spacing.dart';
 import 'package:flutter/material.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
@@ -33,32 +34,44 @@ class LanguageSelector extends StatelessWidget {
 
     final result = await showDialog<String>(
       context: context,
-      builder: (ctx) => SimpleDialog(
-        title: Text(l10n.settingsLanguageLabel),
-        children: [
-          // toggleable: tapping the already-selected row still fires onChanged
-          // (with null) and pops, so the dialog can always be closed by tapping
-          // any row — without it, tapping the current option is a no-op and the
-          // dialog (which has no Cancel button) traps the user.
-          RadioListTile<String>(
-            value: _kSystemSentinel,
-            groupValue: selected,
-            toggleable: true,
-            title: Text(l10n.languageSystemDefault),
-            onChanged: (v) => Navigator.pop(ctx, v ?? _kSystemSentinel),
+      builder: (ctx) {
+        final tt = Theme.of(ctx).textTheme;
+        // toggleable: tapping the already-selected row still fires onChanged
+        // (with null) and pops, so the dialog can always be closed by tapping
+        // any row — without it, tapping the current option is a no-op and the
+        // dialog (which has no Cancel button) traps the user.
+        Widget option(String code, String label) => RadioListTile<String>(
+          value: code,
+          groupValue: selected,
+          toggleable: true,
+          title: Text(
+            label,
+            style: tt.labelMedium?.copyWith(
+              fontWeight: code == selected ? FontWeight.w700 : null,
+            ),
           ),
-          for (final locale in kSupportedLocales)
-            RadioListTile<String>(
-              value: locale.languageCode,
-              groupValue: selected,
-              toggleable: true,
-              title: Text(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+          horizontalTitleGap: AppSpacing.space2,
+          minTileHeight: 48,
+          onChanged: (v) => Navigator.pop(ctx, v ?? code),
+        );
+        return SimpleDialog(
+          insetPadding: const EdgeInsets.all(24),
+          titlePadding: const EdgeInsets.fromLTRB(22, 22, 22, 0),
+          contentPadding: const EdgeInsets.symmetric(vertical: 10),
+          title: Text(l10n.settingsLanguageLabel),
+          children: [
+            // As wide as the other dialogs, whatever the names are.
+            const SizedBox(width: 400),
+            option(_kSystemSentinel, l10n.languageSystemDefault),
+            for (final locale in kSupportedLocales)
+              option(
+                locale.languageCode,
                 kLanguageAutonyms[locale.languageCode] ?? locale.languageCode,
               ),
-              onChanged: (v) => Navigator.pop(ctx, v ?? locale.languageCode),
-            ),
-        ],
-      ),
+          ],
+        );
+      },
     );
 
     if (result == null) return; // dismissed — no change
@@ -69,13 +82,26 @@ class LanguageSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return ListTile(
-      leading: const Icon(Icons.language),
       title: Text(l10n.settingsLanguageLabel),
-      trailing: Text(
-        _currentLabel(l10n),
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: AppSpacing.space2,
+        children: [
+          // A long value at large text wraps instead of pushing out the name.
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.sizeOf(context).width * 0.45,
             ),
+            child: Text(
+              _currentLabel(l10n),
+              textAlign: TextAlign.end,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          const Icon(Icons.chevron_right),
+        ],
       ),
       onTap: () => _pick(context),
     );
