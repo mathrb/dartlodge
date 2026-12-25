@@ -2059,10 +2059,10 @@ void main() {
     });
   });
 
-  // ── The BUST snackbar leaves the bottom bar usable ───────────────────────────
+  // ── A bust shows inline and leaves Undo / NEXT and the keypad usable ──────
 
   for (final type in [GameType.catch40, GameType.checkoutPractice]) {
-    testWidgets('${type.name}: Undo is tappable while BUST shows', (
+    testWidgets('${type.name}: BUST shows in the target readout, Undo works', (
       tester,
     ) async {
       final gs = _practiceState(
@@ -2073,24 +2073,31 @@ void main() {
       final notifier = _FakeActivePracticeNotifier(_activeState(gameState: gs));
       await tester.pumpWidget(_buildApp(notifier));
       await tester.pumpAndSettle();
+      expect(find.text('BUST'), findsNothing);
 
       notifier.emit(_activeState(gameState: gs, showBust: true));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('BUST'), findsOneWidget);
 
-      // The snackbar sits above the bar, not over it.
-      final snackBar = tester.getRect(find.byType(SnackBar));
-      final undo = tester.getRect(find.byIcon(Icons.undo));
-      expect(snackBar.bottom, lessThanOrEqualTo(undo.top));
+      // The caption under the target says BUST; nothing is drawn over the
+      // board (a SnackBar covered Undo / NEXT and took their taps).
+      expect(
+        find.descendant(
+          of: find.byType(PracticeTargetDisplayWidget),
+          matching: find.text('BUST'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(SnackBar), findsNothing);
 
       await tester.tap(find.byIcon(Icons.undo));
       await tester.pump();
       expect(notifier.undoCalls, 1);
 
-      // Run out the snackbar and the bust-dismissal timer.
+      // The board clears the flag after 2 s and the caption comes back.
       await tester.pump(const Duration(seconds: 3));
       await tester.pumpAndSettle();
+      expect(find.text('BUST'), findsNothing);
     });
   }
 

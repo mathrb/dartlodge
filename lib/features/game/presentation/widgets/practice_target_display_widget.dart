@@ -18,6 +18,7 @@ class PracticeTargetDisplayWidget extends StatelessWidget {
     this.catch40TargetRemaining = 0,
     this.currentPlayerName,
     this.heroSize = false,
+    this.showBust = false,
     super.key,
   });
 
@@ -52,6 +53,12 @@ class PracticeTargetDisplayWidget extends StatelessWidget {
   /// large, at-distance-readable hero size via [HeroMetricWidget]. Default false
   /// keeps the manual board's inline `scoreMedium` target unchanged.
   final bool heroSize;
+
+  /// Catch 40 / Checkout Practice: the dart just thrown busted. The caption
+  /// under the target reads BUST, in the error colour, for as long as this is
+  /// set (the board clears it after 2 s). The caption keeps its style, so the
+  /// layout does not move and nothing covers Undo, NEXT or the keypad.
+  final bool showBust;
 
   String get _targetLabel {
     // Catch 40: show how much is LEFT to finish the current target. This
@@ -156,8 +163,14 @@ class PracticeTargetDisplayWidget extends StatelessWidget {
           ),
         const SizedBox(height: 8),
         Text(
-          _secondaryMetric(l10n),
-          style: secondaryStyle?.copyWith(color: secondaryColor),
+          showBust ? l10n.gameTurnBust : _secondaryMetric(l10n),
+          style: showBust
+              ? secondaryStyle?.copyWith(
+                  color: colorScheme.error,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 2,
+                )
+              : secondaryStyle?.copyWith(color: secondaryColor),
           // The 28 px score headline is already the size the 14 px caption
           // reached at 2.0x, so it does not grow further: on a small phone
           // the manual board's only flex child is the dartboard, and a

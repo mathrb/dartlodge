@@ -147,8 +147,23 @@ void main() {
     expect(catch40VisitTotal(s), 20);
   });
 
-  test('other game types read 0', () {
+  test('other game types read null (the bar keeps its pin sum)', () {
     final s = _start(61).copyWith(gameType: GameType.checkoutPractice);
-    expect(catch40VisitTotal(s), 0);
+    expect(catch40VisitTotal(s), isNull);
+  });
+
+  test('dart counters that do not match the throw list read null', () {
+    var s = _start(61);
+    s = _throw(s, 'T19');
+    expect(catch40VisitTotal(s.copyWith(catch40DartsOnTarget: 0)), isNull);
+    final c = s.competitors.single.copyWith(dartThrows: const []);
+    expect(catch40VisitTotal(s.copyWith(competitors: [c])), isNull);
+  });
+
+  test('a dart it cannot parse reads null instead of throwing', () {
+    var s = _start(61);
+    s = _throw(s, 'T19');
+    final c = s.competitors.single.copyWith(dartThrows: const ['S20']);
+    expect(catch40VisitTotal(s.copyWith(competitors: [c])), isNull);
   });
 }

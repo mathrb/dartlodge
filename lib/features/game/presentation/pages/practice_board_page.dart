@@ -176,10 +176,10 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
       },
     );
 
-    // Catch 40 bust feedback (#325): flash a BUST snackbar when the
-    // showBust flag transitions false→true, then clear the flag so it
-    // doesn't fire again on unrelated rebuilds. Mirrors the x01 board's
-    // bust handling.
+    // Bust feedback (#325): the target readout shows BUST while the
+    // showBust flag is set (see `PracticeTargetDisplayWidget.showBust`);
+    // clear the flag 2 s after it turns on. Not a SnackBar: it would cover
+    // Undo / NEXT or the keypad, and swallow the tap a mis-tap bust needs.
     ref.listen<AsyncValue<ActivePracticeState?>>(
       activePracticeProvider(widget.gameId),
       (prev, next) {
@@ -187,19 +187,6 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
         final nextShowBust = next.value?.showBust ?? false;
         if (prevShowBust || !nextShowBust) return;
 
-        final cs = Theme.of(context).colorScheme;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: cs.errorContainer,
-            duration: const Duration(seconds: 2),
-            content: Text(
-              AppLocalizations.of(context).gameTurnBust,
-              style: AppTextStyles.headlineSmall.copyWith(
-                color: cs.onErrorContainer,
-              ),
-            ),
-          ),
-        );
         Future.delayed(const Duration(seconds: 2), () {
           if (!context.mounted) return;
           ref
@@ -359,6 +346,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
           roundScore: roundScore,
           catch40DartsOnTarget: gs.catch40DartsOnTarget,
           catch40TargetRemaining: gs.catch40TargetRemaining,
+          showBust: practiceState.showBust,
         );
 
         // Multi-player ATC / Shanghai: the non-active players' progress (ATC
@@ -384,37 +372,6 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
           canPop: false,
           onPopInvokedWithResult: (_, __) => _confirmBack(context),
           child: Scaffold(
-            // The bar is the Scaffold's bottomNavigationBar, not the last
-            // child of the body, so the BUST snackbar is laid out above it
-            // and never covers or swallows a tap on Undo / NEXT.
-            bottomNavigationBar: _BottomBar(
-              gameType: gs.gameType,
-              canUndo:
-                  !gs.isComplete &&
-                  (gs.dartsThrownInTurn > 0 ||
-                      gs.competitors.any((c) => c.dartThrows.isNotEmpty)),
-              // #627: NEXT ROUND is gated on ≥1 dart on every board (the
-              // mis-tap guard first added for Shanghai/ATC in #289/#336 is
-              // now consistent everywhere). Tapping with 0 darts would
-              // silently hand the turn over (filling 3 MISS), which reads as
-              // an accidental forfeit; a deliberate pass remains available by
-              // throwing a MISS, then NEXT. 1–2 darts advance silently with
-              // MISS-fill, no confirmation. Catch 40 uses NEXT TARGET
-              // (`showNextTarget`) below, so this gate doesn't apply to it.
-              showNextRound: !gs.isComplete && gs.dartsThrownInTurn > 0,
-              showNextTarget:
-                  isCatch40 &&
-                  (gs.catch40TargetRemaining == 0 ||
-                      gs.catch40DartsOnTarget >= 6) &&
-                  !gs.isComplete,
-              pulseNext: !gs.isComplete && !gs.turnActive,
-              onUndo: () => _notifier.undoDart(),
-              onNextRound: () async {
-                await _notifier.startNextTurn();
-                // Reset the auto-scorer's per-turn cap in lock-step (#380).
-                ref.read(activeTurnSignalProvider.notifier).bump();
-              },
-            ),
             body: SafeArea(
               bottom: false,
               child: Column(
@@ -597,6 +554,34 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
                       enabled: !gs.isComplete && gs.dartsThrownInTurn < 3,
                       onDartThrown: (seg) => _notifier.processDart(seg),
                     ),
+                  _BottomBar(
+                    gameType: gs.gameType,
+                    canUndo:
+                        !gs.isComplete &&
+                        (gs.dartsThrownInTurn > 0 ||
+                            gs.competitors.any((c) => c.dartThrows.isNotEmpty)),
+                    // #627: NEXT ROUND is gated on ≥1 dart on every board (the
+                    // mis-tap guard first added for Shanghai/ATC in #289/#336 is
+                    // now consistent everywhere). Tapping with 0 darts would
+                    // silently hand the turn over (filling 3 MISS), which reads as
+                    // an accidental forfeit; a deliberate pass remains available by
+                    // throwing a MISS, then NEXT. 1–2 darts advance silently with
+                    // MISS-fill, no confirmation. Catch 40 uses NEXT TARGET
+                    // (`showNextTarget`) below, so this gate doesn't apply to it.
+                    showNextRound: !gs.isComplete && gs.dartsThrownInTurn > 0,
+                    showNextTarget:
+                        isCatch40 &&
+                        (gs.catch40TargetRemaining == 0 ||
+                            gs.catch40DartsOnTarget >= 6) &&
+                        !gs.isComplete,
+                    pulseNext: !gs.isComplete && !gs.turnActive,
+                    onUndo: () => _notifier.undoDart(),
+                    onNextRound: () async {
+                      await _notifier.startNextTurn();
+                      // Reset the auto-scorer's per-turn cap in lock-step (#380).
+                      ref.read(activeTurnSignalProvider.notifier).bump();
+                    },
+                  ),
                 ],
               ),
             ),
