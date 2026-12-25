@@ -9,7 +9,6 @@ import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dart_lodge/core/persistence/database_provider.dart';
-import 'package:dart_lodge/core/utils/app_colors.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/features/game/domain/models/game_config.dart';
@@ -1155,7 +1154,7 @@ void main() {
       expect(find.text('Create player'), findsOneWidget);
     });
 
-    testWidgets('28. active HCP chip text uses the readable accent',
+    testWidgets('28. a handicap is not an accent',
         (tester) async {
       usePhoneView(tester);
       await tester.pumpWidget(_buildApp(
@@ -1169,7 +1168,36 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.widget<Text>(find.text('HCP +2')).style!.color,
-          AppColors.primary);
+          AppTheme.light().colorScheme.onSurface);
+    });
+
+    testWidgets('28b. the new player field stays visible above the keyboard on '
+        'a phone held sideways', (tester) async {
+      tester.view.physicalSize = const Size(640, 360);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_buildApp(
+        setupState: _selectingPlayersState(),
+        players: [_fakePlayer('p1', 'Ann')],
+        theme: AppTheme.light(),
+      ));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('New player'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('New player'));
+      await tester.pump();
+      tester.view.viewInsets = const FakeViewPadding(bottom: 200);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      final input = tester.getRect(find.byType(EditableText));
+      final viewport = tester.getRect(find.ancestor(
+        of: find.byType(EditableText),
+        matching: find.byType(SingleChildScrollView),
+      ));
+      expect(input.top, greaterThanOrEqualTo(viewport.top));
+      expect(input.bottom, lessThanOrEqualTo(viewport.bottom));
+      expect(viewport.bottom, lessThanOrEqualTo(160));
     });
 
     testWidgets('29. a full lineup on a 360 x 640 phone scrolls down to the '

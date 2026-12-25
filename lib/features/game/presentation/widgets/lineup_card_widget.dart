@@ -163,11 +163,7 @@ class _HandicapButton extends StatelessWidget {
               child: Text(
                 'HCP ${_label(handicap)}',
                 maxLines: 1,
-                style: tt.labelSmall?.copyWith(
-                  color: handicap == 0
-                      ? cs.onSurface
-                      : AppTheme.accentForeground(context),
-                ),
+                style: tt.labelSmall?.copyWith(color: cs.onSurface),
               ),
             ),
           ),

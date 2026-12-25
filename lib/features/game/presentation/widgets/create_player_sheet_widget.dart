@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:dart_lodge/core/error/repository_exception.dart';
 import 'package:dart_lodge/core/persistence/database_provider.dart';
+import 'package:dart_lodge/core/utils/app_spacing.dart';
 import 'package:dart_lodge/core/widgets/bottom_sheet_frame_widget.dart';
 import 'package:dart_lodge/core/widgets/labeled_field_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
@@ -71,31 +72,42 @@ class _CreatePlayerSheetWidgetState
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: BottomSheetFrameWidget(
         title: l10n.playersNewPlayer,
-        footer: FilledButton(
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-          onPressed: _isCreating ? null : _createPlayer,
-          child: _isCreating
-              ? const SizedBox.square(
-                  dimension: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : Text(l10n.playersCreatePlayer),
-        ),
+        // The button scrolls with the field: on a phone held sideways, the
+        // keyboard leaves no room for a fixed one.
         child: SingleChildScrollView(
-          // The label above names the field for screen readers too.
-          child: MergeSemantics(
-            child: LabeledFieldWidget(
-              label: l10n.setupPlayerNameLabel,
-              child: TextField(
-                controller: _nameController,
-                autofocus: true,
-                maxLength: 24,
-                style: tt.titleLarge,
-                decoration: InputDecoration(errorText: _error),
-                onChanged: (_) => setState(() => _error = null),
-                onSubmitted: (_) => _createPlayer(),
+          padding: const EdgeInsets.only(bottom: AppSpacing.space5),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // The label above names the field for screen readers too.
+              MergeSemantics(
+                child: LabeledFieldWidget(
+                  label: l10n.setupPlayerNameLabel,
+                  child: TextField(
+                    controller: _nameController,
+                    autofocus: true,
+                    maxLength: 24,
+                    style: tt.titleLarge,
+                    decoration: InputDecoration(errorText: _error),
+                    onChanged: (_) => setState(() => _error = null),
+                    onSubmitted: (_) => _createPlayer(),
+                  ),
+                ),
               ),
-            ),
+              const SizedBox(height: AppSpacing.space4),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(56),
+                ),
+                onPressed: _isCreating ? null : _createPlayer,
+                child: _isCreating
+                    ? const SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(l10n.playersCreatePlayer),
+              ),
+            ],
           ),
         ),
       ),
