@@ -32,7 +32,7 @@ placeholders intact — see `doc-drift-audit-2026-06-19.md`) → axis 5 targets 
 
 ### 2.2 Text overflow (Pixel 6a portrait 412×915)
 **Exploratory charter** — *Missions*
-1. **Burst the config chips in DE/NL.** `_MetadataRow` (variant selection): `setupChipIn/Out/Legs` chips in a fixed-spacing `Row`, **with no `Flexible`/`maxLines`/overflow**. DE: `IN`→`EINSTIEG` (×2.67), `OUT`→`AUSSTIEG` → does the X01 row (4 chips) overflow (stripes) at 412px?
+1. **Burst the latest-played labels in DE/NL.** `_MetadataRow` (variant selection): `setupChipIn/Out/Legs` and `setupSectionRounds` in a `Wrap`. DE: `In`→`Einstieg` (×4), `Out`→`Ausstieg` → does the X01 block (4 labels) wrap cleanly at 360 px and at large text?
 2. **ALL-CAPS CTAs with high letterSpacing.** `setupStartGame` (→`SPIEL STARTEN`), `gameNextRound` (→`NÄCHSTE RUNDE`), `gameNextPlayer` (→`NÄCHSTER SPIELER`), `setupApply` (→`ANWENDEN`): the 1.0-1.2 letterSpacing amplifies the width — no truncation or wrap that breaks the bar height.
 3. **The #477 FittedBox(scaleDown) does NOT cover translated labels.** It only wraps the `segment` (locale-stable numeral `T20`/`MISS`) in the band; section over-lines, modal titles, board player names (`labelMedium` CAPS letterSpacing 1.2) don't have that safety net — they overflow.
 4. **Long modal titles & snackbars.** `gameEndGameTitle`, `gameMenuEndDrill` (→`Oefening beëindigen`), `gameUndoLastDart` (→`Letzten Dart rückgängig machen`, ×2.14); snackbars `gameRoundLimitReached`/`setupCouldNotStartRetry`. Clean ellipsis vs mid-word truncation vs vertical overflow.

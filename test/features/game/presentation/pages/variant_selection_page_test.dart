@@ -6,7 +6,6 @@ import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dart_lodge/core/persistence/database_provider.dart';
-import 'package:dart_lodge/core/utils/app_colors.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/features/game/domain/models/game_config.dart';
@@ -64,7 +63,6 @@ Widget _buildApp(
   GameSetupState? setupState,
   List<String>? pushedRoutes,
   Locale? locale,
-  bool dark = false,
   GameConfig? lastConfig,
 }) {
   final captured = pushedRoutes ?? [];
@@ -96,7 +94,7 @@ Widget _buildApp(
       if (lastConfig != null)
         lastGameConfigProvider.overrideWith(() => _FixedLastGameConfig(lastConfig)),
     ],
-    child: MaterialApp.router(theme: dark ? AppTheme.dark() : AppTheme.light(), locale: locale, localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: kSupportedLocales, routerConfig: router),
+    child: MaterialApp.router(theme: AppTheme.light(), locale: locale, localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: kSupportedLocales, routerConfig: router),
   );
 }
 
@@ -197,7 +195,7 @@ void main() {
       expect(find.text('Around the Clock', skipOffstage: false), findsNothing);
       expect(find.text('Catch 40', skipOffstage: false), findsNothing);
       expect(find.text("Bob's 27", skipOffstage: false), findsNothing);
-      expect(find.text('170 Checkout', skipOffstage: false), findsNothing);
+      expect(find.text('Checkout', skipOffstage: false), findsNothing);
     });
 
     testWidgets('no disabled rows in casual', (tester) async {
@@ -223,6 +221,13 @@ void main() {
       outStrategy: 'double',
       legsToWin: 2,
       totalRounds: 15,
+    );
+
+    const cricketConfig = GameConfig.cricket(
+      scoring: 'cut-throat',
+      targetMode: 'random',
+      numbers: ['15', '16', '17', '18', '19', '20', 'bull'],
+      legsToWin: 3,
     );
 
     testWidgets('shows the last configuration and starts from it',
@@ -254,7 +259,11 @@ void main() {
             child: _buildApp(
               category,
               locale: locale,
-              lastConfig: category == 'x01' ? config : null,
+              lastConfig: switch (category) {
+                'x01' => config,
+                'cricket' => cricketConfig,
+                _ => null,
+              },
             ),
           ));
           await tester.pumpAndSettle();
@@ -331,45 +340,32 @@ void main() {
       expect(find.text('player-selection'), findsNothing);
     });
   });
-  // The variant chosen before coming back to this page keeps the accent. It is
-  // accent TEXT, so it goes through `AppTheme.accentForeground`.
-  group('VariantSelectionPage — accent text colour', () {
-    const config501 = GameConfig.x01(
-      startingScore: 501,
-      inStrategy: 'straight',
-      outStrategy: 'double',
-      legsToWin: 1,
-    );
-    // A different last-played config, so the selected row's "501" title is
-    // the only "501" text on the page.
-    const config301 = GameConfig.x01(
-      startingScore: 301,
-      inStrategy: 'straight',
-      outStrategy: 'double',
-      legsToWin: 1,
-    );
-    const selected = GameSetupState.configuringGame(
-      gameType: GameType.x01,
-      config: config501,
-    );
+  // A selected option is not an accent (DESIGN_SYSTEM §1): a heavier outline
+  // tells it, not a colour alone.
+  testWidgets('the variant chosen before coming back has a heavier outline',
+      (tester) async {
+    await tester.pumpWidget(_buildApp(
+      'x01',
+      setupState: const GameSetupState.configuringGame(
+        gameType: GameType.x01,
+        config: GameConfig.x01(
+          startingScore: 501,
+          inStrategy: 'straight',
+          outStrategy: 'double',
+          legsToWin: 1,
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
 
-    Color? colourOf(WidgetTester tester, String text) =>
-        tester.widget<Text>(find.text(text)).style?.color;
+    double outlineOf(String title) {
+      final card = tester.widget<Container>(find
+          .ancestor(of: find.text(title), matching: find.byType(Container))
+          .first);
+      return ((card.decoration! as BoxDecoration).border! as Border).top.width;
+    }
 
-    testWidgets('light theme: the selected title is primary', (tester) async {
-      await tester.pumpWidget(
-          _buildApp('x01', setupState: selected, lastConfig: config301));
-      await tester.pumpAndSettle();
-
-      expect(colourOf(tester, '501'), AppColors.primary);
-    });
-
-    testWidgets('dark theme: it keeps the accent', (tester) async {
-      await tester.pumpWidget(_buildApp('x01',
-          setupState: selected, lastConfig: config301, dark: true));
-      await tester.pumpAndSettle();
-
-      expect(colourOf(tester, '501'), AppColorsDark.primaryFixed);
-    });
+    expect(outlineOf('501'), AppTheme.outlineWidthStrong);
+    expect(outlineOf('301'), AppTheme.outlineWidth);
   });
 }

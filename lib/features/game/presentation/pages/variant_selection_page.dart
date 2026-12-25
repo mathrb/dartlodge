@@ -334,7 +334,13 @@ class _LastPlayedCard extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 _displayTitle,
-                textScaler: AppTheme.scoreNumeralTextScaler(context),
+                // The rule for numerals; a Cricket variant is a name, which
+                // follows the system text size and wraps.
+                textScaler: _isNumber
+                    ? AppTheme.scoreNumeralTextScaler(context)
+                    : null,
+                maxLines: _isNumber ? 1 : null,
+                softWrap: !_isNumber,
                 style: AppTextStyles.scoreSmall.copyWith(color: cs.onSurface),
               ),
               const SizedBox(height: 10),
@@ -345,6 +351,8 @@ class _LastPlayedCard extends StatelessWidget {
       ),
     );
   }
+
+  bool get _isNumber => config is X01GameConfig;
 
   String get _displayTitle => config.maybeMap(
         x01: (c) => '${c.startingScore}',
@@ -454,7 +462,14 @@ class _VariantRow extends StatelessWidget {
       selected: isSelected,
       child: Container(
         clipBehavior: Clip.antiAlias,
-        decoration: AppTheme.outlinedCardDecoration(cs),
+        decoration: isSelected
+            ? AppTheme.outlinedCardDecoration(cs).copyWith(
+                border: Border.all(
+                  color: cs.onSurface,
+                  width: AppTheme.outlineWidthStrong,
+                ),
+              )
+            : AppTheme.outlinedCardDecoration(cs),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
@@ -474,13 +489,13 @@ class _VariantRow extends StatelessWidget {
                         textScaler: isNumber
                             ? AppTheme.scoreNumeralTextScaler(context)
                             : null,
+                        maxLines: isNumber ? 1 : null,
+                        softWrap: !isNumber,
                         style: (isNumber
                                 ? AppTextStyles.scoreMedium
                                 : AppTextStyles.headlineMedium)
                             .copyWith(
-                          color: isSelected
-                              ? AppTheme.accentForeground(context)
-                              : cs.onSurface,
+                          color: cs.onSurface,
                         ),
                       ),
                     ),

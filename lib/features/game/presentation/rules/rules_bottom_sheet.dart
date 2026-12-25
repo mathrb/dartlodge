@@ -142,9 +142,12 @@ class _VariantsBlock extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            AppLocalizations.of(context).rulesRelatedVariants,
-            style: AppTextStyles.titleMedium.copyWith(color: cs.onSurface),
+          Semantics(
+            header: true,
+            child: Text(
+              AppLocalizations.of(context).rulesRelatedVariants,
+              style: AppTextStyles.titleMedium.copyWith(color: cs.onSurface),
+            ),
           ),
           const SizedBox(height: 12),
           for (var i = 0; i < variants.length; i++) ...[
