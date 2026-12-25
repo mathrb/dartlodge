@@ -246,26 +246,27 @@ Segment input grid:
 Full-screen, no AppBar nav chrome. `GoRoute.onExit` confirm-before-leave (#319). Unified table — scoreboard columns and input button columns share the same rows.
 
 ```
-AppBar: "Cricket | Standard · Leg 1"                [⋮]
-Dart indicator: [T20] [○] [○]
+AppBar: DartLodge                                    [⋮]
+Status: Cricket  Round 4  Leg 1/3      5 M [T20] [ ] [ ]
 ──────────────────────────────────────────────────────
-| 64      | 32      | [MISS]  | [UNDO]  |  ← header row
-| ALICE   | BOB     |         |         |
+| 64      | 32      | [          Miss          ]  |  ← header row
+| Alice   | Bob     |                             |
+| MPR 2.1 | MPR 1.8 |                             |
 ──────────────────────────────────────────────────────
 | ⊗       | X       | [ 20 ] | [ 20 ] | [ 20 ] |
 | /       | ⊗       | [ 19 ] | [ 19 ] | [ 19 ] |
 | X       | X       | [ 18 ] | [ 18 ] | [ 18 ] |
-| ─       | /       | [ 17 ] | [ 17 ] | [ 17 ] |
-| ─       | ─       | [ 16 ] | [ 16 ] | [ 16 ] |
-| ─       | ─       | [ 15 ] | [ 15 ] | [ 15 ] |
-| ─       | ─       | [Bull] | [Bull] | (gap)  |  ← no triple for Bull
+| ·       | /       | [ 17 ] | [ 17 ] | [ 17 ] |
+| ·       | ·       | [ 16 ] | [ 16 ] | [ 16 ] |
+| ·       | ·       | [ 15 ] | [ 15 ] | [ 15 ] |
+| ·       | ·       | [    25    ] | [    50    ] |  ← no triple for the bull
 ──────────────────────────────────────────────────────
-|                              | [NEXT PLAYER]      |
+| [undo] | [            Next player             ]  |
 ```
 
-Mark symbols: `─` (0 marks) → `/` (1) → `X` (2) → `⊗` (3+, `colorCricketClosed`).
-Closed rows (all players ≥3 marks) are dimmed to 38% opacity; input buttons disabled.
-Input button styling mirrors X01: single = `colorSurface`, double = `colorPrimaryContainer`, triple = `colorPrimary`.
+Mark symbols: `·` (0 marks) → `/` (1) → `X` (2) → `⊗` (3+).
+Closed rows (all players ≥3 marks): marks in the outline colour, keys struck through, without fill and disabled.
+All keys share one fill; one, two or three dots tell the multiplier.
 
 **Camera-first variant.** Like X01, when `cameraFirst` is active the board uses the at-distance layout (#477): `HeroMetricWidget` for the active player's marks/score, a `CricketMarksStripWidget` for the per-target mark state, and `ProminentDartBandWidget` for the darts.
 

@@ -298,14 +298,14 @@ void main() {
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
 
-    expect(find.text('MISS'), findsOneWidget);
+    expect(find.text('Miss'), findsOneWidget);
     expect(find.text('Next player'), findsOneWidget);
     // 7 cricket numbers: 20, 19, 18, 17, 16, 15, Bull
     expect(find.text('20'), findsWidgets);
     expect(find.text('19'), findsWidgets);
     expect(find.text('15'), findsWidgets);
-    expect(find.text('SB'), findsOneWidget);
-    expect(find.text('DB'), findsOneWidget);
+    expect(find.text('25'), findsOneWidget);
+    expect(find.text('50'), findsOneWidget);
   });
 
   // ── 5. Mark symbols 0–3 ───────────────────────────────────────────────────
@@ -362,15 +362,15 @@ void main() {
 
   // ── 7. Bull row has no triple cell ───────────────────────────────────────
 
-  testWidgets('7. Bull row has no triple cell — only SB and DB', (tester) async {
+  testWidgets('7. Bull row has no triple cell — only 25 and 50', (tester) async {
     final notifier = _FakeActiveCricketGameNotifier(_activeState());
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
 
-    // The ≡ disabled-triple placeholder was removed; SB + DB are the only bull cells
+    // 25 and 50 are the only bull keys.
     expect(find.text('≡'), findsNothing);
-    expect(find.text('SB'), findsOneWidget);
-    expect(find.text('DB'), findsOneWidget);
+    expect(find.text('25'), findsOneWidget);
+    expect(find.text('50'), findsOneWidget);
   });
 
   // ── 8. Tapping Single 20 → processDart('20') ─────────────────────────────
@@ -475,10 +475,10 @@ void main() {
     await tester.pumpWidget(_buildAppWithContainer(container));
     await tester.pumpAndSettle();
 
-    // MISS is inside an InkWell in the header row
+    // Miss is inside an InkWell in the header row
     final missText = find.descendant(
       of: find.byType(InkWell),
-      matching: find.text('MISS'),
+      matching: find.text('Miss'),
     );
     await tester.ensureVisible(missText.first);
     await tester.tap(missText.first);
@@ -499,12 +499,10 @@ void main() {
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
 
-    // Undo is in the bottom bar as an icon; disabled state uses Opacity 0.38
-    final undoIcon = find.byIcon(Icons.undo);
-    final opacityWidget = tester.widget<Opacity>(
-      find.ancestor(of: undoIcon, matching: find.byType(Opacity)).first,
+    final undo = tester.widget<OutlinedButton>(
+      find.widgetWithIcon(OutlinedButton, Icons.undo),
     );
-    expect(opacityWidget.opacity, 0.38);
+    expect(undo.onPressed, isNull);
   });
 
   // ── 13. UNDO enabled when dartsThrownInTurn > 0 → undoDart() ─────────────
@@ -524,14 +522,7 @@ void main() {
     await tester.pumpWidget(_buildAppWithContainer(container));
     await tester.pumpAndSettle();
 
-    // Undo is enabled when dartsThrownInTurn > 0 — Opacity wrapper has opacity 1.0
-    final undoIcon = find.byIcon(Icons.undo);
-    final opacityWidget = tester.widget<Opacity>(
-      find.ancestor(of: undoIcon, matching: find.byType(Opacity)).first,
-    );
-    expect(opacityWidget.opacity, 1.0);
-
-    await tester.tap(undoIcon);
+    await tester.tap(find.byIcon(Icons.undo));
     await tester.pump();
 
     final notifier =
@@ -637,31 +628,40 @@ void main() {
         reason: '0-dart NEXT is gated to prevent accidental forfeit');
   });
 
-  // ── 18. Active player header has primary tint ─────────────────────────────
+  // ── 18. Active player's column is highlighted ────────────────────────────
 
-  testWidgets('18. Active player header has primary tint background',
+  testWidgets('18. Only the active player\'s column is filled, top to bottom',
       (tester) async {
-    final gs = _cricketState(
-      competitors: [
-        _competitor(id: 'c1', name: 'Alice'),
-        _competitor(id: 'c2', name: 'Bob'),
-      ],
-      currentTurnIndex: 0,
-    );
-    final notifier =
-        _FakeActiveCricketGameNotifier(_activeState(gameState: gs));
-    await tester.pumpWidget(_buildApp(notifier));
-    await tester.pumpAndSettle();
+    for (final active in [0, 1]) {
+      final notifier = _FakeActiveCricketGameNotifier(_activeState(
+        gameState: _cricketState(
+          competitors: [
+            _competitor(id: 'c1', name: 'Alice'),
+            _competitor(id: 'c2', name: 'Bob'),
+          ],
+          currentTurnIndex: active,
+        ),
+      ));
+      await tester.pumpWidget(_buildApp(notifier));
+      await tester.pumpAndSettle();
 
-    // Active player (index 0) should have a container with primary-tinted bg
-    // The tint is set via BoxDecoration, not Container.color directly
-    final containers = tester.widgetList<Container>(find.byType(Container));
-    final tintedContainers = containers.where((c) {
-      final color = (c.decoration as BoxDecoration?)?.color;
-      // Semi-transparent tint: alpha < 1 and not fully transparent
-      return color != null && color.a > 0 && color.a < 1.0;
-    }).toList();
-    expect(tintedContainers, isNotEmpty);
+      final table = find.byType(CricketUnifiedTableWidget);
+      final cs = Theme.of(tester.element(table)).colorScheme;
+      final fill = find.descendant(
+        of: table,
+        matching: find.byWidgetPredicate(
+          (w) => w is ColoredBox && w.color == cs.primary,
+        ),
+      );
+      expect(fill, findsOneWidget);
+      final column = tester.getRect(fill);
+      expect(column.contains(tester.getCenter(find.text('Alice'))),
+          active == 0);
+      expect(column.contains(tester.getCenter(find.text('Bob'))), active == 1);
+      expect(column.bottom,
+          greaterThan(tester.getCenter(find.text('25')).dy));
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   // ── 19. Inactive player score uses AppColors.inactiveScore ───────────────
@@ -783,8 +783,8 @@ void main() {
 
     // Marks strip (F-strip) replaces the full table; both players visible.
     expect(find.byType(CricketMarksStripWidget), findsOneWidget);
-    expect(find.text('ALICE'), findsOneWidget);
-    expect(find.text('BOB'), findsOneWidget);
+    expect(find.text('Alice'), findsOneWidget);
+    expect(find.text('Bob'), findsOneWidget);
     expect(find.text('41'), findsOneWidget); // Alice's score
     // Prominent dart band (F1) present; the unified table is gone.
     expect(find.byType(ProminentDartBandWidget), findsOneWidget);

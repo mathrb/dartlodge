@@ -4,9 +4,12 @@
 // so tests find cells via their Semantics labels, not text glyphs.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:dart_lodge/core/utils/app_colors.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
+import 'package:dart_lodge/features/game/presentation/widgets/camera_first_density.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/cricket_mark_painter.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/cricket_marks_strip_widget.dart';
 
@@ -61,7 +64,7 @@ void main() {
     expect(find.bySemanticsLabel('no marks'), findsNWidgets(4));
   });
 
-  testWidgets('marks are painted with the at-distance stroke weight',
+  testWidgets('one glyph is painted per target',
       (tester) async {
     await tester.pumpWidget(_wrap(const CricketMarksStripWidget(
       targets: _targets,
@@ -72,8 +75,6 @@ void main() {
 
     final painters = _markPainters(tester).toList();
     expect(painters, hasLength(7)); // one glyph per target
-    expect(painters.every((p) => p.strokeWidth == 4), isTrue);
-    expect(painters.every((p) => p.zeroAsDot), isTrue);
   });
 
   testWidgets(
@@ -96,16 +97,19 @@ void main() {
     expect(alive.style?.decoration, isNull);
 
     // Three closed glyphs: two dead (20 column) + one live (Alice's 19).
-    // The dead pair shares one greyed colour, DISTINCT from the live closed
-    // mark's primaryFixed — this is what proves the dead-guard in markColor.
+    // Alice's row is the active one, so her faint colour is not Bob's; her
+    // live closed mark differs from both.
     final closed = _markPainters(tester).where((p) => p.marks >= 3).toList();
     expect(closed, hasLength(3));
     final colours = closed.map((p) => p.color).toSet();
-    expect(colours, hasLength(2),
-        reason: 'dead marks must be greyed, not live-closed primaryFixed');
+    expect(colours, {
+      AppColors.activeRowFaint,
+      AppColors.outline,
+      AppColors.onPrimary,
+    });
   });
 
-  testWidgets('renders each player name (uppercased) and score', (tester) async {
+  testWidgets('renders each player name and score', (tester) async {
     await tester.pumpWidget(_wrap(const CricketMarksStripWidget(
       targets: _targets,
       rows: [
@@ -114,11 +118,10 @@ void main() {
       ],
     )));
 
-    expect(find.text('ALICE'), findsOneWidget);
-    expect(find.text('BOB'), findsOneWidget);
+    expect(find.text('Alice'), findsOneWidget);
+    expect(find.text('Bob'), findsOneWidget);
     expect(find.text('41'), findsOneWidget);
     expect(find.text('88'), findsOneWidget);
-    expect(find.text('SC'), findsOneWidget); // score header
   });
 
   testWidgets('rows compress beyond 2 players', (tester) async {
@@ -156,7 +159,6 @@ void main() {
       ],
     )));
 
-    expect(find.text('SC'), findsNothing);
     expect(find.text('41'), findsNothing);
   });
 
@@ -186,5 +188,81 @@ void main() {
     // Flex-derived columns: no SingleChildScrollView, no overflow errors.
     expect(find.byType(SingleChildScrollView), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('scores are painted whole, at one size, beside full glyphs',
+      (tester) async {
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    for (final width in [360.0, 412.0]) {
+      tester.view.physicalSize = Size(width, 800);
+      for (final scores in [
+        [444, 0],
+        [1444, 88],
+        [444, 0, 120, 57],
+        [1444, 0, 120, 57, 9, 444],
+      ]) {
+        await tester.pumpWidget(_wrap(CricketMarksStripWidget(
+          targets: _targets,
+          rows: [
+            for (final s in scores)
+              (
+                name: 'P',
+                marks: const [3, 0, 0, 0, 0, 0, 0],
+                score: s,
+                isActive: false,
+                mpr: '0',
+                legs: null,
+              ),
+          ],
+        )));
+        final reason = '$scores at $width';
+        final widest = tester.renderObject<RenderParagraph>(
+          find.descendant(
+            of: find.text('${scores.first}'),
+            matching: find.byType(RichText),
+          ),
+        );
+        expect(widest.getMaxIntrinsicWidth(double.infinity),
+            lessThanOrEqualTo(widest.size.width + 0.01),
+            reason: reason);
+        expect(
+          {
+            for (final s in scores)
+              tester.widget<Text>(find.text('$s')).style!.fontSize
+          },
+          hasLength(1),
+          reason: reason,
+        );
+        expect(tester.getSize(find.bySemanticsLabel('closed').first).width,
+            greaterThanOrEqualTo(24),
+            reason: reason);
+        expect(tester.takeException(), isNull, reason: reason);
+      }
+    }
+  });
+
+  testWidgets('compact: the legs take the place of the MPR', (tester) async {
+    Widget strip(String? legs) => _wrap(CameraFirstDensity(
+          compact: true,
+          child: CricketMarksStripWidget(
+            targets: _targets,
+            rows: [
+              (
+                name: 'Alice',
+                marks: const [0, 0, 0, 0, 0, 0, 0],
+                score: 0,
+                isActive: true,
+                mpr: '2',
+                legs: legs,
+              ),
+            ],
+          ),
+        ));
+    await tester.pumpWidget(strip(null));
+    expect(find.text('MPR 2'), findsOneWidget);
+    await tester.pumpWidget(strip('Legs 1'));
+    expect(find.text('Legs 1'), findsOneWidget);
+    expect(find.text('MPR 2'), findsNothing);
   });
 }

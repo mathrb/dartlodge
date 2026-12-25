@@ -82,7 +82,8 @@ class GameStatusBarWidget extends StatelessWidget {
 
   /// Cricket: the marks scored in the current visit. When non-null the turn
   /// total reads `<marks> M` (the unit of the MPR next to it) instead of the
-  /// pin sum, which is not a Cricket quantity.
+  /// pin sum, which is not a Cricket quantity. Hidden on a phone narrower than
+  /// 400 dp.
   final int? turnMarks;
 
   /// When false, the turn total is hidden and only the dart badges remain —
@@ -111,6 +112,9 @@ class GameStatusBarWidget extends StatelessWidget {
     // On a narrow phone the metadata needs the room more than the margins do.
     final narrow = MediaQuery.sizeOf(context).width < 400;
     final gap = SizedBox(width: narrow ? 10 : 14);
+    // On Cricket the marks of the visit are already on the board: they give
+    // their room to the round and the legs.
+    final showTotal = showTurnTotal && !(narrow && turnMarks != null);
 
     // A busted turn scored 0 — show 0, not the raw sum of the busted darts.
     final shownTotal =
@@ -163,7 +167,7 @@ class GameStatusBarWidget extends StatelessWidget {
           ),
           if (showDarts) ...[
             const SizedBox(width: 12),
-            if (showTurnTotal) ...[
+            if (showTotal) ...[
               Text(
                 turnTotalText,
                 style: AppTextStyles.labelMedium.copyWith(
@@ -177,7 +181,7 @@ class GameStatusBarWidget extends StatelessWidget {
                 segment: i < currentTurnDarts.length ? currentTurnDarts[i] : '',
                 onTap: onDartTapped == null ? null : () => onDartTapped!(i),
                 tapEmpty: tapEmptySlots,
-                minWidth: narrow && showTurnTotal ? 36 : 44,
+                minWidth: narrow && showTotal ? 36 : 44,
               ),
           ],
         ],

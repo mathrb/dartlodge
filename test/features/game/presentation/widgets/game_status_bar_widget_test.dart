@@ -200,9 +200,10 @@ void main() {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    for (final (label, showTotal, leg) in [
-      ('501', false, 0),
-      ('Count-Up', true, null),
+    for (final (label, showTotal, leg, marks) in [
+      ('501', false, 0, null),
+      ('Count-Up', true, null, null),
+      ('Standard', true, 1, 6),
     ]) {
       await tester.pumpWidget(_wrap(GameStatusBarWidget(
         configLabel: label,
@@ -211,7 +212,10 @@ void main() {
         currentLegIndex: leg,
         maxLegs: leg == null ? null : 3,
         showTurnTotal: showTotal,
+        turnMarks: marks,
       )));
+      // The visit's marks are on the board already: no room for them here.
+      expect(find.text('6 M'), findsNothing);
       final natural = tester.getSize(find.text(label)).height;
       // At least 14 out of 15 once painted (DESIGN_SYSTEM §3.3).
       expect(tester.getRect(find.text(label)).height,
