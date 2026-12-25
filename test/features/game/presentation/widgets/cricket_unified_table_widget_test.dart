@@ -76,7 +76,7 @@ void main() {
       )));
 
       // StatFormatter.fmtDouble strips trailing zeros, so 6.0 → '6'.
-      expect(find.text('6'), findsOneWidget,
+      expect(find.text('MPR 6'), findsOneWidget,
           reason: 'MPR should be 6 (6 marks / 1 round)');
     });
 
@@ -102,7 +102,7 @@ void main() {
       )));
 
       // DB(2) + SB(1) + MISS(0) = 3 marks / 1 round → MPR = 3.
-      expect(find.text('3'), findsOneWidget);
+      expect(find.text('MPR 3'), findsOneWidget);
     });
 
     testWidgets('Fixed Cricket: standard 15–20 hits still count', (tester) async {
@@ -125,7 +125,7 @@ void main() {
       )));
 
       // T20(3) + T19(3) + T15(3) = 9 marks / 1 round → MPR = 9.
-      expect(find.text('9'), findsOneWidget);
+      expect(find.text('MPR 9'), findsOneWidget);
     });
   });
 
@@ -190,6 +190,95 @@ void main() {
 
       expect(tapped, ['20'],
           reason: 'a dart that closed 20 must be re-targetable in correction');
+    });
+  });
+
+  group('CricketUnifiedTableWidget — player columns', () {
+    GameState players(int n) => GameState(
+          gameId: 'g1',
+          gameType: GameType.cricket,
+          competitors: [
+            for (var i = 0; i < n; i++)
+              CompetitorState(
+                competitorId: 'c$i',
+                name: 'Player $i',
+                playerIds: ['p$i'],
+                score: 0,
+                startingScore: 0,
+              ),
+          ],
+          currentTurnIndex: 0,
+          dartsThrownInTurn: 0,
+          isComplete: false,
+          cricketTargets: const [15, 16, 17, 18, 19, 20],
+          cricketTargetMode: 'fixed',
+          cricketScoring: 'standard',
+        );
+
+    Finder keyOf(String label) => find.descendant(
+          of: find.byWidgetPredicate(
+              (w) => w is Semantics && w.properties.label == label),
+          matching: find.byType(InkWell),
+        );
+
+    testWidgets('names are vertical from five players on', (tester) async {
+      for (var n = 1; n <= 6; n++) {
+        await tester.pumpWidget(_wrap(CricketUnifiedTableWidget(
+          gameState: players(n),
+          onMiss: () {},
+          onSegmentTapped: (_) {},
+        )));
+        expect(find.byType(RotatedBox), findsNWidgets(n >= 5 ? n : 0),
+            reason: '$n players');
+      }
+    });
+
+    testWidgets('keys keep a touch-sized width at 360 dp', (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      for (var n = 1; n <= 6; n++) {
+        await tester.pumpWidget(_wrap(CricketUnifiedTableWidget(
+          gameState: players(n),
+          onMiss: () {},
+          onSegmentTapped: (_) {},
+        )));
+        expect(
+          tester.getSize(keyOf('Triple 20')).width,
+          greaterThanOrEqualTo(n == 6 ? 39.99 : 47.99),
+          reason: '$n players',
+        );
+        expect(tester.takeException(), isNull, reason: '$n players');
+      }
+    });
+
+    testWidgets('25 and 50 share the bull row equally', (tester) async {
+      final tapped = <String>[];
+      await tester.pumpWidget(_wrap(CricketUnifiedTableWidget(
+        gameState: players(2),
+        onMiss: () => tapped.add('MISS'),
+        onSegmentTapped: tapped.add,
+      )));
+      expect(tester.getSize(keyOf('Single Bull')).width,
+          tester.getSize(keyOf('Double Bull')).width);
+      await tester.tap(find.text('25'));
+      await tester.tap(find.text('50'));
+      await tester.tap(find.text('Miss'));
+      expect(tapped, ['SB', 'DB', 'MISS']);
+    });
+
+    testWidgets('a landscape phone does not overflow', (tester) async {
+      tester.view.physicalSize = const Size(800, 230);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      for (final n in [2, 6]) {
+        await tester.pumpWidget(_wrap(CricketUnifiedTableWidget(
+          gameState: players(n),
+          onMiss: () {},
+          onSegmentTapped: (_) {},
+        )));
+        expect(tester.takeException(), isNull, reason: '$n players');
+      }
     });
   });
 }

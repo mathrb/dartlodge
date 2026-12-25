@@ -214,11 +214,11 @@ void main() {
         }
 
         final miss = find.ancestor(
-          of: find.text('MISS'),
+          of: find.text('Miss'),
           matching: find.byType(InkWell),
         );
         _expectOneLineInside(
-          _paragraphWithText(tester, miss, 'MISS'),
+          _paragraphWithText(tester, miss, 'Miss'),
           tester.getRect(miss),
         );
 

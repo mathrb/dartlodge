@@ -70,6 +70,10 @@ abstract final class AppColors {
 
   // Game-specific semantic tokens (§2.6)
   static const cameraArea = Color(0xFFDFE9E5);
+  // On the solid accent fill of the active Cricket row or column (§2.4).
+  static const activeRowName = Color(0xFFFFDD6E);
+  static const activeRowSecondary = Color(0xFFBAD0C8);
+  static const activeRowFaint = Color(0xFF7FA196);
   static const checkoutHighlight = Color(0xFFFFE27A);
   static const success = Color(0xFF1F6B4F);
   static const onSuccess = surface;

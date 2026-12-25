@@ -87,7 +87,7 @@ An outline is below 3:1 on the tone, so an outline drawn on a tone fill cannot b
 | Element | Ardoise | Encre |
 |---|---|---|
 | Active player's name on a board | accent text, no fill | white on an accent badge (`radiusSmall`, padding 8h / 1v) |
-| Active row or column (Cricket) | accent at 12 % over the background; name and score in accent and text colours | solid accent fill; name `#FFDD6E`, score and marks `#FFFFFF`, secondary `#BAD0C8`. No `onSurface` text or mark on this fill |
+| Active row or column (Cricket) | accent at 12 % over the background; name and score in accent and text colours | solid accent fill; name `#FFDD6E`, score and marks `#FFFFFF`, secondary `#BAD0C8`, dots and faded marks `#7FA196`. No `onSurface` text or mark on this fill |
 | Checkout route (camera-first band) | text colour, 3 dp accent underline | text colour on `#FFE27A`, `radiusSmall` |
 | Visit total | accent | accent |
 
@@ -109,7 +109,7 @@ An alias with an `AppTheme` helper (`accentForeground`, `boardAccent`, `award`, 
 | `boardAccent`, `accentForeground` | `primary` | Accent text and icons |
 | `activePlayerBg` | §2.4, active row | Active player's row or column |
 | `inactiveScore` | `onSurfaceVariant` | Score of a player who is waiting |
-| `cricketClosed` | `onSurface`; `#FFFFFF` on the Encre active row | Closed Cricket mark. For a number closed by everybody, the marks fade to 45 % and the keys are struck through: it is out of play, so it follows the disabled state |
+| `cricketClosed` | `onSurface`; `#FFFFFF` on the Encre active row | Cricket mark, closed or not. For a number closed by everybody, the marks fade to `outline` (`#7FA196` on the Encre active row) and the keys are struck through: it is out of play |
 | `win`, `award`, `awardForeground` | `primary` | Winner badge, trophies, achievement date |
 | `onAward` | `onPrimary` | Text and icons on that fill |
 | `success`, `onSuccess` | `AppColors.success`, `surface` | Detection OK, camera frame when calibrated |
@@ -153,17 +153,18 @@ The font is **bundled** in `assets/fonts/barlow_semi_condensed/` with its SIL OF
 | `scoreLarge` | 72 | Active score on a manual X01 board |
 | `scoreInactive` | 60 | Statistics headline |
 | `scoreSlot` | 54 | Dart slot in the camera-first band, visit total on the manual card |
-| `scoreMedium` | 52 | Visit total in the camera-first hero, Cricket header with 1 or 2 players, end-of-game figure |
-| `scoreSmall` | 40 | Single opponent, Cricket rows, history result |
+| `scoreMedium` | 52 | Visit total in the camera-first hero, end-of-game figure |
+| `scoreSmall` | 40 | Single opponent, history result |
 | `scoreCompact` | 28 | Opponent chips with 2 or more opponents (32 on the manual X01 board up to four) |
-| `scoreChip` | 24 | Floor of the X01 opponent chips and of the Cricket header |
+| `scoreChip` | 24 | Floor of the X01 opponent chips |
 | `segmentButton` | 20 | Keypad figure (23 on the Cricket keypad) |
 
 **Fitting rule.** A score numeral never shrinks to fit, wraps or gets clipped. Its widget measures the widest numeral the game can show (at least `888`, more digits for a 1001 start or a Count-Up past 999) and steps down the ladder until it fits the container; past the floor, the container changes (chips wrap onto rows of equal width, header cells drop their padding). All the numerals of one row use the same token, so the size does not change on a turn switch.
 
 - **X01 manual board** — `X01SpotlightCardWidget`: name on the left, `PPR 58.4` and the legs on the right; then the remaining score, and the visit total on the right (`BUST` in `error` once busted, secondary text at 0); then the checkout line, whose height is fixed so the card never jumps. On a short screen the two numerals are `scoreMedium` and `scoreSmall`. A double-in visit that never got in, or three misses, reads 0, not BUST. Below, `X01OpponentChipsWidget` in seat order without the active player: one full-width row for a single opponent, otherwise equal chips on one row (`X01ManualOpponentsWidget`; score 32 up to four opponents, 28 with five). Target: five opponents of `444` on one row at 360 dp.
 - **Count-Up card row** — `PlayerScoreSectionWidget`. Largest token by player count, active / waiting: 1 player `scoreActive` / `scoreInactive`, 2 `scoreLarge` / `scoreMedium`, 3 or 4 `scoreMedium` / `scoreSmall`, 5 or 6 `scoreSmall` / `scoreSmall`. Floor: `scoreCompact`, then the cards wrap onto two rows of 3.
-- **Cricket table header** — `CricketUnifiedTableWidget`: score, name, MPR and legs above each mark column. Columns share the width equally and cannot wrap. **With 6 players in manual mode, names are written vertically.**
+- **Cricket table header** — `CricketUnifiedTableWidget`: score, name, MPR and legs above each mark column. Columns are 82 dp wide with 1 or 2 players, then 64, 52, 44 and 38; they get narrower on a small phone, so that the three keys of a number keep 48 dp each (40 with 6 players). The score takes the largest size that fits, from 50 down to 24 (22 with 6 players at 360 dp; lower only for a score of 1000 or more). **From 5 players on, names are written vertically**, bottom to top, and the MPR is left out.
+- **Cricket camera-first strip** — `CricketMarksStripWidget`: score 46 up to 2 players, 36 up to 4, 30 beyond, one step less when the target columns would get narrower than their marks. On a short screen the legs take the place of the MPR.
 
 The earlier width measurements were made with another font: re-measure at 360 and 412 dp when a board moves, and pin the result in a test.
 
@@ -229,7 +230,7 @@ No other value.
 
 **Header** — 62 dp, 48 dp with a 26 title on a screen shorter than 700 dp; back arrow, page title, then icon buttons (menu, settings).
 
-**Game status bar** — 40 dp on a camera-first board (34 dp on a screen shorter than 700 dp), 48 dp on a manual one so that the dart badges can be tapped (40 dp on a short screen), divider below, `labelSmall` in secondary text: configuration, round, leg. On a manual board, the darts of the visit sit on the right: thrown = tone badge 30 dp high, missing = dashed. The badges open the correction. On a phone narrower than 400 dp, margins are smaller, and so are the slots when a turn total is shown, so that the metadata stays readable. The **turn total** follows the unit of the game: pin sum on Count-Up, Catch 40 and Checkout Practice; marks on Cricket; hidden on Around the Clock, Bob's 27 and Shanghai, and on X01, whose card already shows the visit total. A busted visit reads what it scored, 0, while its darts stay shown.
+**Game status bar** — 40 dp on a camera-first board (34 dp on a screen shorter than 700 dp), 48 dp on a manual one so that the dart badges can be tapped (40 dp on a short screen), divider below, `labelSmall` in secondary text: configuration, round, leg. On a manual board, the darts of the visit sit on the right: thrown = tone badge 30 dp high, missing = dashed. The badges open the correction. On a phone narrower than 400 dp, margins are smaller, and so are the slots when a turn total is shown, so that the metadata stays readable. The **turn total** follows the unit of the game: pin sum on Count-Up, Catch 40 and Checkout Practice; marks on Cricket (not below 400 dp, where the round and the legs need the room); hidden on Around the Clock, Bob's 27 and Shanghai, and on X01, whose card already shows the visit total. A busted visit reads what it scored, 0, while its darts stay shown.
 
 **Active player** — X01 manual: card with a 2 dp accent outline. Cricket: active row or column (§2.4). Other players: 1.5 dp outline or no container, everything in secondary text, full opacity.
 
@@ -245,7 +246,7 @@ No other value.
 
 **Simplified keypad** — seven keys per row, tone fill, text 30, 6 dp dots that follow the armed multiplier; `Bull` ends the third row and is disabled while Triple is armed. Below, Miss, Double and Triple: 60 dp high (48 dp on a short screen), 6 dp apart, 1.5 dp outline, radius 6 dp. Armed: like a selected segment.
 
-On the Cricket keypad every key has the tone fill, and dots (1, 2, 3) tell the multiplier; the keys of a number closed by everybody lose their fill and are struck through.
+On the Cricket keypad every key has the tone fill, and dots (1, 2, 3) tell the multiplier; `25` and `50` share the last row equally. The keys of a number closed by everybody lose their fill and are struck through; in a correction they keep the fill, because they can be tapped. Miss fills the header above the keys: 1.5 dp outline, radius 6 dp.
 
 **Checkout** — an outlined 50 dp band in camera-first mode, the third line of the card in manual mode. Label in secondary text, route in the text colour, with the §2.4 highlight on the band only. Out of range, the label stays alone, so that nothing moves.
 

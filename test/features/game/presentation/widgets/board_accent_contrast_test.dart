@@ -49,6 +49,14 @@ GameState _cricketState() => const GameState(
           startingScore: 0,
           marksPerNumber: {'20': 3},
         ),
+        // A second player keeps the 20 in play (closed by all = faded).
+        CompetitorState(
+          competitorId: 'c2',
+          name: 'Bob',
+          playerIds: ['p2'],
+          score: 0,
+          startingScore: 0,
+        ),
       ],
       currentTurnIndex: 0,
       dartsThrownInTurn: 0,
@@ -107,7 +115,7 @@ void main() {
         .firstWhere((p) => p.marks >= 3)
         .color;
 
-    testWidgets('unified table: primary on light, accent on dark',
+    testWidgets('unified table: white on the light fill, text colour on dark',
         (tester) async {
       Widget table(bool dark) => _wrap(
           CricketUnifiedTableWidget(
@@ -119,11 +127,11 @@ void main() {
 
       await tester.pumpWidget(table(false));
       await tester.pumpAndSettle();
-      expect(closedColour(tester), AppColors.primary);
+      expect(closedColour(tester), AppColors.onPrimary);
 
       await tester.pumpWidget(table(true));
       await tester.pumpAndSettle();
-      expect(closedColour(tester), AppColorsDark.primary);
+      expect(closedColour(tester), AppColorsDark.onSurface);
     });
 
     testWidgets('camera-first strip: closed mark + active name follow theme',
@@ -155,16 +163,29 @@ void main() {
 
       await tester.pumpWidget(strip(false));
       await tester.pumpAndSettle();
-      expect(closedColour(tester), AppColors.primary);
-      expect(tester.widget<Text>(find.text('ALICE')).style?.color,
-          AppColors.primary);
+      expect(closedColour(tester), AppColors.onPrimary);
+      expect(tester.widget<Text>(find.text('Alice')).style?.color,
+          AppColors.activeRowName);
 
       await tester.pumpWidget(strip(true));
       await tester.pumpAndSettle();
-      expect(closedColour(tester), AppColorsDark.primary);
-      expect(tester.widget<Text>(find.text('ALICE')).style?.color,
+      expect(closedColour(tester), AppColorsDark.onSurface);
+      expect(tester.widget<Text>(find.text('Alice')).style?.color,
           AppColorsDark.primary);
     });
+  });
+
+  test('texts of the active Cricket row stay readable on its fill', () {
+    for (final c in [
+      AppColors.activeRowName,
+      AppColors.activeRowSecondary,
+      AppColors.onPrimary,
+    ]) {
+      expect(_contrast(c, AppColors.primary), greaterThanOrEqualTo(4.5));
+    }
+    // Faded marks are out of play, but still a graphic one can make out.
+    expect(_contrast(AppColors.activeRowFaint, AppColors.primary),
+        greaterThanOrEqualTo(3));
   });
 
   // Neutral on purpose: on a board the accent is for the active player.
