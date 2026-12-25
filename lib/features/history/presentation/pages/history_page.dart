@@ -56,13 +56,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go(GameRoutes.home);
-            }
-          },
+          onPressed: () => popOrGo(context, GameRoutes.home),
         ),
         title: Text(l10n.historyTitle),
       ),
@@ -81,16 +75,13 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
               onGameTypeChanged: (type) => ref
                   .read(gameHistoryProvider.notifier)
                   .setGameTypeFilter(type),
-              onDateRangeChanged: (from, to) => ref
-                  .read(gameHistoryProvider.notifier)
-                  .setDateRange(from, to),
-              onClearFilters: () =>
-                  ref.read(gameHistoryProvider.notifier).clearFilters(),
+              onDateRangeChanged: (from, to) =>
+                  ref.read(gameHistoryProvider.notifier).setDateRange(from, to),
             ),
             Expanded(
               child: historyState.games.isEmpty
                   ? EmptyStateWidget(
-                      icon: Icons.history,
+                      icon: Icons.schedule,
                       title: _hasActiveFilter(historyState)
                           ? l10n.historyNoMatches
                           : l10n.historyEmpty,
@@ -108,29 +99,30 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
                           ref.read(gameHistoryProvider.notifier).refresh(),
                       child: ListView.builder(
                         controller: _scrollController,
-                        padding: const EdgeInsets.all(8),
-                        itemCount: historyState.games.length +
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        itemCount:
+                            historyState.games.length +
                             (historyState.isLoadingMore ? 1 : 0),
                         itemBuilder: (context, index) {
                           if (index == historyState.games.length) {
                             return const Center(
                               child: Padding(
                                 padding: EdgeInsets.all(16),
-                                child: CircularProgressIndicator(),
+                                child: LoadingSpinnerWidget(),
                               ),
                             );
                           }
                           final game = historyState.games[index];
                           final competitors =
                               historyState.competitorsByGameId[game.gameId] ??
-                                  [];
+                              [];
                           return Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
+                            padding: const EdgeInsets.only(bottom: 10),
                             child: GameSummaryCardWidget(
                               game: game,
                               competitors: competitors,
-                              onTap: () => context
-                                  .push('/game/history/${game.gameId}'),
+                              onTap: () =>
+                                  context.push('/game/history/${game.gameId}'),
                             ),
                           );
                         },

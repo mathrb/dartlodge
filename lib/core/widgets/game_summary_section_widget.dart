@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
+
 import '../glossary/stat_term.dart';
 import '../utils/app_spacing.dart';
 import '../utils/constants.dart';
@@ -13,9 +14,17 @@ import 'post_game_stats_breakdown_widget.dart';
 /// Renders the post-game summary body — result card and stats breakdown —
 /// without any page chrome (no header, no footer).
 class GameSummarySectionWidget extends StatelessWidget {
-  const GameSummarySectionWidget({required this.gameStats, super.key});
+  const GameSummarySectionWidget({
+    required this.gameStats,
+    this.showResult = true,
+    super.key,
+  });
 
   final GameStats gameStats;
+
+  /// False when the page already shows the result: the table then comes alone,
+  /// without its title, and in the order of [gameStats].
+  final bool showResult;
 
   /// Count-Up order: final score descending, then PPR. Without a final
   /// score every competitor ties on it and PPR decides alone.
@@ -40,12 +49,14 @@ class GameSummarySectionWidget extends StatelessWidget {
       for (final (i, c) in ordered.indexed)
         c.competitorId: scored
             ? 1 +
-                ordered
-                    .where((o) =>
-                        o.competitorId != c.competitorId &&
-                        (o.competitorId == winnerId ||
-                            o.finalScore! > c.finalScore!))
-                    .length
+                  ordered
+                      .where(
+                        (o) =>
+                            o.competitorId != c.competitorId &&
+                            (o.competitorId == winnerId ||
+                                o.finalScore! > c.finalScore!),
+                      )
+                      .length
             : i + 1,
     };
   }
@@ -74,8 +85,9 @@ class GameSummarySectionWidget extends StatelessWidget {
         .map((c) => c.legsWon)
         .reduce((a, b) => a > b ? a : b);
     if (maxLegs == 0) return null;
-    final leaders =
-        gameStats.byCompetitor.where((c) => c.legsWon == maxLegs).toList();
+    final leaders = gameStats.byCompetitor
+        .where((c) => c.legsWon == maxLegs)
+        .toList();
     return leaders.length == 1 ? leaders.first : null;
   }
 
@@ -89,33 +101,40 @@ class GameSummarySectionWidget extends StatelessWidget {
     // Count-Up: ordered by final score, which includes the handicap; PPR
     // doesn't, so it only orders players who share a score (#261). `ordered`
     // drives both the columns and their values, which are index-aligned.
-    // `byCompetitor` is unmodifiable: sort a copy.
-    final ordered = isCountUp
+    // `byCompetitor` is unmodifiable: sort a copy. Under a result shown by the
+    // page, the columns keep the order they came in: that of the result.
+    final ordered = isCountUp && showResult
         ? ([...gameStats.byCompetitor]..sort(_byCountUpRank))
         : gameStats.byCompetitor;
     final ordinals = isCountUp
-        ? _countUpOrdinals(ordered, winner?.competitorId)
+        ? _countUpOrdinals(
+            [...ordered]..sort(_byCountUpRank), winner?.competitorId)
         : const <String, int>{};
     // A natural Count-Up tie: no recorded winner, not ended early, and two
     // or more competitors share the top final score. The game records it
     // as a tie with no winner (count-up.md §7), so the summary says so.
-    final topScore = isCountUp ? ordered.firstOrNull?.finalScore : null;
-    final tiedLeaders = topScore == null ||
+    final topScore = isCountUp
+        ? ([...ordered]..sort(_byCountUpRank)).firstOrNull?.finalScore
+        : null;
+    final tiedLeaders =
+        topScore == null ||
             winner != null ||
             gameStats.winnerCompetitorId != null ||
             endedEarly
         ? const <String>{}
         : ordered
-            .where((c) => c.finalScore == topScore)
-            .map((c) => c.competitorId)
-            .toSet();
+              .where((c) => c.finalScore == topScore)
+              .map((c) => c.competitorId)
+              .toSet();
     final isTie = tiedLeaders.length > 1;
 
     // Ended early: no rank, as nobody won. X01 and Cricket keep the legs
     // already won visible; Count-Up has no legs to show.
     String? subtitleOf(CompetitorStats c) {
       if (isCountUp) return endedEarly ? null : '#${ordinals[c.competitorId]}';
-      return endedEarly && c.legsWon > 0 ? l10n.summaryLegsWon(c.legsWon) : null;
+      return endedEarly && c.legsWon > 0
+          ? l10n.summaryLegsWon(c.legsWon)
+          : null;
     }
 
     final PostGameHeroCard? hero;
@@ -176,11 +195,12 @@ class GameSummarySectionWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (hero != null) ...[
+        if (showResult && hero != null) ...[
           hero,
           const SizedBox(height: AppSpacing.space6),
         ],
         PostGameStatsBreakdown(
+          showHeader: showResult,
           columns: [
             for (final c in ordered)
               PostGameBreakdownColumn(
@@ -234,8 +254,9 @@ class GameSummarySectionWidget extends StatelessWidget {
         ),
         PostGameBreakdownRow(
           category: l10n.stat180s,
-          values:
-              allCompetitors.map((c) => c.oneEightyTurns.toString()).toList(),
+          values: allCompetitors
+              .map((c) => c.oneEightyTurns.toString())
+              .toList(),
         ),
         // High-score buckets are mutually exclusive; labels match the
         // actual range so they don't read as cumulative "100+" / "140+"
@@ -254,8 +275,9 @@ class GameSummarySectionWidget extends StatelessWidget {
         ),
         PostGameBreakdownRow(
           category: l10n.stat6099,
-          values:
-              allCompetitors.map((c) => c.sixtyPlusTurns.toString()).toList(),
+          values: allCompetitors
+              .map((c) => c.sixtyPlusTurns.toString())
+              .toList(),
         ),
         darts,
       ];
@@ -267,16 +289,19 @@ class GameSummarySectionWidget extends StatelessWidget {
           category: l10n.statAvgMpr,
           term: StatTerm.mpr,
           values: allCompetitors
-              .map((c) =>
-                  StatFormatter.fmtDouble(c.marksPerRound, decimals: 2))
+              .map((c) => StatFormatter.fmtDouble(c.marksPerRound, decimals: 2))
               .toList(),
         ),
         darts,
         PostGameBreakdownRow(
           category: l10n.statFirst9Mpr,
           values: allCompetitors
-              .map((c) => StatFormatter.fmtDouble(c.firstNineMarksPerRound,
-                  decimals: 2))
+              .map(
+                (c) => StatFormatter.fmtDouble(
+                  c.firstNineMarksPerRound,
+                  decimals: 2,
+                ),
+              )
               .toList(),
         ),
         PostGameBreakdownRow(
@@ -287,9 +312,7 @@ class GameSummarySectionWidget extends StatelessWidget {
         ),
         PostGameBreakdownRow(
           category: l10n.stat6Marks,
-          values: allCompetitors
-              .map((c) => c.sixMarkTurns.toString())
-              .toList(),
+          values: allCompetitors.map((c) => c.sixMarkTurns.toString()).toList(),
         ),
         PostGameBreakdownRow(
           category: l10n.stat7Marks,
@@ -325,29 +348,29 @@ class GameSummarySectionWidget extends StatelessWidget {
         category: l10n.statCheckout,
         term: StatTerm.checkoutPct,
         values: allCompetitors
-            .map((c) =>
-                StatFormatter.fmtPct(c.checkoutPercentage, isRatio: false))
+            .map(
+              (c) => StatFormatter.fmtPct(c.checkoutPercentage, isRatio: false),
+            )
             .toList(),
       ),
       PostGameBreakdownRow(
         category: l10n.statBestOut,
         values: allCompetitors
-            .map((c) =>
-                c.highestCheckout != null ? '${c.highestCheckout}' : '—')
+            .map(
+              (c) => c.highestCheckout != null ? '${c.highestCheckout}' : '—',
+            )
             .toList(),
       ),
       PostGameBreakdownRow(
         category: l10n.stat180s,
-        values:
-            allCompetitors.map((c) => c.oneEightyTurns.toString()).toList(),
+        values: allCompetitors.map((c) => c.oneEightyTurns.toString()).toList(),
       ),
       // High-score buckets are mutually exclusive; labels match the
       // actual range so they don't read as cumulative "100+" / "140+"
       // (#290 finishes the rename started in #261 for the 60+ bucket).
       PostGameBreakdownRow(
         category: l10n.stat6099,
-        values:
-            allCompetitors.map((c) => c.sixtyPlusTurns.toString()).toList(),
+        values: allCompetitors.map((c) => c.sixtyPlusTurns.toString()).toList(),
       ),
       PostGameBreakdownRow(
         category: l10n.stat100139,

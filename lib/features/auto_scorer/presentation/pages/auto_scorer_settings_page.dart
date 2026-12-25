@@ -1,3 +1,4 @@
+import 'package:dart_lodge/app/app_router.dart';
 import 'package:dart_lodge/core/feedback/community_link.dart';
 import 'package:dart_lodge/core/persistence/database_provider.dart';
 import 'package:dart_lodge/core/providers/auto_scorer_providers.dart';
@@ -177,7 +178,12 @@ class _AutoScorerSettingsPageState
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.autoScorerTitle)),
+      appBar: AppBar(
+        leading: BackButton(
+          onPressed: () => popOrGo(context, GameRoutes.settings),
+        ),
+        title: Text(l10n.autoScorerTitle),
+      ),
       body: ListView(
         children: [
           // Nothing below is hidden or disabled when auto-scoring is off (#790):

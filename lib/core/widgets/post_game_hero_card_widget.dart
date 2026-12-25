@@ -25,6 +25,7 @@ class PostGameHeroCard extends StatelessWidget {
     this.subline,
     this.stats = const [],
     this.muted = false,
+    this.caption,
   });
 
   /// The winner's name, or a status such as "Not checked out".
@@ -42,6 +43,10 @@ class PostGameHeroCard extends StatelessWidget {
   /// Nothing to celebrate (a tie, a game ended early, a lost drill): no accent
   /// on the badge or on the main figure.
   final bool muted;
+
+  /// First line of the card, over its whole width (e.g. the game and its date
+  /// in the history). The figures then go below the header.
+  final Widget? caption;
 
   static const EdgeInsets _headerPadding = EdgeInsets.symmetric(
     horizontal: 20,
@@ -74,68 +79,83 @@ class PostGameHeroCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: AppTheme.outlinedCardDecoration(cs),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth;
-          if (stats.isEmpty) return _header(cs, measure, width);
+      child: caption == null
+          ? _result(cs, measure)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                  child: caption,
+                ),
+                _result(cs, measure),
+              ],
+            ),
+    );
+  }
 
-          final headerNeeds = _headerMinWidth(measure, cs);
-          final statsNeed = _statsMinWidth(context, measure, cs);
-          // Beside the header only while no word of it has to break.
-          if (stats.length <= 2 && headerNeeds + statsNeed <= width) {
-            final wanted = width * _statsShare;
-            final statsWidth = wanted < statsNeed
-                ? statsNeed
-                : (wanted > width - headerNeeds ? width - headerNeeds : wanted);
-            return IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(child: _header(cs, measure, width - statsWidth)),
-                  _figures(
-                    cs,
-                    width: statsWidth,
-                    border: Border(left: _line(cs)),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        for (final (i, stat) in stats.indexed) ...[
-                          if (i > 0) const SizedBox(height: AppSpacing.space3),
-                          _HeroStat(
-                            stat: stat,
-                            main: i == 0,
-                            large: i == 0,
-                            accent: !muted,
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }
+  Widget _result(ColorScheme cs, TextMeasurer measure) => LayoutBuilder(
+    builder: (context, constraints) {
+      final width = constraints.maxWidth;
+      if (stats.isEmpty) return _header(cs, measure, width);
 
-          return Column(
+      final headerNeeds = _headerMinWidth(measure, cs);
+      final statsNeed = _statsMinWidth(context, measure, cs);
+      // Beside the header only while no word of it has to break.
+      if (caption == null &&
+          stats.length <= 2 &&
+          headerNeeds + statsNeed <= width) {
+        final wanted = width * _statsShare;
+        final statsWidth = wanted < statsNeed
+            ? statsNeed
+            : (wanted > width - headerNeeds ? width - headerNeeds : wanted);
+        return IntrinsicHeight(
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _header(cs, measure, width),
+              Expanded(child: _header(cs, measure, width - statsWidth)),
               _figures(
                 cs,
-                border: Border(top: _line(cs)),
-                child: _grid(
-                  twoColumns:
-                      _statWidth(context, measure, cs, largeFirst: false) * 2 +
-                          2 * _statsPadding <=
-                      width,
+                width: statsWidth,
+                border: Border(left: _line(cs)),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (final (i, stat) in stats.indexed) ...[
+                      if (i > 0) const SizedBox(height: AppSpacing.space3),
+                      _HeroStat(
+                        stat: stat,
+                        main: i == 0,
+                        large: i == 0,
+                        accent: !muted,
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ],
-          );
-        },
-      ),
-    );
-  }
+          ),
+        );
+      }
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _header(cs, measure, width),
+          _figures(
+            cs,
+            border: Border(top: _line(cs)),
+            child: _grid(
+              twoColumns:
+                  _statWidth(context, measure, cs, largeFirst: false) * 2 +
+                      2 * _statsPadding <=
+                  width,
+            ),
+          ),
+        ],
+      );
+    },
+  );
 
   static BorderSide _line(ColorScheme cs) =>
       BorderSide(color: cs.outline, width: AppTheme.outlineWidth);

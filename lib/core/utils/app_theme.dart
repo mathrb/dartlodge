@@ -93,6 +93,8 @@ abstract final class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
+        // The title follows the back arrow, as in AppHeader.
+        titleSpacing: 0,
         titleTextStyle: tt.headlineMedium?.copyWith(color: cs.onSurface),
       ),
       cardTheme: CardThemeData(

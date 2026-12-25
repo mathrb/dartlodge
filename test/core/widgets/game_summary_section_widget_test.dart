@@ -326,6 +326,29 @@ void main() {
           finalScore: score,
         );
 
+    testWidgets('count-up without the result keeps the order of the players '
+        'given by the page', (tester) async {
+      await tester.pumpWidget(_wrap(GameSummarySectionWidget(
+        showResult: false,
+        gameStats: GameStats(
+          gameId: 'g1',
+          gameType: GameType.countUp.name,
+          byCompetitor: List.unmodifiable([
+            countUp('c2', 'Ben', score: 817, ppr: 95.9),
+            countUp('c1', 'Ana', score: 817, ppr: 102.1),
+            countUp('c3', 'Cy', score: 797, ppr: 87.4),
+          ]),
+        ),
+      )));
+      final lefts = [
+        for (final name in ['Ben', 'Ana', 'Cy'])
+          tester.getTopLeft(find.text(name)).dx,
+      ];
+      expect(lefts, [...lefts]..sort());
+      expect(find.text('#1'), findsNWidgets(2));
+      expect(find.text('#3'), findsOneWidget);
+    });
+
     // Handicaps 0 / +50 / +100: Ana and Ben both finish on 817, so the game
     // records a tie with no winner. Ana's higher PPR orders her first, but
     // it must not rank her above Ben.

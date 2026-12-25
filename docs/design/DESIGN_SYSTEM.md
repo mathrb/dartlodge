@@ -26,7 +26,7 @@ The active player, the current score, the darts of the visit and the checkout ar
 ### P4 — The accent is rare
 The accent (`primary`: yellow on slate, deep green on paper) means exactly four things:
 
-1. whose turn it is and what that player scores (name, visit total, first in the line-up), or who won and what was won (badge, main figure, trophy);
+1. whose turn it is and what that player scores (name, visit total, first in the line-up), or who won and what was won (badge, main figure, trophy; not in the history list, where every row has a winner);
 2. a checkout;
 3. the main action of the screen, at most one filled accent button;
 4. on a chart or a dartboard drawing, what to look at: latest value, target, impacts.
@@ -110,7 +110,7 @@ An alias with an `AppTheme` helper (`accentForeground`, `boardAccent`, `award`, 
 | `activePlayerBg` | §2.4, active row | Active player's row or column |
 | `inactiveScore` | `onSurfaceVariant` | Score of a player who is waiting |
 | `cricketClosed` | `onSurface`; `#FFFFFF` on the Encre active row | Cricket mark, closed or not. For a number closed by everybody, the marks fade to `outline` (`#7FA196` on the Encre active row) and the keys are struck through: it is out of play |
-| `win`, `award`, `awardForeground` | `primary` | Winner badge, trophies, achievement date |
+| `win`, `award`, `awardForeground` | `primary` | Winner badge, trophies (text colour in the history list), achievement date |
 | `onAward` | `onPrimary` | Text and icons on that fill |
 | `success`, `onSuccess` | `AppColors.success`, `surface` | Detection OK, camera frame when calibrated |
 
@@ -301,9 +301,15 @@ When a main and a secondary button share a row, the secondary comes first with i
 
 **Table** — header in `labelSmall`; rows 40 to 46 dp with dividers; row label in secondary text; the winner's or main column in the text colour, the others in secondary text.
 
-**Result card** (`PostGameHeroCard`) — outlined; badge, name in `headlineLarge` and a secondary line on the left; the figures on the right behind an outline, the first one in `scoreMedium`, the next in `scoreSmall`. With more than two figures, or when a word would break, they go below in two columns. Only the first figure takes the accent, and none does when there is nothing to celebrate (draw, stopped early, eliminated, score below 0).
+**Result card** (`PostGameHeroCard`) — outlined; badge, name in `headlineLarge` and a secondary line on the left; the figures on the right behind an outline, the first one in `scoreMedium`, the next in `scoreSmall`. With more than two figures, or when a word would break, they go below in two columns. In the history, a first line names the game and its date, and the figures are always below. Only the first figure takes the accent, and none does when there is nothing to celebrate (draw, stopped early, eliminated, score below 0).
 
 **Comparison table** (`PostGameStatsBreakdown`) — one column per player, figures aligned on the right, 42 dp rows (48 dp when the label opens a definition). When the columns do not fit, the first two stats become a table with one row per player, and a player selector (`PlayerSelectorWidget`: a segmented choice, or chips when the names do not fit) gives the others. No horizontal scroll.
+
+**Game card** (`GameSummaryCardWidget`) — outlined; game and day in `labelMedium`, winner in `titleLarge` with an outlined trophy in the text colour, the other players in `titleSmall` secondary. The score is `scoreSmall` between two players, otherwise one figure per line.
+
+**Turn table** (`TurnBreakdownTableWidget`) — no box, no fill. The players of a round are one block: its number on the first line, a divider above it. Darts in plain text, figures aligned on the right, the winner's lines in the text colour. When the columns do not fit, one block per turn with a label before each value.
+
+**Filter field** — outlined, 54 dp, the name in `labelSmall` secondary above the value in `labelMedium`, icon on the right.
 
 **Snack bar** — text-colour fill, background-colour text and icon, floating above the footer.
 

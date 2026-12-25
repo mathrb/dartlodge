@@ -349,7 +349,7 @@
   "@historyTitle": {
     "description": "History list screen title"
   },
-  "historyLoadFailed": "Failed to load history. Tap retry to try again.",
+  "historyLoadFailed": "Failed to load history",
   "@historyLoadFailed": {
     "description": "Error message on the history list"
   },
@@ -361,7 +361,7 @@
   "@historyNoMatches": {
     "description": "Empty state on the history list when an active filter matches no game"
   },
-  "historyGameDetailTitle": "Game Detail",
+  "historyGameDetailTitle": "Game detail",
   "@historyGameDetailTitle": {
     "description": "Game detail screen title"
   },
@@ -411,7 +411,11 @@
   "@historyFilterAll": {
     "description": "Filter option: all game types"
   },
-  "historyFilterDateRange": "Date Range",
+  "historyFilterAnyDate": "Any",
+  "@historyFilterAnyDate": {
+    "description": "Value of the date-range filter when it is not set"
+  },
+  "historyFilterDateRange": "Date range",
   "@historyFilterDateRange": {
     "description": "Date-range filter button label"
   },
@@ -425,7 +429,24 @@
   },
   "historyWinner": "Winner",
   "@historyWinner": {
-    "description": "Leg winner column header and competitor label"
+    "description": "Read by screen readers before the name of the winner"
+  },
+  "historyOpponent": "Opponent",
+  "@historyOpponent": {
+    "description": "Label under the player who lost a two-player game"
+  },
+  "historyFilterDateClear": "Clear dates",
+  "@historyFilterDateClear": {
+    "description": "Tooltip of the button that clears the date-range filter"
+  },
+  "historyLegDarts": "{count, plural, one{1 dart} other{{count} darts}}",
+  "@historyLegDarts": {
+    "description": "Leg breakdown: darts the winner of the leg threw",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "historyNoLegs": "No legs completed",
   "@historyNoLegs": {
@@ -2783,10 +2804,6 @@
   "gameTurnTotalLabel": "Turn",
   "@gameTurnTotalLabel": {
     "description": "Over-line above the running total of the current visit on the X01 board (shown uppercased). Use the word the app uses for a visit (historyColTurn)."
-  },
-  "gameTurnCheckout": "CHECKOUT",
-  "@gameTurnCheckout": {
-    "description": "Short flag for the visit that checked out (game-detail turn breakdown)"
   },
   "gameCheckoutBandLabel": "Checkout",
   "@gameCheckoutBandLabel": {

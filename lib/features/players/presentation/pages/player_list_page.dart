@@ -19,13 +19,7 @@ class PlayerListPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go(GameRoutes.home);
-            }
-          },
+          onPressed: () => popOrGo(context, GameRoutes.home),
         ),
         title: Text(l10n.playersTitle),
         actions: [

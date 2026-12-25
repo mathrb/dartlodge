@@ -91,7 +91,7 @@ void main() {
 
   testWidgets(
       'the no-match empty state does not overflow in landscape at 3.0x '
-      'with a range chip', (tester) async {
+      'with a range', (tester) async {
     tester.view.physicalSize = const Size(915, 412);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);

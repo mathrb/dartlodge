@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
+
 import '../../../../core/utils/app_spacing.dart';
 import '../../../../core/utils/stat_formatter.dart';
 import '../../../../core/widgets/post_game_hero_card_widget.dart';
@@ -15,9 +16,12 @@ import '../../../game/domain/models/game_result.dart';
 /// Shares the chrome (`PostGameHeroCard`, `PostGameStatsBreakdown`) with the
 /// x01/cricket summary so a single visual language covers every game type.
 class ShanghaiSummaryWidget extends StatelessWidget {
-  const ShanghaiSummaryWidget({super.key, required this.result});
+  const ShanghaiSummaryWidget({super.key, required this.result, this.caption});
 
   final ShanghaiResult result;
+
+  /// Names the game in place of the card's own line.
+  final Widget? caption;
 
   @override
   Widget build(BuildContext context) {
@@ -28,9 +32,7 @@ class ShanghaiSummaryWidget extends StatelessWidget {
     final winnerId = result.winnerCompetitorId;
     final winner = winnerId == null
         ? null
-        : competitors
-            .where((c) => c.competitorId == winnerId)
-            .firstOrNull;
+        : competitors.where((c) => c.competitorId == winnerId).firstOrNull;
     // Lead is the winner if present, else the highest-scoring competitor
     // (already sorted top to bottom by `_buildShanghaiCompetitors`).
     final lead = winner ?? competitors.first;
@@ -50,7 +52,8 @@ class ShanghaiSummaryWidget extends StatelessWidget {
                 ? l10n.summaryWinner
                 : null),
       headline: noHeadliner ? l10n.summaryNoWinner : lead.competitorName,
-      subline: 'Shanghai',
+      caption: caption,
+      subline: caption == null ? 'Shanghai' : null,
       muted: endedEarly,
       stats: noHeadliner
           ? const <PostGameHeroStat>[]
@@ -106,7 +109,9 @@ class ShanghaiSummaryWidget extends StatelessWidget {
         ),
     ];
     PostGameBreakdownRow row(
-        String category, String Function(ShanghaiCompetitorResult) cell) {
+      String category,
+      String Function(ShanghaiCompetitorResult) cell,
+    ) {
       return PostGameBreakdownRow(
         category: category,
         values: [for (final c in competitors) cell(c)],
