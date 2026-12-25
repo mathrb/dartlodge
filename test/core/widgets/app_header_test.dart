@@ -22,18 +22,27 @@ void main() {
     expect(find.text('DartLodge'), findsNothing);
   });
 
-  testWidgets('is 62 dp high, with or without a back button', (tester) async {
-    for (final showBack in [false, true]) {
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: kSupportedLocales,
-          home: Scaffold(
-            body: Column(children: [AppHeader(showBack: showBack)]),
+  testWidgets('is 62 dp high, 48 dp on a short screen, with or without a back '
+      'button', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (final (screen, height) in [
+      (const Size(412, 892), 62.0),
+      (const Size(360, 640), 48.0),
+    ]) {
+      tester.view.physicalSize = screen;
+      for (final showBack in [false, true]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: kSupportedLocales,
+            home: Scaffold(
+              body: Column(children: [AppHeader(showBack: showBack)]),
+            ),
           ),
-        ),
-      );
-      expect(tester.getSize(find.byType(AppHeader)).height, 62);
+        );
+        expect(tester.getSize(find.byType(AppHeader)).height, height);
+      }
     }
   });
 }

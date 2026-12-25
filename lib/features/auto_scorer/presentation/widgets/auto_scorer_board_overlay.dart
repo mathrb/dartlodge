@@ -549,7 +549,7 @@ class _AutoScorerBoardOverlayState
             _error ?? l10n.autoScorerReady,
             style: AppTextStyles.bodyMedium.copyWith(
                 color: _error != null ? scheme.error : scheme.onSurfaceVariant),
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
         ),

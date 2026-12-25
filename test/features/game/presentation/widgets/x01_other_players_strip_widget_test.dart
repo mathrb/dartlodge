@@ -2,6 +2,7 @@
 // hero metric and the other players' remaining scores in this compact strip.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dart_lodge/core/utils/app_theme.dart';
@@ -164,5 +165,23 @@ void main() {
       )));
       expect(tester.takeException(), isNull, reason: '$size $compact');
     }
+  });
+
+  testWidgets('five opponents: a usual name is shown whole at 360 dp',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 640) * 3;
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_wrap(CameraFirstDensity(
+      compact: true,
+      child: X01OtherPlayersStripWidget(players: [
+        for (final name in ['Fallon', 'Charlotte', 'Dimitri', 'Nora', 'Hugo'])
+          (name: name, score: 444, ppr: '58.4', legs: null),
+      ]),
+    )));
+    final name = tester.renderObject<RenderParagraph>(find.text('Charlotte'));
+    expect(name.didExceedMaxLines, isFalse);
+    expect(name.getMaxIntrinsicWidth(double.infinity),
+        lessThanOrEqualTo(name.size.width));
   });
 }

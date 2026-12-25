@@ -76,7 +76,7 @@ class HeroMetricWidget extends StatelessWidget {
     final caption = AppTextStyles.labelSmall.copyWith(
       color: cs.onSurfaceVariant,
     );
-    final gap = SizedBox(height: compact ? 2 : 6);
+    final gap = SizedBox(height: compact ? 1 : 3);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(16, compact ? 4 : 6, 16, 0),

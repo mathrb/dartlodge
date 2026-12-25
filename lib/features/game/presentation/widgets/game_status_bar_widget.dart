@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_theme.dart';
+import '../../../../core/widgets/app_header.dart';
 import '../../domain/models/game_config.dart';
 
 /// Compact status bar shown below the app header on game boards.
@@ -117,7 +118,9 @@ class GameStatusBarWidget extends StatelessWidget {
         turnMarks != null ? l10n.gameTurnMarks(turnMarks!) : '$shownTotal';
 
     return Container(
-      constraints: const BoxConstraints(minHeight: 40),
+      constraints: BoxConstraints(
+        minHeight: !showDarts && AppHeader.compactOf(context) ? 34 : 40,
+      ),
       padding: const EdgeInsets.fromLTRB(24, 4, 16, 4),
       decoration: BoxDecoration(
         border: Border(

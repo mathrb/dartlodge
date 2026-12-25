@@ -36,8 +36,14 @@ class X01OtherPlayersStripWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     if (players.isEmpty) return const SizedBox.shrink();
     final compact = CameraFirstDensity.compactOf(context);
+    // Five chips reach further out, so that their names keep some room.
+    final side = players.length < X01OpponentChipsWidget.crowded
+        ? 16.0
+        : compact
+        ? 8.0
+        : 10.0;
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, compact ? 8 : 12, 16, 0),
+      padding: EdgeInsets.fromLTRB(side, compact ? 8 : 12, side, 0),
       // One row whatever their number (#801): a second row costs ~50dp of a
       // board that must never scroll.
       child: players.length == 1

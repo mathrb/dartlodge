@@ -227,9 +227,9 @@ No other value.
 
 ### 7.1 Board Components
 
-**Header** — 62 dp; back arrow, page title, then icon buttons (menu, settings).
+**Header** — 62 dp, 48 dp with a 26 title on a screen shorter than 700 dp; back arrow, page title, then icon buttons (menu, settings).
 
-**Game status bar** — 40 dp on a camera-first board, 48 dp on a manual one so that the dart badges can be tapped, divider below, `labelSmall` in secondary text: configuration, round, leg. On a manual board, the darts of the visit sit on the right: thrown = tone badge 30 dp high, missing = dashed. The badges open the correction. The **turn total** follows the unit of the game: pin sum on X01, Count-Up, Catch 40 and Checkout Practice; marks on Cricket; hidden on Around the Clock, Bob's 27 and Shanghai. A busted visit reads what it scored, 0, while its darts stay shown.
+**Game status bar** — 40 dp on a camera-first board (34 dp on a screen shorter than 700 dp), 48 dp on a manual one so that the dart badges can be tapped, divider below, `labelSmall` in secondary text: configuration, round, leg. On a manual board, the darts of the visit sit on the right: thrown = tone badge 30 dp high, missing = dashed. The badges open the correction. The **turn total** follows the unit of the game: pin sum on X01, Count-Up, Catch 40 and Checkout Practice; marks on Cricket; hidden on Around the Clock, Bob's 27 and Shanghai. A busted visit reads what it scored, 0, while its darts stay shown.
 
 **Active player** — X01 manual: card with a 2 dp accent outline. Cricket: active row or column (§2.4). Other players: 1.5 dp outline or no container, everything in secondary text, full opacity.
 
@@ -311,7 +311,7 @@ The phone is mounted near the board and read from the oche, 2.4 m away. The layo
 
 - **Hero** (`HeroMetricWidget`) — active player's name, the main value in `scoreActive`, and a trailing slot to its right: a small label above the visit total in `scoreMedium`, accent, or `BUST` in `error`. The numeral is one line and never scales on its own.
 - **Dart band** (`ProminentDartBandWidget`) — three slots 110 dp high. Thrown: tone fill, `scoreSlot`; a long label (`MISS`) may scale down. Empty: dashed, with a plus sign when a missed dart can be entered.
-- **Other players** — X01 and Count-Up: one chip for one opponent, a row of equal chips for more; the live PPR is shown up to three opponents, and not in the compact size with several of them. Cricket: one row per player with the marks, in the order of the targets of the game, never a hard-coded 15 to 20. Practice: chips.
+- **Other players** — X01 and Count-Up: one chip for one opponent, a row of equal chips for more; the live PPR is shown up to three opponents, and not in the compact size with several of them. With five, names are 14 and the row reaches 10 dp from the edges (8 dp in the compact size). Cricket: one row per player with the marks, in the order of the targets of the game, never a hard-coded 15 to 20. Practice: chips.
 - **Camera** — takes what is left, 140 dp at least. Frame 3 dp: `success` when the board is recognised, `onSurfaceVariant` otherwise, `error` when it is lost. "beta" tag in a corner. Below, a dot and a sentence that say what the camera sees, and its menu.
 - **Compact size** — when the body between status bar and bottom bar is under 530 dp (`kCompactBodyHeight`), hero, checkout band, chips and dart band (70 dp slots) switch to a smaller size through `CameraFirstDensity`, instead of shrinking touch targets and outlines.
 - **Giving way** — nothing scrolls. The camera shrinks first, down to 140 dp; past that, the block above it scales down as a whole (`CameraFirstBody`, #801).
