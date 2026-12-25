@@ -98,8 +98,8 @@ class GameDetailPage extends ConsumerWidget {
           _StatsSection(gameId: gameId, gameStats: detail.gameStats, game: game),
           if (showLegBreakdown) ...[
             const SizedBox(height: 24),
-            // Renders its own section label: "LEG BREAKDOWN" for a multi-leg
-            // match, or just "TURN BREAKDOWN" when the only leg is the whole
+            // Renders its own section label: "Leg breakdown" for a multi-leg
+            // match, or just "Turn breakdown" when the only leg is the whole
             // game (its stats would repeat the breakdown above).
             LegBreakdownTableWidget(
               legs: detail.legStats,
@@ -110,7 +110,7 @@ class GameDetailPage extends ConsumerWidget {
           ],
           if (showCheckoutRounds) ...[
             const SizedBox(height: 24),
-            PostGameSectionLabel(l10n.historyRoundBreakdown.toUpperCase()),
+            PostGameSectionLabel(l10n.historyRoundBreakdown),
             const SizedBox(height: 16),
             _CheckoutRoundsBreakdown(
               game: game,

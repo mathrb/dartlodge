@@ -156,13 +156,13 @@ test.describe('Around the Clock — multiplayer', { tag: ['@atc', '@correction']
     await expect(page.getByRole('button', { name: /DONE/i }))
       .toBeVisible({ timeout: 15000 });
     await expect(page.getByText('Around the Clock').first()).toBeVisible();
-    await expect(page.getByRole('row', { name: 'CATEGORY Ana WINNER Ben Cal', exact: true }))
+    await expect(page.getByRole('row', { name: 'Ana Ben Cal', exact: true }))
       .toBeVisible();
     // TURNS counts real turns (the winner's 7th is the deciding one), DARTS
     // drops the undone dart and counts the corrected one once.
-    await expect(page.getByRole('row', { name: 'TURNS 7 6 6', exact: true })).toBeVisible();
-    await expect(page.getByRole('row', { name: 'DARTS 21 18 18', exact: true })).toBeVisible();
-    await expect(page.getByRole('row', { name: 'LAST TARGET HIT 20 1 0', exact: true })).toBeVisible();
+    await expect(page.getByRole('row', { name: 'Turns 7 6 6', exact: true })).toBeVisible();
+    await expect(page.getByRole('row', { name: 'Darts 21 18 18', exact: true })).toBeVisible();
+    await expect(page.getByRole('row', { name: 'Last target hit 20 1 0', exact: true })).toBeVisible();
 
     await page.context().close();
   });

@@ -99,7 +99,7 @@ test.describe('Cricket history reflects corrected darts (#597)', { tag: ['@crick
     await emit(page, 'DB');
 
     // The game completes → post-game summary → DONE back to Home.
-    await expect(page.getByText('STATISTICS BREAKDOWN')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText('Statistics breakdown')).toBeVisible({ timeout: 15000 });
     await page.getByRole('button', { name: /DONE/i }).click();
     await page.waitForTimeout(1000);
 

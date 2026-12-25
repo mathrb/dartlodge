@@ -150,7 +150,7 @@ void main() {
       game: _game(GameType.x01),
     )));
 
-    expect(find.text('LEG BREAKDOWN'), findsOneWidget);
+    expect(find.text('Leg breakdown'), findsOneWidget);
     // Leg 1 won by Alice in 12 darts, leg 2 by Bob in 16: the column sits
     // next to the winner's name, so it carries the winner's count, not the
     // 23 / 31 sum over both players.
@@ -199,12 +199,12 @@ void main() {
         events: _oneVisit170Events(),
       )));
 
-      expect(find.text('TURN BREAKDOWN'), findsOneWidget);
+      expect(find.text('Turn breakdown'), findsOneWidget);
       expect(find.byType(TurnBreakdownTableWidget), findsOneWidget);
       // Nothing that repeats the game-level breakdown above it.
-      expect(find.text('LEG BREAKDOWN'), findsNothing);
+      expect(find.text('Leg breakdown'), findsNothing);
       expect(find.byType(PostGameStatsBreakdown), findsNothing);
-      expect(find.text('AVG PPR'), findsNothing);
+      expect(find.text('Avg PPR'), findsNothing);
       // No "Leg | Winner | Darts" header or leg row.
       expect(find.text('Leg'), findsNothing);
       expect(find.text('Winner'), findsNothing);
@@ -299,8 +299,8 @@ void main() {
         ],
         game: _game(GameType.cricket, legsToWin: 1),
       )));
-      expect(find.text('LEG BREAKDOWN'), findsNothing);
-      expect(find.text('TURN BREAKDOWN'), findsNothing);
+      expect(find.text('Leg breakdown'), findsNothing);
+      expect(find.text('Turn breakdown'), findsNothing);
       expect(find.byType(PostGameStatsBreakdown), findsNothing);
       expect(find.text('Alice'), findsNothing);
     });
@@ -338,10 +338,10 @@ void main() {
     await tester.tap(toggles.first);
     await tester.pumpAndSettle();
 
-    expect(find.text('AVG PPR'), findsOneWidget);
-    expect(find.text('CHECKOUT'), findsOneWidget);
-    expect(find.text('BEST OUT'), findsOneWidget);
-    expect(find.text('180S'), findsOneWidget);
+    expect(find.text('Avg PPR'), findsOneWidget);
+    expect(find.text('Checkout'), findsOneWidget);
+    expect(find.text('Best out'), findsOneWidget);
+    expect(find.text('180s'), findsOneWidget);
     // '170' appears twice: AVG PPR (170.0 → "170") and BEST OUT (170).
     expect(find.text('170'), findsNWidgets(2));
     expect(find.text('100%'), findsOneWidget);
@@ -366,7 +366,7 @@ void main() {
     expect(find.byIcon(Icons.expand_less), findsNothing);
     // Best of 3 abandoned after leg 1: the game totals above also count the
     // unfinished leg, so the leg row and its stats stay.
-    expect(find.text('LEG BREAKDOWN'), findsOneWidget);
+    expect(find.text('Leg breakdown'), findsOneWidget);
     expect(find.text('Alice'), findsWidgets);
     expect(find.byType(PostGameStatsBreakdown), findsOneWidget);
   });
@@ -400,9 +400,9 @@ void main() {
     )));
     await tester.tap(find.byIcon(Icons.expand_more).first);
     await tester.pumpAndSettle();
-    expect(find.text('AVG MPR'), findsOneWidget);
-    expect(find.text('FIRST 9 MPR'), findsOneWidget);
-    expect(find.text('9 MARKS'), findsOneWidget);
+    expect(find.text('Avg MPR'), findsOneWidget);
+    expect(find.text('First 9 MPR'), findsOneWidget);
+    expect(find.text('9 Marks'), findsOneWidget);
   });
 
   testWidgets(
@@ -426,9 +426,10 @@ void main() {
     // the top "Statistics Breakdown" so it fills the width identically,
     // instead of the old bespoke table nested in the winner column.
     expect(find.byType(PostGameStatsBreakdown), findsOneWidget);
-    // Column subtitles distinguish winner / opponent.
-    expect(find.text('WINNER'), findsOneWidget);
-    expect(find.text('OPPONENT'), findsOneWidget);
+    final breakdown = tester.widget<PostGameStatsBreakdown>(
+      find.byType(PostGameStatsBreakdown),
+    );
+    expect([for (final c in breakdown.columns) c.emphasize], [true, false]);
   });
 
   testWidgets('empty legs shows placeholder', (tester) async {
@@ -436,7 +437,7 @@ void main() {
       legs: const [],
       game: _game(GameType.x01),
     )));
-    expect(find.text('LEG BREAKDOWN'), findsOneWidget);
+    expect(find.text('Leg breakdown'), findsOneWidget);
     expect(find.text('No legs completed'), findsOneWidget);
   });
 }

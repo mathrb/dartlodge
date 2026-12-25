@@ -1,8 +1,8 @@
-// The post-game and stats surfaces draw their accent TEXT (the hero's
-// emphasised stat, the breakdown winner column, the impact-heatmap title)
-// through `AppTheme.accentForeground`, which must stay readable in both
-// themes (WCAG 1.4.3, 4.5:1). The stats table's BEST column is secondary
-// text.
+// The post-game and stats surfaces draw their accent TEXT (the hero's main
+// figure, the impact-heatmap title) through `AppTheme.accentForeground`, which must stay readable in both
+// themes (WCAG 1.4.3, 4.5:1).
+// The breakdown's winner column and the stats table's BEST column stay out of
+// the accent.
 
 import 'dart:async';
 
@@ -71,11 +71,10 @@ void _expectReadable(Color? fg) {
 
 const _hero = PostGameHeroCard(
   headline: 'Alexandra',
-  badge: 'WINNER',
-  badgeIcon: Icons.emoji_events,
-  sideStats: [
-    PostGameHeroStat(label: 'AVG PPR', value: '150.5', emphasize: true),
-    PostGameHeroStat(label: 'DARTS', value: '6'),
+  badge: 'Winner',
+  stats: [
+    PostGameHeroStat(label: 'Avg PPR', value: '150.5'),
+    PostGameHeroStat(label: 'Darts', value: '6'),
   ],
 );
 
@@ -83,16 +82,14 @@ const _breakdown = PostGameStatsBreakdown(
   columns: [
     PostGameBreakdownColumn(
       name: 'Alexandra',
-      subtitle: 'WINNER',
       emphasize: true,
     ),
     PostGameBreakdownColumn(name: 'Bob', subtitle: '#2'),
   ],
   rows: [
     PostGameBreakdownRow(
-      category: 'AVG PPR',
+      category: 'Avg PPR',
       values: ['150.5', '40.0'],
-      highlights: [true, false],
     ),
   ],
 );
@@ -131,50 +128,71 @@ void main() {
   });
 
   group('post-game hero card', () {
-    testWidgets('light: emphasised stat and badge icon are readable; '
-        'the pill and accent bar keep the accent fill', (tester) async {
+    testWidgets('light: the main figure is readable; the badge keeps '
+        'the accent fill', (tester) async {
       await tester.pumpWidget(_wrap(_hero, dark: false));
 
       expect(_textColor(tester, '150.5'), AppColors.primary);
       _expectReadable(_textColor(tester, '150.5'));
-      expect(
-        tester.widget<Icon>(find.byIcon(Icons.emoji_events)).color,
-        AppColors.primary,
-      );
       final pill = tester.widget<Container>(
         find
-            .ancestor(of: find.text('WINNER'), matching: find.byType(Container))
+            .ancestor(of: find.text('Winner'), matching: find.byType(Container))
             .first,
       );
       expect((pill.decoration! as BoxDecoration).color, AppColors.primary);
     });
 
-    testWidgets('dark: emphasised stat keeps the accent', (tester) async {
+    testWidgets('dark: the main figure keeps the accent', (tester) async {
       await tester.pumpWidget(_wrap(_hero, dark: true));
       expect(_textColor(tester, '150.5'), AppColorsDark.primary);
+      expect(_textColor(tester, '6'), AppColorsDark.onSurface);
+    });
+
+    testWidgets('muted: no accent on the badge or on the figure', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          const PostGameHeroCard(
+            headline: 'No winner',
+            badge: 'Tie',
+            muted: true,
+            stats: [PostGameHeroStat(label: 'Score', value: '412')],
+          ),
+          dark: false,
+        ),
+      );
+      expect(_textColor(tester, '412'), AppColors.onSurface);
+      expect(_textColor(tester, 'Tie'), AppColors.onSurface);
+      final pill = tester.widget<Container>(
+        find
+            .ancestor(of: find.text('Tie'), matching: find.byType(Container))
+            .first,
+      );
+      expect(
+        (pill.decoration! as BoxDecoration).color,
+        AppColors.surfaceContainer,
+      );
     });
   });
 
   group('post-game stats breakdown', () {
-    testWidgets('light: winner name, subtitle and highlight are primary', (
+    testWidgets('the winner column takes the text colour, not the accent', (
       tester,
     ) async {
-      await tester.pumpWidget(_wrap(_breakdown, dark: false));
-
-      expect(_textColor(tester, 'Alexandra'), AppColors.primary);
-      _expectReadable(_textColor(tester, 'Alexandra'));
-      expect(_textColor(tester, '150.5'), AppColors.primary);
-      expect(
-        _textColor(tester, 'WINNER'),
-        AppColors.primary.withValues(alpha: 0.7),
-      );
-      expect(_textColor(tester, 'Bob'), isNot(AppColors.primary));
-    });
-
-    testWidgets('dark: winner column keeps the accent', (tester) async {
-      await tester.pumpWidget(_wrap(_breakdown, dark: true));
-      expect(_textColor(tester, 'Alexandra'), AppColorsDark.primary);
-      expect(_textColor(tester, '150.5'), AppColorsDark.primary);
+      for (final dark in [false, true]) {
+        await tester.pumpWidget(_wrap(_breakdown, dark: dark));
+        // Let the light → dark theme animation finish.
+        await tester.pumpAndSettle();
+        final text = dark ? AppColorsDark.onSurface : AppColors.onSurface;
+        final secondary = dark
+            ? AppColorsDark.onSurfaceVariant
+            : AppColors.onSurfaceVariant;
+        expect(_textColor(tester, 'Alexandra'), text);
+        expect(_textColor(tester, '150.5'), text);
+        expect(_textColor(tester, 'Bob'), secondary);
+        expect(_textColor(tester, '40.0'), secondary);
+      }
     });
   });
 

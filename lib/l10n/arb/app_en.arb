@@ -208,9 +208,9 @@
   "@homeCategoryPractice": {
     "description": "Practice drill category: Home card title and variant selection header (rendered upper-case)"
   },
-  "statisticsBreakdown": "Statistics Breakdown",
+  "statisticsBreakdown": "Statistics breakdown",
   "@statisticsBreakdown": {
-    "description": "Post-game stats breakdown table title (rendered upper-case)"
+    "description": "Post-game stats breakdown table title"
   },
   "statsPracticeTab": "Practice",
   "@statsPracticeTab": {
@@ -378,15 +378,15 @@
       }
     }
   },
-  "historyLegBreakdown": "Leg Breakdown",
+  "historyLegBreakdown": "Leg breakdown",
   "@historyLegBreakdown": {
     "description": "Leg breakdown section title"
   },
-  "historyRoundBreakdown": "Round Breakdown",
+  "historyRoundBreakdown": "Round breakdown",
   "@historyRoundBreakdown": {
     "description": "Round breakdown section title (checkout practice)"
   },
-  "historyTurnBreakdown": "Turn Breakdown",
+  "historyTurnBreakdown": "Turn breakdown",
   "@historyTurnBreakdown": {
     "description": "Turn breakdown subsection title"
   },
@@ -427,14 +427,6 @@
   "@historyWinner": {
     "description": "Leg winner column header and competitor label"
   },
-  "historyOpponent": "Opponent",
-  "@historyOpponent": {
-    "description": "Non-winner competitor label"
-  },
-  "historyCategory": "Category",
-  "@historyCategory": {
-    "description": "Stat-table category column header"
-  },
   "historyNoLegs": "No legs completed",
   "@historyNoLegs": {
     "description": "Empty state for the leg breakdown table"
@@ -447,7 +439,7 @@
   "@statCheckout": {
     "description": "X01 stat: checkout percentage"
   },
-  "statBestOut": "Best Out",
+  "statBestOut": "Best out",
   "@statBestOut": {
     "description": "X01 stat: highest checkout"
   },
@@ -570,10 +562,6 @@
   "summaryWinner": "Winner",
   "@summaryWinner": {
     "description": "Post-game winner badge/label"
-  },
-  "summaryOpponent": "Opponent",
-  "@summaryOpponent": {
-    "description": "Post-game runner-up label"
   },
   "summaryDarts": "Darts",
   "@summaryDarts": {
@@ -741,6 +729,10 @@
   "summarySuccessRate": "Success rate",
   "summaryDartsPerCheckout": "Darts/checkout",
   "summaryCheckedOut": "Checked out!",
+  "summaryGoalReached": "Goal reached",
+  "@summaryGoalReached": {
+    "description": "Badge on the post-game card when the number of checkouts to reach was reached"
+  },
   "summaryNotCheckedOut": "Not checked out",
   "summaryCheckoutQuotaProgress": "{successes} of {target} checkouts",
   "@summaryCheckoutQuotaProgress": {
@@ -2670,7 +2662,7 @@
       }
     }
   },
-  "achievementUnlockedToast": "🏆 {player} unlocked {title}",
+  "achievementUnlockedToast": "{player} unlocked {title}",
   "@achievementUnlockedToast": {
     "description": "Toast shown when a player unlocks one achievement",
     "placeholders": {
@@ -2682,7 +2674,7 @@
       }
     }
   },
-  "achievementUnlockedToastMany": "🏆 {player} unlocked {count} achievements: {titles}",
+  "achievementUnlockedToastMany": "{player} unlocked {count} achievements: {titles}",
   "@achievementUnlockedToastMany": {
     "description": "Toast shown when a player unlocks several achievements in one game (count is 2 or more); titles is a comma-separated list",
     "placeholders": {

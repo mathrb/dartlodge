@@ -263,7 +263,7 @@ test.describe('X01 auto-scorer dart correction (Pixel 6a, sim bridge)', { tag: [
 
     await expect(page.getByRole('button', { name: /DONE/i }))
       .toBeVisible({ timeout: 15000 });
-    await expect(page.getByText('STATISTICS BREAKDOWN')).toBeVisible();
+    await expect(page.getByText('Statistics breakdown')).toBeVisible();
 
     await page.context().close();
   });

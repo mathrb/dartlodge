@@ -78,7 +78,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final l10n = await AppLocalizations.delegate.load(const Locale('en'));
-    expect(find.text(l10n.statsHeatmapTitle.toUpperCase()), findsNothing);
+    expect(find.text(l10n.statsHeatmapTitle), findsNothing);
     expect(find.byType(HeatmapDartboardWidget), findsNothing);
   });
 
@@ -99,7 +99,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final l10n = await AppLocalizations.delegate.load(const Locale('en'));
-    expect(find.text(l10n.statsHeatmapTitle.toUpperCase()), findsOneWidget);
+    expect(find.text(l10n.statsHeatmapTitle), findsOneWidget);
     // Alice (first segment) is selected by default → her board renders.
     expect(find.byType(HeatmapDartboardWidget), findsOneWidget);
   });
@@ -128,7 +128,7 @@ void main() {
     final l10n = await AppLocalizations.delegate.load(const Locale('en'));
     // Section is shown (title visible), and the error UI from _HeatmapBody
     // renders for the selected player.
-    expect(find.text(l10n.statsHeatmapTitle.toUpperCase()), findsOneWidget);
+    expect(find.text(l10n.statsHeatmapTitle), findsOneWidget);
     expect(find.byType(HeatmapDartboardWidget), findsNothing);
     expect(
       find.text(l10n.statsLoadFailed(Exception('boom').toString())),

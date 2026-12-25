@@ -90,9 +90,7 @@ class _LegBreakdownTableWidgetState extends State<LegBreakdownTableWidget> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    final legHeading = PostGameSectionLabel(
-      l10n.historyLegBreakdown.toUpperCase(),
-    );
+    final legHeading = PostGameSectionLabel(l10n.historyLegBreakdown);
     if (widget.legs.isEmpty) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -116,7 +114,7 @@ class _LegBreakdownTableWidgetState extends State<LegBreakdownTableWidget> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PostGameSectionLabel(l10n.historyTurnBreakdown.toUpperCase()),
+          PostGameSectionLabel(l10n.historyTurnBreakdown),
           const SizedBox(height: 16),
           _turnTable(breakdown),
         ],
@@ -254,8 +252,8 @@ class _LegBreakdownTableWidgetState extends State<LegBreakdownTableWidget> {
     );
   }
 
-  /// Renders the per-leg stats on the same fill-width-or-scroll shell as the
-  /// top "Statistics Breakdown" (#693), with its section title suppressed.
+  /// Renders the per-leg stats like the breakdown of the whole game above,
+  /// without its section title.
   Widget _legStatsBreakdown(LegStatsBreakdown leg, AppLocalizations l10n) {
     final competitors = leg.byCompetitor;
     if (competitors.isEmpty) return const SizedBox.shrink();
@@ -265,8 +263,6 @@ class _LegBreakdownTableWidgetState extends State<LegBreakdownTableWidget> {
       final isWinner = c.competitorId == leg.winnerCompetitorId;
       return PostGameBreakdownColumn(
         name: NameFormatter.shortName(c.competitorName),
-        subtitle:
-            (isWinner ? l10n.historyWinner : l10n.historyOpponent).toUpperCase(),
         emphasize: isWinner,
       );
     }).toList();
@@ -278,11 +274,6 @@ class _LegBreakdownTableWidgetState extends State<LegBreakdownTableWidget> {
               category: r.category,
               term: r.term,
               values: r.values,
-              highlights: [
-                for (final c in competitors)
-                  r.highlightWinner &&
-                      c.competitorId == leg.winnerCompetitorId,
-              ],
             ))
         .toList();
 
@@ -302,7 +293,6 @@ class _LegBreakdownTableWidgetState extends State<LegBreakdownTableWidget> {
         values: competitors
             .map((c) => StatFormatter.fmtDouble(c.threeDartAverage))
             .toList(),
-        highlightWinner: true,
       ),
       _StatRow(
         category: l10n.statCheckout,
@@ -356,7 +346,6 @@ class _LegBreakdownTableWidgetState extends State<LegBreakdownTableWidget> {
         values: competitors
             .map((c) => StatFormatter.fmtDouble(c.marksPerRound, decimals: 2))
             .toList(),
-        highlightWinner: true,
       ),
       _StatRow(
         category: l10n.statFirst9Mpr,
@@ -392,13 +381,11 @@ class _LegBreakdownTableWidgetState extends State<LegBreakdownTableWidget> {
 class _StatRow {
   final String category;
   final List<String> values;
-  final bool highlightWinner;
   final StatTerm? term;
 
   _StatRow({
     required this.category,
     required this.values,
-    this.highlightWinner = false,
     this.term,
   });
 }

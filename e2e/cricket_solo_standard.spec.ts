@@ -93,7 +93,7 @@ test.describe('Cricket solo standard playthrough (#661)', { tag: ['@cricket', '@
     await sim(page, "emit('DB')");
 
     // The game completes → board auto-navigates to the post-game summary.
-    await expect(page.getByText('STATISTICS BREAKDOWN')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText('Statistics breakdown')).toBeVisible({ timeout: 15000 });
     await expect(page.getByRole('button', { name: /DONE/i })).toBeVisible();
 
     // Cricket stats render on the summary: Avg MPR (22 marks over 3 rounds =

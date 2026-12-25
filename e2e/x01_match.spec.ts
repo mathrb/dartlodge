@@ -97,7 +97,7 @@ test.describe('X01 match structure', { tag: ['@x01'] }, () => {
     await autoCheckout301(page);
     await expect(page.getByRole('button', { name: /DONE/i }))
       .toBeVisible({ timeout: 15000 });
-    await expect(page.getByText('STATISTICS BREAKDOWN')).toBeVisible();
+    await expect(page.getByText('Statistics breakdown')).toBeVisible();
 
     await page.context().close();
   });
