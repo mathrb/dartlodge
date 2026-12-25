@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:dart_lodge/core/utils/app_text_styles.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
-/// App-wide top header row, 62 dp: the app name (or a page [title]), optional
+/// App-wide top header row, 62 dp (48 dp on a short screen, [compactOf]): the app name (or a page [title]), optional
 /// back button, and trailing action slot (DESIGN_SYSTEM.md §7.1).
 ///
 /// Rendered inline as the first child of a page body (Scaffold → SafeArea →
@@ -28,14 +28,28 @@ class AppHeader extends StatelessWidget {
   final String? title;
 
   static const double _height = 62;
+  static const double _compactHeight = 48;
+  static const double _compactFontSize = 26;
+
+  /// Below this screen height the bars at the top give their room to the page.
+  static const double _shortScreen = 700;
+
+  static bool compactOf(BuildContext context) =>
+      MediaQuery.sizeOf(context).height < _shortScreen;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final style = AppTextStyles.headlineMedium.copyWith(color: cs.onSurface);
+    final compact = compactOf(context);
+    final style = AppTextStyles.headlineMedium.copyWith(
+      color: cs.onSurface,
+      fontSize: compact ? _compactFontSize : null,
+    );
 
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: _height),
+      constraints: BoxConstraints(
+        minHeight: compact ? _compactHeight : _height,
+      ),
       child: Row(
         children: [
           if (showBack)

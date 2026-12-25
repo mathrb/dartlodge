@@ -36,6 +36,11 @@ class X01OpponentChipsWidget extends StatelessWidget {
   final bool compact;
 
   static const double gap = 6;
+
+  /// From this many opponents, names and side padding are a step smaller.
+  static const int crowded = 5;
+  static const double _crowdedNameSize = 14;
+  static const double _crowdedHorizontalPadding = 4;
   static const double _horizontalPadding = 6;
   static const double _tightHorizontalPadding = 3;
   static const double _borderWidth = AppTheme.outlineWidth;
@@ -74,11 +79,14 @@ class X01OpponentChipsWidget extends StatelessWidget {
 
     var perRow = count;
     // Five opponents of 1001 at 360 dp only fit one row with less padding.
+    final normalPadding = count >= crowded
+        ? _crowdedHorizontalPadding
+        : _horizontalPadding;
     final padding =
         rowWidth.isFinite &&
-            floorWidth > _contentWidth(rowWidth, count, _horizontalPadding)
+            floorWidth > _contentWidth(rowWidth, count, normalPadding)
         ? _tightHorizontalPadding
-        : _horizontalPadding;
+        : normalPadding;
     if (rowWidth.isFinite) {
       var rows = 1;
       while (perRow > 1 && 
@@ -110,6 +118,7 @@ class X01OpponentChipsWidget extends StatelessWidget {
                     opponent: opponents[start + slot],
                     style: style,
                     padding: padding,
+                    nameSize: count >= crowded ? _crowdedNameSize : null,
                   )
                 : const SizedBox.shrink(),
           ),
@@ -135,11 +144,13 @@ class _Chip extends StatelessWidget {
     required this.opponent,
     required this.style,
     required this.padding,
+    this.nameSize,
   });
 
   final ({String name, int score, String? ppr, String? legs}) opponent;
   final TextStyle style;
   final double padding;
+  final double? nameSize;
 
   @override
   Widget build(BuildContext context) {
@@ -162,6 +173,7 @@ class _Chip extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppTextStyles.labelSmall.copyWith(
+              fontSize: nameSize,
               color: cs.onSurfaceVariant,
             ),
           ),
