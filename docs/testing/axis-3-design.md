@@ -52,7 +52,7 @@ Verify that every screen follows the design system and that the whole is consist
 - [ ] Segment grid touch target ≥ 48dp.
 - [ ] Scrollable bottom padding = `space16` (64dp) above the nav bar; top/bottom SafeArea (Pixel 6a notch/gesture bar).
 - [ ] **No overflow/clipping at 412×915** (no yellow-black stripes, no unintended ellipsis, no truncated card).
-- [ ] Active card: 4dp left accent + shadow (`opacityActiveCardShadow` 0.50); inactive without shadow.
+- [ ] Active card: accent outline, no shadow (DESIGN_SYSTEM §5).
 - [ ] Strips (X01/Cricket/Practice) aligned with each other (padding 16h/4v, 8dp gap).
 
 ### 2.4 Camera-first / at-distance (#477)

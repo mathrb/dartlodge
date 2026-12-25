@@ -97,7 +97,6 @@ class AtcSummaryColumnWidget extends StatelessWidget {
 
     return Card(
       color: colorScheme.surface,
-      elevation: 1,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),

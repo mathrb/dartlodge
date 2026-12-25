@@ -404,15 +404,6 @@ class _CricketBoardPageState extends ConsumerState<CricketBoardPage> {
                                   alpha: 0.15,
                                 ),
                               ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(
-                                    alpha: AppTheme.shadowAlphaCard,
-                                  ),
-                                  blurRadius: 24,
-                                  offset: const Offset(0, 8),
-                                ),
-                              ],
                             ),
                             child: CricketUnifiedTableWidget(
                               gameState: gameState,

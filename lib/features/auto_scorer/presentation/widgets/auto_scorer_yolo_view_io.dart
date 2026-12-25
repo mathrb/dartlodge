@@ -414,6 +414,8 @@ class _AutoScorerYoloAimViewState extends ConsumerState<AutoScorerYoloAimView> {
                     ? l10n.autoScorerReadyZoomHint
                     : l10n.autoScorerReadyDone;
     return Scaffold(
+      // Not a token: the letterbox around the live camera image, in both
+      // themes.
       backgroundColor: Colors.black,
       body: Stack(
         fit: StackFit.expand,

@@ -80,7 +80,7 @@ class _DartboardPainter extends CustomPainter {
   // bull. Substituting `cs.primary` / `cs.error` etc. would make the board
   // render in arbitrary theme colours and break recognition.
   //
-  // The label `Colors.white` further down (around line ~338) is similarly
+  // The label `Colors.white` further down is similarly
   // canonical — real boards have white painted numbers on the outer ring.
   //
   // If a future themed-board variant is wanted (e.g. "high-contrast" or
@@ -288,60 +288,8 @@ class _DartboardPainter extends CustomPainter {
       canvas.drawCircle(center, radius * _rDoubleBull, paint);
     }
 
-    // Glow effect for highlighted segments
-    if (highlighting) {
-      _drawHighlightGlow(canvas, center, radius);
-    }
-
     // 7. Draw segment number labels
     _drawLabels(canvas, center, radius, highlighting);
-  }
-
-  void _drawHighlightGlow(Canvas canvas, Offset center, double radius) {
-    if (currentTarget == null) {
-      // Glow on bull
-      final glowPaint = Paint()
-        ..color = colorScheme.primary.withValues(alpha: 0.3)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8)
-        ..style = PaintingStyle.fill;
-      canvas.drawCircle(center, radius * _rSingleBull, glowPaint);
-    } else {
-      final t = currentTarget!;
-      if (t < 1 || t > 20) return;
-      final segIndex = _clockOrder.indexOf(t);
-      if (segIndex < 0) return;
-
-      final startAngle = _segmentStartAngle(segIndex);
-      const sweepAngle = pi / 10;
-
-      final glowPaint = Paint()
-        ..color = colorScheme.primary.withValues(alpha: 0.25)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12)
-        ..style = PaintingStyle.fill;
-
-      final innerR = (doublesOnly || bobs27) ? radius * _rDoubleInner : radius * _rSingleBull;
-
-      final path = Path();
-      path.moveTo(
-        center.dx + innerR * cos(startAngle),
-        center.dy + innerR * sin(startAngle),
-      );
-      path.arcTo(
-        Rect.fromCircle(center: center, radius: radius * _rDoubleOuter),
-        startAngle,
-        sweepAngle,
-        false,
-      );
-      path.arcTo(
-        Rect.fromCircle(center: center, radius: innerR),
-        startAngle + sweepAngle,
-        -sweepAngle,
-        false,
-      );
-      path.close();
-
-      canvas.drawPath(path, glowPaint);
-    }
   }
 
   void _drawLabels(Canvas canvas, Offset center, double radius, bool highlighting) {
