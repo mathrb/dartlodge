@@ -306,7 +306,7 @@
   "setupLineupAverage": "Moy. {value}",
   "setupRoster": "Effectif",
   "setupAddNewPlayer": "Ajouter un joueur",
-  "setupLineupCountMax": "{max, plural, one{{max} / 1 joueur} other{{count} / {max} joueurs}}",
+  "setupLineupCountMax": "{max, plural, one{{count} / 1 joueur} other{{count} / {max} joueurs}}",
   "setupLineupCount": "{count, plural, one{{count} joueur} other{{count} joueurs}}",
   "setupSelectAtLeastOne": "Sélectionnez au moins un joueur",
   "setupStartGame": "Démarrer",

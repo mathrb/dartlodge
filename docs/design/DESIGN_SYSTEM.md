@@ -303,7 +303,7 @@ When a main and a secondary button share a row, the secondary comes first with i
 
 **Result card** (`PostGameHeroCard`) — outlined; badge, name in `headlineLarge` and a secondary line on the left; the figures on the right behind an outline, the first one in `scoreMedium`, the next in `scoreSmall`. With more than two figures, or when a word would break, they go below in two columns. Only the first figure takes the accent, and none does when there is nothing to celebrate (draw, stopped early, eliminated, score below 0).
 
-**Comparison table** (`PostGameStatsBreakdown`) — one column per player, figures aligned on the right, 42 dp rows. When the columns do not fit, the first two stats become a table with one row per player, and a player selector (`PlayerSelectorWidget`: a segmented choice, or chips when the names do not fit) gives the others. No horizontal scroll.
+**Comparison table** (`PostGameStatsBreakdown`) — one column per player, figures aligned on the right, 42 dp rows (48 dp when the label opens a definition). When the columns do not fit, the first two stats become a table with one row per player, and a player selector (`PlayerSelectorWidget`: a segmented choice, or chips when the names do not fit) gives the others. No horizontal scroll.
 
 **Snack bar** — text-colour fill, background-colour text and icon, floating above the footer.
 

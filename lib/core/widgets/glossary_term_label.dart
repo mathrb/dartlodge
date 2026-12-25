@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
+
 import '../glossary/stat_glossary_dialog.dart';
 import '../glossary/stat_term.dart';
 import '../utils/app_spacing.dart';
@@ -18,6 +19,7 @@ class GlossaryTermLabel extends StatelessWidget {
     required this.term,
     this.style,
     this.textAlign,
+    this.minTapHeight = 0,
     super.key,
   });
 
@@ -25,6 +27,9 @@ class GlossaryTermLabel extends StatelessWidget {
   final StatTerm term;
   final TextStyle? style;
   final TextAlign? textAlign;
+
+  /// Height of the touch area when it must be taller than the text.
+  final double minTapHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -37,17 +42,20 @@ class GlossaryTermLabel extends StatelessWidget {
       child: InkWell(
         onTap: () => showStatGlossaryDialog(context, term),
         borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Wraps at word boundaries like a plain label, instead of
-            // ellipsizing "Checkout-Pu…" at large system text.
-            Flexible(
-              child: Text(label, style: style, textAlign: textAlign),
-            ),
-            const SizedBox(width: AppSpacing.space1),
-            Icon(Icons.info_outline, size: 14, color: cs.onSurfaceVariant),
-          ],
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: minTapHeight),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Wraps at word boundaries like a plain label, instead of
+              // ellipsizing "Checkout-Pu…" at large system text.
+              Flexible(
+                child: Text(label, style: style, textAlign: textAlign),
+              ),
+              const SizedBox(width: AppSpacing.space1),
+              Icon(Icons.info_outline, size: 14, color: cs.onSurfaceVariant),
+            ],
+          ),
         ),
       ),
     );

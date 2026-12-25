@@ -85,8 +85,8 @@ Verify that every screen follows the design system and that the whole is consist
 - [ ] Smooth KDE rendering (Gaussian + `FilterQuality.medium`), not blocky despite the 64×64 grid; density clipped to the disc (round clipPath).
 - [ ] Self-drawn board correct (20 alternating black/cream segments, green/red double/triple rings, single+double bull, 20 at the top); square (AspectRatio 1, maxWidth 320) without distortion.
 - [ ] Board colours = domain literals (#195), not tokens — don't report.
-- [ ] Section title `labelSmall` CAPS `letterSpacing 1.2` (`primaryFixed` all-time / `onSurfaceVariant` post-game).
-- [ ] Multi-player post-game: `SegmentedButton` selector per competitor; "N darts not located" note if mixed.
+- [ ] Section title: `PostGameSectionLabel` (sentence case, text colour) post-game; `labelSmall` `primaryFixed` all-time.
+- [ ] Multi-player post-game: `PlayerSelectorWidget` (segments, or chips when the names do not fit); "N darts not located" note if mixed.
 - [ ] Section auto-hidden (`SizedBox.shrink`) if no position is located — no empty board/flash.
 - [ ] All-time: one board per gameType tab, visibly ignores the `TimeRangeSelector`.
 - [ ] ⚠️ **To confirm (oracle gap)**: no segment numbers and no colour legend/scale (DESIGN_SYSTEM says "readable legend" — the widget doesn't draw one).

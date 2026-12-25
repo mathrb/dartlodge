@@ -210,7 +210,7 @@
   },
   "statisticsBreakdown": "Statistics breakdown",
   "@statisticsBreakdown": {
-    "description": "Post-game stats breakdown table title (rendered upper-case)"
+    "description": "Post-game stats breakdown table title"
   },
   "statsPracticeTab": "Practice",
   "@statsPracticeTab": {

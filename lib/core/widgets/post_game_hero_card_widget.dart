@@ -123,7 +123,12 @@ class PostGameHeroCard extends StatelessWidget {
               _figures(
                 cs,
                 border: Border(top: _line(cs)),
-                child: _grid(twoColumns: statsNeed * 2 <= width),
+                child: _grid(
+                  twoColumns:
+                      _statWidth(context, measure, cs, largeFirst: false) * 2 +
+                          2 * _statsPadding <=
+                      width,
+                ),
               ),
             ],
           );
@@ -239,13 +244,23 @@ class PostGameHeroCard extends StatelessWidget {
     return content.ceilToDouble() + _headerPadding.horizontal;
   }
 
-  /// Narrowest column (padding included) that keeps every figure and every
-  /// label on one line.
+  /// Narrowest column (padding included) beside the header.
   double _statsMinWidth(
     BuildContext context,
     TextMeasurer measure,
     ColorScheme cs,
-  ) {
+  ) =>
+      _statWidth(context, measure, cs, largeFirst: true) +
+      2 * _statsPadding +
+      AppTheme.outlineWidth;
+
+  /// Width that keeps every figure and every label on one line.
+  double _statWidth(
+    BuildContext context,
+    TextMeasurer measure,
+    ColorScheme cs, {
+    required bool largeFirst,
+  }) {
     final numerals = TextMeasurer(
       measure.defaultStyle,
       AppTheme.scoreNumeralTextScaler(context),
@@ -256,12 +271,12 @@ class PostGameHeroCard extends StatelessWidget {
       final label = measure.width(stat.label, _HeroStat.labelStyle(cs));
       final value = numerals.width(
         stat.value,
-        _HeroStat.valueStyle(large: i == 0 && stats.length <= 2),
+        _HeroStat.valueStyle(large: largeFirst && i == 0),
       );
       if (label > content) content = label;
       if (value > content) content = value;
     }
-    return content.ceilToDouble() + 2 * _statsPadding + AppTheme.outlineWidth;
+    return content.ceilToDouble();
   }
 }
 
@@ -296,18 +311,15 @@ class _HeroStat extends StatelessWidget {
         children: [
           Text(stat.label, textAlign: TextAlign.center, style: labelStyle(cs)),
           const SizedBox(height: AppSpacing.space1),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              stat.value,
-              textScaler: AppTheme.scoreNumeralTextScaler(context),
-              maxLines: 1,
-              softWrap: false,
-              style: valueStyle(large: large).copyWith(
-                color: main && accent
-                    ? AppTheme.accentForeground(context)
-                    : cs.onSurface,
-              ),
+          Text(
+            stat.value,
+            textScaler: AppTheme.scoreNumeralTextScaler(context),
+            maxLines: 1,
+            softWrap: false,
+            style: valueStyle(large: large).copyWith(
+              color: main && accent
+                  ? AppTheme.accentForeground(context)
+                  : cs.onSurface,
             ),
           ),
         ],

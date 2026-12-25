@@ -57,6 +57,10 @@ void main() {
 
       test('lineup counter is singular when max is 1', () {
         expect(l10n.setupLineupCountMax(1, 1), expected.countOne);
+        expect(
+          l10n.setupLineupCountMax(0, 1),
+          expected.countOne.replaceFirst('1', '0'),
+        );
         expect(l10n.setupLineupCountMax(2, 6), expected.countSix);
       });
 

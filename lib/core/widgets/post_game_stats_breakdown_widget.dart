@@ -215,6 +215,9 @@ const double _kGap = 12;
 
 const double _kRowHeight = 42;
 
+/// A label with a definition is a button: its row is a full touch target.
+const double _kGlossaryRowHeight = 48;
+
 /// Gap and size of the info glyph a [GlossaryTermLabel] adds after its text.
 const double _kGlossaryGlyphWidth = AppSpacing.space1 + 14;
 
@@ -349,6 +352,10 @@ class _RuledTable extends StatelessWidget {
   final List<Widget> header;
   final List<List<Widget>> rows;
 
+  /// A tappable label fills its cell.
+  static double _cellGap(Widget cell) =>
+      cell is _CategoryLabel && cell.row.term != null ? 0 : AppSpacing.space1;
+
   @override
   Widget build(BuildContext context) => Table(
     defaultVerticalAlignment: TableCellVerticalAlignment.middle,
@@ -374,8 +381,8 @@ class _RuledTable extends StatelessWidget {
                 padding: EdgeInsetsDirectional.only(
                   start: i == 0 ? _kEdge : _kGap,
                   end: i > 0 && i == cells.length - 1 ? _kEdge : 0,
-                  top: AppSpacing.space1,
-                  bottom: AppSpacing.space1,
+                  top: _cellGap(cell),
+                  bottom: _cellGap(cell),
                 ),
                 child: cell,
               ),
@@ -402,9 +409,9 @@ class _StatLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     constraints: const BoxConstraints(minHeight: _kRowHeight),
-    padding: const EdgeInsets.symmetric(
+    padding: EdgeInsets.symmetric(
       horizontal: _kEdge,
-      vertical: AppSpacing.space1,
+      vertical: row.term != null ? 0 : AppSpacing.space1,
     ),
     decoration: divided
         ? BoxDecoration(
@@ -464,6 +471,7 @@ class _CategoryLabel extends StatelessWidget {
             term: row.term!,
             style: style,
             textAlign: textAlign,
+            minTapHeight: _kGlossaryRowHeight,
           )
         : Text(row.category, style: style, textAlign: textAlign);
   }
