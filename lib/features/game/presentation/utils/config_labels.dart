@@ -16,7 +16,7 @@ String x01StrategyLabel(AppLocalizations l10n, String strategy) =>
 String atcVariantLabel(AppLocalizations l10n, String variant) =>
     switch (variant) {
       'reverse' => l10n.setupAtcReverse,
-      'doublesOnly' => l10n.setupAtcDoublesOnly,
+      'doublesOnly' => l10n.summaryDoublesOnly,
       _ => l10n.setupAtcStandard,
     };
 

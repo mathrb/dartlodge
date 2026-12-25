@@ -30,7 +30,6 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
   late GameConfig _draftConfig;
 
   static const _strategies = ['straight', 'double', 'master'];
-  static const _atcVariants = ['standard', 'reverse', 'doublesOnly'];
   static const _checkoutModes = ['fixed', 'random', 'progressive'];
 
   static List<String> _strategyLabels(AppLocalizations l10n) =>
@@ -303,8 +302,12 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
       LabeledFieldWidget(
         label: l10n.setupSectionVariant,
         child: SegmentedChoiceWidget<String>(
-          values: _atcVariants,
-          labels: [for (final v in _atcVariants) atcVariantLabel(l10n, v)],
+          values: const ['standard', 'reverse', 'doublesOnly'],
+          labels: [
+            l10n.setupAtcStandard,
+            l10n.setupAtcReverse,
+            l10n.setupAtcDoublesOnly,
+          ],
           selected: c.variant,
           onSelected: (v) =>
               setState(() => _draftConfig = c.copyWith(variant: v)),

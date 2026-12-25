@@ -123,13 +123,13 @@ heuristics, no fixed steps.
 1. **Reach a startable game per category.** X01 (501/301/701/901), Cricket (Standard/No Score/Cut Throat/Random/Crazy), Casual (Shanghai/Count-Up), Practice (ATC/Catch 40/Bob's 27/170 Checkout): each variant leads to a startable board. (The "Custom" tile, previously disabled for X01/Cricket, was removed pre-1.0 — #684.)
 2. **Player selection = gateway to `canStart`.** Empty roster ("tap to add"), NEW PLAYER (empty name, 24-char limit, duplicates/repo errors surfaced on the field), add/remove from the lineup, auto-selection of the most recent, `maxPlayers` ceiling (≤6). Hunt any START GAME disabled with no visible reason, or enabled with an invalid selection.
 3. **Active lineup: reordering & handicap.** Drag-to-reorder (handle, turn number), consistency after add/remove, handicap button (X01 negative, Count-Up positive, hidden elsewhere); order + handicaps survive all the way to the board.
-4. **Config bottom sheet (not a route).** Edit per type (In/Out + legs/rounds X01; scoring×targetMode Cricket; ATC variant; Shanghai/Count-Up rounds; Checkout target successes; X01 custom SET). Copy-on-open draft pattern (APPLY disabled without a change, dismiss = discard); summary not tappable when nothing is editable (Catch 40, Bob's 27); faithful summary.
+4. **Config bottom sheet (not a route).** Edit per type (In/Out + legs/rounds X01; scoring×targetMode Cricket; ATC variant; Shanghai/Count-Up rounds; Checkout target successes; X01 Custom score). Copy-on-open draft pattern (Apply disabled without a change, dismiss = discard); summary not tappable when nothing is editable (Catch 40, Bob's 27); faithful summary.
 5. **Back / PopScope at each step.** variant_selection (`canPop:false` → pop, otherwise `go(home)`), player_selection (back → pop; reset → home), bottom sheets. Hardware back == visual back; no trap; going back and forth doesn't corrupt the setup.
 
 **Heuristics**
 - Always startable or explained: START GAME enabled OR a visible reason (tooltip/empty lineup) — no silent dead end.
 - CRUD truth: the chosen variant/players/order/handicap/config arrive intact on the board.
-- Edges: empty roster, exactly `maxPlayers`, over the limit, name 0/24 chars, SET 0/negative/huge, ∞ vs finite rounds, legs 1↔9.
+- Edges: empty roster, exactly `maxPlayers`, over the limit, name 0/24 chars, Custom 0/negative/huge, ∞ vs finite rounds, legs 1↔9.
 - Sheet draft: Apply inert without a change; swipe/barrier ≠ Apply; reopening starts from the current config.
 - "Last played" (X01/Cricket) restores exactly the last config and short-circuits to the players.
 - Label asymmetries for scoring×targetMode / In·Out between chip / "Last played" / in-game header / history.

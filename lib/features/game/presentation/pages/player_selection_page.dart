@@ -98,7 +98,7 @@ String _legsLabel(AppLocalizations l10n, int legsToWin, int playerCount) {
 /// True when [config]'s game type has user-editable fields in
 /// `GameConfigPanel`. Catch 40 and Bob's 27 currently expose nothing
 /// configurable, so their summary cannot be tapped: it would open a
-/// bottom sheet that's empty save for a disabled APPLY (#261). Keep
+/// bottom sheet that's empty save for a disabled Apply (#261). Keep
 /// this in sync with the `_buildConfigFields` switch in
 /// `lib/features/game/presentation/pages/game_config_page.dart`.
 bool _configHasEditableFields(GameConfig config) {

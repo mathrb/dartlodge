@@ -12,7 +12,7 @@
  * summary chip on the player-selection screen (the chip is the only path; there
  * is no Custom variant tile). The sheet lists In strategy then Out
  * strategy, each Straight/Double/Master — so the in-strategy Double is the first
- * of the two "DOUBLE" buttons (nth(0)).
+ * of the two "Double" buttons (nth(0)).
  *
  * Serve sim-enabled web on :6780 (see docs/E2E_REGRESSION.md).
  */

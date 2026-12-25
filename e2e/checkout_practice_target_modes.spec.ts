@@ -35,7 +35,7 @@ async function boot(browser: Browser): Promise<Page> {
   return page;
 }
 
-/** Practice → Checkout, set [mode] via the segmented TARGET MODE control, start. */
+/** Practice → Checkout, set [mode] via the segmented Target mode control, start. */
 async function startCheckoutMode(
   page: Page,
   player: string,

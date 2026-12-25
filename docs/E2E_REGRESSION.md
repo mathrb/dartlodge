@@ -225,7 +225,7 @@ on the left → run the tag(s) on the right before merging.
   + multi-attempt reset, bust revert, target-mode launch (fixed/progressive/
   random), and manual entry. Remaining gap: **quota-based completion → post-game
   summary** is not automated — setting a finite `target_successes` needs the
-  TARGET SUCCESSES dropdown, and the Flutter dropdown menu (like the board
+  Target successes dropdown, and the Flutter dropdown menu (like the board
   "Show menu" overlay) resets the CanvasKit semantics tree and isn't drivable by
   Playwright (the same wall as cricket's round-cap dropdown). The on-board score
   (0 vs reverted-170) distinguishes a checkout from a bust without it.
