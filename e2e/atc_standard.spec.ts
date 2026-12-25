@@ -72,7 +72,7 @@ test.describe('Around the Clock — Standard', { tag: ['@atc', '@autoscorer'] },
     }
 
     // Game completes → auto-navigates to the post-game summary (practice has no
-    // STATISTICS BREAKDOWN; the shared footer DONE + the "Around the Clock"
+    // Statistics breakdown; the shared footer DONE + the "Around the Clock"
     // subline are the deterministic proof).
     await expect(page.getByRole('button', { name: /DONE/i }))
       .toBeVisible({ timeout: 15000 });

@@ -425,7 +425,7 @@ The **Delete player** button runs the delete-player flow (Screen 8). For a playe
 
 `AchievementsPage`. Reached from the achievements row or the trophy action on Player Statistics, or from the "View" action of an unlock toast. The header names the player and counts the unlocks ("ALICE · 3 / 15 UNLOCKED"). Lists the player's unlocked / locked achievements (epic #521) as one full-width card per row (trophy, title, full description, then the unlock date or the counter progress), unlocked first. Back returns to the previous screen.
 
-**Unlock toast.** When a completed game unlocks achievements, each player who unlocked something gets one toast that names them and every achievement they unlocked ("🏆 Sam unlocked First 180", or "🏆 Sam unlocked 3 achievements: First 180, First Win, Nine-Darter"). Its "View" action pushes that player's `/achievements/:playerId`. The toast still dismisses itself after 4 s (`persist: false`); toasts for several players queue one at a time.
+**Unlock toast.** When a completed game unlocks achievements, each player who unlocked something gets one toast that names them and every achievement they unlocked with a trophy icon ("Sam unlocked First 180", or "Sam unlocked 3 achievements: First 180, First Win, Nine-Darter"). Its "View" action pushes that player's `/achievements/:playerId`. The toast still dismisses itself after 4 s (`persist: false`); toasts for several players queue one at a time.
 
 ---
 
@@ -433,23 +433,28 @@ The **Delete player** button runs the delete-player flow (Screen 8). For a playe
 
 ```
 ┌─────────────────────────────┐
-│  AppBar: "Game Summary"     │  ← no back button
-├─────────────────────────────┤
-│  🏆 ALICE  WINNER            │  ← winner card (colorWinContainer bg)
-│   Avg: 72.3  Darts: 43      │
-│  BOB                        │  ← loser card (colorSurface)
-│   Avg: 54.1  Darts: –       │
-├─────────────────────────────┤
+│  ← DartLodge            ⚙   │
+│ ┌─────────────┬───────────┐ │
+│ │ [Winner]    │  Avg PPR  │ │  ← PostGameHeroCard
+│ │ Alice       │   72.3    │ │
+│ │ 2 legs won  │  Darts 43 │ │
+│ └─────────────┴───────────┘ │
+│  Statistics breakdown       │  ← PostGameStatsBreakdown
+│               Alice    Bob  │
+│  Avg PPR       72.3   54.1  │
+│  Darts           43     42  │
+│  …                          │
 │  Impact heatmap             │  ← GameHeatmapSectionWidget
-│  [ALICE ▾]  ●●● on board    │    (per-player selector if multi-competitor)
+│  [Alice | Bob]              │
 ├─────────────────────────────┤
-│  [PLAY AGAIN]  [DONE]       │
+│  [Done]  [   Play again   ] │  ← fixed footer
 └─────────────────────────────┘
 ```
 
-- No back button (`automaticallyImplyLeading: false`). Navigation is explicit via the two buttons.
-- Winner card: animated checkmark entrance (300ms scale-in) on first appear.
-- **Per-game impact heatmap** (`GameHeatmapSectionWidget`): renders detected dart impacts for the game on a mock dartboard. A per-player selector chooses which competitor's impacts to show (multi-competitor games). The whole section is **auto-hidden** when the game has no located darts (e.g. a fully-manual game).
+- The header and the footer are fixed; the body scrolls. Back and "Done" go to Home, "Play again" to the player selection with the same configuration.
+- Every player is in the breakdown; the result card shows the winner. A Count-Up draw, or a game ended from the menu, shows "No winner" with a neutral badge. X01, Cricket and Count-Up games ended from the menu return to Home: that state is seen from the history.
+- Practice drills played alone show the result card only.
+- **Per-game impact heatmap** (`GameHeatmapSectionWidget`): renders detected dart impacts for the game on a mock dartboard. A player selector chooses whose impacts to show (games with several players). The whole section is **auto-hidden** when the game has no located darts (e.g. a fully-manual game).
 
 ---
 

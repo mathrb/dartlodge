@@ -71,7 +71,7 @@ test.describe('Cricket structure & target modes', { tag: ['@cricket'] }, () => {
     await tap(/Double Bull/i);
     await tap(/Double Bull/i);
 
-    await expect(page.getByText('STATISTICS BREAKDOWN')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText('Statistics breakdown')).toBeVisible({ timeout: 15000 });
     await expect(page.getByRole('button', { name: /DONE/i })).toBeVisible();
 
     await page.context().close();

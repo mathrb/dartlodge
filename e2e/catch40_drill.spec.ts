@@ -227,9 +227,9 @@ test.describe('Catch 40 drill', { tag: ['@catch40'] }, () => {
     expect(successes).toBe(30);
 
     await page.waitForURL('**/post-game/**', { timeout: 15000 });
-    await expect(page.getByText(`${score} / 120`, { exact: true })).toBeVisible({ timeout: 10000 });
-    await expect(page.getByText(`${successes} / 40`, { exact: true })).toBeVisible();
-    await expect(page.getByText('ENDED EARLY')).toHaveCount(0);
+    await expect(page.getByText(`${score} / 120`)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(`${successes} / 40`)).toBeVisible();
+    await expect(page.getByText('Ended early')).toHaveCount(0);
 
     await page.context().close();
   });
@@ -268,7 +268,7 @@ test.describe('Catch 40 drill', { tag: ['@catch40'] }, () => {
     await page.context().close();
   });
 
-  test('End Drill from the board menu shows an ENDED EARLY summary', async ({ browser }) => {
+  test('End Drill from the board menu shows an "Ended early" summary', async ({ browser }) => {
     test.setTimeout(120000);
     const page = await boot(browser);
     await startDrill(page, 'C40end');
@@ -285,9 +285,9 @@ test.describe('Catch 40 drill', { tag: ['@catch40'] }, () => {
       .evaluate((el) => (el as HTMLElement).click());
 
     await page.waitForURL('**/post-game/**', { timeout: 15000 });
-    await expect(page.getByText('ENDED EARLY')).toBeVisible({ timeout: 10000 });
-    await expect(page.getByText('3 / 120', { exact: true })).toBeVisible();
-    await expect(page.getByText('1 / 40', { exact: true })).toBeVisible();
+    await expect(page.getByText('Ended early')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('3 / 120')).toBeVisible();
+    await expect(page.getByText('1 / 40')).toBeVisible();
 
     await page.context().close();
   });

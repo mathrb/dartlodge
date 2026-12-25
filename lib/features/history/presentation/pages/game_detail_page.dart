@@ -110,7 +110,7 @@ class GameDetailPage extends ConsumerWidget {
           ],
           if (showCheckoutRounds) ...[
             const SizedBox(height: 24),
-            PostGameSectionLabel(l10n.historyRoundBreakdown.toUpperCase()),
+            PostGameSectionLabel(l10n.historyRoundBreakdown),
             const SizedBox(height: 16),
             _CheckoutRoundsBreakdown(
               game: game,

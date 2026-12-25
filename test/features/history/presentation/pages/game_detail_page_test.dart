@@ -121,7 +121,7 @@ void main() {
       expect(find.byType(ShanghaiSummaryWidget), findsNothing);
       // Positive control for the practice "no LEG BREAKDOWN" checks below:
       // with no finished leg, X01 still shows the section label.
-      expect(find.text('LEG BREAKDOWN', skipOffstage: false), findsOneWidget);
+      expect(find.text('Leg breakdown', skipOffstage: false), findsOneWidget);
     });
 
     testWidgets('Cricket renders GameSummarySectionWidget', (tester) async {
@@ -168,8 +168,8 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.byType(ErrorWidget), findsNothing);
       expect(find.byType(GameSummarySectionWidget), findsOneWidget);
-      expect(find.text('ALICE'), findsOneWidget);
-      expect(find.text('BOB'), findsOneWidget);
+      expect(find.text('Alice'), findsWidgets);
+      expect(find.text('Bob'), findsWidgets);
     });
 
     testWidgets(
@@ -221,7 +221,7 @@ void main() {
 
       expect(find.byType(PracticeSummaryWidget), findsOneWidget);
       expect(find.byType(GameSummarySectionWidget), findsNothing);
-      expect(find.text('TURNS'), findsOneWidget);
+      expect(find.text('Turns'), findsOneWidget);
     });
 
     testWidgets("Bob's 27 renders PracticeSummaryWidget", (tester) async {
@@ -238,7 +238,7 @@ void main() {
 
       expect(find.byType(PracticeSummaryWidget), findsOneWidget);
       expect(find.byType(GameSummarySectionWidget), findsNothing);
-      expect(find.text('FINAL SCORE'), findsOneWidget);
+      expect(find.text('Final score'), findsOneWidget);
     });
 
     testWidgets('Catch 40 renders PracticeSummaryWidget', (tester) async {
@@ -254,11 +254,11 @@ void main() {
 
       expect(find.byType(PracticeSummaryWidget), findsOneWidget);
       expect(find.byType(GameSummarySectionWidget), findsNothing);
-      expect(find.text('SCORE'), findsOneWidget);
-      expect(find.text('TARGETS'), findsOneWidget);
+      expect(find.text('Score'), findsOneWidget);
+      expect(find.text('Targets'), findsOneWidget);
       // Practice drills don't play in legs — the "Leg Breakdown / No legs
       // completed" section must be hidden (#294).
-      expect(find.text('LEG BREAKDOWN', skipOffstage: false), findsNothing);
+      expect(find.text('Leg breakdown', skipOffstage: false), findsNothing);
     });
 
     testWidgets(
@@ -324,7 +324,7 @@ void main() {
         await tester.pumpWidget(_pump(type: type, gameResult: result));
         await tester.pumpAndSettle();
 
-        expect(find.text('LEG BREAKDOWN', skipOffstage: false), findsNothing,
+        expect(find.text('Leg breakdown', skipOffstage: false), findsNothing,
             reason: '$type should not show Leg Breakdown section');
       }
     });

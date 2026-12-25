@@ -301,6 +301,12 @@ When a main and a secondary button share a row, the secondary comes first with i
 
 **Table** — header in `labelSmall`; rows 40 to 46 dp with dividers; row label in secondary text; the winner's or main column in the text colour, the others in secondary text.
 
+**Result card** (`PostGameHeroCard`) — outlined; badge, name in `headlineLarge` and a secondary line on the left; the figures on the right behind an outline, the first one in `scoreMedium`, the next in `scoreSmall`. With more than two figures, or when a word would break, they go below in two columns. Only the first figure takes the accent, and none does when there is nothing to celebrate (draw, stopped early, eliminated, score below 0).
+
+**Comparison table** (`PostGameStatsBreakdown`) — one column per player, figures aligned on the right, 42 dp rows. When the columns do not fit, the first two stats become a table with one row per player, and a player selector (`PlayerSelectorWidget`: a segmented choice, or chips when the names do not fit) gives the others. No horizontal scroll.
+
+**Snack bar** — text-colour fill, background-colour text and icon, floating above the footer.
+
 **Tabs** — text, 3 dp text-colour bar under the selected one.
 
 ### 7.3 Trend Chart
@@ -450,7 +456,7 @@ Material `Icons.*`, outlined variants, 24 dp, text colour (secondary text for an
 | `lib/core/utils/app_text_styles.dart` | `AppTextStyles`: the scale of §3.2 |
 | `lib/core/utils/app_theme.dart` | `AppTheme.light()` / `AppTheme.dark()`, component themes, radii, helpers of §2.6 |
 | `lib/core/utils/app_spacing.dart` | Spacing constants |
-| `lib/core/widgets/` | Shared components of §7: `AppHeader`, `AppDialogWidget`, `BottomSheetFrameWidget`, `SegmentedChoiceWidget`, `LabeledFieldWidget`, `DropdownFieldWidget`, `FilterChipRowWidget`, `StatsTableWidget`, `EmptyStateWidget`, `ErrorRetryWidget`, `LoadingSpinnerWidget`, `DashedOutlineWidget`, `PageFooterWidget` |
+| `lib/core/widgets/` | Shared components of §7: `AppHeader`, `AppDialogWidget`, `BottomSheetFrameWidget`, `SegmentedChoiceWidget`, `LabeledFieldWidget`, `DropdownFieldWidget`, `FilterChipRowWidget`, `StatsTableWidget`, `EmptyStateWidget`, `ErrorRetryWidget`, `LoadingSpinnerWidget`, `DashedOutlineWidget`, `PageFooterWidget`, `PlayerSelectorWidget`, `PostGameHeroCard`, `PostGameStatsBreakdown` |
 | `lib/features/game/presentation/widgets/` | Board components of §7.1 and §7.5: `ActivePlayerNameWidget`, `CheckoutBandWidget`, `DartboardHighlightWidget`, `GameBottomBarWidget`, `HeroMetricWidget`, `ProminentDartBandWidget`, `CameraFirstBody`, `CameraFirstDensity` |
 | `lib/features/auto_scorer/presentation/widgets/` | Camera blocks of §7.5: `CameraPreviewFrame`, `BetaTag`, `CameraIdleView`, `AimBlocksLayout`, `AimStatusBanner`, `AimControlsWidget`, `AimExplanationPanel` |
 | `lib/app/app.dart` | `themeMode` read from `settingsProvider`; falls back to `ThemeMode.system` if it fails |

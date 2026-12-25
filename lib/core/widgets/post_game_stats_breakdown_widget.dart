@@ -1,21 +1,16 @@
 import 'package:flutter/material.dart';
 
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
+
 import '../glossary/stat_term.dart';
 import '../utils/app_spacing.dart';
 import '../utils/app_text_styles.dart';
 import '../utils/app_theme.dart';
 import 'glossary_term_label.dart';
+import 'player_selector_widget.dart';
 import 'text_measurer.dart';
 
-/// Minimum comfortable width per breakdown column (category + each player).
-/// Below this the columns would be cramped, so the table falls back to a
-/// horizontal scroll instead of flexing to fill the width (#693).
-const double _kMinBreakdownColWidth = 92.0;
-
-/// One column header in [PostGameStatsBreakdown]. A column has a primary
-/// name (e.g. competitor name in multi-player games, or `Total score`/`Round`
-/// for solo drills) and an optional smaller subtitle (e.g. `WINNER`).
+/// One player of a [PostGameStatsBreakdown] (or "Result" for a solo game).
 class PostGameBreakdownColumn {
   const PostGameBreakdownColumn({
     required this.name,
@@ -24,461 +19,480 @@ class PostGameBreakdownColumn {
   });
 
   final String name;
+
+  /// Rank or legs won. Who won is already on the result card.
   final String? subtitle;
 
-  /// Renders both the column name and any matching row highlights in the
-  /// table's accent color.
+  /// The winner, or a player tied for the first place: bold name, figures in
+  /// the text colour. The others are then in the secondary colour.
   final bool emphasize;
 }
 
-/// One row in [PostGameStatsBreakdown]. [values] and [highlights] must have
-/// the same length as the table's `columns`.
+/// One stat of a [PostGameStatsBreakdown]. [values] must have the same length
+/// as the table's `columns`.
 class PostGameBreakdownRow {
   const PostGameBreakdownRow({
     required this.category,
     required this.values,
-    required this.highlights,
     this.term,
   });
 
   final String category;
   final List<String> values;
-  final List<bool> highlights;
 
   /// When set, [category] renders as a tappable glossary term (info glyph +
   /// definition dialog) instead of plain text (#719).
   final StatTerm? term;
 }
 
-/// Reusable "STATISTICS BREAKDOWN" table shell — section title with a short
-/// accent rule on the left, plus a rounded container wrapping a horizontally
-/// scrollable Table. Extracted from `GameSummarySectionWidget`'s former
-/// private `_StatsBreakdownSection` so Shanghai (and future game types) can
-/// reuse the chrome (#230).
-class PostGameStatsBreakdown extends StatelessWidget {
+/// The figures of a game, one column per player (DESIGN_SYSTEM.md §7.2).
+///
+/// When the columns do not fit (many players, large system text), the first
+/// stats become a table with one line per player, and the others are shown
+/// for one player at a time.
+class PostGameStatsBreakdown extends StatefulWidget {
   const PostGameStatsBreakdown({
     super.key,
     required this.columns,
     required this.rows,
-    this.title,
-    this.categoryHeader,
     this.showHeader = true,
   });
 
-  /// When false, only the bordered table is rendered — the accent-rule section
-  /// title is dropped. Used when the table is embedded under an existing
-  /// heading (e.g. one breakdown per leg in the history leg breakdown), where
-  /// repeating "STATISTICS BREAKDOWN" above every leg would be redundant.
+  /// When false, the section title is dropped. Used when the table is under an
+  /// existing heading (e.g. one breakdown per leg in the history).
   final bool showHeader;
 
-  /// Defaults to the localized "Statistics Breakdown" (upper-cased) when null.
-  final String? title;
-
-  /// Defaults to the localized "Category" (upper-cased) when null.
-  final String? categoryHeader;
   final List<PostGameBreakdownColumn> columns;
   final List<PostGameBreakdownRow> rows;
 
   @override
+  State<PostGameStatsBreakdown> createState() => _PostGameStatsBreakdownState();
+}
+
+class _PostGameStatsBreakdownState extends State<PostGameStatsBreakdown> {
+  /// Null until the user picks a player: the winner is then shown.
+  int? _selected;
+
+  int get _selectedIndex {
+    final columns = widget.columns;
+    final selected = _selected;
+    if (selected != null && selected < columns.length) return selected;
+    final winner = columns.indexWhere((c) => c.emphasize);
+    return winner < 0 ? 0 : winner;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
-    final resolvedTitle = title ?? l10n.statisticsBreakdown.toUpperCase();
-    final resolvedCategoryHeader =
-        categoryHeader ?? l10n.historyCategory.toUpperCase();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.showHeader) ...[
+          PostGameSectionLabel(l10n.statisticsBreakdown),
+          const SizedBox(height: AppSpacing.space2),
+        ],
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final layout = _BreakdownLayout(
+              context,
+              columns: widget.columns,
+              rows: widget.rows,
+              maxWidth: constraints.maxWidth,
+            );
+            final widths = layout.statsAsRows();
+            return widths != null ? _table(layout, widths) : _perPlayer(layout);
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _table(_BreakdownLayout layout, List<double> widths) => _RuledTable(
+    widths: widths,
+    header: [
+      const SizedBox.shrink(),
+      for (final column in widget.columns)
+        _ColumnName(column: column, layout: layout),
+    ],
+    rows: [
+      for (final row in widget.rows)
+        [
+          _CategoryLabel(row: row, style: layout.category),
+          for (final (i, value) in row.values.indexed)
+            _Value(value, style: layout.value(widget.columns[i])),
+        ],
+    ],
+  );
+
+  Widget _perPlayer(_BreakdownLayout layout) {
+    final columns = widget.columns;
+    final rows = widget.rows;
+    final (count, widths) = layout.playersAsRows();
+    final selected = _selectedIndex;
+    final others = rows.skip(count).toList();
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (showHeader) ...[
-          PostGameSectionLabel(resolvedTitle),
-          const SizedBox(height: 16),
+        if (count > 0) ...[
+          _RuledTable(
+            widths: widths,
+            header: [
+              const SizedBox.shrink(),
+              for (final row in rows.take(count))
+                _CategoryLabel(
+                  row: row,
+                  style: layout.category,
+                  alignEnd: true,
+                ),
+            ],
+            rows: [
+              for (final (i, column) in columns.indexed)
+                [
+                  _ColumnName(column: column, layout: layout, alignEnd: false),
+                  for (final row in rows.take(count))
+                    _Value(row.values[i], style: layout.value(column)),
+                ],
+            ],
+          ),
+          if (others.isNotEmpty) const SizedBox(height: AppSpacing.space4),
         ],
-        Container(
-          decoration: BoxDecoration(
-            color: cs.surfaceContainer,
-            borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
-            border: Border.all(
-              color: cs.outlineVariant
-                  .withValues(alpha: AppTheme.opacityGhostBorderLight),
+        if (others.isNotEmpty) ...[
+          if (columns.length > 1) ...[
+            PlayerSelectorWidget(
+              names: [for (final column in columns) column.name],
+              selectedIndex: selected,
+              onSelected: (i) => setState(() => _selected = i),
             ),
-          ),
-          // Fill the available width with flex columns whenever the table fits
-          // — an intrinsic-width table left a large empty band on its right
-          // (#334 desktop, #693 phone with few players). It "fits" on a wide
-          // viewport (~desktop) or whenever the column count needs no more than
-          // the available width (the common 1–3 player case on a phone). Only a
-          // genuinely too-wide table (many players) keeps the horizontal-scroll
-          // fallback so columns never get cramped (this widget's scroll
-          // fallback dates to #334/#241).
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              // +1 for the leading category column.
-              final minWidth = (columns.length + 1) * _kMinBreakdownColWidth;
-              final fillsWidth =
-                  constraints.maxWidth >= 600 || minWidth <= constraints.maxWidth;
-              if (!fillsWidth) {
-                return SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: _BreakdownTable(
-                    columns: columns,
-                    rows: rows,
-                    categoryHeader: resolvedCategoryHeader,
-                    columnFloors: null,
-                  ),
-                );
-              }
-              // Flex columns only while every column keeps room for its
-              // content at the ambient text scale: the widest word of each
-              // label and name, and each value whole. Otherwise (large system
-              // text, long names, longer locales) the cells would break words
-              // mid-way or ellipsize, so each category stacks its values
-              // instead (DESIGN_SYSTEM §13).
-              final floors = _BreakdownTable.measureFloors(
-                context,
-                columns: columns,
-                rows: rows,
-              );
-              final needed = floors.fold<double>(0, (sum, w) => sum + w);
-              if (needed <= constraints.maxWidth) {
-                return SizedBox(
-                  width: constraints.maxWidth,
-                  child: _BreakdownTable(
-                    columns: columns,
-                    rows: rows,
-                    categoryHeader: resolvedCategoryHeader,
-                    columnFloors: floors,
-                  ),
-                );
-              }
-              return _StackedBreakdown(columns: columns, rows: rows);
-            },
-          ),
-        ),
+            const SizedBox(height: AppSpacing.space1),
+          ],
+          for (final (i, row) in others.indexed)
+            _StatLine(
+              row: row,
+              value: row.values[selected],
+              layout: layout,
+              divided: i > 0,
+            ),
+        ],
       ],
     );
   }
 }
 
-/// Section title with a short accent rule on the left, in the tracked
-/// upper-case style of "— STATISTICS BREAKDOWN". Shared so the sections that
-/// follow the breakdown (e.g. the history detail's leg / turn breakdowns)
-/// read as the same page. [text] is rendered as given; callers upper-case it.
+/// Title of a section of the summary. Shared so the sections that follow the
+/// breakdown (e.g. the history detail's leg / turn breakdowns) read as the
+/// same page.
 class PostGameSectionLabel extends StatelessWidget {
   const PostGameSectionLabel(this.text, {super.key});
 
   final String text;
 
   @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    return Row(
-      children: [
-        Container(width: 32, height: 1, color: cs.primaryFixed),
-        const SizedBox(width: 12),
-        // One line, scaled down when too wide: a long single-word label
-        // ("STATISTIKAUFSCHLÜSSELUNG") at large text would otherwise break
-        // mid-word.
-        Flexible(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
-            child: Text(
-              text,
-              maxLines: 1,
-              softWrap: false,
-              style: tt.labelSmall?.copyWith(
-                color: cs.onSurfaceVariant,
-                letterSpacing: 3,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    // One line, scaled down when too wide: a long single word
+    // ("Statistiekenoverzicht") at large text would otherwise break.
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Text(
+        text,
+        maxLines: 1,
+        softWrap: false,
+        style: AppTextStyles.titleMedium.copyWith(
+          color: Theme.of(context).colorScheme.onSurface,
         ),
-      ],
-    );
-  }
+      ),
+    ),
+  );
 }
 
-const EdgeInsets _kCellPadding = EdgeInsets.symmetric(
-  horizontal: 16,
-  vertical: 12,
-);
+/// Space at both ends of a line of the table.
+const double _kEdge = 12;
+
+/// Space between two columns.
+const double _kGap = 12;
+
+const double _kRowHeight = 42;
 
 /// Gap and size of the info glyph a [GlossaryTermLabel] adds after its text.
 const double _kGlossaryGlyphWidth = AppSpacing.space1 + 14;
 
-/// Text styles shared by the table, the stacked fallback and the width
-/// measurement, so what is measured is what is rendered.
-class _BreakdownStyles {
-  _BreakdownStyles(BuildContext context)
-      : cs = Theme.of(context).colorScheme,
-        tt = Theme.of(context).textTheme,
-        accent = AppTheme.accentForeground(context);
+/// Text styles of the breakdown, and the column widths measured with them, so
+/// what is measured is what is rendered.
+class _BreakdownLayout {
+  _BreakdownLayout(
+    BuildContext context, {
+    required this.columns,
+    required this.rows,
+    required this.maxWidth,
+  }) : _cs = Theme.of(context).colorScheme,
+       _measure = TextMeasurer.of(context),
+       _hasLeader = columns.any((c) => c.emphasize);
 
-  final ColorScheme cs;
-  final TextTheme tt;
+  final List<PostGameBreakdownColumn> columns;
+  final List<PostGameBreakdownRow> rows;
+  final double maxWidth;
+  final ColorScheme _cs;
+  final TextMeasurer _measure;
+  final bool _hasLeader;
 
-  /// Winner-column text colour: the accent
-  /// (DESIGN_SYSTEM §2.6).
-  final Color accent;
+  /// Width of a player's column when there is room.
+  static const double _comfortableColumn = 78;
+  static const double _wideColumn = 108;
 
-  TextStyle? get header => tt.labelSmall?.copyWith(
-        color: cs.onSurfaceVariant,
-        letterSpacing: 1.5,
-        fontWeight: FontWeight.w700,
+  TextStyle get category => AppTextStyles.bodyMedium.copyWith(
+    color: _cs.onSurfaceVariant,
+    fontWeight: FontWeight.w600,
+    height: 1.2,
+  );
+
+  /// Without a leader (nobody won), no column steps back.
+  Color _colorOf(PostGameBreakdownColumn column) =>
+      column.emphasize || !_hasLeader ? _cs.onSurface : _cs.onSurfaceVariant;
+
+  TextStyle name(PostGameBreakdownColumn column) =>
+      AppTextStyles.labelMedium.copyWith(
+        color: _colorOf(column),
+        fontWeight: column.emphasize ? FontWeight.w700 : null,
+        height: 1.2,
       );
 
-  TextStyle? get category => tt.labelSmall?.copyWith(
-        color: cs.onSurfaceVariant,
-        letterSpacing: 1.5,
-        fontWeight: FontWeight.w700,
-      );
+  TextStyle get subtitle =>
+      AppTextStyles.labelSmall.copyWith(color: _cs.onSurfaceVariant);
 
-  TextStyle? name(bool emphasize) => tt.labelMedium?.copyWith(
-        color: emphasize ? accent : cs.onSurface,
-        fontWeight: FontWeight.w700,
-      );
+  TextStyle value(PostGameBreakdownColumn column) =>
+      AppTextStyles.titleMedium.copyWith(color: _colorOf(column));
 
-  TextStyle? subtitle(bool emphasize) => tt.labelSmall?.copyWith(
-        color: emphasize
-            ? accent.withValues(alpha: 0.7)
-            : cs.onSurfaceVariant,
-        letterSpacing: 1.2,
-      );
+  TextStyle get selectedValue =>
+      AppTextStyles.titleMedium.copyWith(color: _cs.onSurface);
 
-  TextStyle value(bool highlight) => AppTextStyles.titleMedium.copyWith(
-        color: highlight ? accent : cs.onSurface,
-      );
+  /// Widths of the table with one line per stat (labels first), or null when
+  /// it would break a word or a figure.
+  List<double>? statsAsRows() {
+    final label = _widest(rows.map(_labelWidth)) + _kEdge;
+    final needed = [
+      for (final (i, column) in columns.indexed)
+        _columnWidth([
+          _nameWidth(column),
+          for (final row in rows) _measure.width(row.values[i], value(column)),
+        ], last: i == columns.length - 1),
+    ];
+    if (label + _sum(needed) > maxWidth) return null;
+
+    final comfortable = columns.length <= 2 ? _wideColumn : _comfortableColumn;
+    final wanted = [for (final w in needed) w < comfortable ? comfortable : w];
+    final widths = label + _sum(wanted) <= maxWidth ? wanted : needed;
+    return [maxWidth - _sum(widths), ...widths];
+  }
+
+  /// How many stats fit side by side in a table with one line per player (two
+  /// at most), and the widths of that table (names first).
+  (int, List<double>) playersAsRows() {
+    final names = _widest(columns.map(_nameWidth)) + _kEdge;
+    for (var count = rows.length < 2 ? rows.length : 2; count > 0; count--) {
+      // Whole labels when there is room, otherwise on several lines.
+      for (final labelWidth in [_wholeLabelWidth, _labelWidth]) {
+        final widths = [
+          for (final (i, row) in rows.take(count).indexed)
+            _columnWidth([
+              labelWidth(row),
+              for (final (c, column) in columns.indexed)
+                _measure.width(row.values[c], value(column)),
+            ], last: i == count - 1),
+        ];
+        final total = _sum(widths);
+        if (names + total <= maxWidth) {
+          return (count, [maxWidth - total, ...widths]);
+        }
+      }
+    }
+    return (0, const []);
+  }
+
+  double _columnWidth(Iterable<double> contents, {required bool last}) =>
+      _widest(contents) + _kGap + (last ? _kEdge : 0);
+
+  double _labelWidth(PostGameBreakdownRow row) =>
+      _measure.widestWord(row.category, category) + _glyphWidth(row);
+
+  double _wholeLabelWidth(PostGameBreakdownRow row) =>
+      _measure.width(row.category, category) + _glyphWidth(row);
+
+  static double _glyphWidth(PostGameBreakdownRow row) =>
+      row.term != null ? _kGlossaryGlyphWidth : 0;
+
+  double _nameWidth(PostGameBreakdownColumn column) {
+    final name = _measure.widestWord(column.name, this.name(column));
+    final sub = column.subtitle == null
+        ? 0.0
+        : _measure.widestWord(column.subtitle!, subtitle);
+    return name > sub ? name : sub;
+  }
+
+  static double _widest(Iterable<double> widths) =>
+      widths.fold<double>(0, (a, b) => a > b ? a : b).ceilToDouble();
+
+  static double _sum(Iterable<double> widths) =>
+      widths.fold<double>(0, (a, b) => a + b);
+}
+
+/// Lines separated by a divider, labels on the left and figures on the right.
+class _RuledTable extends StatelessWidget {
+  const _RuledTable({
+    required this.widths,
+    required this.header,
+    required this.rows,
+  });
+
+  final List<double> widths;
+  final List<Widget> header;
+  final List<List<Widget>> rows;
+
+  @override
+  Widget build(BuildContext context) => Table(
+    defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+    columnWidths: {
+      for (final (i, width) in widths.indexed) i: FixedColumnWidth(width),
+    },
+    border: TableBorder(
+      horizontalInside: BorderSide(
+        color: Theme.of(context).colorScheme.outline,
+        width: AppTheme.dividerWidth,
+      ),
+    ),
+    children: [
+      for (final cells in [header, ...rows])
+        TableRow(
+          children: [
+            for (final (i, cell) in cells.indexed)
+              Container(
+                constraints: const BoxConstraints(minHeight: _kRowHeight),
+                alignment: i == 0
+                    ? AlignmentDirectional.centerStart
+                    : AlignmentDirectional.centerEnd,
+                padding: EdgeInsetsDirectional.only(
+                  start: i == 0 ? _kEdge : _kGap,
+                  end: i > 0 && i == cells.length - 1 ? _kEdge : 0,
+                  top: AppSpacing.space1,
+                  bottom: AppSpacing.space1,
+                ),
+                child: cell,
+              ),
+          ],
+        ),
+    ],
+  );
+}
+
+/// One stat of the selected player.
+class _StatLine extends StatelessWidget {
+  const _StatLine({
+    required this.row,
+    required this.value,
+    required this.layout,
+    required this.divided,
+  });
+
+  final PostGameBreakdownRow row;
+  final String value;
+  final _BreakdownLayout layout;
+  final bool divided;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(minHeight: _kRowHeight),
+    padding: const EdgeInsets.symmetric(
+      horizontal: _kEdge,
+      vertical: AppSpacing.space1,
+    ),
+    decoration: divided
+        ? BoxDecoration(
+            border: Border(
+              top: BorderSide(
+                color: Theme.of(context).colorScheme.outline,
+                width: AppTheme.dividerWidth,
+              ),
+            ),
+          )
+        : null,
+    child: Row(
+      children: [
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _CategoryLabel(row: row, style: layout.category),
+          ),
+        ),
+        const SizedBox(width: _kGap),
+        _Value(value, style: layout.selectedValue),
+      ],
+    ),
+  );
+}
+
+class _Value extends StatelessWidget {
+  const _Value(this.value, {required this.style});
+
+  final String value;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(value, maxLines: 1, softWrap: false, style: style);
 }
 
 /// A row's category label: a tappable glossary term when it has one,
 /// plain text otherwise. Wraps at word boundaries.
 class _CategoryLabel extends StatelessWidget {
-  const _CategoryLabel({required this.row, required this.style});
-
-  final PostGameBreakdownRow row;
-  final TextStyle? style;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = row.category.toUpperCase();
-    return row.term != null
-        ? GlossaryTermLabel(label: label, term: row.term!, style: style)
-        : Text(label, style: style);
-  }
-}
-
-/// A column's name with its optional subtitle (e.g. `WINNER`) below it.
-class _ColumnName extends StatelessWidget {
-  const _ColumnName({required this.column, required this.styles});
-
-  final PostGameBreakdownColumn column;
-  final _BreakdownStyles styles;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(column.name, style: styles.name(column.emphasize)),
-        if (column.subtitle != null)
-          Text(column.subtitle!, style: styles.subtitle(column.emphasize)),
-      ],
-    );
-  }
-}
-
-class _BreakdownTable extends StatelessWidget {
-  const _BreakdownTable({
-    required this.columns,
-    required this.rows,
-    required this.categoryHeader,
-    required this.columnFloors,
+  const _CategoryLabel({
+    required this.row,
+    required this.style,
+    this.alignEnd = false,
   });
 
-  final List<PostGameBreakdownColumn> columns;
-  final List<PostGameBreakdownRow> rows;
-  final String categoryHeader;
-
-  /// When set (category column first, then one per player column), each
-  /// column is at least that wide and the remaining width is shared equally
-  /// so the table fills its parent. When null, columns size to their content
-  /// (the horizontal-scroll fallback in the parent handles overflow).
-  final List<double>? columnFloors;
-
-  /// Narrowest width (cell padding included) of each column, category column
-  /// first, that holds its content at the ambient text scale without
-  /// breaking a word: the widest word of each category label (whole label
-  /// plus glyph for glossary terms, which render on one line) and column
-  /// name, each subtitle and value whole.
-  static List<double> measureFloors(
-    BuildContext context, {
-    required List<PostGameBreakdownColumn> columns,
-    required List<PostGameBreakdownRow> rows,
-  }) {
-    final styles = _BreakdownStyles(context);
-    final measure = TextMeasurer.of(context);
-    double floor(double content) =>
-        content.ceilToDouble() + _kCellPadding.horizontal;
-
-    var category = 0.0;
-    for (final row in rows) {
-      final label = row.category.toUpperCase();
-      final w = row.term != null
-          ? measure.width(label, styles.category) + _kGlossaryGlyphWidth
-          : measure.widestWord(label, styles.category);
-      if (w > category) category = w;
-    }
-
-    return [
-      floor(category),
-      for (var i = 0; i < columns.length; i++)
-        floor([
-          measure.widestWord(
-            columns[i].name,
-            styles.name(columns[i].emphasize),
-          ),
-          if (columns[i].subtitle != null)
-            measure.width(
-              columns[i].subtitle!,
-              styles.subtitle(columns[i].emphasize),
-            ),
-          for (final row in rows)
-            measure.width(row.values[i], styles.value(row.highlights[i])),
-        ].fold<double>(0, (a, b) => a > b ? a : b)),
-    ];
-  }
+  final PostGameBreakdownRow row;
+  final TextStyle style;
+  final bool alignEnd;
 
   @override
   Widget build(BuildContext context) {
-    final styles = _BreakdownStyles(context);
-    final cs = styles.cs;
-    final floors = columnFloors;
-
-    return Table(
-      defaultColumnWidth: const IntrinsicColumnWidth(),
-      columnWidths: floors == null
-          ? null
-          : {
-              for (var i = 0; i < floors.length; i++)
-                i: MaxColumnWidth(
-                  FixedColumnWidth(floors[i]),
-                  const FlexColumnWidth(),
-                ),
-            },
-      border: TableBorder(
-        horizontalInside: BorderSide(
-          color: cs.outlineVariant.withValues(alpha: 0.08),
-        ),
-      ),
-      children: [
-        TableRow(
-          decoration: BoxDecoration(
-            color: cs.surfaceContainerLow,
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(AppTheme.radiusLarge),
-            ),
-          ),
-          children: [
-            Padding(
-              padding: _kCellPadding,
-              // Scale down rather than wrap: the letter-spaced upper-case
-              // header broke mid-word ("CATEGOR" / "Y") in a ~95 px flex
-              // cell (3 players on a phone), and longer locales are wider.
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  categoryHeader,
-                  style: styles.header,
-                  maxLines: 1,
-                  softWrap: false,
-                ),
-              ),
-            ),
-            for (final col in columns)
-              Padding(
-                padding: _kCellPadding,
-                child: _ColumnName(column: col, styles: styles),
-              ),
-          ],
-        ),
-        for (final row in rows)
-          TableRow(
-            children: [
-              Padding(
-                padding: _kCellPadding,
-                child: _CategoryLabel(row: row, style: styles.category),
-              ),
-              for (var i = 0; i < columns.length; i++)
-                Padding(
-                  padding: _kCellPadding,
-                  child: Text(
-                    row.values[i],
-                    style: styles.value(row.highlights[i]),
-                  ),
-                ),
-            ],
-          ),
-      ],
-    );
+    final textAlign = alignEnd ? TextAlign.end : TextAlign.start;
+    return row.term != null
+        ? GlossaryTermLabel(
+            label: row.category,
+            term: row.term!,
+            style: style,
+            textAlign: textAlign,
+          )
+        : Text(row.category, style: style, textAlign: textAlign);
   }
 }
 
-/// Fallback for when the table's columns cannot hold their content (large
-/// system text, long names): one block per category, the label on its own
-/// line, then one line per column with its name on the left and its value on
-/// the right. The column header row is dropped; each line carries its name.
-class _StackedBreakdown extends StatelessWidget {
-  const _StackedBreakdown({required this.columns, required this.rows});
+/// A player's name with the optional subtitle (e.g. `#2`) below it.
+class _ColumnName extends StatelessWidget {
+  const _ColumnName({
+    required this.column,
+    required this.layout,
+    this.alignEnd = true,
+  });
 
-  final List<PostGameBreakdownColumn> columns;
-  final List<PostGameBreakdownRow> rows;
+  final PostGameBreakdownColumn column;
+  final _BreakdownLayout layout;
+  final bool alignEnd;
 
   @override
   Widget build(BuildContext context) {
-    final styles = _BreakdownStyles(context);
-    final divider = BorderSide(
-      color: styles.cs.outlineVariant.withValues(alpha: 0.08),
-    );
-
+    final textAlign = alignEnd ? TextAlign.end : TextAlign.start;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: alignEnd
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
       children: [
-        for (var r = 0; r < rows.length; r++)
-          Container(
-            padding: _kCellPadding,
-            decoration: r == 0
-                ? null
-                : BoxDecoration(border: Border(top: divider)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _CategoryLabel(row: rows[r], style: styles.category),
-                for (var i = 0; i < columns.length; i++)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.space2),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: _ColumnName(
-                            column: columns[i],
-                            styles: styles,
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.space3),
-                        Text(
-                          rows[r].values[i],
-                          style: styles.value(rows[r].highlights[i]),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ),
+        Text(column.name, textAlign: textAlign, style: layout.name(column)),
+        if (column.subtitle != null)
+          Text(column.subtitle!, textAlign: textAlign, style: layout.subtitle),
       ],
     );
   }

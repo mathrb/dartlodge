@@ -22,6 +22,9 @@ class StatFormatter {
 
   static String fmtInt(int? v) => v != null ? v.toString() : '—';
 
+  /// [fmtInt] for a score that can be negative, with a true minus sign.
+  static String fmtScore(int v) => v < 0 ? '−${v.abs()}' : v.toString();
+
   /// [fmtInt] with the [locale]'s thousands separator (`10,000` in en,
   /// `10.000` in de), for counts that can reach five digits.
   static String fmtIntGrouped(int? v, String locale) =>

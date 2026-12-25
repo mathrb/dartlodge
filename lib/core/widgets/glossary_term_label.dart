@@ -7,12 +7,11 @@ import '../utils/app_spacing.dart';
 import '../utils/app_theme.dart';
 
 /// A stat label that advertises a tappable definition: the [label] text
-/// followed by a small info glyph in the accent colour. Tapping it opens
+/// followed by a small info glyph. Tapping it opens
 /// [showStatGlossaryDialog] for [term] (#719).
 ///
 /// The caller passes the already-cased display string ([label]) so the widget
-/// stays casing-agnostic — stats tables use normal case, the recap breakdown
-/// upper-cases.
+/// stays casing-agnostic.
 class GlossaryTermLabel extends StatelessWidget {
   const GlossaryTermLabel({
     required this.label,
@@ -47,7 +46,7 @@ class GlossaryTermLabel extends StatelessWidget {
               child: Text(label, style: style, textAlign: textAlign),
             ),
             const SizedBox(width: AppSpacing.space1),
-            Icon(Icons.info_outline, size: 14, color: cs.primary),
+            Icon(Icons.info_outline, size: 14, color: cs.onSurfaceVariant),
           ],
         ),
       ),
