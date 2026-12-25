@@ -50,16 +50,8 @@ abstract final class AppTheme {
   static const double opacityKineticIconBackground = 0.12; // icon container fill
   static const double opacityKineticIconBorder     = 0.25; // icon container border
 
-  // Active player card depth (DESIGN_SYSTEM §5)
-  static const double opacityActiveCardShadow   = 0.50; // Colors.black drop shadow
-  static const double opacityScoreNumeralShadow = 0.30; // score numeral text shadow blur (DESIGN_SYSTEM §7.1)
-
   // Chart area fill (data visualisation)
   static const double opacityChartAreaFill = 0.30; // trend chart background area
-
-  // Elevation shadow alpha tokens (centralized; see DESIGN_SYSTEM §5).
-  // `opacityActiveCardShadow` (0.50) above is the spec'd active-player shadow.
-  static const double shadowAlphaCard   = 0.40; // elevated Match Mode card stack
 
   static ThemeData light() => _build(Brightness.light);
   static ThemeData dark()  => _build(Brightness.dark);

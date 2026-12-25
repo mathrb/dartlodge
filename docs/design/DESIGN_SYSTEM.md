@@ -200,7 +200,7 @@ Base unit: **4 dp**.
 
 ## 5. Elevation & Depth
 
-There is no elevation. `elevation: 0` and a transparent `surfaceTintColor` and `shadowColor` on every Material component. What floats is told apart by the scrim and its outline. The shadow tokens (`shadowAlphaCard`, `opacityActiveCardShadow`, score text shadow) go away with the last screen that uses them.
+There is no elevation. `elevation: 0` and a transparent `surfaceTintColor` and `shadowColor` on every Material component. What floats is told apart by the scrim and its outline.
 
 ### `AppTheme.opacity*` Tokens vs. Component-Local Alpha
 

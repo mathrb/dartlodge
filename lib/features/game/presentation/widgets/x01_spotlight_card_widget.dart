@@ -97,16 +97,6 @@ class X01SpotlightCardWidget extends StatelessWidget {
           ),
           width: _borderWidth,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(
-              alpha: AppTheme.opacityActiveCardShadow,
-            ),
-            blurRadius: 24,
-            offset: const Offset(0, 4),
-            spreadRadius: -4,
-          ),
-        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -263,14 +253,6 @@ class X01SpotlightCardWidget extends StatelessWidget {
               score: score,
               style: scoreStyle.copyWith(
                 color: cs.onSurface,
-                shadows: [
-                  Shadow(
-                    color: cs.primaryFixed.withValues(
-                      alpha: AppTheme.opacityScoreNumeralShadow,
-                    ),
-                    blurRadius: 10,
-                  ),
-                ],
               ),
             ),
           ),

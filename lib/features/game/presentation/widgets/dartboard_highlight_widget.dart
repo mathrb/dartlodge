@@ -80,7 +80,7 @@ class _DartboardPainter extends CustomPainter {
   // bull. Substituting `cs.primary` / `cs.error` etc. would make the board
   // render in arbitrary theme colours and break recognition.
   //
-  // The label `Colors.white` further down (around line ~338) is similarly
+  // The label `Colors.white` further down is similarly
   // canonical — real boards have white painted numbers on the outer ring.
   //
   // If a future themed-board variant is wanted (e.g. "high-contrast" or

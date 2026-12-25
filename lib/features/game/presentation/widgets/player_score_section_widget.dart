@@ -217,18 +217,6 @@ class _PlayerCard extends StatelessWidget {
                 ),
           width: borderWidth,
         ),
-        boxShadow: isActive
-            ? [
-                BoxShadow(
-                  color: Colors.black.withValues(
-                    alpha: AppTheme.opacityActiveCardShadow,
-                  ),
-                  blurRadius: 24,
-                  offset: const Offset(0, 4),
-                  spreadRadius: -4,
-                ),
-              ]
-            : null,
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -306,16 +294,6 @@ class _PlayerCard extends StatelessWidget {
                   score: competitor.score,
                   style: scoreStyle.copyWith(
                     color: isActive ? cs.onSurface : cs.onSurfaceVariant,
-                    shadows: isActive
-                        ? [
-                            Shadow(
-                              color: cs.primaryFixed.withValues(
-                                alpha: AppTheme.opacityScoreNumeralShadow,
-                              ),
-                              blurRadius: 10,
-                            ),
-                          ]
-                        : null,
                   ),
                 ),
               ],

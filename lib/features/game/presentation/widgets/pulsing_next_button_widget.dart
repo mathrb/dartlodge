@@ -4,7 +4,7 @@ import '../../../../core/utils/app_theme.dart';
 
 /// Primary "NEXT PLAYER / NEXT ROUND / NEXT TARGET" button.
 ///
-/// When [pulse] is true, the button breathes (scale + glow oscillates) to
+/// When [pulse] is true, the button breathes (its scale oscillates) to
 /// signal that pressing it is the user's next required action — typically
 /// when the turn has ended (3 darts thrown or bust) and dart input is
 /// locked. Honors [MediaQuery.disableAnimationsOf] so widget tests using
@@ -111,26 +111,7 @@ class _PulsingNextButtonWidgetState extends State<PulsingNextButtonWidget>
       builder: (context, child) {
         final t = _pulseAnim.value;
         if (t == 0.0) return child!;
-        final scale = 1.0 + (0.04 * t);
-        final glowOpacity = 0.20 + (0.55 * t);
-        final glowBlur = 10.0 + (22.0 * t);
-        final glowSpread = 0.5 + (3.0 * t);
-        return Transform.scale(
-          scale: scale,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-              boxShadow: [
-                BoxShadow(
-                  color: cs.primaryFixed.withValues(alpha: glowOpacity),
-                  blurRadius: glowBlur,
-                  spreadRadius: glowSpread,
-                ),
-              ],
-            ),
-            child: child,
-          ),
-        );
+        return Transform.scale(scale: 1.0 + (0.04 * t), child: child);
       },
       child: button,
     );
