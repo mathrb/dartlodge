@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dart_lodge/core/widgets/app_dialog_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -55,23 +56,23 @@ Future<void> showDeletePlayerFlow(
   final l10n = AppLocalizations.of(context);
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(l10n.playersDeleteTitle),
-      content: Text(l10n.playersDeleteConfirm(playerName)),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(ctx).pop(false),
-          child: Text(l10n.commonCancel),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(ctx).pop(true),
-          style: TextButton.styleFrom(
-            foregroundColor: Theme.of(ctx).colorScheme.error,
+    builder: (ctx) => AppDialogWidget(
+        title: l10n.playersDeleteTitle,
+        content: l10n.playersDeleteConfirm(playerName),
+        actions: [
+          DialogAction(
+            label: l10n.commonCancel,
+            onPressed: () => Navigator.of(ctx).pop(false),
+            autoClose: false,
           ),
-          child: Text(l10n.commonDelete),
-        ),
-      ],
-    ),
+          DialogAction(
+            label: l10n.commonDelete,
+            onPressed: () => Navigator.of(ctx).pop(true),
+            isDestructive: true,
+            autoClose: false,
+          ),
+        ],
+      ),
   );
 
   if (confirmed != true) return;
@@ -104,20 +105,22 @@ Future<void> _showCannotDeleteDialog(
   final l10n = AppLocalizations.of(context);
   final rename = await showDialog<bool>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(l10n.playersCannotDeleteTitle(playerName)),
-      content: Text(l10n.playersCannotDeleteBody(playerName)),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(ctx).pop(true),
-          child: Text(l10n.playersRenameAction),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(ctx).pop(false),
-          child: Text(l10n.commonOk),
-        ),
-      ],
-    ),
+    builder: (ctx) => AppDialogWidget(
+        title: l10n.playersCannotDeleteTitle(playerName),
+        content: l10n.playersCannotDeleteBody(playerName),
+        actions: [
+          DialogAction(
+            label: l10n.playersRenameAction,
+            onPressed: () => Navigator.of(ctx).pop(true),
+            autoClose: false,
+          ),
+          DialogAction(
+            label: l10n.commonOk,
+            onPressed: () => Navigator.of(ctx).pop(false),
+            autoClose: false,
+          ),
+        ],
+      ),
   );
 
   if (rename != true || onEditPage) return;

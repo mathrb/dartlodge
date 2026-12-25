@@ -114,11 +114,11 @@ void main() {
   // ── Render tests ────────────────────────────────────────────────────────────
 
   group('HomePage — render', () {
-    testWidgets('renders DARTLODGE app title in header', (tester) async {
+    testWidgets('renders DartLodge app title in header', (tester) async {
       await tester.pumpWidget(_buildApp());
       await tester.pumpAndSettle();
 
-      expect(find.text('DARTLODGE'), findsOneWidget);
+      expect(find.text('DartLodge'), findsOneWidget);
     });
 
     testWidgets('renders all four game cards', (tester) async {

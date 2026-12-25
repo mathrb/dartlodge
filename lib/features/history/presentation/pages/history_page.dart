@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dart_lodge/core/widgets/empty_state_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dart_lodge/app/app_router.dart';
@@ -68,7 +69,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
       body: asyncState.when(
         loading: () => const LoadingSpinnerWidget(),
         error: (e, _) => ErrorRetryWidget(
-          message: l10n.historyLoadFailed,
+          title: l10n.historyLoadFailed,
           onRetry: () => ref.invalidate(gameHistoryProvider),
         ),
         data: (historyState) => Column(
@@ -88,48 +89,19 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
             ),
             Expanded(
               child: historyState.games.isEmpty
-                  // Scrollable so the empty state never overflows a short
-                  // (landscape) viewport at large text scales.
-                  ? LayoutBuilder(
-                      builder: (context, constraints) =>
-                          SingleChildScrollView(
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight: constraints.maxHeight,
-                          ),
-                          child: Center(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.history,
-                                  size: 64,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant,
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  _hasActiveFilter(historyState)
-                                      ? l10n.historyNoMatches
-                                      : l10n.historyEmpty,
-                                  textAlign: TextAlign.center,
-                                ),
-                                if (_hasActiveFilter(historyState)) ...[
-                                  const SizedBox(height: 8),
-                                  TextButton.icon(
-                                    icon: const Icon(Icons.clear),
-                                    label: Text(l10n.historyFilterClear),
-                                    onPressed: () => ref
-                                        .read(gameHistoryProvider.notifier)
-                                        .clearFilters(),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
+                  ? EmptyStateWidget(
+                      icon: Icons.history,
+                      title: _hasActiveFilter(historyState)
+                          ? l10n.historyNoMatches
+                          : l10n.historyEmpty,
+                      action: _hasActiveFilter(historyState)
+                          ? OutlinedButton(
+                              onPressed: () => ref
+                                  .read(gameHistoryProvider.notifier)
+                                  .clearFilters(),
+                              child: Text(l10n.historyFilterClear),
+                            )
+                          : null,
                     )
                   : RefreshIndicator(
                       onRefresh: () =>

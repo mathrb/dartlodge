@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
-import '../../../../core/utils/app_spacing.dart';
+import '../../../../core/widgets/filter_chip_row_widget.dart';
 import '../providers/player_stats_page_provider.dart';
 import '../state/player_stats_page_state.dart';
 
@@ -40,41 +40,20 @@ class CricketTargetModeChipSelectorWidget extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
-    final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
     final selected = pageState.selectedCricketTargetMode;
 
-    // Wrap (multi-line) so the chip row stays visible at narrow widths
-    // (412px and below) — same pattern as `FilterChipRowWidget` (#261).
-    // Only 3 modes today so it usually fits on one line; Wrap is a
-    // safety net for future modes / very small displays.
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.space4,
-        vertical: AppSpacing.space2,
-      ),
-      child: Wrap(
-        spacing: AppSpacing.space2,
-        runSpacing: AppSpacing.space2,
-        children: [
-          for (final mode in _modes)
-            FilterChip(
-              label: Text(_modeLabel(l10n, mode)),
-              selected: selected == mode,
-              selectedColor: cs.primaryContainer,
-              checkmarkColor: cs.onPrimaryContainer,
-              backgroundColor: cs.surfaceContainerHighest,
-              labelStyle: TextStyle(
-                color: selected == mode
-                    ? cs.onPrimaryContainer
-                    : cs.onSurfaceVariant,
-              ),
-              onSelected: (_) => ref
-                  .read(playerStatsPageProvider(playerId).notifier)
-                  .setCricketTargetMode(mode),
-            ),
-        ],
-      ),
+    return FilterChipRowWidget<String>(
+      items: _modes,
+      selected: selected,
+      labelBuilder: (mode) => _modeLabel(l10n, mode),
+      // Null means the active chip was tapped again: it stays selected.
+      onSelected: (mode) {
+        if (mode == null) return;
+        ref
+            .read(playerStatsPageProvider(playerId).notifier)
+            .setCricketTargetMode(mode);
+      },
     );
   }
 }

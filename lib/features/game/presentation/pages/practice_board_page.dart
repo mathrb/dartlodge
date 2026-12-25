@@ -13,6 +13,7 @@ import '../../../../core/utils/app_theme.dart';
 import '../../../../core/utils/constants.dart';
 import '../../../../core/utils/screen_wakelock.dart';
 import '../../../../core/widgets/app_header.dart';
+import '../../../../core/widgets/bottom_sheet_frame_widget.dart';
 import '../../../../core/widgets/error_retry_widget.dart';
 import '../../../../core/widgets/loading_spinner_widget.dart';
 import '../../domain/models/game_state.dart';
@@ -716,15 +717,11 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Text(title, style: AppTextStyles.titleMedium),
-            ),
-            SizedBox(
+      builder: (sheetContext) => BottomSheetFrameWidget(
+        title: title,
+        titleStyle: AppTextStyles.titleLarge,
+        childPadding: EdgeInsets.zero,
+        child: SizedBox(
               height: MediaQuery.of(sheetContext).size.height * 0.55,
               child: Consumer(
                 builder: (ctx, ref, _) {
@@ -749,8 +746,6 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
                 },
               ),
             ),
-          ],
-        ),
       ),
     );
   }
