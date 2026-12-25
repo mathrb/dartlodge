@@ -4,7 +4,9 @@ import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_theme.dart';
+import '../../../../core/widgets/app_header.dart';
 import 'dot_row_widget.dart';
+import 'game_key_widget.dart';
 
 const _row1 = [1, 2, 3, 4, 5, 6, 7];
 const _row2 = [8, 9, 10, 11, 12, 13, 14];
@@ -15,7 +17,7 @@ enum _Armed { none, double, triple }
 
 /// A forgiving alternative to [DartInputGridWidget] with fewer, larger targets,
 /// laid out as four rows: `1–7`, `8–14`, `15–20` + an arm-aware **Bull** cell,
-/// then **MISS** / **Double** / **Triple**. Opt-in via the simplified-input
+/// then **Miss** / **Double** / **Triple**. Opt-in via the simplified-input
 /// setting, through `ManualScoringInput` wherever a full-board keypad is shown
 /// (every board except Cricket). Emits the identical
 /// segment strings (`'20'`, `'D20'`, `'T20'`, `'SB'`, `'DB'`, `'MISS'`) as the
@@ -26,7 +28,7 @@ enum _Armed { none, double, triple }
 /// number tap scores a single. The Bull cell follows the armed multiplier —
 /// single bull (`'SB'`, 25) by default, double bull (`'DB'`, 50) when Double is
 /// armed, and non-selectable when Triple is armed (there is no triple bull).
-/// MISS always emits directly and clears any arm.
+/// Miss always emits directly and clears any arm.
 class SimplifiedDartInputGridWidget extends StatefulWidget {
   const SimplifiedDartInputGridWidget({
     required this.onSegmentTapped,
@@ -95,60 +97,126 @@ class _SimplifiedDartInputGridWidgetState
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.all(2),
-      child: Column(
-        children: [
-          // Numbers 1–7, 8–14, then 15–20 + Bull (three rows of seven).
-          Expanded(
+    final compact = AppHeader.compactOf(context);
+    return Column(
+      children: [
+        // Numbers 1–7, 8–14, then 15–20 + Bull (three rows of seven).
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Column(
               children: [
-                Expanded(child: _numberRow(_row1, cs)),
-                const SizedBox(height: 4),
-                Expanded(child: _numberRow(_row2, cs)),
-                const SizedBox(height: 4),
-                Expanded(child: _numberRow(_row3, cs, trailing: _bullCell(cs))),
+                for (final row in const [_row1, _row2, _row3])
+                  Expanded(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final n in row) Expanded(child: _numberKey(n)),
+                        if (row == _row3) Expanded(child: _bullKey(l10n)),
+                      ],
+                    ),
+                  ),
               ],
             ),
           ),
-          // MISS + armed multiplier toggles (equal thirds).
-          const SizedBox(height: 8),
-          SizedBox(
-            height: 48,
+        ),
+        // Miss + the two multiplier toggles (equal thirds).
+        Padding(
+          padding: EdgeInsets.fromLTRB(3, compact ? 0 : 3, 3, compact ? 1 : 7),
+          child: SizedBox(
+            height: compact ? 54 : 66,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
-                  child: _specialButton(
-                    semanticLabel: l10n.gameSegmentMiss,
-                    bgColor: cs.surfaceContainerLowest,
+                  child: _wideKey(
+                    label: l10n.gameSegmentMiss,
+                    textColor: cs.error,
                     onTap: () => _tapSpecial('MISS'),
-                    child: Text(
-                      'MISS',
-                      style: AppTextStyles.segmentButton
-                          .copyWith(color: cs.onSurface),
+                  ),
+                ),
+                for (final (which, label) in [
+                  (_Armed.double, l10n.gameMultiplierDouble),
+                  (_Armed.triple, l10n.gameMultiplierTriple),
+                ])
+                  Expanded(
+                    child: _wideKey(
+                      label: label,
+                      // Armed: solid text colour, never the accent (P4).
+                      armed: _armed == which,
+                      textColor: _armed == which ? cs.surface : cs.onSurface,
+                      onTap: () => _toggle(which),
                     ),
                   ),
-                ),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: _multiplierButton(
-                    label: l10n.gameMultiplierDouble,
-                    armed: _armed == _Armed.double,
-                    onTap: () => _toggle(_Armed.double),
-                    cs: cs,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: _multiplierButton(
-                    label: l10n.gameMultiplierTriple,
-                    armed: _armed == _Armed.triple,
-                    onTap: () => _toggle(_Armed.triple),
-                    cs: cs,
-                  ),
-                ),
               ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _numberKey(int n) => Semantics(
+    label: '$n',
+    child: GameKeyWidget(
+      onTap: widget.enabled ? () => _tapNumber(n) : null,
+      fill: Theme.of(context).colorScheme.surfaceContainer,
+      child: _dottedLabel('$n'),
+    ),
+  );
+
+  /// The Bull key ends the third number row and follows the armed multiplier
+  /// like a number: single bull by default, double bull when Double is armed.
+  /// There is no triple bull, so it is disabled while Triple is armed.
+  Widget _bullKey(AppLocalizations l10n) {
+    final cs = Theme.of(context).colorScheme;
+    final unavailable = _armed == _Armed.triple;
+    return Semantics(
+      label: l10n.gameSegmentBull,
+      button: true,
+      selected: _armed == _Armed.double,
+      enabled: widget.enabled && !unavailable,
+      child: GameKeyWidget(
+        onTap: widget.enabled && !unavailable
+            ? () => _tapSpecial(_armed == _Armed.double ? 'DB' : 'SB')
+            : null,
+        fill: cs.surfaceContainer,
+        child: ExcludeSemantics(
+          child: unavailable
+              ? Opacity(
+                  opacity: AppTheme.opacityDisabled,
+                  child: _dottedLabel(l10n.gameSegmentBull, dots: 0),
+                )
+              : _dottedLabel(l10n.gameSegmentBull),
+        ),
+      ),
+    );
+  }
+
+  Widget _dottedLabel(String text, {int? dots}) {
+    final cs = Theme.of(context).colorScheme;
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            text,
+            maxLines: 1,
+            style: AppTextStyles.headlineMedium.copyWith(
+              height: 1.0,
+              color: cs.onSurface,
+            ),
+          ),
+          const SizedBox(height: 6),
+          // Keeps its height without dots, so the word does not move.
+          SizedBox(
+            height: 6,
+            child: DotRow(
+              count: dots ?? _dotCount,
+              color: cs.onSurfaceVariant,
+              size: 6,
+              gap: 4,
             ),
           ),
         ],
@@ -156,189 +224,39 @@ class _SimplifiedDartInputGridWidgetState
     );
   }
 
-  Widget _numberRow(List<int> numbers, ColorScheme cs, {Widget? trailing}) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (int i = 0; i < numbers.length; i++) ...[
-          if (i > 0) const SizedBox(width: 4),
-          Expanded(child: _numberCell(numbers[i], cs)),
-        ],
-        if (trailing != null) ...[
-          const SizedBox(width: 4),
-          Expanded(child: trailing),
-        ],
-      ],
-    );
-  }
-
-  Widget _numberCell(int n, ColorScheme cs) {
-    return Semantics(
-      label: '$n',
-      child: InkWell(
-        onTap: widget.enabled ? () => _tapNumber(n) : null,
-        borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-        child: Container(
-          decoration: BoxDecoration(
-            color: cs.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-          ),
-          alignment: Alignment.center,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '$n',
-                style:
-                    AppTextStyles.segmentButton.copyWith(color: cs.onSurface),
-              ),
-              const SizedBox(height: 4),
-              DotRow(
-                count: _dotCount,
-                color: AppTheme.boardAccent(context),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _multiplierButton({
+  /// Miss (plain) or a multiplier toggle ([armed] non-null).
+  Widget _wideKey({
     required String label,
-    required bool armed,
+    required Color textColor,
     required VoidCallback onTap,
-    required ColorScheme cs,
+    bool? armed,
   }) {
+    final cs = Theme.of(context).colorScheme;
     return Semantics(
       label: label,
       button: true,
       selected: armed,
-      child: InkWell(
+      child: GameKeyWidget(
         onTap: widget.enabled ? onTap : null,
-        borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-        child: Container(
-          decoration: BoxDecoration(
-            color: armed ? cs.primary : cs.surfaceContainer,
-            borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-            border: armed ? null : Border.all(color: cs.outlineVariant),
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            label.toUpperCase(),
-            style: AppTextStyles.segmentButton.copyWith(
-              color: armed ? cs.onPrimary : cs.onSurfaceVariant,
+        inset: 3,
+        radius: AppTheme.radiusMedium,
+        fill: armed == true ? cs.onSurface : null,
+        outlineWidth: AppTheme.outlineWidth,
+        // The key's name is the same word: say it once.
+        child: ExcludeSemantics(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: AppTextStyles.labelLarge.copyWith(
+                fontSize: 22,
+                color: textColor,
+              ),
             ),
           ),
         ),
       ),
-    );
-  }
-
-  /// The Bull cell on the third number row, arm-aware like a number: single
-  /// bull by default, double bull when Double is armed, and non-selectable
-  /// (greyed) when Triple is armed — there is no triple bull.
-  Widget _bullCell(ColorScheme cs) {
-    final disabled = _armed == _Armed.triple;
-
-    final Color bgColor;
-    final Widget child;
-    switch (_armed) {
-      case _Armed.double:
-        bgColor = cs.primaryFixed;
-        child = _bullLabel(
-          '50',
-          cs.onPrimaryFixed,
-          cs.onPrimaryFixed,
-          dots: 2,
-        );
-      case _Armed.triple:
-        // No triple bull exists — the cell is greyed out and inert.
-        bgColor = cs.surfaceContainerHighest;
-        child = Text(
-          'BULL',
-          style: AppTextStyles.segmentButton
-              .copyWith(color: cs.onSurface.withValues(alpha: 0.38)),
-        );
-      case _Armed.none:
-        bgColor = cs.surfaceContainerHighest;
-        child = _bullLabel(
-          '25',
-          cs.onSurface,
-          AppTheme.boardAccent(context),
-          dots: 1,
-        );
-    }
-
-    return Semantics(
-      label: AppLocalizations.of(context).gameSegmentBull,
-      button: true,
-      selected: _armed == _Armed.double,
-      enabled: widget.enabled && !disabled,
-      child: InkWell(
-        onTap: widget.enabled && !disabled
-            ? () => _tapSpecial(_armed == _Armed.double ? 'DB' : 'SB')
-            : null,
-        borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-        child: Container(
-          decoration: BoxDecoration(
-            color: bgColor,
-            borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-          ),
-          alignment: Alignment.center,
-          child: child,
-        ),
-      ),
-    );
-  }
-
-  Widget _specialButton({
-    required String semanticLabel,
-    required Color bgColor,
-    required VoidCallback onTap,
-    required Widget child,
-  }) {
-    return Semantics(
-      label: semanticLabel,
-      child: InkWell(
-        onTap: widget.enabled ? onTap : null,
-        borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-        child: Container(
-          decoration: BoxDecoration(
-            color: bgColor,
-            borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-          ),
-          alignment: Alignment.center,
-          child: child,
-        ),
-      ),
-    );
-  }
-
-  Widget _bullLabel(
-    String value,
-    Color valueColor,
-    Color subColor, {
-    int dots = 0,
-  }) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          value,
-          style: AppTextStyles.segmentButton.copyWith(color: valueColor),
-        ),
-        Text(
-          'BULL',
-          style: AppTextStyles.labelSmall.copyWith(color: subColor),
-        ),
-        if (dots > 0) ...[
-          const SizedBox(height: 4),
-          DotRow(count: dots, color: subColor),
-        ],
-      ],
     );
   }
 }

@@ -28,6 +28,8 @@ import 'package:dart_lodge/features/game/presentation/widgets/hero_metric_widget
 import 'package:dart_lodge/features/game/presentation/widgets/camera_first_body_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/prominent_dart_band_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/x01_other_players_strip_widget.dart';
+import 'package:dart_lodge/features/game/presentation/widgets/dot_row_widget.dart';
+import 'package:dart_lodge/features/game/presentation/widgets/game_key_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/game_status_bar_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/x01_opponent_chips_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/x01_spotlight_card_widget.dart';
@@ -231,16 +233,6 @@ List<RouteBase> _testRoutes({String gameId = 'game-1'}) => [
       ),
     ];
 
-/// WCAG 2.x contrast ratio of [fg] composited over the opaque [bg].
-double _contrast(Color fg, Color bg) {
-  final over = Color.alphaBlend(fg, bg);
-  final a = over.computeLuminance();
-  final b = bg.computeLuminance();
-  final hi = a > b ? a : b;
-  final lo = a > b ? b : a;
-  return (hi + 0.05) / (lo + 0.05);
-}
-
 /// Standard builder using [ProviderScope] with override.
 Widget _buildApp(
   _FakeActiveGameNotifier notifier, {
@@ -352,6 +344,13 @@ void _setPhoneViewport(WidgetTester tester) {
 }
 
 // ── Tests ──────────────────────────────────────────────────────────────────────
+
+/// The route on the manual card, whatever it is.
+Finder _checkoutRoute() => find.descendant(
+      of: find.byType(X01SpotlightCardWidget),
+      matching: find.byWidgetPredicate((w) =>
+          w is Text && w.semanticsLabel != null && w.style?.wordSpacing != null),
+    );
 
 void main() {
   // ── 0. Camera-first: scores never scroll, the camera gives way (#801) ─────
@@ -559,7 +558,7 @@ void main() {
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
 
-    expect(find.text('ALICE'), findsWidgets);
+    expect(find.text('Alice'), findsWidgets);
     // '501' appears in the status bar and in the player score section.
     expect(find.text('501'), findsWidgets);
   });
@@ -579,14 +578,14 @@ void main() {
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
 
-    expect(find.text('ALICE'), findsWidgets);
+    expect(find.text('Alice'), findsWidgets);
     expect(find.text('Bob'), findsWidgets);
     expect(find.text('Carol'), findsWidgets);
   });
 
   // ── 5. Active player card has accent bar ────────────────────────────────
 
-  testWidgets('5. Active column has 4dp accent bar; inactive has none',
+  testWidgets('5. Active card has a 2 dp accent outline; the opponent has none',
       (tester) async {
     _setPhoneViewport(tester);
     final gs = _gameState(
@@ -600,22 +599,21 @@ void main() {
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
 
-    // The active player card has a accent bar: a Container with
-    // BoxDecoration color == cs.primaryFixed (== AppColors.primaryFixed) and width == 4.
-    final containers = tester.widgetList<Container>(find.byType(Container));
-    final accentBars = containers.where((c) {
-      if (c.decoration is BoxDecoration) {
-        return (c.decoration as BoxDecoration).color == AppColors.primaryFixed;
-      }
-      return false;
-    }).toList();
-
-    expect(accentBars, isNotEmpty);
+    // One accent outline on the board: the spotlight card's.
+    final outlines = tester
+        .widgetList<Container>(find.byType(Container))
+        .map((c) => c.decoration)
+        .whereType<BoxDecoration>()
+        .map((d) => d.border)
+        .whereType<Border>()
+        .where((b) => b.top.color == AppColors.primary);
+    expect(outlines, hasLength(1));
+    expect(outlines.single.top.width, AppTheme.outlineWidthStrong);
   });
 
   // ── 6. Both player names are visible ────────────────────────────────────────
 
-  testWidgets('6. Both player names are visible; active indicated by accent bar',
+  testWidgets('6. Both player names are visible',
       (tester) async {
     _setPhoneViewport(tester);
     final gs = _gameState(
@@ -629,8 +627,8 @@ void main() {
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
 
-    // Both names are present (uppercased); no ▶ suffix in new design
-    expect(find.text('ALICE'), findsWidgets);
+    // Both names are present ; no ▶ suffix
+    expect(find.text('Alice'), findsWidgets);
     expect(find.text('Bob'), findsWidgets);
     // No ▶ indicator in the new card design
     expect(find.textContaining('▶'), findsNothing);
@@ -683,9 +681,9 @@ void main() {
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
 
-    // Status bar shows game meta and dart placeholder icons when no darts thrown
+    // Status bar shows game meta and three empty dart slots.
     expect(find.text('501'), findsWidgets); // variant label in status bar
-    expect(find.byIcon(Icons.navigation), findsNWidgets(3)); // dart placeholder icons
+    expect(find.bySemanticsLabel('dart not thrown'), findsNWidgets(3));
   });
 
   // ── 10. Dart indicator — chips for thrown darts ──────────────────────────────
@@ -723,32 +721,30 @@ void main() {
 
   // ── 12. Checkout banner hidden for score > 170 ───────────────────────────────
 
-  testWidgets('12. Checkout banner dimmed when score is 171', (tester) async {
+  testWidgets('12. No checkout route when score is 171', (tester) async {
     _setPhoneViewport(tester);
     final gs = _gameState(competitors: [_competitor(score: 171)]);
     final notifier = _FakeActiveGameNotifier(_activeState(gameState: gs));
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
 
-    // Checkout banner is now always visible but dimmed when not in range
-    final checkoutText = tester.widget<Text>(find.text('Checkout'));
-    final color = checkoutText.style?.color;
-    expect(color?.alpha, lessThan(255)); // Check that it's dimmed (alpha < 1.0)
+    // The label stays, alone, so that nothing moves.
+    expect(find.text('Checkout'), findsOneWidget);
+    expect(_checkoutRoute(), findsNothing);
   });
 
   // ── 13. Checkout banner hidden for score == 1 ────────────────────────────────
 
-  testWidgets('13. Checkout banner dimmed when score is 1', (tester) async {
+  testWidgets('13. No checkout route when score is 1', (tester) async {
     _setPhoneViewport(tester);
     final gs = _gameState(competitors: [_competitor(score: 1)]);
     final notifier = _FakeActiveGameNotifier(_activeState(gameState: gs));
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
 
-    // Checkout banner is now always visible but dimmed when not in range
-    final checkoutText = tester.widget<Text>(find.text('Checkout'));
-    final color = checkoutText.style?.color;
-    expect(color?.alpha, lessThan(255)); // Check that it's dimmed (alpha < 1.0)
+    // The label stays, alone, so that nothing moves.
+    expect(find.text('Checkout'), findsOneWidget);
+    expect(_checkoutRoute(), findsNothing);
   });
 
   // ── 13a. Checkout suggestion filtered by remaining darts in turn (#367) ─────
@@ -767,10 +763,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Suggestion text must not appear; the manual card shows the label only.
-    expect(find.text('T20 · T20 · DB'), findsNothing);
-    // CHECKOUT label is dimmed (no reachable suggestion).
-    final checkoutText = tester.widget<Text>(find.text('Checkout'));
-    expect(checkoutText.style?.color?.alpha, lessThan(255));
+    expect(find.text('Checkout'), findsOneWidget);
+    expect(_checkoutRoute(), findsNothing);
   });
 
   testWidgets(
@@ -786,8 +780,8 @@ void main() {
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
 
-    expect(find.text('T20 · D20'), findsNothing);
     expect(find.text('Checkout'), findsOneWidget);
+    expect(_checkoutRoute(), findsNothing);
   });
 
   testWidgets(
@@ -803,151 +797,70 @@ void main() {
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
 
+    expect(_checkoutRoute(), findsOneWidget);
     expect(find.text('DB'), findsWidgets);
   });
 
-  // ── 13d. Checkout band readable in the light theme ────────────────────────
-  // The route used the former brand neon `primaryFixed` in both themes (1.16:1 on
-  // the light grey band) and the idle label/placeholder were at alpha
-  // 0.35/0.25 (1.56:1 / 1.36:1).
+  // ── 13d. Checkout route readable in both themes ───────────────────────────
 
-  testWidgets('13d. Light theme: checkout route uses the accent',
-      (tester) async {
-    _setPhoneViewport(tester);
-    final gs = _gameState(competitors: [_competitor(score: 141)]);
-    final notifier = _FakeActiveGameNotifier(_activeState(gameState: gs));
-    await tester.pumpWidget(_buildApp(notifier));
-    await tester.pumpAndSettle();
+  for (final dark in [false, true]) {
+    testWidgets('13d. The checkout route is in the text colour, dark=$dark',
+        (tester) async {
+      _setPhoneViewport(tester);
+      final gs = _gameState(competitors: [_competitor(score: 141)]);
+      final notifier = _FakeActiveGameNotifier(_activeState(gameState: gs));
+      await tester.pumpWidget(_buildApp(notifier, dark: dark));
+      await tester.pumpAndSettle();
 
-    final route = tester.widget<Text>(find.text('T20 · T19 · D12'));
-    expect(route.style?.color, AppColors.primary);
-    // The route sits inside the spotlight card.
-    expect(_contrast(route.style!.color!, AppColors.surfaceContainerLow),
-        greaterThanOrEqualTo(4.5));
-  });
-
-  testWidgets('13e. Dark theme: checkout route keeps the accent',
-      (tester) async {
-    _setPhoneViewport(tester);
-    final gs = _gameState(competitors: [_competitor(score: 141)]);
-    final notifier = _FakeActiveGameNotifier(_activeState(gameState: gs));
-    await tester.pumpWidget(_buildApp(notifier, dark: true));
-    await tester.pumpAndSettle();
-
-    final route = tester.widget<Text>(find.text('T20 · T19 · D12'));
-    expect(route.style?.color, AppColorsDark.primaryFixed);
-  });
-
-  testWidgets(
-      '13f. Light theme: out of range shows the dimmed label only, still 3:1',
-      (tester) async {
-    _setPhoneViewport(tester);
-    final gs = _gameState(competitors: [_competitor(score: 301)]);
-    final notifier = _FakeActiveGameNotifier(_activeState(gameState: gs));
-    await tester.pumpWidget(_buildApp(notifier));
-    await tester.pumpAndSettle();
-
-    // Manual mode drops the placeholder hint (label only, empty right side).
-    final label = tester.widget<Text>(find.text('Checkout'));
-    expect(label.style!.color!.a, lessThan(1.0),
-        reason: 'the idle label stays dimmed');
-    expect(_contrast(label.style!.color!, AppColors.surfaceContainerLow),
-        greaterThanOrEqualTo(3.0));
-  });
+      final route = tester.widget<Text>(find.text('T20 T19 D12'));
+      expect(route.semanticsLabel, 'T20 · T19 · D12');
+      expect(route.style?.color,
+          dark ? AppColorsDark.onSurface : AppColors.onSurface);
+    });
+  }
 
   // ── 14. Grid row 0: MISS, SB, DB ──────────────────────────────────────────
 
-  testWidgets('14. Segment grid row 0 has MISS, SB, DB', (tester) async {
+  testWidgets('14. The keypad has Miss, 25 and 50', (tester) async {
     _setPhoneViewport(tester);
     final notifier = _FakeActiveGameNotifier(_activeState());
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
 
-    expect(find.text('MISS'), findsOneWidget);
+    expect(find.text('Miss'), findsOneWidget);
     expect(find.text('25'), findsWidgets); // Single Bull label
     expect(find.text('50'), findsOneWidget); // Double Bull label
-    expect(find.text('BULL'), findsWidgets); // Sub-label on both bull buttons
   });
 
-  // ── 15. Doubles rows show D-prefixed numbers ─────────────────────────────────
+  // ── 15. Keys: singles filled, doubles and triples outlined with dots ──────
 
-  testWidgets('15. Doubles rows have colorPrimaryContainer background',
+  testWidgets('15. Singles are filled, doubles and triples outlined with dots',
       (tester) async {
     _setPhoneViewport(tester);
     final notifier = _FakeActiveGameNotifier(_activeState());
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
 
-    // Doubles grid cells use surfaceContainerLow background and show numbers with 2 dots
-    expect(find.text('20'), findsWidgets); // Numbers appear in multiple rows
-    expect(find.text('1'), findsWidgets);  // Numbers appear in multiple rows
-    final containers = tester.widgetList<Container>(find.byType(Container));
-    final surfaceContainerLowBg = containers.where((c) {
-      final d = c.decoration;
-      if (d is BoxDecoration) return d.color == AppColors.surfaceContainerLow;
-      return false;
-    });
-    expect(surfaceContainerLowBg, isNotEmpty);
-    
-    // Check that doubles row has cells with 2 dots (indicating doubles)
-    // Find containers that represent dots (4x4 circles)
-    final dotContainers = tester.widgetList<Container>(find.byWidgetPredicate(
-      (widget) => widget is Container &&
-          widget.decoration is BoxDecoration &&
-          (widget.decoration as BoxDecoration).shape == BoxShape.circle &&
-          widget.constraints?.maxWidth == 4 &&
-          widget.constraints?.maxHeight == 4,
-    ));
-    
-    // Group dots by their parent row to find rows with exactly 2 dots
-    final dotGroups = <Widget, List<Container>>{};
-    for (final dot in dotContainers) {
-      final parent = tester.widget<Row>(find.ancestor(of: find.byWidget(dot), matching: find.byType(Row)).first);
-      dotGroups.putIfAbsent(parent, () => []).add(dot);
+    for (final (name, dots) in [
+      ('Single 20', 0),
+      ('Double 20', 2),
+      ('Triple 20', 3),
+    ]) {
+      final semantics = find.byWidgetPredicate(
+          (w) => w is Semantics && w.properties.label == name);
+      final key = tester.widget<GameKeyWidget>(find.descendant(
+          of: semantics, matching: find.byType(GameKeyWidget)));
+      expect(key.fill, dots == 0 ? AppColors.surfaceContainer : null,
+          reason: name);
+      expect(key.outlineWidth, dots == 0 ? isNull : isNotNull, reason: name);
+      final dotRow = find.descendant(
+          of: semantics, matching: find.byType(DotRow));
+      if (dots == 0) {
+        expect(dotRow, findsNothing);
+      } else {
+        expect(tester.widget<DotRow>(dotRow).count, dots, reason: name);
+      }
     }
-    
-    final doubleDotGroups = dotGroups.values.where((dots) => dots.length == 2);
-    expect(doubleDotGroups, isNotEmpty);
-  });
-
-  // ── 16. Triples rows show T-prefixed numbers ──────────────────────────────────
-
-  testWidgets('16. Triples rows have colorPrimary background', (tester) async {
-    _setPhoneViewport(tester);
-    final notifier = _FakeActiveGameNotifier(_activeState());
-    await tester.pumpWidget(_buildApp(notifier));
-    await tester.pumpAndSettle();
-
-    // Triples grid cells use surfaceContainer background and show numbers with 3 dots
-    expect(find.text('20'), findsWidgets); // Numbers appear in multiple rows
-    expect(find.text('1'), findsWidgets);  // Numbers appear in multiple rows
-    final containers = tester.widgetList<Container>(find.byType(Container));
-    final surfaceContainerBg = containers.where((c) {
-      final d = c.decoration;
-      if (d is BoxDecoration) return d.color == AppColors.surfaceContainer;
-      return false;
-    });
-    
-    // Check that triples row has cells with 3 dots (indicating triples)
-    // Find containers that represent dots (4x4 circles)
-    final dotContainers = tester.widgetList<Container>(find.byWidgetPredicate(
-      (widget) => widget is Container &&
-          widget.decoration is BoxDecoration &&
-          (widget.decoration as BoxDecoration).shape == BoxShape.circle &&
-          widget.constraints?.maxWidth == 4 &&
-          widget.constraints?.maxHeight == 4,
-    ));
-    
-    // Group dots by their parent row to find rows with exactly 3 dots
-    final dotGroups = <Widget, List<Container>>{};
-    for (final dot in dotContainers) {
-      final parent = tester.widget<Row>(find.ancestor(of: find.byWidget(dot), matching: find.byType(Row)).first);
-      dotGroups.putIfAbsent(parent, () => []).add(dot);
-    }
-    
-    final tripleDotGroups = dotGroups.values.where((dots) => dots.length == 3);
-    expect(tripleDotGroups, isNotEmpty);
-    expect(surfaceContainerBg, isNotEmpty);
   });
 
   // ── 17. Semantic labels on grid cells ────────────────────────────────────────
@@ -1811,7 +1724,7 @@ void main() {
     Finder inCards(String text) => find.descendant(
         of: find.byType(X01SpotlightCardWidget), matching: find.text(text));
 
-    testWidgets('T20 T20 T20 on 133: status bar reads 0, card reads BUST',
+    testWidgets('T20 T20 T20 on 133: the card reads BUST',
         (tester) async {
       _setPhoneViewport(tester);
       final notifier = _FakeActiveGameNotifier(_activeState(
@@ -1822,13 +1735,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('180'), findsNothing);
-      expect(inStatusBar('0'), findsOneWidget);
+      expect(inStatusBar('0'), findsNothing);
       expect(inCards('BUST'), findsOneWidget);
       // The darts themselves still show, for correction.
       expect(inStatusBar('T20'), findsNWidgets(3));
     });
 
-    testWidgets('7 T20 on 47 (padded MISS): both read 0, not 67',
+    testWidgets('7 T20 on 47 (padded MISS): the card reads BUST, not 67',
         (tester) async {
       _setPhoneViewport(tester);
       final notifier = _FakeActiveGameNotifier(_activeState(
@@ -1839,7 +1752,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('67'), findsNothing);
-      expect(inStatusBar('0'), findsOneWidget);
+      expect(inStatusBar('0'), findsNothing);
       expect(inCards('BUST'), findsOneWidget);
     });
 
@@ -1912,12 +1825,13 @@ void main() {
       await tester.pumpWidget(_buildApp(notifier));
       await tester.pumpAndSettle();
 
-      expect(inStatusBar('180'), findsOneWidget);
+      // Only the card shows it, the status bar does not repeat it.
+      expect(inStatusBar('180'), findsNothing);
       expect(inCards('180'), findsOneWidget);
     });
   });
 
-  // ── Double-In: live PPR and status-bar total count what scored ────────────
+  // ── Double-In: live PPR and visit total count what scored ────────────
 
   group('double-in darts before getting in score nothing', () {
     // A 301 double-in game; the competitor's darts are all in the current
@@ -1950,7 +1864,7 @@ void main() {
     Finder inCards(String text) => find.descendant(
         of: find.byType(X01SpotlightCardWidget), matching: find.text(text));
 
-    testWidgets('T20 T20 T20 not in: PPR 0 and both totals 0, not 180',
+    testWidgets('T20 T20 T20 not in: PPR 0 and visit total 0, not 180',
         (tester) async {
       _setPhoneViewport(tester);
       final notifier = _FakeActiveGameNotifier(_activeState(
@@ -1962,12 +1876,12 @@ void main() {
 
       expect(inCards('PPR 0'), findsOneWidget);
       expect(find.text('PPR 180'), findsNothing);
-      expect(inStatusBar('0'), findsOneWidget);
+      expect(inStatusBar('0'), findsNothing);
       expect(inCards('0'), findsOneWidget);
       expect(find.text('180'), findsNothing);
     });
 
-    testWidgets('20 D20 T20: PPR 100 and both totals 100, not 120',
+    testWidgets('20 D20 T20: PPR 100 and visit total 100, not 120',
         (tester) async {
       _setPhoneViewport(tester);
       final notifier = _FakeActiveGameNotifier(_activeState(
@@ -1977,13 +1891,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(inCards('PPR 100'), findsOneWidget);
-      expect(inStatusBar('100'), findsOneWidget);
       expect(inCards('100'), findsOneWidget);
       expect(find.text('120'), findsNothing);
       expect(find.text('PPR 120'), findsNothing);
     });
 
-    testWidgets('mid-visit 20 D20: the status bar reads 40, not 60',
+    testWidgets('mid-visit 20 D20: the visit total reads 40, not 60',
         (tester) async {
       _setPhoneViewport(tester);
       final notifier = _FakeActiveGameNotifier(_activeState(
@@ -1993,9 +1906,8 @@ void main() {
       await tester.pumpWidget(_buildApp(notifier));
       await tester.pumpAndSettle();
 
-      expect(inStatusBar('40'), findsOneWidget);
-      expect(inStatusBar('60'), findsNothing);
       expect(inCards('40'), findsOneWidget);
+      expect(inCards('60'), findsNothing);
     });
   });
 
@@ -2030,12 +1942,10 @@ void main() {
           findsOneWidget);
     });
 
-    // The A-compact budget: the spotlight and chips must not eat the keypad.
-    // With the old card row, the "Single 20" cell was 52.7 dp tall on a
-    // 360x800 phone with 2 players in this test environment (58 with 4,
-    // 38 with 6 once the cards wrapped).
+    // The spotlight and chips must not eat the keypad: a key keeps the 48 dp
+    // touch height of DESIGN_SYSTEM §7.1 on a common phone.
     for (final n in [2, 4, 6]) {
-      testWidgets('$n players at 360x800: keypad cells stay >= 52 dp tall',
+      testWidgets('$n players at 360x800: keypad cells stay >= 48 dp tall',
           (tester) async {
         tester.view.physicalSize = const Size(360, 800);
         tester.view.devicePixelRatio = 1.0;
@@ -2045,12 +1955,28 @@ void main() {
             _buildApp(_FakeActiveGameNotifier(_activeState(gameState: gs))));
         await tester.pumpAndSettle();
 
-        // The keypad's private cell widget, for the single-20 key.
-        final cell = find.byWidgetPredicate((w) =>
-            w.runtimeType.toString() == '_GridCell' &&
-            (w as dynamic).segment == '20');
-        expect(cell, findsOneWidget);
-        expect(tester.getSize(cell).height, greaterThanOrEqualTo(52));
+        final cell = find.descendant(
+          of: find.byWidgetPredicate(
+              (w) => w is Semantics && w.properties.label == 'Single 20'),
+          matching: find.byType(GameKeyWidget),
+        );
+        expect(tester.getSize(cell).height, greaterThanOrEqualTo(48));
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('6 players in a match at 360x640 fit, text ${scale}x',
+          (tester) async {
+        tester.view.physicalSize = const Size(360, 640);
+        tester.view.devicePixelRatio = 1.0;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final gs = _gameState(competitors: players(6)).copyWith(legsToWin: 3);
+        await tester.pumpWidget(
+            _buildApp(_FakeActiveGameNotifier(_activeState(gameState: gs))));
+        await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
       });
     }
@@ -2078,7 +2004,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
 
       final card = find.byType(X01SpotlightCardWidget);
-      expect(find.descendant(of: card, matching: find.text('BEN')),
+      expect(find.descendant(of: card, matching: find.text('Ben')),
           findsOneWidget);
       expect(find.descendant(of: card, matching: find.text('381')),
           findsOneWidget,

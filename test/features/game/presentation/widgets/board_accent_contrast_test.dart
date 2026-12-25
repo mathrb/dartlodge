@@ -1,5 +1,5 @@
-// The game boards' accent FOREGROUNDS (closed Cricket mark, X01 keypad
-// double/triple dots, status-bar dart badges, active player name) resolve
+// The game boards' accent FOREGROUNDS (closed Cricket mark, active player
+// name) resolve
 // through `AppTheme.boardAccent`, which must stay readable in both themes
 // (WCAG 1.4.3, 4.5:1 for text).
 
@@ -167,59 +167,33 @@ void main() {
     });
   });
 
-  group('X01 keypad double/triple dots', () {
-    testWidgets('follow the accent of each theme', (tester) async {
-      Widget grid(bool dark) =>
-          _wrap(DartInputGridWidget(onSegmentTapped: (_) {}), dark: dark);
-
-      Set<Color> dotColours() =>
-          tester.widgetList<DotRow>(find.byType(DotRow)).map((d) => d.color).toSet();
-
-      await tester.pumpWidget(grid(false));
+  // Neutral on purpose: on a board the accent is for the active player.
+  testWidgets('keypad dots and dart badges are neutral in both themes',
+      (tester) async {
+    for (final dark in [false, true]) {
+      await tester.pumpWidget(_wrap(
+          Column(children: [
+            const GameStatusBarWidget(
+              configLabel: '501',
+              roundInLeg: 1,
+              currentTurnDarts: ['T20', 'D19', ''],
+            ),
+            Expanded(child: DartInputGridWidget(onSegmentTapped: (_) {})),
+          ]),
+          dark: dark));
       await tester.pumpAndSettle();
-      expect(find.byType(DotRow), findsWidgets);
-      expect(dotColours(), {AppColors.primary});
 
-      await tester.pumpWidget(grid(true));
-      await tester.pumpAndSettle();
-      expect(dotColours(),
-          {AppColorsDark.primary});
-    });
-
-    testWidgets('BULL subtext follows the theme', (tester) async {
-      await tester.pumpWidget(
-          _wrap(DartInputGridWidget(onSegmentTapped: (_) {}), dark: false));
-      await tester.pumpAndSettle();
-      // Two BULL labels: the outer-bull subtext (accent) and the 50 key's
-      // label (onPrimaryFixed on the accent fill, unchanged).
-      final colours = tester
-          .widgetList<Text>(find.text('BULL'))
-          .map((t) => t.style?.color)
-          .toSet();
-      expect(colours, {AppColors.primary, AppColors.onPrimaryFixed});
-    });
-  });
-
-  group('status-bar dart badge text', () {
-    testWidgets('primary on light, accent on dark', (tester) async {
-      Widget bar(bool dark) => _wrap(
-          const GameStatusBarWidget(
-            configLabel: '501',
-            roundInLeg: 1,
-            currentTurnDarts: ['T20', 'D19', ''],
-          ),
-          dark: dark);
-
-      await tester.pumpWidget(bar(false));
-      await tester.pumpAndSettle();
-      expect(tester.widget<Text>(find.text('T20')).style?.color,
-          AppColors.primary);
-
-      await tester.pumpWidget(bar(true));
-      await tester.pumpAndSettle();
-      expect(tester.widget<Text>(find.text('T20')).style?.color,
-          AppColorsDark.primary);
-    });
+      expect(
+          tester
+              .widgetList<DotRow>(find.byType(DotRow))
+              .map((d) => d.color)
+              .toSet(),
+          {dark ? AppColorsDark.onSurfaceVariant : AppColors.onSurfaceVariant});
+      final badge = find.descendant(
+          of: find.byType(GameStatusBarWidget), matching: find.text('T20'));
+      expect(tester.widget<Text>(badge).style?.color,
+          dark ? AppColorsDark.onSurface : AppColors.onSurface);
+    }
   });
 
   group('X01 active player card', () {

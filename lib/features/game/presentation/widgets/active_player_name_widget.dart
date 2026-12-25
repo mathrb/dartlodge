@@ -7,9 +7,10 @@ import '../../../../core/utils/app_theme.dart';
 /// accent text in the dark theme, white on an accent badge in the light one,
 /// where the accent is too close to the text colour to stand out.
 class ActivePlayerNameWidget extends StatelessWidget {
-  const ActivePlayerNameWidget({required this.name, super.key});
+  const ActivePlayerNameWidget({required this.name, this.fontSize = 18, super.key});
 
   final String name;
+  final double fontSize;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +32,7 @@ class ActivePlayerNameWidget extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: AppTextStyles.labelMedium.copyWith(
-          fontSize: 18,
+          fontSize: fontSize,
           fontWeight: FontWeight.w700,
           height: 1.25,
           color: badge ? cs.onPrimary : cs.primary,

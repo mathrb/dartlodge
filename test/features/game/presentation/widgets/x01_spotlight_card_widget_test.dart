@@ -57,9 +57,9 @@ Future<void> _pump(
                 turnTotal: turnTotal,
                 busted: busted,
                 checkoutRoute: route,
-                turnLabel: 'TURN',
+                turnLabel: 'Turn',
                 bustLabel: 'BUST',
-                checkoutLabel: 'CHECKOUT',
+                checkoutLabel: 'Checkout',
                 bustFlashAnim: controller,
                 solo: solo,
                 sampleValues: sampleValues,
@@ -95,25 +95,26 @@ void main() {
     tester,
   ) async {
     await _pump(tester);
-    expect(find.text('ALICE'), findsOneWidget);
+    expect(find.text('Alice'), findsOneWidget);
     expect(find.text('PPR 58.4'), findsOneWidget);
 
     // The PPR readout sits at the card's right edge.
     final card = tester.getRect(find.byType(X01SpotlightCardWidget));
     expect(
       tester.getRect(find.text('PPR 58.4')).right,
-      closeTo(card.right - 13, 1),
+      closeTo(card.right - 16, 1),
     );
 
     await _pump(tester, legsWon: 'Legs 1');
     expect(find.text('PPR 58.4 · Legs 1'), findsOneWidget);
   });
 
-  testWidgets('the TURN slot shows the total in the board accent', (
+  testWidgets('the visit total is in the accent, named for screen readers', (
     tester,
   ) async {
     await _pump(tester, turnTotal: 34);
-    expect(find.text('TURN'), findsOneWidget);
+    expect(find.text('Turn'), findsNothing);
+    expect(find.bySemanticsLabel('Turn\n34'), findsOneWidget);
     final total = tester.widget<Text>(find.text('34'));
     expect(total.style?.color, AppColors.primary);
 
@@ -135,14 +136,14 @@ void main() {
     tester,
   ) async {
     await _pump(tester, score: 141, route: 'T20 · T19 · D12');
-    expect(find.text('CHECKOUT'), findsOneWidget);
-    expect(find.text('T20 · T19 · D12'), findsOneWidget);
+    expect(find.text('Checkout'), findsOneWidget);
+    expect(find.text('T20 T19 D12'), findsOneWidget);
 
     final cardFinder = find.byType(X01SpotlightCardWidget);
     final withRoute = tester.getSize(cardFinder).height;
     await _pump(tester, score: 301);
-    expect(find.text('CHECKOUT'), findsOneWidget);
-    expect(find.text('T20 · T19 · D12'), findsNothing);
+    expect(find.text('Checkout'), findsOneWidget);
+    expect(find.text('T20 T19 D12'), findsNothing);
     expect(
       tester.getSize(cardFinder).height,
       withRoute,

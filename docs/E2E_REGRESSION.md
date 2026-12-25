@@ -60,7 +60,7 @@ Lessons from driving the web build in a spec (see the `x01_*`, `count_up_sim`,
   no re-await is needed after dismissing a Next Leg modal.
 - **Manual entry:** the segment grid renders only when auto-scoring is OFF.
   Buttons carry semantic + visible label, e.g. `'Triple 20 20'`, `'Single 11 11'`,
-  `'Double Bull'`, `'Miss MISS'`. The board UNDO button has a `semanticLabel`
+  `'Double Bull'`, `'Miss'`. The board UNDO button has a `semanticLabel`
   (match `/Undo/i`); tag undo tests `@correction` (the coverage map maps
   `UndoLastDartUseCase` → `@correction`).
 - **Force-click pulsing buttons** — NEXT ROUND / NEXT PLAYER, APPLY, Next Leg:

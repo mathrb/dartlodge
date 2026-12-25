@@ -32,7 +32,7 @@ import '../widgets/live_average.dart';
 import '../widgets/manual_scoring_input.dart';
 import '../widgets/prominent_dart_band_widget.dart';
 import '../widgets/x01_checkout_suggestion.dart';
-import '../widgets/x01_opponent_chips_widget.dart';
+import '../widgets/x01_manual_opponents_widget.dart';
 import '../widgets/x01_other_players_strip_widget.dart';
 import '../widgets/x01_spotlight_card_widget.dart';
 import '../widgets/x01_turn_total.dart';
@@ -348,9 +348,8 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
                     roundInLeg: roundInLeg,
                     totalRounds: gameState.x01TotalRounds,
                     currentTurnDarts: currentTurnDarts,
-                    // The visit's score drop, the figure the spotlight's TURN
-                    // shows: 0 for a bust or a visit that never got in.
-                    turnTotal: x01TurnTotal(gameState),
+                    // The spotlight card already shows the visit total.
+                    showTurnTotal: false,
                     // Manual mode: tap a thrown dart to correct it (#376).
                     // Camera-first (#443) hides the darts here — they move to
                     // the prominent dart band below.
@@ -457,7 +456,9 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
                     // remaining and the visit total side by side, checkout
                     // inside), then the opponents' chips in seat order.
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                      padding: AppHeader.compactOf(context)
+                          ? const EdgeInsets.fromLTRB(8, 6, 8, 0)
+                          : const EdgeInsets.fromLTRB(16, 10, 16, 0),
                       child: X01SpotlightCardWidget(
                         // One card per player: a turn change shows the next
                         // player's remaining at once instead of counting
@@ -478,7 +479,7 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
                           gameState.outStrategy,
                           dartsThrownInTurn,
                         ),
-                        turnLabel: l10n.gameTurnTotalLabel.toUpperCase(),
+                        turnLabel: l10n.gameTurnTotalLabel,
                         bustLabel: l10n.gameTurnBust,
                         checkoutLabel: l10n.gameCheckoutBandLabel,
                         bustFlashAnim: _bustFlashAnim,
@@ -490,32 +491,25 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
                       ),
                     ),
                     if (gameState.competitors.length > 1)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
-                        child: X01OpponentChipsWidget(
-                          opponents: [
-                            for (
-                              int i = 0;
-                              i < gameState.competitors.length;
-                              i++
-                            )
-                              if (i != gameState.currentTurnIndex)
-                                (
-                                  name: gameState.competitors[i].name,
-                                  score: gameState.competitors[i].score,
-                                  ppr: null,
-                                  legs: legsWonLabel(
-                                    context,
-                                    gameState,
-                                    gameState.competitors[i],
-                                  ),
+                      X01ManualOpponentsWidget(
+                        opponents: [
+                          for (int i = 0; i < gameState.competitors.length; i++)
+                            if (i != gameState.currentTurnIndex)
+                              (
+                                name: gameState.competitors[i].name,
+                                score: gameState.competitors[i].score,
+                                ppr: null,
+                                legs: legsWonLabel(
+                                  context,
+                                  gameState,
+                                  gameState.competitors[i],
                                 ),
-                          ],
-                          sampleValues: [
-                            for (final c in gameState.competitors)
-                              c.startingScore,
-                          ],
-                        ),
+                              ),
+                        ],
+                        sampleValues: [
+                          for (final c in gameState.competitors)
+                            c.startingScore,
+                        ],
                       ),
                     const SizedBox(height: 8),
                     Expanded(
