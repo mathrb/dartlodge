@@ -46,10 +46,6 @@ abstract final class AppTheme {
   static const double opacityBottomBarBackground = 0.60; // surfaceContainerHighest fill
   static const double opacityBottomBarTopEdge    = 0.30; // surfaceContainer top edge divider
 
-  // Kinetic card icon accents (DESIGN_SYSTEM §7.2)
-  static const double opacityKineticIconBackground = 0.12; // icon container fill
-  static const double opacityKineticIconBorder     = 0.25; // icon container border
-
   // Chart area fill (data visualisation)
   static const double opacityChartAreaFill = 0.30; // trend chart background area
 

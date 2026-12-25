@@ -16,7 +16,7 @@ The app uses a **hub-and-spoke** pattern.
 
 - **Home** is the single hub. All other screens are spokes reachable from Home.
 - There is **no persistent bottom navigation bar** anywhere in the app.
-- **Settings** is accessed via a gear icon (⚙) in the Home AppBar only.
+- **Settings** is accessed via the settings icon in the Home header only.
 - Every sub-screen has only a back button in its AppBar — no other persistent nav chrome.
 - **Game boards** (X01, Cricket, Count Up, Practice) are full-screen with no AppBar navigation chrome.
 - Sub-screen state does not need to be preserved between visits — reload-on-entry is acceptable.
@@ -113,23 +113,26 @@ For full layout details, typography, and color usage see `docs/design/SCREEN_SPE
 
 ```
 ┌─────────────────────────────┐
-│  DartLodge               ⚙ │  ← gear → Settings (AppHeader trailing)
+│  DartLodge               ⚙ │  ← sliders → Settings (AppHeader trailing)
 ├─────────────────────────────┤
-│  [⊕ X01      301, 501, 701  →] │  ← vertical list of kinetic game cards
-│  [⊕ CRICKET  Strategic Play →] │    (80dp tall, full-width)
-│  [⊕ CASUAL   Shanghai, …    →] │
-│  [⊕ PRACTICE Improve Skills →] │
-│                             │
-│  📊 STATISTICS  Analyze Data  │  ← flat nav rows (no card chrome)
-│  🕘 HISTORY     Sessions      │
-│  👥 PLAYERS     Roster        │
+│  [◎ X01                   ] │  ← outlined game cards
+│  [  301, 501, 701        ›] │    (76dp tall, full-width)
+│  [⊗ Cricket               ] │
+│  [  Strategic Play       ›] │
+│  [⚄ Casual                ] │
+│  [  Shanghai, Count-Up   ›] │
+│  [➶ Practice              ] │
+│  [  Improve Skills       ›] │
+│  Statistics    Analyze Data │  ← nav rows (icon, no card chrome)
+│  History           Sessions │
+│  Players             Roster │
 └─────────────────────────────┘
 ```
 
-- A single vertically-scrolling `Column` (`SingleChildScrollView`). There is **no** 2×2 grid and **no** "coming soon" block.
-- **Four kinetic game cards**, in order: X01 (→ `variant-selection/x01`), Cricket (→ `.../cricket`), Casual (→ `.../casual`), Practice (→ `.../practice`). Each is 80dp tall, full-width, with a leading icon chip in `primaryContainer`, an ALL-CAPS label, a subtitle, and a trailing chevron. Tapping resets `gameSetupProvider` then `context.push`es the matching Variant Selection.
-- **Three flat nav rows** below the cards: Statistics (→ `/stats`), History (→ `/history`), Players (→ `/players`). These are plain `InkWell` rows (icon + ALL-CAPS label + right-aligned descriptor), NOT game cards — Statistics is a nav row, not a game card.
-- Gear icon (⚙) is the `AppHeader` trailing action and is the **only** entry point to Settings.
+- A single `Column` that fits a 360 × 640 screen; it scrolls (`SingleChildScrollView`) only at large system text. There is **no** 2×2 grid and **no** "coming soon" block.
+- **Four game cards**, in order: X01 (→ `variant-selection/x01`), Cricket (→ `.../cricket`), Casual (→ `.../casual`), Practice (→ `.../practice`). Each is outlined, 76dp tall, full-width, with a line drawing (`GameCategoryIcon`), a sentence-case name, a subtitle, and a trailing chevron. Tapping resets `gameSetupProvider` then `context.push`es the matching Variant Selection.
+- **Three nav rows** below the cards: Statistics (→ `/stats`), History (→ `/history`), Players (→ `/players`). These are plain `InkWell` rows (icon + name + right-aligned descriptor, which goes under the name at large text), NOT game cards — Statistics is a nav row, not a game card.
+- The settings icon (`Icons.tune`, tooltip "Settings") is the `AppHeader` trailing action and is the **only** entry point to Settings.
 
 ---
 
@@ -511,7 +514,7 @@ The **Delete player** button runs the delete-player flow (Screen 8). For a playe
 └─────────────────────────────┘
 ```
 
-- Accessed via ⚙ in Home AppHeader only. Back returns to Home (`context.pop`, falling back to `context.go(home)`).
+- Accessed via the settings icon in the Home AppHeader only. Back returns to Home (`context.pop`, falling back to `context.go(home)`).
 - **Theme** — a 3-way `SegmentedButton` (Light / System / Dark). Not a Dark-Mode toggle.
 - **Language** — locale selector (`null` = system locale); part of the i18n epic.
 - **Sound effects** — `SwitchListTile` toggling the sound-effects opt-in.

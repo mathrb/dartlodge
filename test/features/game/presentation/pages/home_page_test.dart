@@ -9,6 +9,7 @@ import 'package:dart_lodge/l10n/supported_locales.dart';
 import 'package:dart_lodge/features/game/presentation/pages/home_page.dart';
 import 'package:dart_lodge/features/game/presentation/providers/game_setup_provider.dart';
 import 'package:dart_lodge/features/game/presentation/state/game_setup_state.dart';
+import 'package:dart_lodge/features/game/presentation/widgets/game_category_icon_widget.dart';
 import 'package:dart_lodge/features/players/domain/entities/player.dart';
 import 'package:dart_lodge/features/players/domain/repositories/player_repository.dart';
 
@@ -62,6 +63,14 @@ Widget _buildApp({GoRouter? router, Locale? locale}) {
       supportedLocales: kSupportedLocales,
     ),
   );
+}
+
+/// A phone of [size] with a status bar and a three-button navigation bar.
+void _useScreen(WidgetTester tester, Size size) {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = size;
+  tester.view.padding = const FakeViewPadding(top: 24, bottom: 48);
+  addTearDown(tester.view.reset);
 }
 
 /// Builds an app whose router captures which page was navigated to.
@@ -126,31 +135,31 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('X01'), findsOneWidget);
-      expect(find.text('CRICKET'), findsOneWidget);
-      expect(find.text('CASUAL'), findsOneWidget);
-      expect(find.text('PRACTICE'), findsOneWidget);
+      expect(find.text('Cricket'), findsOneWidget);
+      expect(find.text('Casual'), findsOneWidget);
+      expect(find.text('Practice'), findsOneWidget);
     });
 
-    testWidgets('renders flat nav rows for Statistics, History, Players',
+    testWidgets('renders nav rows for Statistics, History, Players',
         (tester) async {
       await tester.pumpWidget(_buildApp());
       await tester.pumpAndSettle();
 
-      expect(find.text('STATISTICS'), findsOneWidget);
-      expect(find.text('HISTORY'), findsOneWidget);
-      expect(find.text('PLAYERS'), findsOneWidget);
+      expect(find.text('Statistics'), findsOneWidget);
+      expect(find.text('History'), findsOneWidget);
+      expect(find.text('Players'), findsOneWidget);
     });
 
-    testWidgets('renders descriptor labels for flat nav rows', (tester) async {
+    testWidgets('renders descriptor labels for nav rows', (tester) async {
       await tester.pumpWidget(_buildApp());
       await tester.pumpAndSettle();
 
-      expect(find.text('ANALYZE DATA'), findsOneWidget);
-      expect(find.text('SESSIONS'), findsOneWidget);
-      expect(find.text('ROSTER'), findsOneWidget);
+      expect(find.text('Analyze Data'), findsOneWidget);
+      expect(find.text('Sessions'), findsOneWidget);
+      expect(find.text('Roster'), findsOneWidget);
     });
 
-    testWidgets('AppBar displays gear icon with Settings tooltip',
+    testWidgets('AppBar displays settings icon with Settings tooltip',
         (tester) async {
       await tester.pumpWidget(_buildApp());
       await tester.pumpAndSettle();
@@ -163,13 +172,13 @@ void main() {
       await tester.pumpWidget(_buildApp(locale: const Locale('fr')));
       await tester.pumpAndSettle();
 
-      // Subtitles/descriptors render the French values (upper-cased), and the
+      // Subtitles/descriptors render the French values, and the
       // English literals are gone.
-      expect(find.text('JEU STRATÉGIQUE'), findsOneWidget); // Cricket subtitle
-      expect(find.text('ANALYSER LES DONNÉES'), findsOneWidget); // Statistics
-      expect(find.text('EFFECTIF'), findsOneWidget); // Players "Roster"
-      expect(find.text('STRATEGIC PLAY'), findsNothing);
-      expect(find.text('ROSTER'), findsNothing);
+      expect(find.text('Jeu stratégique'), findsOneWidget); // Cricket subtitle
+      expect(find.text('Analyser les données'), findsOneWidget); // Statistics
+      expect(find.text('Effectif'), findsOneWidget); // Players "Roster"
+      expect(find.text('Strategic Play'), findsNothing);
+      expect(find.text('Roster'), findsNothing);
       expect(find.byTooltip('Paramètres'), findsOneWidget);
     });
 
@@ -178,20 +187,20 @@ void main() {
       await tester.pumpWidget(_buildApp(locale: const Locale('fr')));
       await tester.pumpAndSettle();
 
-      expect(find.text('DÉTENTE'), findsOneWidget);
-      expect(find.text('ENTRAÎNEMENT'), findsOneWidget);
-      expect(find.text('STATISTIQUES'), findsOneWidget);
-      expect(find.text('HISTORIQUE'), findsOneWidget);
-      expect(find.text('JOUEURS'), findsOneWidget);
+      expect(find.text('Détente'), findsOneWidget);
+      expect(find.text('Entraînement'), findsOneWidget);
+      expect(find.text('Statistiques'), findsOneWidget);
+      expect(find.text('Historique'), findsOneWidget);
+      expect(find.text('Joueurs'), findsOneWidget);
       // Game names stay as they are.
       expect(find.text('X01'), findsOneWidget);
-      expect(find.text('CRICKET'), findsOneWidget);
+      expect(find.text('Cricket'), findsOneWidget);
       for (final english in [
-        'CASUAL',
-        'PRACTICE',
-        'STATISTICS',
-        'HISTORY',
-        'PLAYERS',
+        'Casual',
+        'Practice',
+        'Statistics',
+        'History',
+        'Players',
       ]) {
         expect(find.text(english), findsNothing, reason: english);
       }
@@ -210,30 +219,47 @@ void main() {
           l10n.homeCategoryCasual,
           l10n.homeCategoryPractice,
         ]) {
-          expect(find.text(title.toUpperCase()), findsOneWidget,
+          expect(find.text(title), findsOneWidget,
               reason: '${locale.toLanguageTag()}: $title');
         }
       }
     });
 
-    testWidgets('each game card renders its icon', (tester) async {
+    testWidgets('each game card draws its own glyph', (tester) async {
       await tester.pumpWidget(_buildApp());
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.adjust), findsOneWidget);
-      expect(find.byIcon(Icons.sports_cricket), findsOneWidget);
-      expect(find.byIcon(Icons.casino), findsOneWidget);
-      expect(find.byIcon(Icons.track_changes), findsOneWidget);
+      final glyphs = tester
+          .widgetList<GameCategoryIcon>(find.byType(GameCategoryIcon))
+          .map((w) => w.glyph);
+      expect(glyphs, GameCategoryGlyph.values);
     });
 
-    testWidgets('game cards render 80dp height SizedBoxes', (tester) async {
-      await tester.pumpWidget(_buildApp());
-      await tester.pumpAndSettle();
+    testWidgets('fits a 360 x 640 phone with its system bars, in every locale',
+        (tester) async {
+      _useScreen(tester, const Size(360, 640));
+      for (final locale in kSupportedLocales) {
+        await tester.pumpWidget(_buildApp(locale: locale));
+        await tester.pumpAndSettle();
+        final position =
+            tester.state<ScrollableState>(find.byType(Scrollable)).position;
+        expect(position.maxScrollExtent, 0, reason: locale.toLanguageTag());
+      }
+    });
 
-      final boxes = tester.widgetList<SizedBox>(
-        find.byWidgetPredicate((w) => w is SizedBox && w.height == 80),
-      );
-      expect(boxes.length, greaterThanOrEqualTo(4));
+    testWidgets('large text wraps instead of overflowing, in every locale',
+        (tester) async {
+      _useScreen(tester, const Size(360, 640));
+      tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      for (final locale in kSupportedLocales) {
+        await tester.pumpWidget(_buildApp(locale: locale));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: locale.toLanguageTag());
+        final l10n = await AppLocalizations.delegate.load(locale);
+        await tester.ensureVisible(find.text(l10n.playersTitle));
+        expect(find.text(l10n.playersTitle).hitTestable(), findsOneWidget);
+      }
     });
   });
 
@@ -259,7 +285,7 @@ void main() {
       await tester.pumpWidget(_buildApp(router: _navRouter(captured)));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('CRICKET'));
+      await tester.tap(find.text('Cricket'));
       await tester.pumpAndSettle();
 
       expect(find.text('variant-selection-cricket'), findsOneWidget);
@@ -272,7 +298,7 @@ void main() {
       await tester.pumpWidget(_buildApp(router: _navRouter(captured)));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('CASUAL'));
+      await tester.tap(find.text('Casual'));
       await tester.pumpAndSettle();
 
       expect(find.text('variant-selection-casual'), findsOneWidget);
@@ -285,7 +311,7 @@ void main() {
       await tester.pumpWidget(_buildApp(router: _navRouter(captured)));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('PRACTICE'));
+      await tester.tap(find.text('Practice'));
       await tester.pumpAndSettle();
 
       expect(find.text('variant-selection-practice'), findsOneWidget);
@@ -296,7 +322,7 @@ void main() {
       await tester.pumpWidget(_buildApp(router: _navRouter(captured)));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('STATISTICS'));
+      await tester.tap(find.text('Statistics'));
       await tester.pumpAndSettle();
 
       expect(find.text('stats'), findsOneWidget);
@@ -307,7 +333,7 @@ void main() {
       await tester.pumpWidget(_buildApp(router: _navRouter(captured)));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('HISTORY'));
+      await tester.tap(find.text('History'));
       await tester.pumpAndSettle();
 
       expect(find.text('history'), findsOneWidget);
@@ -318,14 +344,14 @@ void main() {
       await tester.pumpWidget(_buildApp(router: _navRouter(captured)));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('PLAYERS'));
-      await tester.tap(find.text('PLAYERS'));
+      await tester.ensureVisible(find.text('Players'));
+      await tester.tap(find.text('Players'));
       await tester.pumpAndSettle();
 
       expect(find.text('players'), findsOneWidget);
     });
 
-    testWidgets('tapping gear icon navigates to /settings', (tester) async {
+    testWidgets('tapping settings icon navigates to /settings', (tester) async {
       final captured = <String>[];
       await tester.pumpWidget(_buildApp(router: _navRouter(captured)));
       await tester.pumpAndSettle();

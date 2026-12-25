@@ -5,6 +5,7 @@ import 'package:dart_lodge/app/app_router.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/widgets/app_header.dart';
 import 'package:dart_lodge/features/game/presentation/providers/game_setup_provider.dart';
+import 'package:dart_lodge/features/game/presentation/widgets/game_category_icon_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
 class HomePage extends ConsumerWidget {
@@ -17,80 +18,88 @@ class HomePage extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              AppHeader(
-                trailing: IconButton(
-                  icon: Icon(Icons.settings,
-                      color: cs.onSurface, semanticLabel: l10n.settingsTitle),
-                  tooltip: l10n.settingsTitle,
-                  onPressed: () => context.push(GameRoutes.settings),
+              // 12 at the end: the icon, inside its 48 dp button, lines up with
+              // the cards.
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 24, end: 12),
+                child: AppHeader(
+                  trailing: IconButton(
+                    icon: Icon(Icons.tune,
+                        color: cs.onSurface, semanticLabel: l10n.settingsTitle),
+                    tooltip: l10n.settingsTitle,
+                    onPressed: () => context.push(GameRoutes.settings),
+                  ),
                 ),
               ),
-              const SizedBox(height: 16),
-              _KineticGameCard(
-                label: 'X01',
-                subtitle: '301, 501, 701',
-                icon: Icons.adjust,
-                onTap: () {
-                  ref.read(gameSetupProvider.notifier).reset();
-                  context.push('${GameRoutes.variantSelection}/x01');
-                },
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _GameCard(
+                      label: 'X01',
+                      subtitle: '301, 501, 701',
+                      glyph: GameCategoryGlyph.x01,
+                      onTap: () {
+                        ref.read(gameSetupProvider.notifier).reset();
+                        context.push('${GameRoutes.variantSelection}/x01');
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    _GameCard(
+                      label: 'Cricket',
+                      subtitle: l10n.homeSubtitleCricket,
+                      glyph: GameCategoryGlyph.cricket,
+                      onTap: () {
+                        ref.read(gameSetupProvider.notifier).reset();
+                        context.push('${GameRoutes.variantSelection}/cricket');
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    _GameCard(
+                      label: l10n.homeCategoryCasual,
+                      subtitle: l10n.homeSubtitleCasual,
+                      glyph: GameCategoryGlyph.casual,
+                      onTap: () {
+                        ref.read(gameSetupProvider.notifier).reset();
+                        context.push('${GameRoutes.variantSelection}/casual');
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    _GameCard(
+                      label: l10n.homeCategoryPractice,
+                      subtitle: l10n.homeSubtitlePractice,
+                      glyph: GameCategoryGlyph.practice,
+                      onTap: () {
+                        ref.read(gameSetupProvider.notifier).reset();
+                        context.push('${GameRoutes.variantSelection}/practice');
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    _NavRow(
+                      label: l10n.statsTitle,
+                      descriptor: l10n.homeNavStatistics,
+                      icon: Icons.bar_chart,
+                      onTap: () => context.push(GameRoutes.stats),
+                    ),
+                    _NavRow(
+                      label: l10n.historyTitle,
+                      descriptor: l10n.homeNavHistory,
+                      icon: Icons.schedule,
+                      onTap: () => context.push(GameRoutes.history),
+                    ),
+                    _NavRow(
+                      label: l10n.playersTitle,
+                      descriptor: l10n.homeNavPlayers,
+                      icon: Icons.person_outline,
+                      onTap: () => context.push(GameRoutes.players),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 12),
-              _KineticGameCard(
-                label: 'Cricket',
-                subtitle: l10n.homeSubtitleCricket,
-                icon: Icons.sports_cricket,
-                onTap: () {
-                  ref.read(gameSetupProvider.notifier).reset();
-                  context.push('${GameRoutes.variantSelection}/cricket');
-                },
-              ),
-              const SizedBox(height: 12),
-              _KineticGameCard(
-                label: l10n.homeCategoryCasual,
-                subtitle: l10n.homeSubtitleCasual,
-                icon: Icons.casino,
-                onTap: () {
-                  ref.read(gameSetupProvider.notifier).reset();
-                  context.push('${GameRoutes.variantSelection}/casual');
-                },
-              ),
-              const SizedBox(height: 12),
-              _KineticGameCard(
-                label: l10n.homeCategoryPractice,
-                subtitle: l10n.homeSubtitlePractice,
-                icon: Icons.track_changes,
-                onTap: () {
-                  ref.read(gameSetupProvider.notifier).reset();
-                  context.push('${GameRoutes.variantSelection}/practice');
-                },
-              ),
-              const SizedBox(height: 24),
-              _FlatNavRow(
-                label: l10n.statsTitle,
-                descriptor: l10n.homeNavStatistics,
-                icon: Icons.bar_chart,
-                onTap: () => context.push(GameRoutes.stats),
-              ),
-              const SizedBox(height: 4),
-              _FlatNavRow(
-                label: l10n.historyTitle,
-                descriptor: l10n.homeNavHistory,
-                icon: Icons.history,
-                onTap: () => context.push(GameRoutes.history),
-              ),
-              const SizedBox(height: 4),
-              _FlatNavRow(
-                label: l10n.playersTitle,
-                descriptor: l10n.homeNavPlayers,
-                icon: Icons.group,
-                onTap: () => context.push(GameRoutes.players),
-              ),
-              const SizedBox(height: 64),
             ],
           ),
         ),
@@ -101,23 +110,23 @@ class HomePage extends ConsumerWidget {
 
 // ── Private widgets ────────────────────────────────────────────────────────────
 
-
-class _KineticGameCard extends StatelessWidget {
-  const _KineticGameCard({
+class _GameCard extends StatelessWidget {
+  const _GameCard({
     required this.label,
     required this.subtitle,
-    required this.icon,
+    required this.glyph,
     required this.onTap,
   });
 
   final String label;
   final String subtitle;
-  final IconData icon;
+  final GameCategoryGlyph glyph;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: AppTheme.outlinedCardDecoration(cs),
@@ -125,52 +134,38 @@ class _KineticGameCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          child: SizedBox(
-            height: 80,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                const SizedBox(width: 16),
-                Container(
-                  width: 44,
-                  height: 44,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: cs.primaryContainer,
-                    borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
+          child: ConstrainedBox(
+            // The outline is part of the 76 dp.
+            constraints: const BoxConstraints(
+              minHeight: 76 - 2 * AppTheme.outlineWidth,
+            ),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 12, 8),
+              child: Row(
+                children: [
+                  GameCategoryIcon(glyph),
+                  const SizedBox(width: 18),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          label,
+                          style: tt.titleLarge?.copyWith(color: cs.onSurface),
+                        ),
+                        Text(
+                          subtitle,
+                          style: tt.bodyMedium
+                              ?.copyWith(color: cs.onSurfaceVariant),
+                        ),
+                      ],
+                    ),
                   ),
-                  child: Icon(icon, color: cs.onPrimaryContainer, size: 22),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        label.toUpperCase(),
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              color: cs.onSurface,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.5,
-                            ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle.toUpperCase(),
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: cs.onSurfaceVariant,
-                              letterSpacing: 0.8,
-                            ),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Icon(Icons.chevron_right, color: cs.onSurfaceVariant),
-                ),
-              ],
+                  const SizedBox(width: 8),
+                  Icon(Icons.chevron_right, color: cs.onSurface),
+                ],
+              ),
             ),
           ),
         ),
@@ -179,8 +174,8 @@ class _KineticGameCard extends StatelessWidget {
   }
 }
 
-class _FlatNavRow extends StatelessWidget {
-  const _FlatNavRow({
+class _NavRow extends StatelessWidget {
+  const _NavRow({
     required this.label,
     required this.descriptor,
     required this.icon,
@@ -195,37 +190,41 @@ class _FlatNavRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
-        splashColor: cs.onSurface.withValues(alpha: 0.06),
-        highlightColor: cs.onSurface.withValues(alpha: 0.03),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 14),
-          child: Row(
-            children: [
-              Icon(icon, color: cs.onSurfaceVariant, size: 20),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Text(
-                  label.toUpperCase(),
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        color: cs.onSurface,
-                        letterSpacing: 0.8,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 50),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+            child: Row(
+              children: [
+                Icon(icon, color: cs.onSurface, size: 20),
+                const SizedBox(width: 16),
+                Expanded(
+                  // At large system text the descriptor goes under the label.
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
+                    children: [
+                      Text(
+                        label,
+                        style: tt.titleSmall?.copyWith(color: cs.onSurface),
                       ),
+                      Text(
+                        descriptor,
+                        style: tt.bodyMedium
+                            ?.copyWith(color: cs.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              Text(
-                descriptor.toUpperCase(),
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: cs.onSurfaceVariant,
-                      letterSpacing: 0.8,
-                    ),
-              ),
-              const SizedBox(width: 4),
-            ],
+              ],
+            ),
           ),
         ),
       ),

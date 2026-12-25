@@ -287,6 +287,8 @@ When a main and a secondary button share a row, the secondary comes first with i
 
 **List row** — 60 dp or more, divider between rows. A list of tappable cards (choices, history) uses outlined cards 12 dp apart instead.
 
+**Home entry** — outlined card, 76 dp, drawing of the game family, name in `titleLarge`, content in `bodyMedium` secondary, chevron. The pages below are plain 50 dp rows: 20 dp icon, name in `titleSmall`, descriptor in secondary text on the right.
+
 **Configuration summary** — tone block, 56 dp, variant name then settings, edit icon. It opens the configuration sheet.
 
 **Line-up** — outlined 64 dp rows: drag handle, turn number, name, average, handicap, remove button. The first player's number is in the accent. **Roster** — name buttons, three per row, 52 dp, outlined; selected ones are filled with a check mark; when the line-up is full, the others are disabled. Every multiplayer mode takes 6 players at most. This changes Around the Clock and Shanghai, unlimited until their boards move.
@@ -418,7 +420,7 @@ See §7.4.
 
 ## 12. Iconography
 
-Material `Icons.*`, outlined variants, 24 dp, text colour (secondary text for an accessory). An icon-only button has a `Tooltip`. An icon goes with a text unless it is one of the well-known ones: back, close, undo, edit, menu, add.
+Material `Icons.*`, outlined variants, 24 dp, text colour (secondary text for an accessory). The game families have their own line drawings, 32 dp (`GameCategoryIcon`). An icon-only button has a `Tooltip`. An icon goes with a text unless it is one of the well-known ones: back, close, undo, edit, menu, add.
 
 **App icon** — a chalk dartboard on slate with filled segments, and a yellow chalk dart. The board is exactly centred: the dart sticks out of it and does not shift it. Slim barrel, fine tip, thin gap around the dart. A simplified drawing is used at small sizes.
 
