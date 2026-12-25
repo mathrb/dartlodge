@@ -105,7 +105,12 @@ class _EditPlayerPageState extends ConsumerState<EditPlayerPage> {
         deleteEnabled ? theme.colorScheme.error : theme.disabledColor;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.playersEditPlayer)),
+      appBar: AppBar(
+        leading: BackButton(
+          onPressed: () => popOrGo(context, GameRoutes.players),
+        ),
+        title: Text(l10n.playersEditPlayer),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(

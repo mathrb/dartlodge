@@ -177,11 +177,19 @@ class _LegBreakdownTableWidgetState extends State<LegBreakdownTableWidget> {
             ),
           ),
           const SizedBox(width: AppSpacing.space2),
-          Expanded(child: Text(leg.winnerName, style: style)),
-          const SizedBox(width: AppSpacing.space3),
-          Text(
-            winnerDarts != null ? l10n.historyLegDarts(winnerDarts) : '—',
-            style: style.copyWith(color: cs.onSurfaceVariant),
+          Expanded(
+            // The darts go under the name when both do not fit on a line.
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: AppSpacing.space3,
+              children: [
+                Text(leg.winnerName, style: style),
+                Text(
+                  winnerDarts != null ? l10n.historyLegDarts(winnerDarts) : '—',
+                  style: style.copyWith(color: cs.onSurfaceVariant),
+                ),
+              ],
+            ),
           ),
           if (_expandable) ...[
             const SizedBox(width: AppSpacing.space3),

@@ -248,7 +248,9 @@ class _AtcSummary extends StatelessWidget {
       badge: endedEarly
           ? l10n.summaryEndedEarly
           : (isSolo ? null : l10n.summaryWinner),
-      headline: noHeadliner ? l10n.summaryNoWinner : lead.competitorName,
+      headline: noHeadliner && !isSolo
+          ? l10n.summaryNoWinner
+          : lead.competitorName,
       caption: caption,
       subline: caption == null ? variant : null,
       muted: endedEarly,

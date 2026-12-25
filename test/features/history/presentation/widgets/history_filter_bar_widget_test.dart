@@ -38,12 +38,13 @@ Widget _wrap(Widget child, {Locale? locale, double scale = 1}) => MaterialApp(
 );
 
 void main() {
-  testWidgets('without a filter both fields read "All"', (tester) async {
+  testWidgets('without a filter the fields read "All" and "Any"', (tester) async {
     await tester.pumpWidget(_wrap(_bar()));
 
     expect(find.text('Game type'), findsOneWidget);
     expect(find.text('Date range'), findsOneWidget);
-    expect(find.text('All'), findsNWidgets(2));
+    expect(find.text('All'), findsOneWidget);
+    expect(find.text('Any'), findsOneWidget);
     expect(find.byIcon(Icons.close), findsNothing);
   });
 
@@ -69,30 +70,43 @@ void main() {
     expect(picked, [GameType.shanghai, null]);
   });
 
+  final thisYear = DateTime.now().year;
   for (final (locale, from, to, expected) in [
     (
       const Locale('en'),
-      DateTime(2026, 11, 3),
-      DateTime(2026, 11, 10),
+      DateTime(thisYear, 11, 3),
+      DateTime(thisYear, 11, 10),
       '3–10 Nov',
     ),
     (
       const Locale('fr'),
-      DateTime(2026, 11, 3),
-      DateTime(2026, 11, 10),
+      DateTime(thisYear, 11, 3),
+      DateTime(thisYear, 11, 10),
       '3–10 nov.',
     ),
     (
       const Locale('fr'),
-      DateTime(2026, 11, 28),
-      DateTime(2026, 12, 3),
+      DateTime(thisYear, 11, 28),
+      DateTime(thisYear, 12, 3),
       '28 nov. – 3 déc.',
     ),
     (
       const Locale('fr'),
-      DateTime(2026, 12, 3),
-      DateTime(2026, 12, 3),
+      DateTime(thisYear, 12, 3),
+      DateTime(thisYear, 12, 3),
       '3 déc.',
+    ),
+    (
+      const Locale('en'),
+      DateTime(2024, 12, 28),
+      DateTime(2025, 1, 5),
+      'Dec 28, 2024 – Jan 5, 2025',
+    ),
+    (
+      const Locale('fr'),
+      DateTime(2024, 12, 3),
+      DateTime(2024, 12, 3),
+      '3 déc. 2024',
     ),
   ]) {
     testWidgets('a range reads $expected (${locale.languageCode})', (
@@ -145,7 +159,7 @@ void main() {
           _bar(
             type: type,
             from: from,
-            to: DateTime(2026, 12, 16),
+            to: DateTime(DateTime.now().year, 12, 16),
           ),
           locale: const Locale('fr'),
           scale: scale,

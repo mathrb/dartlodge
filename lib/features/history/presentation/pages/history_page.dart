@@ -56,13 +56,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go(GameRoutes.home);
-            }
-          },
+          onPressed: () => popOrGo(context, GameRoutes.home),
         ),
         title: Text(l10n.historyTitle),
       ),

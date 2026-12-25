@@ -26,7 +26,7 @@ The active player, the current score, the darts of the visit and the checkout ar
 ### P4 — The accent is rare
 The accent (`primary`: yellow on slate, deep green on paper) means exactly four things:
 
-1. whose turn it is and what that player scores (name, visit total, first in the line-up), or who won and what was won (badge, main figure, trophy);
+1. whose turn it is and what that player scores (name, visit total, first in the line-up), or who won and what was won (badge, main figure, trophy; not in the history list, where every row has a winner);
 2. a checkout;
 3. the main action of the screen, at most one filled accent button;
 4. on a chart or a dartboard drawing, what to look at: latest value, target, impacts.
@@ -110,7 +110,7 @@ An alias with an `AppTheme` helper (`accentForeground`, `boardAccent`, `award`, 
 | `activePlayerBg` | §2.4, active row | Active player's row or column |
 | `inactiveScore` | `onSurfaceVariant` | Score of a player who is waiting |
 | `cricketClosed` | `onSurface`; `#FFFFFF` on the Encre active row | Cricket mark, closed or not. For a number closed by everybody, the marks fade to `outline` (`#7FA196` on the Encre active row) and the keys are struck through: it is out of play |
-| `win`, `award`, `awardForeground` | `primary` | Winner badge, trophies, achievement date |
+| `win`, `award`, `awardForeground` | `primary` | Winner badge, trophies (text colour in the history list), achievement date |
 | `onAward` | `onPrimary` | Text and icons on that fill |
 | `success`, `onSuccess` | `AppColors.success`, `surface` | Detection OK, camera frame when calibrated |
 

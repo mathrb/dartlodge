@@ -23,7 +23,7 @@ class GameSummarySectionWidget extends StatelessWidget {
   final GameStats gameStats;
 
   /// False when the page already shows the result: the table then comes alone,
-  /// without its title.
+  /// without its title, and in the order of [gameStats].
   final bool showResult;
 
   /// Count-Up order: final score descending, then PPR. Without a final
@@ -101,17 +101,21 @@ class GameSummarySectionWidget extends StatelessWidget {
     // Count-Up: ordered by final score, which includes the handicap; PPR
     // doesn't, so it only orders players who share a score (#261). `ordered`
     // drives both the columns and their values, which are index-aligned.
-    // `byCompetitor` is unmodifiable: sort a copy.
-    final ordered = isCountUp
+    // `byCompetitor` is unmodifiable: sort a copy. Under a result shown by the
+    // page, the columns keep the order they came in: that of the result.
+    final ordered = isCountUp && showResult
         ? ([...gameStats.byCompetitor]..sort(_byCountUpRank))
         : gameStats.byCompetitor;
     final ordinals = isCountUp
-        ? _countUpOrdinals(ordered, winner?.competitorId)
+        ? _countUpOrdinals(
+            [...ordered]..sort(_byCountUpRank), winner?.competitorId)
         : const <String, int>{};
     // A natural Count-Up tie: no recorded winner, not ended early, and two
     // or more competitors share the top final score. The game records it
     // as a tie with no winner (count-up.md §7), so the summary says so.
-    final topScore = isCountUp ? ordered.firstOrNull?.finalScore : null;
+    final topScore = isCountUp
+        ? ([...ordered]..sort(_byCountUpRank)).firstOrNull?.finalScore
+        : null;
     final tiedLeaders =
         topScore == null ||
             winner != null ||

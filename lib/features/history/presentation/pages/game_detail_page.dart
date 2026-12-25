@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:dart_lodge/app/app_router.dart';
 import 'package:dart_lodge/core/providers/statistics_providers.dart';
 import 'package:dart_lodge/features/game/domain/entities/competitor.dart';
 import 'package:dart_lodge/features/game/domain/entities/game.dart';
@@ -18,6 +19,7 @@ import 'package:dart_lodge/features/game/domain/entities/game_event.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/features/history/domain/turn_breakdown.dart';
 import 'package:dart_lodge/features/history/domain/game_scoreboard.dart';
+import 'package:dart_lodge/features/history/presentation/widgets/competitor_score_rows_widget.dart';
 import 'package:dart_lodge/features/history/presentation/widgets/match_result_header_widget.dart';
 import 'package:dart_lodge/features/history/presentation/widgets/leg_breakdown_table_widget.dart';
 import 'package:dart_lodge/features/history/presentation/widgets/turn_breakdown_table_widget.dart';
@@ -47,7 +49,12 @@ class GameDetailPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.historyGameDetailTitle)),
+      appBar: AppBar(
+        leading: BackButton(
+          onPressed: () => popOrGo(context, GameRoutes.history),
+        ),
+        title: Text(l10n.historyGameDetailTitle),
+      ),
       body: asyncState.when(
         loading: () => const LoadingSpinnerWidget(),
         error: (e, _) => ErrorRetryWidget(
@@ -80,7 +87,7 @@ class GameDetailPage extends ConsumerWidget {
       winnerId: winner,
       scoreboard: scoreboard,
     );
-    final variant = GameSummaryCardWidget.variantLabel(game.config);
+    final variant = GameSummaryCardWidget.variantLabel(l10n, game.config);
     final typeName = GameSummaryCardWidget.gameTypeName(game.gameType);
     final gameLabel = variant.isEmpty ? typeName : '$typeName, $variant';
     final dateLabel = _dateTimeLabel(context, game.endTime);
@@ -103,8 +110,7 @@ class GameDetailPage extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
       child: Column(
         // Stretch so the cards/sections/breakdown fill the phone width instead
-        // of hugging the left with a wide empty band on the right (#693). The
-        // wide multi-column turn tables keep their own horizontal scroll.
+        // of hugging the left with a wide empty band on the right (#693).
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (isGameStatsBacked(game.gameType.name)) ...[
@@ -125,6 +131,7 @@ class GameDetailPage extends ConsumerWidget {
           ] else
             _DrillResult(
               gameId: gameId,
+              competitors: ranked,
               caption: GameCaptionRow(game: Text(gameLabel), date: dateLabel),
             ),
           if (showLegBreakdown) ...[
@@ -168,25 +175,45 @@ class GameDetailPage extends ConsumerWidget {
 /// Result of a drill or of a Shanghai game: the card of the post-game summary
 /// (#255), which also names the player, under [caption].
 class _DrillResult extends ConsumerWidget {
-  const _DrillResult({required this.gameId, required this.caption});
+  const _DrillResult({
+    required this.gameId,
+    required this.competitors,
+    required this.caption,
+  });
 
   final String gameId;
+  final List<Competitor> competitors;
   final Widget caption;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncResult = ref.watch(gameResultProvider(gameId));
+    // Without a result, the page still says which game this is.
+    final namesOnly = [
+      caption,
+      const SizedBox(height: 4),
+      CompetitorScoreRowsWidget(competitors: competitors, winnerId: null),
+    ];
     return asyncResult.when(
       loading: () => const LoadingSpinnerWidget(height: 160),
-      error: (err, _) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        child: Text(
-          AppLocalizations.of(context)
-              .historyErrorLoadingSummary(err.toString()),
-        ),
+      error: (err, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ...namesOnly,
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: Text(
+              AppLocalizations.of(context)
+                  .historyErrorLoadingSummary(err.toString()),
+            ),
+          ),
+        ],
       ),
       data: (result) => switch (result) {
-        null => caption,
+        null => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: namesOnly,
+        ),
         ShanghaiResult() => ShanghaiSummaryWidget(
           result: result,
           caption: caption,

@@ -12,6 +12,7 @@ import 'package:dart_lodge/features/history/domain/game_scoreboard.dart';
 import 'package:dart_lodge/features/history/presentation/providers/game_scoreboard_provider.dart';
 import 'package:dart_lodge/features/history/presentation/widgets/competitor_score_rows_widget.dart';
 import 'package:dart_lodge/features/history/presentation/widgets/match_result_header_widget.dart';
+import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/relative_date.dart';
 
 /// One game of the history list: what was played and when, who won and the
@@ -59,8 +60,8 @@ class GameSummaryCardWidget extends ConsumerWidget {
     }
   }
 
-  /// The variant in lower case, or an empty string for a game without one.
-  static String variantLabel(GameConfig config) {
+  /// The variant as in the game setup, or an empty string for a game without one.
+  static String variantLabel(AppLocalizations l10n, GameConfig config) {
     return config.maybeMap(
       x01: (c) => '${c.startingScore}',
       // Mirror the variant-picker / in-game header convention so the
@@ -76,10 +77,10 @@ class GameSummaryCardWidget extends ConsumerWidget {
         if (c.scoring == 'standard') return c.targetMode;
         return '${c.targetMode} · ${c.scoring}';
       },
-      // Same lowercase convention as Cricket; the stored value is a
-      // camelCase slug (`doublesOnly`) that must never reach the UI.
+      // The stored value is a camelCase slug (`doublesOnly`) that must never
+      // reach the UI.
       aroundTheClock: (c) => switch (c.variant) {
-        'doublesOnly' => 'doubles only',
+        'doublesOnly' => l10n.summaryDoublesOnly,
         final v => v,
       },
       orElse: () => '',
@@ -104,7 +105,7 @@ class GameSummaryCardWidget extends ConsumerWidget {
         : null;
     // Legs between two players read as one score; points are too wide.
     final isDuel = scores != null && scoreboard!.isLegs && ranked.length == 2;
-    final variant = variantLabel(game.config);
+    final variant = variantLabel(AppLocalizations.of(context), game.config);
 
     return Card(
       margin: EdgeInsets.zero,

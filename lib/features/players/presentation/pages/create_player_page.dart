@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dart_lodge/app/app_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -57,7 +58,12 @@ class _CreatePlayerPageState extends ConsumerState<CreatePlayerPage> {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.playersNewPlayer)),
+      appBar: AppBar(
+        leading: BackButton(
+          onPressed: () => popOrGo(context, GameRoutes.players),
+        ),
+        title: Text(l10n.playersNewPlayer),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(

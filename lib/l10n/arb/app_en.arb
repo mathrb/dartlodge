@@ -411,6 +411,10 @@
   "@historyFilterAll": {
     "description": "Filter option: all game types"
   },
+  "historyFilterAnyDate": "Any",
+  "@historyFilterAnyDate": {
+    "description": "Value of the date-range filter when it is not set"
+  },
   "historyFilterDateRange": "Date range",
   "@historyFilterDateRange": {
     "description": "Date-range filter button label"
@@ -425,7 +429,7 @@
   },
   "historyWinner": "Winner",
   "@historyWinner": {
-    "description": "Leg winner column header and competitor label"
+    "description": "Read by screen readers before the name of the winner"
   },
   "historyOpponent": "Opponent",
   "@historyOpponent": {

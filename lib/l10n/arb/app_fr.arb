@@ -94,6 +94,7 @@
   "historyNoAttempts": "Aucune tentative enregistrée",
   "historyFilterGameType": "Type de jeu",
   "historyFilterAll": "Tous",
+  "historyFilterAnyDate": "Toutes",
   "historyFilterDateRange": "Période",
   "historyFilterClear": "Effacer les filtres",
   "historyColLeg": "Leg",

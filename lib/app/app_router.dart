@@ -36,6 +36,16 @@ import 'package:dart_lodge/features/auto_scorer/presentation/pages/auto_scorer_s
 
 part 'app_router.g.dart';
 
+/// Back to the previous page, or to [fallback] when this page is the only one
+/// (deep link, web reload, app restoration).
+void popOrGo(BuildContext context, String fallback) {
+  if (context.canPop()) {
+    context.pop();
+  } else {
+    context.go(fallback);
+  }
+}
+
 // ── Route string constants ────────────────────────────────────────────────────
 
 abstract final class GameRoutes {

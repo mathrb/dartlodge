@@ -162,6 +162,39 @@ void main() {
     expect(find.text('Bob'), findsOneWidget);
   });
 
+  testWidgets('the darts go under a name that leaves them no room',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    Future<(Rect, Rect)> pump(double scale) async {
+      final leg = _leg(
+        number: 1,
+        winnerId: 'c1',
+        winnerName: 'Christopher',
+        aliceDarts: 17,
+        bobDarts: 11,
+      );
+      await tester.pumpWidget(_wrap(MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+        child: LegBreakdownTableWidget(
+          legs: [leg, leg.copyWith(legNumber: 2)],
+          game: _game(GameType.x01),
+        ),
+      )));
+      expect(tester.takeException(), isNull);
+      return (
+        tester.getRect(find.text('Christopher').first),
+        tester.getRect(find.text('17 darts').first),
+      );
+    }
+
+    var (name, darts) = await pump(0.6);
+    expect(darts.center.dy, closeTo(name.center.dy, 1));
+    (name, darts) = await pump(2);
+    expect(darts.top, greaterThanOrEqualTo(name.bottom));
+  });
+
   testWidgets('a leg without a winner shows a dash in the darts column',
       (tester) async {
     final leg = _leg(

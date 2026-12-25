@@ -94,6 +94,7 @@
   "historyNoAttempts": "Geen pogingen geregistreerd",
   "historyFilterGameType": "Speltype",
   "historyFilterAll": "Alle",
+  "historyFilterAnyDate": "Alle",
   "historyFilterDateRange": "Datumbereik",
   "historyFilterClear": "Filters wissen",
   "historyColLeg": "Leg",

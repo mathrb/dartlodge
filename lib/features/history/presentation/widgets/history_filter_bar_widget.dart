@@ -35,9 +35,18 @@ class HistoryFilterBarWidget extends StatelessWidget {
     super.key,
   });
 
-  /// "1–7 déc.", or both months when they differ.
+  /// "1–7 Dec", or both months when they differ. The year is written unless
+  /// both ends are in the current one.
   static String rangeLabel(BuildContext context, DateTime from, DateTime to) {
     final locale = Localizations.localeOf(context).toLanguageTag();
+    final thisYear = DateTime.now().year;
+    if (from.year != thisYear || to.year != thisYear) {
+      final format = DateFormat.yMMMd(locale);
+      final end = format.format(to);
+      return DateUtils.isSameDay(from, to)
+          ? end
+          : '${format.format(from)} – $end';
+    }
     final end = DateFormat('d MMM', locale).format(to);
     if (DateUtils.isSameDay(from, to)) return end;
     if (DateUtils.isSameMonth(from, to)) {
@@ -90,7 +99,7 @@ class HistoryFilterBarWidget extends StatelessWidget {
         : GameSummaryCardWidget.gameTypeName(type);
     final rangeValue = hasRange
         ? rangeLabel(context, from, to)
-        : l10n.historyFilterAll;
+        : l10n.historyFilterAnyDate;
 
     final typeField = MenuAnchor(
       menuChildren: [

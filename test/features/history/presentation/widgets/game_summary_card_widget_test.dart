@@ -65,7 +65,7 @@ void main() {
     for (final (variant, expected) in const [
       ('standard', 'standard'),
       ('reverse', 'reverse'),
-      ('doublesOnly', 'doubles only'),
+      ('doublesOnly', 'Doubles only'),
     ]) {
       testWidgets('$variant is shown as "$expected"', (tester) async {
         await tester.pumpWidget(_wrap(GameSummaryCardWidget(
