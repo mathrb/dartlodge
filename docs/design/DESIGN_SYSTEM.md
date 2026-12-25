@@ -162,7 +162,7 @@ The font is **bundled** in `assets/fonts/barlow_semi_condensed/` with its SIL OF
 **Fitting rule.** A score numeral never shrinks to fit, wraps or gets clipped. Its widget measures the widest numeral the game can show (at least `888`, more digits for a 1001 start or a Count-Up past 999) and steps down the ladder until it fits the container; past the floor, the container changes (chips wrap onto rows of equal width, header cells drop their padding). All the numerals of one row use the same token, so the size does not change on a turn switch.
 
 - **X01 manual board** — `X01SpotlightCardWidget`: name on the left, `PPR 58.4` and the legs on the right; then the remaining score, and the visit total on the right (`BUST` in `error` once busted, secondary text at 0); then the checkout line, whose height is fixed so the card never jumps. On a short screen the two numerals are `scoreMedium` and `scoreSmall`. A double-in visit that never got in, or three misses, reads 0, not BUST. Below, `X01OpponentChipsWidget` in seat order without the active player: one full-width row for a single opponent, otherwise equal chips on one row (`X01ManualOpponentsWidget`; score 32 up to four opponents, 28 with five). Target: five opponents of `444` on one row at 360 dp.
-- **Count-Up card row** — `PlayerScoreSectionWidget`. Largest token by player count, active / waiting: 1 player `scoreActive` / `scoreInactive`, 2 `scoreLarge` / `scoreMedium`, 3 or 4 `scoreMedium` / `scoreSmall`, 5 or 6 `scoreSmall` / `scoreSmall`. Floor: `scoreCompact`, then the cards wrap onto two rows of 3.
+- **Count-Up manual board** — the same card and the same opponents as X01, without the checkout line. Sizes are fitted to the largest total the game can reach, 180 per round plus the handicap, so they do not change past 999.
 - **Cricket table header** — `CricketUnifiedTableWidget`: score, name, MPR and legs above each mark column. Columns are 82 dp wide with 1 or 2 players, then 64, 52, 44 and 38; they get narrower on a small phone, so that the three keys of a number keep 48 dp each (40 with 6 players). The score takes the largest size that fits, from 50 down to 24 (22 with 6 players at 360 dp; lower only for a score of 1000 or more). **From 5 players on, names are written vertically**, bottom to top, cut past 90 dp or a fifth of the table height, and the MPR is left out.
 - **Cricket camera-first strip** — `CricketMarksStripWidget`: score 46 up to 2 players, 36 up to 4, 30 beyond, one step less when the target columns would get narrower than their marks. On a short screen the legs take the place of the MPR.
 
@@ -230,9 +230,9 @@ No other value.
 
 **Header** — 62 dp, 48 dp with a 26 title on a screen shorter than 700 dp; back arrow, page title, then icon buttons (menu, settings).
 
-**Game status bar** — 40 dp on a camera-first board (34 dp on a screen shorter than 700 dp), 48 dp on a manual one so that the dart badges can be tapped (40 dp on a short screen), divider below, `labelSmall` in secondary text: configuration, round, leg. On a manual board, the darts of the visit sit on the right: thrown = tone badge 30 dp high, missing = dashed. The badges open the correction. On a phone narrower than 400 dp, margins are smaller, and so are the slots when a turn total is shown, so that the metadata stays readable. The **turn total** follows the unit of the game: pin sum on Count-Up, Catch 40 and Checkout Practice; marks on Cricket (not below 400 dp, where the round and the legs need the room); hidden on Around the Clock, Bob's 27 and Shanghai, and on X01, whose card already shows the visit total. A busted visit reads what it scored, 0, while its darts stay shown.
+**Game status bar** — 40 dp on a camera-first board (34 dp on a screen shorter than 700 dp), 48 dp on a manual one so that the dart badges can be tapped (40 dp on a short screen), divider below, `labelSmall` in secondary text: configuration, round, leg. On a manual board, the darts of the visit sit on the right: thrown = tone badge 30 dp high, missing = dashed. The badges open the correction. On a phone narrower than 400 dp, margins are smaller, and so are the slots when a turn total is shown, so that the metadata stays readable. The **turn total** follows the unit of the game: pin sum on Catch 40 and Checkout Practice; marks on Cricket (not below 400 dp, where the round and the legs need the room); hidden on Around the Clock, Bob's 27 and Shanghai, and on X01 and Count-Up, whose card already shows the visit total. A busted visit reads what it scored, 0, while its darts stay shown.
 
-**Active player** — X01 manual: card with a 2 dp accent outline. Cricket: active row or column (§2.4). Other players: 1.5 dp outline or no container, everything in secondary text, full opacity.
+**Active player** — X01 and Count-Up manual: card with a 2 dp accent outline. Cricket: active row or column (§2.4). Other players: 1.5 dp outline or no container, everything in secondary text, full opacity.
 
 **Keys** (`GameKeyWidget`) — flat, radius 4 dp, drawn 4 dp apart, at least 48 dp high. The gap belongs to the touch area of the keys around it, so a tap between two keys is never lost. On a screen shorter than 700 dp the gap is 3 dp, the text 18, and with six players the number keys go down to about 40 dp: they are ten per row and six rows deep.
 
@@ -252,7 +252,11 @@ On the Cricket keypad every key has the tone fill, and dots (1, 2, 3) tell the m
 
 **Bottom bar** — divider above, padding 12 dp. Undo: 56 × 56 dp, outlined, icon. Next player: filled accent, 56 dp high, takes the rest of the width.
 
-**Practice target** — the target in `scoreActive`, the score below in `titleLarge`. The dartboard is a line drawing: outlines, alternate segments in tone, the target segment filled with the accent.
+**Practice target** (`PracticeTargetDisplayWidget`) — the same block on the manual and the camera-first boards: the active player's name with several players, the target in `scoreActive`, then the round or the progress at 18 in secondary text. On Bob's 27 and Shanghai that line is the score that decides the game: 26 (20 on a short screen), text colour, `error` below 0. A bust takes its place, in `error`.
+
+**Practice dartboard** (`DartboardHighlightWidget`) — a line drawing, 360 dp wide at most: 1 dp outlines, alternate segments in tone, numbers at 19 in secondary text. The target segment is filled with the accent, its number is 24, bold, in the text colour. When only doubles count, only its double ring is filled.
+
+**Practice target bar** (`PracticeInputButtonsWidget`) — Miss (1.5 dp outline, `error`), then the single, the double (2 dots) and the triple (3 dots) of the current target: 72 dp high (56 dp on a short screen), 6 dp apart, tone fill, text 24. Bob's 27 has Miss and the double only. With Doubles Only, the single and the triple are dimmed and disabled.
 
 ### 7.2 Page Components
 
@@ -314,7 +318,7 @@ The phone is mounted near the board and read from the oche, 2.4 m away. The layo
 
 - **Hero** (`HeroMetricWidget`) — active player's name, the main value in `scoreActive`, and a trailing slot to its right: a small label above the visit total in `scoreMedium`, accent, or `BUST` in `error`. The numeral is one line and never scales on its own.
 - **Dart band** (`ProminentDartBandWidget`) — three slots 110 dp high. Thrown: tone fill, `scoreSlot`; a long label (`MISS`) may scale down. Empty: dashed, with a plus sign when a missed dart can be entered.
-- **Other players** — X01 and Count-Up: one chip for one opponent, a row of equal chips for more; the live PPR is shown up to three opponents, and not in the compact size with several of them. With five, names are 14 and the row reaches 10 dp from the edges (8 dp in the compact size). Cricket: one row per player with the marks, in the order of the targets of the game, never a hard-coded 15 to 20. Practice: chips.
+- **Other players** — X01 and Count-Up: one chip for one opponent, a row of equal chips for more; the live PPR is shown up to three opponents, and not in the compact size with several of them. With five, names are 14 and the row reaches 10 dp from the edges (8 dp in the compact size). Cricket: one row per player with the marks, in the order of the targets of the game, never a hard-coded 15 to 20. Practice, manual board too: one centred chip per player, name and value (28) on one line, while the whole roster fits; two-line chips as above otherwise.
 - **Camera** — takes what is left, 140 dp at least. Frame 3 dp: `success` when the board is recognised, `onSurfaceVariant` otherwise, `error` when it is lost. "beta" tag in a corner. Below, a dot and a sentence that say what the camera sees, and its menu.
 - **Compact size** — when the body between status bar and bottom bar is under 530 dp (`kCompactBodyHeight`), hero, checkout band, chips, Cricket marks and dart band (70 dp slots) switch to a smaller size through `CameraFirstDensity`, instead of shrinking touch targets and outlines.
 - **Giving way** — nothing scrolls. The camera shrinks first, down to 140 dp; past that, the block above it scales down as a whole (`CameraFirstBody`, #801).
@@ -356,7 +360,7 @@ Impacts are drawn over a line-drawn dartboard (`HeatmapDartboardWidget`); the de
 
 | Element | Touch target |
 |---|---|
-| Segment cell, 3-cell bar (practice) | 56 dp × ⅓ of the row |
+| Practice target bar | 56 dp high at least × ¼ of the row |
 | Cricket key | 48 dp wide (40 with 6 players under 400 dp); the rows share the height of the table |
 | Segment cell, 10-column grid (X01, Catch 40, Checkout Practice) | 48 dp × one tenth of the row: 36 dp on a 360 dp screen, 41 dp on 412 dp, gaps included |
 | Undo | 56 × 56 dp |
@@ -441,6 +445,6 @@ Material `Icons.*`, outlined variants, 24 dp, text colour (secondary text for an
 | `lib/core/utils/app_theme.dart` | `AppTheme.light()` / `AppTheme.dark()`, component themes, radii, helpers of §2.6 |
 | `lib/core/utils/app_spacing.dart` | Spacing constants |
 | `lib/core/widgets/` | Shared components of §7: `AppHeader`, `AppDialogWidget`, `BottomSheetFrameWidget`, `SegmentedChoiceWidget`, `LabeledFieldWidget`, `DropdownFieldWidget`, `FilterChipRowWidget`, `StatsTableWidget`, `EmptyStateWidget`, `ErrorRetryWidget`, `LoadingSpinnerWidget`, `DashedOutlineWidget` |
-| `lib/features/game/presentation/widgets/` | Board components of §7.1 and §7.5: `ActivePlayerNameWidget`, `CheckoutBandWidget`, `GameBottomBarWidget`, `HeroMetricWidget`, `ProminentDartBandWidget`, `CameraFirstBody`, `CameraFirstDensity` |
+| `lib/features/game/presentation/widgets/` | Board components of §7.1 and §7.5: `ActivePlayerNameWidget`, `CheckoutBandWidget`, `DartboardHighlightWidget`, `GameBottomBarWidget`, `HeroMetricWidget`, `ProminentDartBandWidget`, `CameraFirstBody`, `CameraFirstDensity` |
 | `lib/features/auto_scorer/presentation/widgets/camera_preview_frame_widget.dart` | `CameraPreviewFrame`: the camera image with its "beta" tag |
 | `lib/app/app.dart` | `themeMode` read from `settingsProvider`; falls back to `ThemeMode.system` if it fails |

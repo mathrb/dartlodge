@@ -925,15 +925,6 @@
   "@gameNumberClosed": {
     "description": "Tooltip on a cricket number that is already closed by all players"
   },
-  "gamePlayerTurn": "{name}'S TURN",
-  "@gamePlayerTurn": {
-    "description": "Practice header showing whose turn it is; name is already uppercased",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "gamePracticeRound": "Round {round}",
   "@gamePracticeRound": {
     "description": "Around-the-Clock secondary metric: current round",
@@ -952,7 +943,7 @@
       }
     }
   },
-  "gameShanghaiProgress": "Score: {score} | Round {round}/{total}",
+  "gameShanghaiProgress": "Score: {score}, round {round}/{total}",
   "@gameShanghaiProgress": {
     "description": "Shanghai secondary metric: score and round progress",
     "placeholders": {
@@ -967,7 +958,7 @@
       }
     }
   },
-  "gameCatch40Progress": "Target {target} | Visit {visit}/2 | Score {score}",
+  "gameCatch40Progress": "Target {target}, visit {visit}/2, score {score}",
   "@gameCatch40Progress": {
     "description": "Catch 40 secondary metric: target, visit and score",
     "placeholders": {
@@ -991,7 +982,7 @@
       }
     }
   },
-  "gameCheckoutSuccess": "Success {successes}/{target} · {dartsLine}",
+  "gameCheckoutSuccess": "Success {successes}/{target}, {dartsLine}",
   "@gameCheckoutSuccess": {
     "description": "Checkout-practice progress line; dartsLine is the localized darts-thrown text",
     "placeholders": {

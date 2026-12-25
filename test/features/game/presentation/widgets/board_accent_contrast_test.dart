@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dart_lodge/core/utils/app_colors.dart';
-import 'package:dart_lodge/core/utils/app_text_styles.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/features/game/domain/models/game_state.dart';
@@ -17,7 +16,6 @@ import 'package:dart_lodge/features/game/presentation/widgets/cricket_unified_ta
 import 'package:dart_lodge/features/game/presentation/widgets/dart_input_grid_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/dot_row_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/game_status_bar_widget.dart';
-import 'package:dart_lodge/features/game/presentation/widgets/player_score_section_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
 Widget _wrap(Widget child, {required bool dark}) => MaterialApp(
@@ -61,26 +59,6 @@ GameState _cricketState() => const GameState(
       currentTurnIndex: 0,
       dartsThrownInTurn: 0,
       isComplete: false,
-    );
-
-GameState _x01State() => const GameState(
-      gameId: 'g1',
-      gameType: GameType.x01,
-      competitors: [
-        CompetitorState(
-          competitorId: 'c1',
-          name: 'Alice',
-          playerIds: ['p1'],
-          score: 441,
-          startingScore: 501,
-          dartThrows: ['T20'],
-        ),
-      ],
-      currentTurnIndex: 0,
-      dartsThrownInTurn: 1,
-      isComplete: false,
-      turnActive: true,
-      startingScore: 501,
     );
 
 void main() {
@@ -215,37 +193,5 @@ void main() {
       expect(tester.widget<Text>(badge).style?.color,
           dark ? AppColorsDark.onSurface : AppColors.onSurface);
     }
-  });
-
-  group('X01 active player card', () {
-    testWidgets('name + turn score use primary on light', (tester) async {
-      final controller = AnimationController(
-        vsync: const TestVSync(),
-        duration: const Duration(milliseconds: 200),
-      );
-      addTearDown(controller.dispose);
-
-      Widget section(bool dark) => _wrap(
-          PlayerScoreSectionWidget(
-            gameState: _x01State(),
-            bustFlashAnim: controller,
-          ),
-          dark: dark);
-
-      await tester.pumpWidget(section(false));
-      await tester.pumpAndSettle();
-      expect(tester.widget<Text>(find.text('ALICE')).style?.color,
-          AppColors.primary);
-      // Turn score (T20 = 60), body-small text → full-opacity primary.
-      final turn = tester
-          .widgetList<Text>(find.text('60'))
-          .firstWhere((t) => t.style?.fontSize == AppTextStyles.bodySmall.fontSize);
-      expect(turn.style?.color, AppColors.primary);
-
-      await tester.pumpWidget(section(true));
-      await tester.pumpAndSettle();
-      expect(tester.widget<Text>(find.text('ALICE')).style?.color,
-          AppColorsDark.primary);
-    });
   });
 }

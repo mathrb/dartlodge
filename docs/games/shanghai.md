@@ -19,7 +19,7 @@ end of the game, or with a **"Shanghai" instant win**.
 
 | Parameter | Value |
 |---|---|
-| Players | 2+ (competitive; "unlimited") |
+| Players | 1 to 6 |
 | Rounds | numbers 1 → N, in order (N varies; often 7 or 20) |
 | Darts per turn | 3 |
 

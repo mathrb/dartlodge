@@ -274,7 +274,7 @@ All keys share one fill; one, two or three dots tell the multiplier.
 
 ### 6b. Count Up Board (`/game/active/count-up/:gameId`)
 
-Full-screen, no AppBar nav chrome. The casual "Count Up" game (score-accumulation, fixed rounds). Unlike X01/Cricket/Practice, this board has **no** `GoRoute.onExit` confirm guard. Completion routes to Post-Game Summary.
+Full-screen, no AppBar nav chrome. The casual "Count Up" game (score-accumulation, fixed rounds). Same layout as the X01 board, without the checkout. Unlike X01/Cricket/Practice, this board has **no** `GoRoute.onExit` confirm guard. Completion routes to Post-Game Summary.
 
 ---
 
@@ -283,33 +283,33 @@ Full-screen, no AppBar nav chrome. The casual "Count Up" game (score-accumulatio
 Full-screen, no AppBar nav chrome. `GoRoute.onExit` confirm-before-leave (#319). Five sub-types share a common chrome:
 
 ```
-AppBar: "[Game Name]" / "[progress subtitle]"        [⋮]
-Dart indicator: [60] [T20] [○] [○]
+AppBar: DartLodge                                    [⋮]
+Status: [mode]  Round 4 / 20          [20] [D20] [ ]
 ────────────────────────────────────────────────────
-  DartboardHighlightWidget (Expanded)
-  current target highlighted colorPrimary; others 35% opacity
-────────────────────────────────────────────────────
-  Target label (48sp Oswald, colorPrimary)
-  Secondary metric (textBodyMedium, colorOnSurfaceVariant;
-    Bob's 27 / Shanghai score: headlineMedium, colorOnSurface)
+  PracticeTargetDisplayWidget: name (2+ players), target,
+    round, progress or score
   PracticePlayersStripWidget (ATC / Shanghai, 2+ players: the others' target / score)
+  DartboardHighlightWidget (Expanded; line drawing, target in the accent)
+    — Catch 40 and Checkout Practice: the keypad instead
 ────────────────────────────────────────────────────
-  Input buttons (varies per sub-type — see below)
+  Target bar (varies per sub-type — see below)
 ────────────────────────────────────────────────────
-  [↩ Undo]  [MISS]  [ACTION]
+  [undo]  [ Next round / Next player / Next target ]
 ```
 
-**7a. Around the Clock** — subtitle "Number: N / 20". Input: `[S-N] [D-N] [T-N]`. Action: `NEXT ROUND` (enabled when `dartsThrownInTurn == 3`). Ends when target advances past 20.
+Up to 6 players in Around the Clock and Shanghai. Games saved with more before that limit still open.
 
-**7b. Bob's 27** — subtitle "Target: D{N}". Score starts at 27; can go negative. Input: `[S-N] [D-N] [T-N]` (S and T dimmed, still tappable). Action: `NEXT ROUND`. Ends early if score ≤ 0 after any round.
+**7a. Around the Clock** — subtitle "Number: N / 20". Input: `[Miss] [N] [DN] [TN]`. Action: next round (next player with 2+), enabled from the first dart. Ends when target advances past 20.
+
+**7b. Bob's 27** — subtitle "Target: D{N}". Score starts at 27; can go negative. Input: `[Miss] [Double N]`. Action: next round. Ends early if score ≤ 0 after any round.
 
 **7c. Catch-40** — subtitle "Round N / {total}". Target threshold ≥40 per round. Input: full X01-style segment grid (MISS + singles + doubles + triples). Action: `NEXT ROUND`.
 
-**7d. Shanghai** — subtitle "Round N / {total}". Input: `[S-N] [D-N] [T-N]`. Shanghai bonus if all three hit in one turn. Action: `NEXT ROUND`.
+**7d. Shanghai** — subtitle "Round N / {total}". Input: `[Miss] [N] [DN] [TN]`. Shanghai bonus if all three hit in one turn. Action: next round (next player with 2+).
 
 **7e. Checkout Practice** — subtitle "{successes}/{attempts} checkouts". Input: full X01-style segment grid. Action: `END DRILL` (always enabled after 3 darts). No `MISS` button in bottom bar (use grid row 0). Turn advances automatically after 3 darts.
 
-**Camera-first variant.** When `cameraFirst` is active (#477), the practice board uses the at-distance layout: `PracticeTargetDisplayWidget(heroSize: true)` for the current target, a `PracticePlayersStripWidget`, and `ProminentDartBandWidget` for the darts.
+**Camera-first variant.** When `cameraFirst` is active (#477), the practice board uses the at-distance layout: `PracticeTargetDisplayWidget` for the current target, a `PracticePlayersStripWidget`, and `ProminentDartBandWidget` for the darts.
 
 ---
 

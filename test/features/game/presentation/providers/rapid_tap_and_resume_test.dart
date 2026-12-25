@@ -43,8 +43,8 @@ void main() {
   late List<GameEvent> persisted;
   late int latestSeq;
 
-  List<Competitor> threeCompetitors() => [
-        for (var i = 0; i < 3; i++)
+  List<Competitor> competitors(int count) => [
+        for (var i = 0; i < count; i++)
           Competitor(
             competitorId: 'c$i',
             gameId: 'g1',
@@ -81,7 +81,7 @@ void main() {
   /// Wires the mocks for [game] with a log holding one TurnStarted. Every
   /// append lands in [persisted], which `getEventsForGame` returns, so a fresh
   /// container sees exactly what the live session wrote.
-  void wire(Game game) {
+  void wire(Game game, {int players = 3}) {
     persisted = [turnStarted()];
     latestSeq = 1;
 
@@ -91,7 +91,7 @@ void main() {
 
     when(mockGameRepo.getGame('g1')).thenAnswer((_) async => game);
     when(mockGameRepo.getCompetitors('g1'))
-        .thenAnswer((_) async => threeCompetitors());
+        .thenAnswer((_) async => competitors(players));
     when(mockEventRepo.getEventsForGame('g1'))
         .thenAnswer((_) async => List.of(persisted));
     when(mockEventRepo.getLatestSequence(any))
@@ -383,4 +383,51 @@ void main() {
       expect(countOf('TurnEnded'), 1);
     });
   });
+
+  // Around the Clock and Shanghai took any number of players before the cap of
+  // six: a game saved with more still opens, plays on and replays.
+  for (final (type, config) in [
+    (
+      GameType.aroundTheClock,
+      const GameConfig.aroundTheClock(variant: 'standard'),
+    ),
+    (GameType.shanghai, const GameConfig.shanghai()),
+  ]) {
+    test('${type.name}: a 7-player game resumes and rotates', () async {
+      wire(
+        Game(
+          gameId: 'g1',
+          gameType: type,
+          config: config,
+          startTime: DateTime(2025),
+          isComplete: false,
+        ),
+        players: 7,
+      );
+      final sub = container.listen(activePracticeProvider('g1'), (_, __) {});
+      final first = await container.read(activePracticeProvider('g1').future);
+      expect(first!.gameState.competitors, hasLength(7));
+
+      // Everybody hits 1 once, then the first player is up again.
+      for (var i = 0; i < 7; i++) {
+        final notifier = container.read(activePracticeProvider('g1').notifier);
+        await notifier.processDart('1');
+        await notifier.startNextTurn();
+        final live = container.read(activePracticeProvider('g1')).value!;
+        expect(live.gameState.currentTurnIndex, (i + 1) % 7);
+      }
+      sub.close();
+
+      reopen();
+      container.listen(activePracticeProvider('g1'), (_, __) {});
+      final gs =
+          (await container.read(activePracticeProvider('g1').future))!.gameState;
+      expect(gs.competitors, hasLength(7));
+      expect(gs.currentTurnIndex, 0);
+      expect(
+        [for (final c in gs.competitors) c.dartThrows.first],
+        everyElement('1'),
+      );
+    });
+  }
 }

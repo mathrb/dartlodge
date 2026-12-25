@@ -7,7 +7,7 @@
  * scores 3, in 3 darts 2 (99 in 3 darts is the exception: 3), in 4-6 darts 1,
  * and a failure 0. Rules oracle: docs/games/catch-40.md.
  *
- * The board renders a progress line "Target {t} | Visit {v}/2 | Score {s}",
+ * The board renders a progress line "Target {t}, visit {v}/2, score {s}",
  * which every assertion here reads. Score only moves when a target is closed
  * (NEXT TARGET, or `advance()` on the sim path), so each closed target asserts
  * its own points.
@@ -56,7 +56,7 @@ async function startDrill(page: Page, player: string): Promise<void> {
 
 /** The board's progress line for target [t], visit [v], drill score [s]. */
 function progress(page: Page, t: number, v: number, s: number) {
-  return page.getByText(`Target ${t} | Visit ${v}/2 | Score ${s}`, { exact: true });
+  return page.getByText(`Target ${t}, visit ${v}/2, score ${s}`, { exact: true });
 }
 
 /** Manual keypad tap by accessible name ("Double 18 18", "Miss"). */
@@ -209,6 +209,10 @@ test.describe('Catch 40 drill', { tag: ['@catch40'] }, () => {
         await sim(page, `emit('${dart}')`);
         await page.waitForTimeout(150);
       }
+      // The board clear is ignored while the turn has no recorded dart yet, so
+      // wait until the last one landed (the target is closed).
+      await expect(page.getByRole('button', { name: 'NEXT TARGET' }))
+        .toBeEnabled({ timeout: 10000 });
       // advance() = board clear: closes a finished or a failed (6-dart) target.
       await sim(page, 'advance()');
       score += plan.points;

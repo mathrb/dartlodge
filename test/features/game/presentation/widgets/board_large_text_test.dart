@@ -16,7 +16,6 @@ import 'package:dart_lodge/features/game/domain/models/game_state.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/cricket_unified_table_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/dart_input_grid_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/game_status_bar_widget.dart';
-import 'package:dart_lodge/features/game/presentation/widgets/player_score_section_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
 const _scales = [1.4, 2.0];
@@ -121,48 +120,6 @@ CompetitorState _competitor(String name, int score, int startingScore) =>
     );
 
 void main() {
-  group('X01 three-player cards at large text', () {
-    for (final scale in _scales) {
-      testWidgets('remaining score stays on one line at ${scale}x',
-          (tester) async {
-        final controller = AnimationController(
-          vsync: const TestVSync(),
-          duration: const Duration(milliseconds: 300),
-        );
-        addTearDown(controller.dispose);
-        final state = GameState(
-          gameId: 'g1',
-          gameType: GameType.x01,
-          competitors: [
-            _competitor('Alexandra', 376, 501),
-            _competitor('Bartholomew', 501, 501),
-            _competitor('Chiara', 501, 501),
-          ],
-          currentTurnIndex: 0,
-          dartsThrownInTurn: 0,
-          isComplete: false,
-        );
-        await _pumpScaled(
-          tester,
-          PlayerScoreSectionWidget(
-            gameState: state,
-            bustFlashAnim: controller,
-          ),
-          scale: scale,
-        );
-
-        final section = find.byType(PlayerScoreSectionWidget);
-        for (final score in ['376', '501']) {
-          final p = _paragraphWithText(tester, section, score);
-          // The numeral keeps its design size (scoreMedium/scoreSmall)
-          // instead of growing with the text scale until it wraps.
-          expect(p.textScaler.scale(48), 48);
-          _expectOneLineInside(p, tester.getRect(section));
-        }
-        expect(tester.takeException(), isNull);
-      });
-    }
-  });
 
   group('Cricket table at large text', () {
     GameState cricketState() => GameState(

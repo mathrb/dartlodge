@@ -11,7 +11,7 @@ import '../../../game/domain/models/game_result.dart';
 /// Catch 40, Bob's 27, 170 Checkout — switching per variant. Solo drills
 /// render only the per-variant hero card (no forced common stats /
 /// breakdown table; see #230). Around the Clock allows multiple
-/// competitors (`maxPlayers == null`) — it renders the winner up top and
+/// competitors — it renders the winner up top and
 /// a per-player breakdown below so non-winners aren't hidden (#279).
 class PracticeSummaryWidget extends StatelessWidget {
   const PracticeSummaryWidget({super.key, required this.result});

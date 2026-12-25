@@ -90,8 +90,7 @@ const double kBoardRDoubleBull =
     kBoardRDoubleOuter * 6.35 / _bdoDoubleOuterMm;
 
 // ── Dartboard segment colours (canonical, NOT theme tokens) ────────────────
-// These mirror the physical-board palette used by DartboardHighlightWidget.
-// Substituting theme colours would break recognition of the board, so the
+// These mirror a physical board. Substituting theme colours would break recognition of the board, so the
 // board face is the standing exception to "never hardcode colors"
 // (`docs/rules/ui-design.md`) — settled in the #195 audit and not to be
 // re-raised. Everything drawn over the face uses theme tokens.
