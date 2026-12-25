@@ -224,11 +224,11 @@
   "@playersTitle": {
     "description": "Players list screen title"
   },
-  "playersNewPlayer": "New Player",
+  "playersNewPlayer": "New player",
   "@playersNewPlayer": {
     "description": "Create-player screen title"
   },
-  "playersCreatePlayer": "Create Player",
+  "playersCreatePlayer": "Create player",
   "@playersCreatePlayer": {
     "description": "Create-player submit button"
   },
@@ -1082,11 +1082,20 @@
   "@setupNoLimit": {
     "description": "Accessibility label for the ∞ option of a config dropdown (no round or success limit)"
   },
-  "setupActiveLineup": "ACTIVE LINEUP",
+  "setupActiveLineup": "Active lineup",
   "@setupActiveLineup": {
     "description": "Player selection: active lineup section header"
   },
-  "setupRoster": "ROSTER",
+  "setupLineupAverage": "Avg {value}",
+  "@setupLineupAverage": {
+    "description": "Three-dart average of a player in the line-up",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "setupRoster": "Roster",
   "@setupRoster": {
     "description": "Player selection: roster section header"
   },
@@ -1094,7 +1103,7 @@
   "@setupAddNewPlayer": {
     "description": "Accessibility label for the add-player icon"
   },
-  "setupLineupCountMax": "{max, plural, one{{count} / 1 Player} other{{count} / {max} Players}}",
+  "setupLineupCountMax": "{max, plural, one{{count} / 1 player} other{{count} / {max} players}}",
   "@setupLineupCountMax": {
     "description": "Selected / max player count",
     "placeholders": {
@@ -1106,7 +1115,7 @@
       }
     }
   },
-  "setupLineupCount": "{count, plural, one{1 Player} other{{count} Players}}",
+  "setupLineupCount": "{count, plural, one{1 player} other{{count} players}}",
   "@setupLineupCount": {
     "description": "Selected player count when there is no max",
     "placeholders": {
@@ -1119,13 +1128,9 @@
   "@setupSelectAtLeastOne": {
     "description": "Tooltip on the disabled START GAME button"
   },
-  "setupStartGame": "START GAME",
+  "setupStartGame": "Start game",
   "@setupStartGame": {
     "description": "Start-game button label"
-  },
-  "setupStartGameSemantic": "Start game",
-  "@setupStartGameSemantic": {
-    "description": "Accessibility label for the start-game icon"
   },
   "setupCouldNotStartSelection": "Could not start game. Please check your selection.",
   "@setupCouldNotStartSelection": {
@@ -1134,10 +1139,6 @@
   "setupCouldNotStartRetry": "Could not start game. Please try again.",
   "@setupCouldNotStartRetry": {
     "description": "SnackBar when the game can't start (unexpected error)"
-  },
-  "setupGameConfigSemantic": "Game configuration",
-  "@setupGameConfigSemantic": {
-    "description": "Accessibility label for the config-summary chip icon"
   },
   "setupEditConfig": "Edit game config",
   "@setupEditConfig": {
@@ -1168,10 +1169,6 @@
       }
     }
   },
-  "setupSelected": "Selected",
-  "@setupSelected": {
-    "description": "Accessibility label for a selected roster cell"
-  },
   "setupMaxPlayersReached": "{max, plural, one{Maximum 1 player reached} other{Maximum {max} players reached}}",
   "@setupMaxPlayersReached": {
     "description": "Tooltip on a disabled roster cell at max players",
@@ -1185,11 +1182,11 @@
   "@setupPlayerNameLabel": {
     "description": "Label for the create-player name field"
   },
-  "setupRoundsInfinite": "∞ Rounds",
+  "setupRoundsInfinite": "∞ rounds",
   "@setupRoundsInfinite": {
     "description": "Config summary chip: unlimited rounds"
   },
-  "setupRoundsCount": "{count, plural, one{1 Round} other{{count} Rounds}}",
+  "setupRoundsCount": "{count, plural, one{1 round} other{{count} rounds}}",
   "@setupRoundsCount": {
     "description": "Config summary chip: round count",
     "placeholders": {

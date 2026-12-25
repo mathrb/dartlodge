@@ -47,7 +47,7 @@ async function boot(browser: Browser): Promise<Page> {
 async function startDrill(page: Page, player: string): Promise<void> {
   await page.getByRole('button', { name: /Practice/i }).click();
   await page.getByRole('button', { name: /Select Catch 40/i }).click();
-  await page.getByRole('button', { name: /NEW PLAYER/ }).click();
+  await page.getByRole('button', { name: 'New player', exact: true }).click();
   await page.getByRole('textbox', { name: /Player name/i }).fill(player);
   await page.getByRole('button', { name: /CREATE PLAYER/i }).click();
   await page.getByRole('button', { name: /START GAME/i }).click();
@@ -240,25 +240,28 @@ test.describe('Catch 40 drill', { tag: ['@catch40'] }, () => {
     await sim(page, 'enableAutoScoring()');
     await startDrill(page, 'C40clear');
 
+    // The board clear is ignored while the turn has no recorded dart yet: wait
+    // for the dart in the band.
+    const throwAndClear = async (dart: string) => {
+      await sim(page, `emit('${dart}')`);
+      await expect(page.getByRole('button', { name: dart, exact: true }))
+        .toBeVisible({ timeout: 10000 });
+      await sim(page, 'advance()');
+    };
+
     // 61: T19 leaves 4, then the board is cleared with 2 darts undetected.
-    await sim(page, "emit('T19')");
-    await page.waitForTimeout(150);
-    await sim(page, 'advance()');
+    await throwAndClear('T19');
     await expect(progress(page, 61, 2, 0)).toBeVisible({ timeout: 10000 });
 
     // D2 checks out on the 4th dart: 1 point, not the 2-dart 3.
-    await sim(page, "emit('D2')");
-    await page.waitForTimeout(150);
-    await sim(page, 'advance()');
+    await throwAndClear('D2');
     await expect(progress(page, 62, 1, 1)).toBeVisible({ timeout: 10000 });
 
     // 62: one dart per visit, cleared each time -> the target fails after
     // two visits (6 darts), not five.
     for (let v = 1; v <= 2; v++) {
       await expect(progress(page, 62, v, 1)).toBeVisible({ timeout: 10000 });
-      await sim(page, "emit('1')");
-      await page.waitForTimeout(150);
-      await sim(page, 'advance()');
+      await throwAndClear('1');
     }
     await expect(progress(page, 63, 1, 1)).toBeVisible({ timeout: 10000 });
 

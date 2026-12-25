@@ -271,7 +271,7 @@ On the Cricket keypad every key has the tone fill, and dots (1, 2, 3) tell the m
 
 When a main and a secondary button share a row, the secondary comes first with its own width, and the main one takes the rest.
 
-**Footer** — fixed at the bottom of the page, divider above, padding 12 dp. It holds the page's actions.
+**Footer** (`PageFooterWidget`) — fixed at the bottom of the page, divider above, padding 12 dp. It holds the page's actions.
 
 **Segmented choice** — one outlined box, 52 dp in a form, options of equal width, no gap. Selected: text-colour fill, background-colour text, weight 700. Label above, 8 dp gap, `labelMedium` in secondary text.
 
@@ -291,9 +291,9 @@ When a main and a secondary button share a row, the secondary comes first with i
 
 **Game choice** — page title in `headlineLarge`, then outlined cards: a starting score in `scoreMedium` (88 dp) or a name in `headlineMedium` (80 dp), rules button, chevron in secondary text. X01 and Cricket start with the latest played configuration, in a tone block.
 
-**Configuration summary** — tone block, 56 dp, variant name then settings, edit icon. It opens the configuration sheet.
+**Configuration summary** — tone block, 56 dp, variant name then settings, edit icon. It opens the configuration sheet. A game without settings has neither the icon nor the tap.
 
-**Line-up** — outlined 64 dp rows: drag handle, turn number, name, average, handicap, remove button. The first player's number is in the accent. **Roster** — name buttons, three per row, 52 dp, outlined; selected ones are filled with a check mark; when the line-up is full, the others are disabled. Every multiplayer mode takes 6 players at most. This changes Around the Clock and Shanghai, unlimited until their boards move.
+**Line-up** — outlined 64 dp rows: drag handle, turn number, name, average, handicap, remove button. The first player's number is in the accent. **Roster** — name buttons, three per row, 52 dp, outlined; selected ones are filled with a check mark; when the line-up is full, the others are disabled. Every multiplayer mode takes 6 players at most.
 
 **Badge** — radius 4 dp, `labelSmall` 700. Winner or goal reached: accent fill. Neutral outcome (draw, stopped early, eliminated): tone fill.
 
@@ -310,7 +310,7 @@ One series: 2.5 dp line in the text colour, round points of 4 dp with a ring in 
 ### 7.4 Overlays & Modals
 
 - **Dialog** — background colour, 1.5 dp outline, radius 10 dp, padding 22 dp, 24 dp side margins. Title `headlineMedium`, text in `bodyLarge` secondary, then the buttons: side by side while both labels fit (§7.2), stacked otherwise with the main one on top. A dialog that only informs has one outlined button. Always `AppDialogWidget`, except the language list (`SimpleDialog`).
-- **Bottom sheet** — background colour, outline on top, radius 12 dp, handle 48 × 5 dp. Always `BottomSheetFrameWidget`; the "New player" sheet still has its own layout.
+- **Bottom sheet** — background colour, outline on top, radius 12 dp, handle 48 × 5 dp. Always `BottomSheetFrameWidget`.
 - **Menu** — background colour, outline, 48 dp rows with an icon.
 - **Snack bar** — text-colour fill, background-colour text, radius 6 dp, above the footer.
 - **Empty state** — icon in secondary text, one sentence in `titleMedium`, and the action that fills the page when there is one. **Error** — same, with a filled retry button. **Loading** — centred spinner, 44 dp, 5 dp stroke, text colour on a tone track.
