@@ -131,7 +131,7 @@ test.describe('X01 match structure', { tag: ['@x01'] }, () => {
 
     // P2 (Quinn) visit 1: three misses, then NEXT PLAYER.
     for (let i = 0; i < 3; i++) {
-      await page.getByRole('button', { name: 'Miss MISS', exact: true }).click();
+      await page.getByRole('button', { name: 'Miss', exact: true }).click();
     }
     await page.getByRole('button', { name: /NEXT PLAYER/i }).click({ force: true });
 

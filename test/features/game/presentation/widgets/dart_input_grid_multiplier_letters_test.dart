@@ -1,4 +1,4 @@
-// The full scoring keypad marks its double and triple keys with a small
+// The full scoring keypad marks its double and triple keys with a
 // "D" / "T" prefix, the notation the checkout route ("T20 · T19 · D12"), the
 // dart chips and the history already use. The 2/3 dots stay as a secondary
 // cue, and the prefix is excluded from semantics so the screen-reader names
@@ -85,7 +85,7 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('prefix uses the board accent in both themes', (tester) async {
+  testWidgets('prefix uses the text colour in both themes', (tester) async {
     Set<Color?> letterColours() => tester
         .widgetList<Text>(find.byWidgetPredicate(
             (w) => w is Text && (w.data == 'D' || w.data == 'T')))
@@ -94,11 +94,11 @@ void main() {
 
     await tester.pumpWidget(_wrap());
     await tester.pumpAndSettle();
-    expect(letterColours(), {AppColors.primary});
+    expect(letterColours(), {AppColors.onSurface});
 
     await tester.pumpWidget(_wrap(dark: true));
     await tester.pumpAndSettle();
     expect(letterColours(),
-        {AppColorsDark.primary});
+        {AppColorsDark.onSurface});
   });
 }

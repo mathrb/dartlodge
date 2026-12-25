@@ -4,20 +4,19 @@ import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_theme.dart';
 import '../../../../core/widgets/app_header.dart';
+import '../../../../core/widgets/dashed_outline_widget.dart';
 import '../../domain/models/game_config.dart';
 
 /// Compact status bar shown below the app header on game boards.
 ///
-/// Displays: `[configLabel]  Round x [/ y]  [Leg x / y] | [total] [dart badges]`.
-/// The trailing `| [total] [dart badges]` cluster is omitted when [showDarts]
+/// Displays: `[configLabel]  Round x [/ y]  [Leg x / y]  [total] [dart badges]`.
+/// The trailing `[total] [dart badges]` cluster is omitted when [showDarts]
 /// is false (camera-first layouts, where the darts move to the prominent band).
 ///
 /// The turn total is the visit's pin sum by default (Count-Up and the
-/// checkout drills, where it is what the visit scored). X01 passes
-/// [turnTotal], the visit's score drop, because a bust or darts thrown before
-/// a double-in player gets in score less than their pins. Cricket passes
-/// [turnMarks] instead, and games whose score is not the pin sum set
-/// [showTurnTotal] false.
+/// checkout drills, where it is what the visit scored). Cricket passes
+/// [turnMarks] instead. Games whose score is not the pin sum, and X01, whose
+/// spotlight card shows what the visit scored, set [showTurnTotal] false.
 ///
 /// [configLabel] is game-type specific — e.g. `'501'` for X01 or `'Standard'`
 /// for Cricket.
@@ -63,7 +62,7 @@ class GameStatusBarWidget extends StatelessWidget {
   /// behaviour (only thrown darts are tappable, for correction).
   final bool tapEmptySlots;
 
-  /// When false, the trailing cluster (separator, turn total, and the
+  /// When false, the trailing cluster (turn total and the
   /// three dart slots) is omitted, leaving a metadata-only bar
   /// (configuration, round, leg). Camera-first layouts set this false because
   /// the darts move to the prominent dart band; default true keeps the manual
@@ -77,8 +76,8 @@ class GameStatusBarWidget extends StatelessWidget {
   final bool turnBusted;
 
   /// When non-null, the turn-points readout shows this value as-is instead of
-  /// the pin sum (X01: what the visit scored, see `x01TurnTotal`). Takes
-  /// precedence over [turnBusted]; [turnMarks] takes precedence over it.
+  /// the pin sum (Catch 40, see `catch40VisitTotal`). Takes precedence over
+  /// [turnBusted]; [turnMarks] takes precedence over it.
   final int? turnTotal;
 
   /// Cricket: the marks scored in the current visit. When non-null the turn
@@ -88,7 +87,7 @@ class GameStatusBarWidget extends StatelessWidget {
 
   /// When false, the turn total is hidden and only the dart badges remain —
   /// for games whose turn score is not the pin sum (Around the Clock, Bob's 27,
-  /// Shanghai). Ignored when [showDarts] is false.
+  /// Shanghai) or is shown elsewhere (X01). Ignored when [showDarts] is false.
   final bool showTurnTotal;
 
   int get _turnSum => currentTurnDarts.isEmpty
@@ -121,7 +120,11 @@ class GameStatusBarWidget extends StatelessWidget {
       constraints: BoxConstraints(
         minHeight: !showDarts && AppHeader.compactOf(context) ? 34 : 40,
       ),
-      padding: const EdgeInsets.fromLTRB(24, 4, 16, 4),
+      // The dart slots bring their own touch margin, vertically and on the
+      // right.
+      padding: showDarts
+          ? const EdgeInsets.only(left: 24, right: 13)
+          : const EdgeInsets.fromLTRB(24, 4, 16, 4),
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(color: cs.outline, width: AppTheme.outlineWidth),
@@ -132,7 +135,7 @@ class GameStatusBarWidget extends StatelessWidget {
           // The metadata yields to the dart cluster: at large text it scales
           // down on one line, so the dart badges (the entry point for
           // correction) are never pushed off-screen.
-          Flexible(
+          Expanded(
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.centerStart,
@@ -157,69 +160,22 @@ class GameStatusBarWidget extends StatelessWidget {
             ),
           ),
           if (showDarts) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: SizedBox(
-                width: 1,
-                height: 16,
-                child: ColoredBox(
-                  color: cs.outlineVariant.withValues(alpha: AppTheme.opacityGhostBorderStrong),
-                ),
-              ),
-            ),
+            const SizedBox(width: 12),
             if (showTurnTotal) ...[
               Text(
                 turnTotalText,
                 style: AppTextStyles.labelMedium.copyWith(
-                  color: shownTotal > 0
-                      ? cs.onSurfaceVariant.withValues(alpha: 0.8)
-                      : cs.onSurfaceVariant.withValues(alpha: 0.2),
+                  color: cs.onSurfaceVariant,
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
             ],
-            for (int i = 0; i < 3; i++) ...[
-              if (i > 0) const SizedBox(width: 4),
-              // A minimum, not a fixed height: a badge grows with the text
-              // size instead of being clipped vertically.
-              ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 20),
-                child: Center(
-                  // Checkout-practice engine pads bust/checkout turns with an
-                  // empty-slot sentinel so `dartThrows.length` stays at 3 for
-                  // its round counter invariants — render those as the
-                  // "dart not thrown" placeholder, not as a phantom MISS
-                  // (#261).
-                  child: currentTurnDarts.length > i &&
-                          currentTurnDarts[i].isNotEmpty
-                      ? _DartBadge(
-                          segment: currentTurnDarts[i],
-                          onTap: onDartTapped == null
-                              ? null
-                              : () => onDartTapped!(i),
-                        )
-                      : tapEmptySlots && onDartTapped != null
-                          // Camera-first: an empty slot is a tap target to enter a
-                          // missed dart manually (the standard grid in a modal).
-                          ? InkWell(
-                              onTap: () => onDartTapped!(i),
-                              customBorder: const CircleBorder(),
-                              child: Icon(
-                                Icons.add_circle_outline,
-                                size: 16,
-                                color: cs.onSurfaceVariant.withValues(alpha: 0.6),
-                                semanticLabel: l10n.gameEnterDartHint,
-                              ),
-                            )
-                          : Icon(
-                              Icons.navigation,
-                              size: 14,
-                              color: cs.onSurfaceVariant.withValues(alpha: 0.3),
-                              semanticLabel: l10n.gameDartNotThrown,
-                            ),
-                ),
+            for (int i = 0; i < 3; i++)
+              _DartSlot(
+                segment: i < currentTurnDarts.length ? currentTurnDarts[i] : '',
+                onTap: onDartTapped == null ? null : () => onDartTapped!(i),
+                tapEmpty: tapEmptySlots,
               ),
-            ],
           ],
         ],
       ),
@@ -227,36 +183,81 @@ class GameStatusBarWidget extends StatelessWidget {
   }
 }
 
-class _DartBadge extends StatelessWidget {
-  const _DartBadge({required this.segment, this.onTap});
+/// One dart of the visit: a tone badge once thrown, a dashed outline before.
+/// Its touch area is the whole height of the bar and half of the gap on each
+/// side.
+class _DartSlot extends StatelessWidget {
+  const _DartSlot({
+    required this.segment,
+    required this.onTap,
+    required this.tapEmpty,
+  });
 
+  /// `''` for a dart not thrown. The Checkout Practice engine also pads
+  /// bust/checkout visits with it so `dartThrows.length` stays at 3: those
+  /// are placeholders too, not phantom MISS badges (#261).
   final String segment;
   final VoidCallback? onTap;
+  final bool tapEmpty;
+
+  static const double _gap = 6;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final badge = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+    final l10n = AppLocalizations.of(context);
+    final thrown = segment.isNotEmpty;
+    final action = thrown || tapEmpty ? onTap : null;
+
+    // A minimum, not a fixed size: a badge grows with the text size instead of
+    // being clipped.
+    Widget badge = Container(
+      constraints: const BoxConstraints(minWidth: 44, minHeight: 30),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(
-        color: cs.primaryFixed.withValues(alpha: AppTheme.opacityGhostBorderLight),
+        color: thrown ? cs.surfaceContainer : null,
         borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-        border: Border.all(
-          color: cs.primaryFixed.withValues(alpha: AppTheme.opacityGhostBorderStrong),
-        ),
       ),
-      child: Text(
-        segment,
-        style: AppTextStyles.labelMedium.copyWith(
-          color: AppTheme.boardAccent(context),
-        ),
+      child: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: thrown
+            ? Text(
+                segment,
+                maxLines: 1,
+                style: AppTextStyles.bodyMedium.copyWith(
+                  fontWeight: FontWeight.w700,
+                  height: 1.2,
+                  color: cs.onSurface,
+                ),
+              )
+            : action != null
+            ? Icon(
+                Icons.add,
+                size: 18,
+                color: cs.onSurfaceVariant,
+                semanticLabel: l10n.gameEnterDartHint,
+              )
+            : Semantics(label: l10n.gameDartNotThrown),
       ),
     );
-    if (onTap == null) return badge;
+    if (!thrown) {
+      badge = DashedOutlineWidget(
+        radius: AppTheme.radiusSmall,
+        child: badge,
+      );
+    }
     return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-      child: badge,
+      onTap: action,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: AppHeader.compactOf(context) ? 40 : 48,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: _gap / 2),
+          child: Center(widthFactor: 1, heightFactor: 1, child: badge),
+        ),
+      ),
     );
   }
 }

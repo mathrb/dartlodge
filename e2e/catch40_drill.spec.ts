@@ -59,7 +59,7 @@ function progress(page: Page, t: number, v: number, s: number) {
   return page.getByText(`Target ${t} | Visit ${v}/2 | Score ${s}`, { exact: true });
 }
 
-/** Manual keypad tap by accessible name ("Double 18 18", "Miss MISS"). */
+/** Manual keypad tap by accessible name ("Double 18 18", "Miss"). */
 async function tap(page: Page, name: string): Promise<void> {
   await page.getByRole('button', { name, exact: true }).click();
   await page.waitForTimeout(250);
@@ -132,7 +132,7 @@ test.describe('Catch 40 drill', { tag: ['@catch40'] }, () => {
     await startDrill(page, 'C40manual');
 
     // 61 in 2 darts (SB + D18) → 3 pts.
-    await tap(page, 'Single Bull 25 BULL');
+    await tap(page, 'Single Bull 25');
     await tap(page, 'Double 18 18');
     await nextTarget(page);
     await expect(progress(page, 62, 1, 3)).toBeVisible({ timeout: 10000 });
@@ -157,7 +157,7 @@ test.describe('Catch 40 drill', { tag: ['@catch40'] }, () => {
     await expect(progress(page, 64, 1, 6)).toBeVisible({ timeout: 10000 });
 
     // 64: six misses → 0 pts, still moves on.
-    for (let i = 0; i < 6; i++) await tap(page, 'Miss MISS');
+    for (let i = 0; i < 6; i++) await tap(page, 'Miss');
     await nextTarget(page);
     await expect(progress(page, 65, 1, 6)).toBeVisible({ timeout: 10000 });
 
@@ -170,7 +170,7 @@ test.describe('Catch 40 drill', { tag: ['@catch40'] }, () => {
     await startDrill(page, 'C40undo');
 
     // 61 in 2 darts → 3 pts.
-    await tap(page, 'Single Bull 25 BULL');
+    await tap(page, 'Single Bull 25');
     await tap(page, 'Double 18 18');
     await nextTarget(page);
     await expect(progress(page, 62, 1, 3)).toBeVisible({ timeout: 10000 });
@@ -267,7 +267,7 @@ test.describe('Catch 40 drill', { tag: ['@catch40'] }, () => {
     await startDrill(page, 'C40end');
 
     // 61 in 2 darts → 3 pts, then end on 62.
-    await tap(page, 'Single Bull 25 BULL');
+    await tap(page, 'Single Bull 25');
     await tap(page, 'Double 18 18');
     await nextTarget(page);
     await expect(progress(page, 62, 1, 3)).toBeVisible({ timeout: 10000 });

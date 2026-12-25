@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_theme.dart';
+import '../../../../core/widgets/app_header.dart';
+import 'active_player_name_widget.dart';
 import 'animated_score_numeral.dart';
 import 'score_numeral_fit.dart';
 
@@ -9,10 +11,10 @@ import 'score_numeral_fit.dart';
 /// "X01 manual board"): the remaining score and the running visit total read
 /// together, in one glance, with the checkout route inside the card.
 ///
-/// - Line 1: the name, then `PPR 58.4` (plus `· LEGS 1` in a multi-leg match).
-/// - Line 2: the remaining score | the TURN over-line above the visit total, or
+/// - Line 1: the name, then `PPR 58.4` (plus `· Legs 1` in a multi-leg match).
+/// - Line 2: the remaining score, and the visit total at the right edge, or
 ///   BUST in the error colour once the visit busted.
-/// - Line 3: the CHECKOUT label and the reachable route, at a fixed height so
+/// - Line 3: the checkout label and the reachable route, at a fixed height so
 ///   the card never jumps; the label alone when there is no route to show.
 ///
 /// Game-state-free: the board passes plain, pre-formatted values.
@@ -39,7 +41,7 @@ class X01SpotlightCardWidget extends StatelessWidget {
   /// Live PPR, already formatted (`'58.4'` or `'—'`).
   final String pprDisplay;
 
-  /// Legs-won readout (`'LEGS 1'`); null in a single-leg game, hidden.
+  /// Legs-won readout (`'Legs 1'`); null in a single-leg game, hidden.
   final String? legsWon;
 
   final int score;
@@ -51,26 +53,21 @@ class X01SpotlightCardWidget extends StatelessWidget {
   /// The reachable checkout route, or null (label only).
   final String? checkoutRoute;
 
+  /// Name of the visit total for screen readers.
   final String turnLabel;
   final String bustLabel;
   final String checkoutLabel;
   final Animation<double> bustFlashAnim;
 
-  /// A solo game shows the remaining at `scoreActive` (80), otherwise at
-  /// `scoreLarge` (64); either steps down until the numeral fits.
+  /// A solo game shows the remaining at `scoreActive`, otherwise at
+  /// `scoreLarge` (`scoreMedium` on a short screen); each steps down until the numeral fits.
   final bool solo;
 
   /// Values the remaining numeral must fit (the starting score, so a 1001
   /// game sizes for 4 digits from the first dart).
   final Iterable<int> sampleValues;
 
-  static const double _horizontalPadding = 12;
-  static const double _borderWidth = 1;
   static const double _slotGap = 12;
-
-  /// Height of the checkout line at 1.0x text, fixed whether a route shows
-  /// or not.
-  static const double checkoutLineHeight = 24;
 
   static final List<TextStyle> _ladder = [
     AppTextStyles.scoreActive,
@@ -84,145 +81,107 @@ class X01SpotlightCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final accent = AppTheme.boardAccent(context);
+    final compact = AppHeader.compactOf(context);
     final header = ['PPR $pprDisplay', ?legsWon].join(' · ');
 
-    return Container(
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
-        border: Border.all(
-          color: cs.primaryFixed.withValues(
-            alpha: AppTheme.opacityGhostBorderStrong,
-          ),
-          width: _borderWidth,
+    return AnimatedBuilder(
+      animation: bustFlashAnim,
+      // A bust turns the outline to the error colour for a moment (§10.5).
+      builder: (context, child) => Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 12 : 14,
+          vertical: compact ? 6 : 10,
         ),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
+          border: Border.all(
+            color: Color.lerp(cs.primary, cs.error, bustFlashAnim.value)!,
+            width: AppTheme.outlineWidthStrong,
+          ),
+        ),
+        child: child,
       ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              _horizontalPadding,
-              8,
-              _horizontalPadding,
-              2,
+          Row(
+            // The PPR readout sits at the right edge.
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(child: ActivePlayerNameWidget(name: name, fontSize: 16)),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  header,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.labelSmall.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: compact ? 0 : 4),
+          ListenableBuilder(
+            // Numerals are measured, so re-measure once the font loads.
+            listenable: PaintingBinding.instance.systemFonts,
+            builder: (context, _) => LayoutBuilder(
+              builder: (context, constraints) =>
+                  _scoreLine(context, constraints.maxWidth, compact),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
+          ),
+          SizedBox(height: compact ? 4 : 8),
+          SizedBox(
+            // Fixed for a given text size, so the card does not jump
+            // when a route appears; it grows with large text.
+            height: MediaQuery.textScalerOf(context).scale(compact ? 24 : 28),
+            child: Row(
               children: [
-                Row(
-                  // The PPR readout sits at the right edge.
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        name.toUpperCase(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.labelMedium.copyWith(
-                          color: accent,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        header,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.labelMedium.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                ListenableBuilder(
-                  // Numerals are measured, so re-measure once the font loads.
-                  listenable: PaintingBinding.instance.systemFonts,
-                  builder: (context, _) => LayoutBuilder(
-                    builder: (context, constraints) =>
-                        _scoreLine(context, constraints.maxWidth),
+                Text(
+                  checkoutLabel,
+                  style: AppTextStyles.bodyMedium.copyWith(
+                    fontWeight: FontWeight.w600,
+                    height: 1.2,
+                    color: cs.onSurfaceVariant,
                   ),
                 ),
-                SizedBox(
-                  // Fixed for a given text size, so the card does not jump
-                  // when a route appears; it grows with large text.
-                  height: MediaQuery.textScalerOf(context)
-                      .scale(checkoutLineHeight),
-                  child: Row(
-                    children: [
-                      Text(
-                        checkoutLabel,
-                        style: AppTextStyles.labelSmall.copyWith(
-                          // Dimmed while there is no route, still 3:1.
-                          color: checkoutRoute != null
-                              ? cs.onSurfaceVariant
-                              : cs.onSurfaceVariant.withValues(alpha: 0.8),
-                          letterSpacing: 1.2,
-                        ),
+                const SizedBox(width: 12),
+                if (checkoutRoute != null)
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: Text(
+                        checkoutRoute!.replaceAll(' · ', ' '),
+                        semanticsLabel: checkoutRoute,
+                        maxLines: 1,
+                        softWrap: false,
+                        textScaler: AppTheme.scoreNumeralTextScaler(context),
+                        style:
+                            (compact
+                                    ? AppTextStyles.scoreChip
+                                    : AppTextStyles.scoreCompact)
+                                .copyWith(wordSpacing: 8, color: cs.onSurface),
                       ),
-                      const SizedBox(width: 12),
-                      if (checkoutRoute != null)
-                        Expanded(
-                          child: Text(
-                            checkoutRoute!,
-                            textAlign: TextAlign.end,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.titleMedium.copyWith(
-                              color: accent,
-                              height: 1.2,
-                            ),
-                          ),
-                        ),
-                    ],
+                    ),
                   ),
-                ),
               ],
             ),
-          ),
-          // Active-seat cue, as on the old active card.
-          Positioned(
-            left: 0,
-            top: 0,
-            bottom: 0,
-            child: Container(width: 4, color: cs.primaryFixed),
-          ),
-          AnimatedBuilder(
-            animation: bustFlashAnim,
-            builder: (context, _) {
-              if (bustFlashAnim.value == 0.0) return const SizedBox.shrink();
-              return Positioned.fill(
-                child: IgnorePointer(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: cs.errorContainer.withValues(
-                        alpha: bustFlashAnim.value * 0.12,
-                      ),
-                      border: Border.all(
-                        color: cs.error.withValues(alpha: bustFlashAnim.value),
-                        width: 3,
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
           ),
         ],
       ),
     );
   }
 
-  Widget _scoreLine(BuildContext context, double width) {
+  Widget _scoreLine(BuildContext context, double width, bool compact) {
     final cs = Theme.of(context).colorScheme;
-    final turnStyle = AppTextStyles.scoreMedium;
+    final turnStyle = compact
+        ? AppTextStyles.scoreSmall
+        : AppTextStyles.scoreSlot;
     final turnText = busted ? bustLabel : '$turnTotal';
-    // The TURN slot is sized for its widest content, so the remaining keeps
+    // The visit slot is sized for its widest content, so the remaining keeps
     // its size whatever the visit total is.
     final slotWidth = [
       scoreNumeralWidth(
@@ -236,7 +195,9 @@ class X01SpotlightCardWidget extends StatelessWidget {
     final available = width.isFinite
         ? width - slotWidth - _slotGap
         : double.infinity;
-    final preferred = solo
+    final preferred = compact
+        ? AppTextStyles.scoreMedium
+        : solo
         ? AppTextStyles.scoreActive
         : AppTextStyles.scoreLarge;
     final scoreStyle =
@@ -252,6 +213,8 @@ class X01SpotlightCardWidget extends StatelessWidget {
             child: AnimatedScoreNumeral(
               score: score,
               style: scoreStyle.copyWith(
+                // Digits have no descender: a tight line keeps the card low.
+                height: 0.9,
                 color: cs.onSurface,
               ),
             ),
@@ -260,33 +223,23 @@ class X01SpotlightCardWidget extends StatelessWidget {
         const SizedBox(width: _slotGap),
         SizedBox(
           width: slotWidth,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                turnLabel,
-                maxLines: 1,
-                style: AppTextStyles.labelSmall.copyWith(
-                  color: cs.onSurfaceVariant,
-                  letterSpacing: 1.2,
-                ),
+          child: Semantics(
+            // On screen, its place and colour tell what it is.
+            label: turnLabel,
+            child: Text(
+              turnText,
+              maxLines: 1,
+              softWrap: false,
+              textAlign: TextAlign.end,
+              textScaler: AppTheme.scoreNumeralTextScaler(context),
+              style: turnStyle.copyWith(
+                color: busted
+                    ? cs.error
+                    : turnTotal > 0
+                    ? cs.primary
+                    : cs.onSurfaceVariant,
               ),
-              Text(
-                turnText,
-                maxLines: 1,
-                softWrap: false,
-                textScaler: AppTheme.scoreNumeralTextScaler(context),
-                style: turnStyle.copyWith(
-                  height: 1.0,
-                  color: busted
-                      ? cs.error
-                      : turnTotal > 0
-                      ? AppTheme.boardAccent(context)
-                      : cs.onSurfaceVariant.withValues(alpha: 0.5),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ],

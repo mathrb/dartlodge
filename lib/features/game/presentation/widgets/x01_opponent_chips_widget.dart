@@ -4,6 +4,11 @@ import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_theme.dart';
 import 'score_numeral_fit.dart';
 
+/// One opponent of the active player: display name, remaining score, the live
+/// PPR line (`'PPR 58.4'`; null to leave it out) and the legs-won readout
+/// (`'Legs 1'`; null in a single-leg game).
+typedef X01Opponent = ({String name, int score, String? ppr, String? legs});
+
 /// The non-active players on an X01 board (DESIGN_SYSTEM.md §3.2): one two-line chip per
 /// opponent (name, then remaining score; plus the PPR when given and the legs readout in
 /// a match),
@@ -21,13 +26,12 @@ class X01OpponentChipsWidget extends StatelessWidget {
     required this.opponents,
     this.sampleValues = const [],
     this.compact = false,
+    this.roomy = false,
     super.key,
   });
 
-  /// The non-active competitors in seat order: display name, remaining score,
-  /// the live PPR line (`'PPR 58.4'`; null to leave it out) and the legs-won
-  /// readout (`'Legs 1'`; null in a single-leg game).
-  final List<({String name, int score, String? ppr, String? legs})> opponents;
+  /// The non-active competitors in seat order.
+  final List<X01Opponent> opponents;
 
   /// Values every chip numeral must fit (the starting score).
   final Iterable<int> sampleValues;
@@ -35,7 +39,13 @@ class X01OpponentChipsWidget extends StatelessWidget {
   /// Starts at the smallest numeral, on a short camera-first screen.
   final bool compact;
 
+  /// Larger numerals and more padding: the manual board, without a camera to
+  /// make room for.
+  final bool roomy;
+
   static const double gap = 6;
+  static const double _roomyGap = 10;
+  static const double _roomyHorizontalPadding = 12;
 
   /// From this many opponents, names and side padding are a step smaller.
   static const int crowded = 5;
@@ -45,14 +55,22 @@ class X01OpponentChipsWidget extends StatelessWidget {
   static const double _tightHorizontalPadding = 3;
   static const double _borderWidth = AppTheme.outlineWidth;
 
+  static final TextStyle _roomyScore = AppTextStyles.scoreCompact.copyWith(
+    fontSize: 32,
+  );
+
   static final List<TextStyle> _ladder = [
     AppTextStyles.scoreSmall,
+    _roomyScore,
     AppTextStyles.scoreCompact,
     AppTextStyles.scoreChip,
   ];
 
+  bool get _spread => roomy && opponents.length < crowded;
+  double get _gap => _spread ? _roomyGap : gap;
+
   double _contentWidth(double rowWidth, int perRow, double padding) =>
-      (rowWidth - gap * (perRow - 1)) / perRow -
+      (rowWidth - _gap * (perRow - 1)) / perRow -
       2 * (padding + _borderWidth);
 
   @override
@@ -81,6 +99,8 @@ class X01OpponentChipsWidget extends StatelessWidget {
     // Five opponents of 1001 at 360 dp only fit one row with less padding.
     final normalPadding = count >= crowded
         ? _crowdedHorizontalPadding
+        : _spread
+        ? _roomyHorizontalPadding
         : _horizontalPadding;
     final padding =
         rowWidth.isFinite &&
@@ -102,6 +122,8 @@ class X01OpponentChipsWidget extends StatelessWidget {
         ? AppTextStyles.scoreChip
         : count == 1
         ? AppTextStyles.scoreSmall
+        : _spread
+        ? _roomyScore
         : AppTextStyles.scoreCompact;
     final style =
         fitScoreStyle(context, _ladder, preferred, sample, width) ?? floor;
@@ -110,7 +132,7 @@ class X01OpponentChipsWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (int slot = 0; slot < perRow; slot++) ...[
-          if (slot > 0) const SizedBox(width: gap),
+          if (slot > 0) SizedBox(width: _gap),
           // A short last row keeps the chip width of the rows above.
           Expanded(
             child: start + slot < count
@@ -118,6 +140,7 @@ class X01OpponentChipsWidget extends StatelessWidget {
                     opponent: opponents[start + slot],
                     style: style,
                     padding: padding,
+                    verticalPadding: roomy ? 5 : 3,
                     nameSize: count >= crowded ? _crowdedNameSize : null,
                   )
                 : const SizedBox.shrink(),
@@ -131,7 +154,7 @@ class X01OpponentChipsWidget extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (int start = 0; start < count; start += perRow) ...[
-          if (start > 0) const SizedBox(height: gap),
+          if (start > 0) SizedBox(height: _gap),
           row(start),
         ],
       ],
@@ -144,19 +167,24 @@ class _Chip extends StatelessWidget {
     required this.opponent,
     required this.style,
     required this.padding,
+    required this.verticalPadding,
     this.nameSize,
   });
 
-  final ({String name, int score, String? ppr, String? legs}) opponent;
+  final X01Opponent opponent;
   final TextStyle style;
   final double padding;
+  final double verticalPadding;
   final double? nameSize;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: padding, vertical: 3),
+      padding: EdgeInsets.symmetric(
+        horizontal: padding,
+        vertical: verticalPadding,
+      ),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
         border: Border.all(

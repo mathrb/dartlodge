@@ -1,8 +1,8 @@
 // The scoring keypads' screen-reader labels (and the few visible segment
-// words: the Bob's 27 bar, the simplified keypad's Double/Triple toggles)
+// words: the Bob's 27 bar, the keypads' Miss and Double/Triple keys)
 // come from the ARB files, so a French or Italian board no longer announces
 // "Single 20" / "Miss" in English. English stays byte-identical: the e2e
-// suite selects keys by these names ("Triple 20 20", "Miss MISS").
+// suite selects keys by these names ("Triple 20 20", "Miss").
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show SemanticsNode;
@@ -182,8 +182,8 @@ void main() {
       const Locale('nl'),
     ));
 
-    expect(find.text('DUBBEL'), findsOneWidget);
-    expect(find.text('TRIPLE'), findsOneWidget);
+    expect(find.text('Dubbel'), findsOneWidget);
+    expect(find.text('Triple'), findsOneWidget);
     expect(_hasLabelStartingWith(tester, 'Misser'), isTrue,
         reason: '${_labels(tester)}');
     expect(_hasLabelStartingWith(tester, 'Miss '), isFalse);

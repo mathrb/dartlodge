@@ -1618,7 +1618,7 @@ void main() {
     expect(find.text('Correct dart 3'), findsOneWidget);
 
     // The segment buttons must be live: tapping MISS corrects dart 3.
-    await tester.tap(find.text('MISS'));
+    await tester.tap(find.text('Miss'));
     await tester.pumpAndSettle();
 
     expect(notifier.corrections, [(2, 'MISS')]);
