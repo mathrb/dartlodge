@@ -589,6 +589,7 @@
   "autoScorerStatusBoardCleared": "Bord leeg",
   "autoScorerAimHint": "Richt de camera op het bord.",
   "autoScorerMarkersFoundA11y": "{found, plural, =0{Nog geen bordmarkeringen herkend} one{1 van 4 bordmarkeringen herkend} other{{found} van 4 bordmarkeringen herkend}}",
+  "autoScorerMarkersCount": "{found} / 4 markeringen",
   "autoScorerMarkersReframe": "Kader opnieuw zodat alle vier markeringen zichtbaar zijn. Elke bordoriëntatie is prima.",
   "autoScorerReadyZoomHint": "Klaar. Vul het beeld verder voor meer precisie.",
   "autoScorerReadyDone": "Klaar om te scoren.",

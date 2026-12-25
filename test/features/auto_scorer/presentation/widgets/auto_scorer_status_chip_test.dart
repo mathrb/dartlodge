@@ -23,7 +23,7 @@ void main() {
               phase: phase, dartsOnBoard: onBoard, dartsThisTurn: 0),
           everCalibrated: everCalibrated);
 
-  /// Pumps the status line and returns the colour of its dot.
+  /// Pumps the status line and returns the colour of its dot or warning sign.
   Future<Color?> dotColor(WidgetTester tester, TrackerPhase phase,
       {required bool everCalibrated}) async {
     await tester.pumpWidget(MaterialApp(
@@ -38,6 +38,8 @@ void main() {
         ),
       ),
     ));
+    final alert = find.byIcon(Icons.warning_amber_rounded);
+    if (alert.evaluate().isNotEmpty) return tester.widget<Icon>(alert).color;
     final dot = tester.widget<Container>(find.descendant(
       of: find.byType(AutoScorerStatusChip),
       matching: find.byType(Container),
@@ -83,6 +85,10 @@ void main() {
     expect(lost, AppColors.error);
     expect(learning, AppColors.onSurfaceVariant);
     expect(normal, AppColors.success);
+    // A full turn is the normal end of a visit.
+    expect(
+        await dotColor(tester, TrackerPhase.turnFull, everCalibrated: true),
+        AppColors.onSurfaceVariant);
   });
 
   testWidgets('label uses the at-distance titleMedium size (#480)',

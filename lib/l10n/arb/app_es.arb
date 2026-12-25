@@ -589,6 +589,7 @@
   "autoScorerStatusBoardCleared": "Diana despejada",
   "autoScorerAimHint": "Apunta la cámara a la diana.",
   "autoScorerMarkersFoundA11y": "{found, plural, =0{Ningún marcador de la diana reconocido} one{1 de 4 marcadores de la diana reconocido} other{{found} de 4 marcadores de la diana reconocidos}}",
+  "autoScorerMarkersCount": "{found} / 4 marcadores",
   "autoScorerMarkersReframe": "Reencuadra para ver los cuatro marcadores. Cualquier rotación de la diana vale.",
   "autoScorerReadyZoomHint": "Listo. Llena más el encuadre para mayor precisión.",
   "autoScorerReadyDone": "Listo para puntuar.",

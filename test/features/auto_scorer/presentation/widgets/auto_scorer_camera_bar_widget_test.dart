@@ -88,8 +88,8 @@ void main() {
           phase: TrackerPhase.needsCalibration, everCalibrated: true);
 
       // Visible without opening anything, and labelled.
-      expect(find.widgetWithText(TextButton, 'Re-aim camera'), findsOneWidget);
-      await tester.tap(find.widgetWithText(TextButton, 'Re-aim camera'));
+      expect(find.widgetWithText(OutlinedButton, 'Re-aim camera'), findsOneWidget);
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Re-aim camera'));
       expect(tapped, ['re-aim']);
     });
 
@@ -100,13 +100,13 @@ void main() {
       await pump(tester,
           phase: TrackerPhase.needsCalibration, everCalibrated: false);
 
-      expect(find.widgetWithText(TextButton, 'Re-aim camera'), findsNothing);
+      expect(find.widgetWithText(OutlinedButton, 'Re-aim camera'), findsNothing);
     });
 
     testWidgets('an ordinary running state does not surface it',
         (tester) async {
       await pump(tester);
-      expect(find.widgetWithText(TextButton, 'Re-aim camera'), findsNothing);
+      expect(find.widgetWithText(OutlinedButton, 'Re-aim camera'), findsNothing);
     });
   });
 

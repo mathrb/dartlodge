@@ -109,6 +109,13 @@ void main() {
       }
     });
 
+    test('a full turn drops the green, never the alarm', () {
+      RecognitionGrade? full(RecognitionGrade g) =>
+          haloGradeOf(grade: g, everCalibrated: true, turnFull: true);
+      expect(full(RecognitionGrade.ready), isNull);
+      expect(full(RecognitionGrade.none), RecognitionGrade.none);
+    });
+
     test('once calibrated, losing the board alarms again', () {
       for (final g in RecognitionGrade.values) {
         expect(haloGradeOf(grade: g, everCalibrated: true), g);

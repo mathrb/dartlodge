@@ -2355,6 +2355,11 @@
   "@autoScorerAimHint": {
     "description": "Aim view: initial hint"
   },
+  "autoScorerMarkersCount": "{found} / 4 markers",
+  "@autoScorerMarkersCount": {
+    "description": "Aim view: how many of the four board markers the camera has",
+    "placeholders": { "found": { "type": "int" } }
+  },
   "autoScorerMarkersReframe": "Reframe so all four markers show. Any board rotation is fine.",
   "@autoScorerMarkersReframe": {
     "description": "Aim view: partial calibration hint. The count it used to carry is shown by the live board diagram in the status banner (#759)"

@@ -5,7 +5,8 @@ import 'package:dart_lodge/features/auto_scorer/domain/tracking/tracker_status.d
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 
-/// What the camera sees, as a dot and a sentence (#382 §5.2): keeps the scoreboard
+/// What the camera sees, as a dot (a warning sign for an alert) and a sentence
+/// (#382 §5.2): keeps the scoreboard
 /// primary while surfacing "2 darts detected" / "camera moved" / "turn full".
 /// The phase→text mapping is a pure static ([describe]) so it is testable
 /// without pumping a widget.
@@ -59,8 +60,8 @@ class AutoScorerStatusChip extends StatelessWidget {
         everCalibrated: everCalibrated);
     // Learning mode is a valid way to play, so it never renders as an alert
     // (#741): only a calibration that was there and went away alarms.
-    final isAlert = status.phase == TrackerPhase.turnFull ||
-        status.phase == TrackerPhase.cameraMoved ||
+    // A full turn is the normal end of a visit, so it is not an alert either.
+    final isAlert = status.phase == TrackerPhase.cameraMoved ||
         calibrationAlertOf(
                 phase: status.phase, everCalibrated: everCalibrated) ==
             CalibrationAlert.lost;
@@ -70,18 +71,18 @@ class AutoScorerStatusChip extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 12,
-          height: 12,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: isAlert
-                ? scheme.error
-                : sees
-                    ? AppTheme.success(context)
-                    : scheme.onSurfaceVariant,
+        if (isAlert)
+          Icon(Icons.warning_amber_rounded, size: 22, color: scheme.error)
+        else
+          Container(
+            width: 12,
+            height: 12,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color:
+                  sees ? AppTheme.success(context) : scheme.onSurfaceVariant,
+            ),
           ),
-        ),
         const SizedBox(width: 10),
         // titleMedium (#480): this is the at-distance status/alert line.
         //
@@ -100,7 +101,8 @@ class AutoScorerStatusChip extends StatelessWidget {
             child: Text(label,
                 maxLines: 1,
                 style: AppTextStyles.titleMedium
-                    .copyWith(color: scheme.onSurface)),
+                    .copyWith(
+                        color: isAlert ? scheme.error : scheme.onSurface)),
           ),
         ),
       ],

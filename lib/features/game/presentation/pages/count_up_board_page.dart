@@ -253,7 +253,11 @@ class _CountUpBoardPageState extends ConsumerState<CountUpBoardPage> {
                     // prominent dart band below.
                     onDartTapped: gameState.isComplete || cameraFirst
                         ? null
-                        : (index) => _showCorrectionSheet(context, index),
+                        : (index) => _showCorrectionSheet(
+                            context,
+                            index,
+                            currentTurnDarts,
+                          ),
                     showDarts: !cameraFirst,
                     // The card already shows the visit total.
                     showTurnTotal: false,
@@ -311,6 +315,7 @@ class _CountUpBoardPageState extends ConsumerState<CountUpBoardPage> {
                                     context,
                                     index,
                                     dartsThrownInTurn,
+                                    currentTurnDarts,
                                   ),
                             tapEmptySlots:
                                 !gameState.isComplete && gameState.turnActive,
@@ -425,9 +430,14 @@ class _CountUpBoardPageState extends ConsumerState<CountUpBoardPage> {
 
   /// Camera-first dart-indicator tap (#657): a thrown slot opens correction; an
   /// empty slot opens manual entry for a dart the camera missed.
-  void _onSlotTapped(BuildContext context, int index, int dartsThrownInTurn) {
+  void _onSlotTapped(
+    BuildContext context,
+    int index,
+    int dartsThrownInTurn,
+    List<String> darts,
+  ) {
     if (index < dartsThrownInTurn) {
-      _showCorrectionSheet(context, index);
+      _showCorrectionSheet(context, index, darts);
     } else {
       _showEntrySheet(context);
     }
@@ -436,12 +446,17 @@ class _CountUpBoardPageState extends ConsumerState<CountUpBoardPage> {
   /// Per-dart correction (#657): tapping dart [dartIndex] of the current turn
   /// opens the input grid; picking a segment replaces that dart and closes the
   /// sheet. The notifier resolves the dart's event id and recomputes state.
-  void _showCorrectionSheet(BuildContext context, int dartIndex) {
+  void _showCorrectionSheet(
+    BuildContext context,
+    int dartIndex,
+    List<String> darts,
+  ) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (sheetContext) => BottomSheetFrameWidget(
         title: AppLocalizations.of(context).gameCorrectDart(dartIndex + 1),
+        titleTrailing: darts.elementAtOrNull(dartIndex),
         titleStyle: AppTextStyles.titleLarge,
         childPadding: EdgeInsets.zero,
         child: SizedBox(

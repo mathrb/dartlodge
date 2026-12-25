@@ -344,7 +344,12 @@ class _CricketBoardPageState extends ConsumerState<CricketBoardPage> {
                     onDartTapped: gameState.isComplete || cameraFirst
                         ? null
                         : (index) =>
-                              _showCorrectionSheet(context, gameState, index),
+                              _showCorrectionSheet(
+                                context,
+                                gameState,
+                                index,
+                                currentTurnDarts,
+                              ),
                     showDarts: !cameraFirst,
                   ),
                   if (cameraFirst)
@@ -375,6 +380,7 @@ class _CricketBoardPageState extends ConsumerState<CricketBoardPage> {
                                     gameState,
                                     index,
                                     dartsThrownInTurn,
+                                    currentTurnDarts,
                                   ),
                             tapEmptySlots:
                                 !gameState.isComplete && gameState.turnActive,
@@ -440,6 +446,7 @@ class _CricketBoardPageState extends ConsumerState<CricketBoardPage> {
     BuildContext context,
     GameState gameState,
     int dartIndex,
+    List<String> darts,
   ) {
     final notifier = ref.read(
       activeCricketGameProvider(widget.gameId).notifier,
@@ -449,6 +456,7 @@ class _CricketBoardPageState extends ConsumerState<CricketBoardPage> {
       isScrollControlled: true,
       builder: (sheetContext) => BottomSheetFrameWidget(
         title: AppLocalizations.of(context).gameCorrectDart(dartIndex + 1),
+        titleTrailing: darts.elementAtOrNull(dartIndex),
         titleStyle: AppTextStyles.titleLarge,
         childPadding: EdgeInsets.zero,
         child: SizedBox(
@@ -480,9 +488,10 @@ class _CricketBoardPageState extends ConsumerState<CricketBoardPage> {
     GameState gameState,
     int index,
     int dartsThrownInTurn,
+    List<String> darts,
   ) {
     if (index < dartsThrownInTurn) {
-      _showCorrectionSheet(context, gameState, index);
+      _showCorrectionSheet(context, gameState, index, darts);
     } else {
       _showEntrySheet(context);
     }

@@ -12,7 +12,6 @@ class CameraPreviewFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -20,24 +19,33 @@ class CameraPreviewFrame extends StatelessWidget {
         PositionedDirectional(
           start: 8,
           top: 8,
-          child: IgnorePointer(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: scheme.surface,
-                borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-              ),
-              child: Text(
-                AppLocalizations.of(context).autoScorerBetaTag,
-                style: AppTextStyles.labelSmall.copyWith(
-                  color: scheme.onSurface,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ),
+          child: const IgnorePointer(child: BetaTag()),
         ),
       ],
+    );
+  }
+}
+
+/// The "beta" tag that goes with camera assist wherever the board shows it.
+class BetaTag extends StatelessWidget {
+  const BetaTag({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
+      ),
+      child: Text(
+        AppLocalizations.of(context).autoScorerBetaTag,
+        style: AppTextStyles.labelSmall.copyWith(
+          color: scheme.onSurface,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
     );
   }
 }

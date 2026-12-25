@@ -1,5 +1,12 @@
+import 'dart:math' as math;
+
+import 'package:dart_lodge/core/utils/app_text_styles.dart';
+import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
+
+/// Widest the blocks laid over the aim camera get, on a tablet.
+const double kAimBlockMaxWidth = 480;
 
 /// The explanation the aim view shows when the board is never recognised
 /// (#743, design S2.1 + S2.5).
@@ -49,17 +56,23 @@ class AimExplanationPanel extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return ConstrainedBox(
-      // The camera fills the screen behind this, and the aim controls (zoom,
-      // capture, Cancel/confirm) are stacked at the bottom of the same screen
-      // — roughly a quarter of it. Cap the panel below the remaining room so
-      // the two can never meet on a short screen, and scroll the prose inside
-      // when it needs more (large text scales, small phones).
+      // The status banner stays above this and the aim controls below, on the
+      // same screen: cap the panel at the room between them so that they never
+      // meet, and scroll the prose inside when it needs more (large text
+      // scales, small phones).
       constraints: BoxConstraints(
-        maxWidth: 480,
-        maxHeight: MediaQuery.sizeOf(context).height * 0.45,
+        maxWidth: kAimBlockMaxWidth,
+        maxHeight: _roomFor(context),
       ),
-      child: Card(
-        color: theme.colorScheme.surface,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
+          border: Border.all(
+            color: theme.colorScheme.outline,
+            width: AppTheme.outlineWidth,
+          ),
+        ),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -76,7 +89,7 @@ class AimExplanationPanel extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(l10n.autoScorerExplainTitle,
-                          style: theme.textTheme.titleMedium),
+                          style: theme.textTheme.titleLarge),
                       const SizedBox(height: 8),
                       Text(l10n.autoScorerExplainCauses,
                           style: theme.textTheme.bodyMedium),
@@ -98,22 +111,18 @@ class AimExplanationPanel extends StatelessWidget {
                         const SizedBox(height: 4),
                         Align(
                           alignment: Alignment.centerLeft,
-                          child: TextButton.icon(
+                          child: _Link(
+                            label: l10n.autoScorerExplainEnableRecording,
                             onPressed: onEnableRecording,
-                            icon:
-                                const Icon(Icons.fiber_manual_record_outlined),
-                            label:
-                                Text(l10n.autoScorerExplainEnableRecording),
                           ),
                         ),
                       ],
                       const SizedBox(height: 4),
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: TextButton.icon(
+                        child: _Link(
+                          label: l10n.autoScorerCommunityTitle,
                           onPressed: onOpenCommunity,
-                          icon: const Icon(Icons.open_in_new, size: 18),
-                          label: Text(l10n.autoScorerCommunityTitle),
                         ),
                       ),
                     ],
@@ -121,22 +130,101 @@ class AimExplanationPanel extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: onKeepAiming,
-                    child: Text(l10n.autoScorerExplainKeepAiming),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    onPressed: onPlayAnyway,
-                    child: Text(l10n.autoScorerExplainPlayAnyway),
-                  ),
-                ],
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 52),
+                          padding: _buttonPadding,
+                          textStyle: _buttonText,
+                        ),
+                        onPressed: onKeepAiming,
+                        child: Text(
+                          l10n.autoScorerExplainKeepAiming,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 52),
+                          padding: _buttonPadding,
+                          textStyle: _buttonText.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        onPressed: onPlayAnyway,
+                        child: Text(
+                          l10n.autoScorerExplainPlayAnyway,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  /// Height of the banner, the controls and the margins around the panel at the
+  /// normal text size.
+  static const double _reserved = 330;
+
+  static double _roomFor(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final textScale = media.textScaler.scale(16) / 16;
+    // Half of what is reserved is text, and grows with it.
+    final reserved = _reserved * (1 + (textScale - 1) / 2);
+    final height = media.size.height;
+    return math.max(
+      height * 0.3,
+      height - media.viewPadding.vertical - reserved,
+    );
+  }
+
+  static const EdgeInsets _buttonPadding = EdgeInsets.symmetric(
+    horizontal: 10,
+    vertical: 6,
+  );
+
+  static final TextStyle _buttonText = AppTextStyles.labelMedium.copyWith(
+    height: 1.15,
+  );
+}
+
+/// A tertiary action inside the prose: underlined text, full tap height.
+class _Link extends StatelessWidget {
+  const _Link({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.onSurface;
+    return TextButton(
+      style: TextButton.styleFrom(
+        minimumSize: const Size(0, 48),
+        padding: EdgeInsets.zero,
+        foregroundColor: color,
+      ),
+      onPressed: onPressed,
+      child: Text(
+        label,
+        style: AppTextStyles.labelMedium.copyWith(
+          color: color,
+          height: 1.2,
+          decoration: TextDecoration.underline,
+          decorationColor: color,
         ),
       ),
     );

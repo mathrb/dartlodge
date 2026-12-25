@@ -355,7 +355,11 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
                     // the prominent dart band below.
                     onDartTapped: gameState.isComplete || cameraFirst
                         ? null
-                        : (index) => _showCorrectionSheet(context, index),
+                        : (index) => _showCorrectionSheet(
+                            context,
+                            index,
+                            currentTurnDarts,
+                          ),
                     showDarts: !cameraFirst,
                   ),
                   if (cameraFirst)
@@ -442,6 +446,7 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
                                     context,
                                     index,
                                     dartsThrownInTurn,
+                                    currentTurnDarts,
                                   ),
                             // Empty-slot manual entry only while the turn is live —
                             // adding a dart to an inactive turn would throw.
@@ -576,7 +581,11 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
   ///
   /// A padded slot (a visit that busted in under 3 darts) holds no recorded
   /// dart, so the tap does nothing.
-  Future<void> _showCorrectionSheet(BuildContext context, int dartIndex) async {
+  Future<void> _showCorrectionSheet(
+    BuildContext context,
+    int dartIndex,
+    List<String> darts,
+  ) async {
     if (_correctionSheetBusy) return;
     _correctionSheetBusy = true;
     try {
@@ -584,18 +593,23 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
           .read(activeGameProvider(widget.gameId).notifier)
           .canCorrectTurnDart(dartIndex);
       if (!canCorrect || !context.mounted) return;
-      await _openCorrectionSheet(context, dartIndex);
+      await _openCorrectionSheet(context, dartIndex, darts);
     } finally {
       _correctionSheetBusy = false;
     }
   }
 
-  Future<void> _openCorrectionSheet(BuildContext context, int dartIndex) {
+  Future<void> _openCorrectionSheet(
+    BuildContext context,
+    int dartIndex,
+    List<String> darts,
+  ) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (sheetContext) => BottomSheetFrameWidget(
         title: AppLocalizations.of(context).gameCorrectDart(dartIndex + 1),
+        titleTrailing: darts.elementAtOrNull(dartIndex),
         titleStyle: AppTextStyles.titleLarge,
         childPadding: EdgeInsets.zero,
         child: SizedBox(
@@ -615,9 +629,14 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
 
   /// Camera-first dart-indicator tap (#427): a thrown slot opens correction; an
   /// empty slot opens manual entry for a dart the camera missed.
-  void _onSlotTapped(BuildContext context, int index, int dartsThrownInTurn) {
+  void _onSlotTapped(
+    BuildContext context,
+    int index,
+    int dartsThrownInTurn,
+    List<String> darts,
+  ) {
     if (index < dartsThrownInTurn) {
-      _showCorrectionSheet(context, index);
+      _showCorrectionSheet(context, index, darts);
     } else {
       _showEntrySheet(context);
     }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../utils/app_spacing.dart';
+import '../utils/app_text_styles.dart';
 import '../utils/app_theme.dart';
 
 /// The inside of a modal bottom sheet (DESIGN_SYSTEM.md §7.4): handle, title,
@@ -14,6 +15,7 @@ class BottomSheetFrameWidget extends StatelessWidget {
     required this.title,
     required this.child,
     this.titleStyle,
+    this.titleTrailing,
     this.childPadding = const EdgeInsets.symmetric(horizontal: _side),
     this.footer,
     super.key,
@@ -23,6 +25,10 @@ class BottomSheetFrameWidget extends StatelessWidget {
 
   /// Defaults to `headlineMedium`.
   final TextStyle? titleStyle;
+
+  /// Short text at the end of the title line, in secondary text: the value the
+  /// sheet is about to change.
+  final String? titleTrailing;
   final Widget child;
   final EdgeInsetsGeometry childPadding;
   final Widget? footer;
@@ -65,22 +71,39 @@ class BottomSheetFrameWidget extends StatelessWidget {
               _side,
               AppSpacing.space3,
             ),
-            child: Semantics(
-              header: true,
-              // One line, scaled down rather than broken mid-word at large
-              // text sizes (DESIGN_SYSTEM.md §13).
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: (titleStyle ?? tt.headlineMedium)?.copyWith(
-                    color: cs.onSurface,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    // One line, scaled down rather than broken mid-word at
+                    // large text sizes (DESIGN_SYSTEM.md §13).
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: (titleStyle ?? tt.headlineMedium)?.copyWith(
+                          color: cs.onSurface,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
+                if (titleTrailing != null) ...[
+                  const SizedBox(width: AppSpacing.space3),
+                  Text(
+                    titleTrailing!,
+                    maxLines: 1,
+                    textScaler: AppTheme.scoreNumeralTextScaler(context),
+                    style: AppTextStyles.scoreCompact.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
           Flexible(child: Padding(padding: childPadding, child: child)),
