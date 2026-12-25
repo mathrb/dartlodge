@@ -60,6 +60,9 @@ void main() {
   testWidgets('fits the least a board can leave to the camera', (tester) async {
     await pump(tester, height: 126, error: 'A long reason. ' * 8);
     expect(tester.takeException(), isNull);
-    expect(tester.getSize(find.byType(CameraIdleView)).height, 126);
+    expect(
+      tester.getRect(find.byType(OutlinedButton)).height,
+      greaterThanOrEqualTo(48),
+    );
   });
 }

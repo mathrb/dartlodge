@@ -16,8 +16,8 @@ import 'package:flutter/material.dart';
 /// to eat the ~140px band preview.
 const double kRecognitionHaloWidth = 3.0;
 
-/// Colour of a recognition grade — the in-game halo, and the aim view's status
-/// banner (DESIGN_SYSTEM.md §7.5): `error` (nothing seen), neutral (getting
+/// Colour of a recognition grade on the in-game halo (DESIGN_SYSTEM.md §7.5):
+/// `error` (nothing seen), neutral (getting
 /// there), `success` (board recognised). The accent is not a state colour, and
 /// in the light theme it is a green close to `success`.
 Color recognitionColor(BuildContext context, RecognitionGrade grade) {

@@ -20,6 +20,7 @@ import 'package:dart_lodge/features/auto_scorer/domain/framing/aim_escalation.da
 import 'package:dart_lodge/features/auto_scorer/domain/framing/aim_outcome.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/providers/session_recording_provider.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/providers/uncalibrated_notice_provider.dart';
+import 'package:dart_lodge/features/auto_scorer/presentation/widgets/aim_blocks_layout_widget.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/aim_controls_widget.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/aim_explanation_panel.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/aim_status_banner_widget.dart';
@@ -391,8 +392,8 @@ class _AutoScorerYoloAimViewState extends ConsumerState<AutoScorerYoloAimView> {
       calMinConfidence: widget.calConfidence,
       isStable: ready,
     );
-    // After a sustained failure to recognise the board, the one-line nudge
-    // gives way to an explanation (#743). Time-based and presentational: the
+    // After a sustained failure to recognise the board, an explanation joins
+    // the one-line nudge (#743). Time-based and presentational: the
     // confirm button below keeps working exactly as before, panel or not.
     final since = _unrecognisedSince;
     final explain = shouldExplainAim(
@@ -434,85 +435,52 @@ class _AutoScorerYoloAimViewState extends ConsumerState<AutoScorerYoloAimView> {
             onResult: _onResults,
             onModelError: _onModelError,
           ),
-          Align(
-            alignment: Alignment.topCenter,
-            child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // One status object (#759): the board, the count and the
-                    // line about what to do. When recognition has failed long
-                    // enough for the explanation panel to take over the words
-                    // (#743), the board STAYS above it — that is precisely when
-                    // the player is nudging the camera and wants to watch the
-                    // markers arrive. A short screen then drops the line.
-                    ConstrainedBox(
-                      constraints:
-                          const BoxConstraints(maxWidth: kAimBlockMaxWidth),
-                      child: AimStatusBanner(
-                        recognition: recognition,
-                        message: explain &&
-                                MediaQuery.sizeOf(context).height < 700
-                            ? null
-                            : hint,
-                        diagramSemanticsLabel: l10n
-                            .autoScorerMarkersFoundA11y(recognition.foundCount),
-                      ),
-                    ),
-                    if (explain) ...[
-                      const SizedBox(height: 10),
-                      AimExplanationPanel(
-                        // The photo opt-in specifically, NOT the settings
-                        // page's `collect || sessions` OR (#686): the panel
-                        // talks about the photos that go with a hand-entered
-                        // score, and only this opt-in decides whether any are
-                        // kept. Turning it on from here still flips both, like
-                        // that single switch does.
-                        recordingOn:
-                            ref.watch(dataCollectionEnabledProvider).value ??
-                                false,
-                        onPlayAnyway: _playAnyway,
-                        onKeepAiming: () =>
-                            setState(() => _keepAiming = true),
-                        onEnableRecording: _enableRecording,
-                        onOpenCommunity: () => openCommunityPage(context),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
+          AimBlocksLayout(
+            // One status object (#759): the board, the count and the line about
+            // what to do. When recognition has failed long enough for the
+            // explanation panel (#743), the board STAYS above it — that is
+            // precisely when the player is nudging the camera and wants to
+            // watch the markers arrive. A short screen then drops the line.
+            banner: AimStatusBanner(
+              recognition: recognition,
+              message: explain && MediaQuery.sizeOf(context).height < 700
+                  ? null
+                  : hint,
+              diagramSemanticsLabel:
+                  l10n.autoScorerMarkersFoundA11y(recognition.foundCount),
             ),
-          ),
-          SafeArea(
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: kAimBlockMaxWidth),
-                  // Always clickable so an unsupported setup (markers never
-                  // resolve) can still proceed and contribute frames.
-                  // Discriminate on `calibrated` (4 cals present), not `ready`
-                  // (stable 3 frames): the running preview re-derives the
-                  // transform live (#687), so the stability wait is only the
-                  // advisory "Hold steady…" hint now.
-                  child: AimControlsWidget(
-                    zoom: _zoom,
-                    zoomMin: _zoomMin,
-                    zoomMax: _zoomMax,
-                    onZoomChanged: _setZoom,
-                    onZoomChangeEnd: widget.onZoomChanged,
-                    capturing: _capturing,
-                    onCapture: _capture,
-                    onCancel: () => _finish(AimOutcome.cancelled),
-                    calibrated: calibrated,
-                    onDone: () => _finish(AimOutcome.calibrated),
-                    onContinueWithout: _confirmContinueWithoutCals,
+            panel: !explain
+                ? null
+                : AimExplanationPanel(
+                    // The photo opt-in specifically, NOT the settings page's
+                    // `collect || sessions` OR (#686): the panel talks about
+                    // the photos that go with a hand-entered score, and only
+                    // this opt-in decides whether any are kept. Turning it on
+                    // from here still flips both, like that single switch does.
+                    recordingOn:
+                        ref.watch(dataCollectionEnabledProvider).value ?? false,
+                    onPlayAnyway: _playAnyway,
+                    onKeepAiming: () => setState(() => _keepAiming = true),
+                    onEnableRecording: _enableRecording,
+                    onOpenCommunity: () => openCommunityPage(context),
                   ),
-                ),
-              ),
+            // Always clickable so an unsupported setup (markers never resolve)
+            // can still proceed and contribute frames. Discriminate on
+            // `calibrated` (4 cals present), not `ready` (stable 3 frames): the
+            // running preview re-derives the transform live (#687), so the
+            // stability wait is only the advisory "Hold steady…" hint now.
+            controls: AimControlsWidget(
+              zoom: _zoom,
+              zoomMin: _zoomMin,
+              zoomMax: _zoomMax,
+              onZoomChanged: _setZoom,
+              onZoomChangeEnd: widget.onZoomChanged,
+              capturing: _capturing,
+              onCapture: _capture,
+              onCancel: () => _finish(AimOutcome.cancelled),
+              calibrated: calibrated,
+              onDone: () => _finish(AimOutcome.calibrated),
+              onContinueWithout: _confirmContinueWithoutCals,
             ),
           ),
         ],
