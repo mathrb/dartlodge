@@ -98,7 +98,9 @@ fi
 
 # Paint the launch window in the app's own surface colours (light / dark, see
 # AppColors in lib/core/utils/app_colors.dart) instead of the template's
-# white / black, so there is no flash before the first Flutter frame. The
+# white / black, so there is no flash before the first Flutter frame when the
+# app follows the system theme (a theme forced in the app's settings is only
+# known once Flutter runs). The
 # window background points straight at a colour, not at the template's
 # launch_background drawable: Android 12+ only reuses windowBackground for its
 # own splash screen when it is a single colour.

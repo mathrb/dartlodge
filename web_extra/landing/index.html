@@ -80,8 +80,10 @@
     h1 { font-size: clamp(2.9rem, 6.6vw, 5rem); line-height: 1; }
     .lede { color: var(--muted); font-size: 1.35rem; line-height: 1.45; margin: 24px 0 32px; max-width: 36ch; }
     .after-cta { margin-top: 20px; color: var(--muted); }
+    /* The board reaches under the text: it must not take its clicks. */
+    .hero > div:first-child { position: relative; z-index: 1; }
     .hero-phone { position: relative; justify-self: center; }
-    .hero-phone .board { position: absolute; width: 760px; max-width: none; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+    .hero-phone .board { position: absolute; width: 760px; max-width: none; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
     .phone { position: relative; display: block; width: 290px; height: auto; border-radius: 20px; border: 1px solid var(--outline); }
     .facts-line { display: flex; flex-wrap: wrap; gap: 8px 32px; list-style: none; padding: 20px 0; border-top: 1px solid var(--outline); border-bottom: 1px solid var(--outline); position: relative; background: var(--surface); }
 

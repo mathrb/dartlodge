@@ -20,9 +20,8 @@ language). The second one frames them, in `e2e/screenshots/store/`:
 |---|---|---|
 | `icon-512.png` | 512 × 512 | App icon |
 | `<lang>/feature-graphic.png` | 1024 × 500 | Feature graphic |
-| `<lang>/phone-01…06-*.png` | 1080 × 1920 | Phone screenshots |
-| `<lang>/tablet7-01…06-*.png` | 1200 × 1920 | 7-inch tablet screenshots |
-| `<lang>/tablet10-01…06-*.png` | 1600 × 2560 | 10-inch tablet screenshots |
+| `<lang>/phone-01…06-*.png` | 1080 × 1920 | Phone and 7-inch tablet screenshots |
+| `<lang>/tablet-01…06-*.png` | 1440 × 2560 | 10-inch tablet screenshots |
 
 The captions are in `e2e/compose-store-images.mjs`. The camera feature is always
 labelled beta.

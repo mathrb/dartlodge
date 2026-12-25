@@ -7,15 +7,16 @@
  *   node compose-store-images.mjs en fr
  *
  * Input:  screenshots/raw/<lang>/dark-*.png
- * Output: screenshots/store/<lang>/{phone,tablet7,tablet10}-*.png,
+ * Output: screenshots/store/<lang>/{phone,tablet}-*.png,
  *         screenshots/store/<lang>/feature-graphic.png,
  *         screenshots/store/icon-512.png                       (all gitignored)
  *
- * Sizes follow the Play Console: phone 1080x1920, 7" tablet 1200x1920,
- * 10" tablet 1600x2560, feature graphic 1024x500, icon 512x512.
+ * Sizes follow the Play Console: screenshots in 9:16 (phone and 7" tablet
+ * 1080x1920, 10" tablet 1440x2560), feature graphic 1024x500, icon 512x512
+ * with an alpha channel.
  */
 
-import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
@@ -35,8 +36,7 @@ const ACCENT = '#FFDD6E';
 
 const FORMATS = {
   phone: { w: 1080, h: 1920, caption: 72, top: 86, screenTop: 318, screen: 700 },
-  tablet7: { w: 1200, h: 1920, caption: 76, top: 86, screenTop: 318, screen: 700 },
-  tablet10: { w: 1600, h: 2560, caption: 100, top: 110, screenTop: 410, screen: 946 },
+  tablet: { w: 1440, h: 2560, caption: 96, top: 114, screenTop: 424, screen: 934 },
 };
 
 /** Play Store image name → raw capture. The heatmap needs the camera (beta). */
@@ -129,7 +129,18 @@ for (const lang of langs) {
     1024, 500, join(OUT, lang, 'feature-graphic.png'));
   console.log(`${lang}: done`);
 }
-await render(
-  `<style>body { margin: 0 } img { display: block; width: 512px }</style><img src="${png(join(ROOT, 'app_icon.png'))}">`,
-  512, 512, join(OUT, 'icon-512.png'));
+
+// Through a canvas: a screenshot of an opaque page has no alpha channel.
+const icon = await page.evaluate(async (src) => {
+  const image = new Image();
+  image.src = src;
+  await image.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 512;
+  const context = canvas.getContext('2d');
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(image, 0, 0, 512, 512);
+  return canvas.toDataURL('image/png').split(',')[1];
+}, png(join(ROOT, 'app_icon.png')));
+writeFileSync(join(OUT, 'icon-512.png'), Buffer.from(icon, 'base64'));
 await browser.close();
