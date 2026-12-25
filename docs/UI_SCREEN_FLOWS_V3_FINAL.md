@@ -16,7 +16,7 @@ The app uses a **hub-and-spoke** pattern.
 
 - **Home** is the single hub. All other screens are spokes reachable from Home.
 - There is **no persistent bottom navigation bar** anywhere in the app.
-- **Settings** is accessed via a gear icon (⚙) in the Home AppBar only.
+- **Settings** is accessed via the settings icon in the header of Home, Variant Selection and Player Selection, from the board menus and from the post-game summary.
 - Every sub-screen has only a back button in its AppBar — no other persistent nav chrome.
 - **Game boards** (X01, Cricket, Count Up, Practice) are full-screen with no AppBar navigation chrome.
 - Sub-screen state does not need to be preserved between visits — reload-on-entry is acceptable.
@@ -113,23 +113,26 @@ For full layout details, typography, and color usage see `docs/design/SCREEN_SPE
 
 ```
 ┌─────────────────────────────┐
-│  DartLodge               ⚙ │  ← gear → Settings (AppHeader trailing)
+│  DartLodge               ⚙ │  ← sliders → Settings (AppHeader trailing)
 ├─────────────────────────────┤
-│  [⊕ X01      301, 501, 701  →] │  ← vertical list of kinetic game cards
-│  [⊕ CRICKET  Strategic Play →] │    (80dp tall, full-width)
-│  [⊕ CASUAL   Shanghai, …    →] │
-│  [⊕ PRACTICE Improve Skills →] │
-│                             │
-│  📊 STATISTICS  Analyze Data  │  ← flat nav rows (no card chrome)
-│  🕘 HISTORY     Sessions      │
-│  👥 PLAYERS     Roster        │
+│  [◎ X01                   ] │  ← outlined game cards
+│  [  301, 501, 701        ›] │    (76dp tall, full-width)
+│  [⊗ Cricket               ] │
+│  [  Strategic Play       ›] │
+│  [⚄ Casual                ] │
+│  [  Shanghai, Count-Up   ›] │
+│  [➶ Practice              ] │
+│  [  Improve Skills       ›] │
+│  Statistics    Analyze Data │  ← nav rows (icon, no card chrome)
+│  History           Sessions │
+│  Players             Roster │
 └─────────────────────────────┘
 ```
 
-- A single vertically-scrolling `Column` (`SingleChildScrollView`). There is **no** 2×2 grid and **no** "coming soon" block.
-- **Four kinetic game cards**, in order: X01 (→ `variant-selection/x01`), Cricket (→ `.../cricket`), Casual (→ `.../casual`), Practice (→ `.../practice`). Each is 80dp tall, full-width, with a leading icon chip in `primaryContainer`, an ALL-CAPS label, a subtitle, and a trailing chevron. Tapping resets `gameSetupProvider` then `context.push`es the matching Variant Selection.
-- **Three flat nav rows** below the cards: Statistics (→ `/stats`), History (→ `/history`), Players (→ `/players`). These are plain `InkWell` rows (icon + ALL-CAPS label + right-aligned descriptor), NOT game cards — Statistics is a nav row, not a game card.
-- Gear icon (⚙) is the `AppHeader` trailing action and is the **only** entry point to Settings.
+- A single `Column` that fits a 360 × 640 screen; it scrolls (`SingleChildScrollView`) only at large system text. There is **no** 2×2 grid and **no** "coming soon" block.
+- **Four game cards**, in order: X01 (→ `variant-selection/x01`), Cricket (→ `.../cricket`), Casual (→ `.../casual`), Practice (→ `.../practice`). Each is outlined, 76dp tall, full-width, with a line drawing (`GameCategoryIcon`), a sentence-case name, a subtitle, and a trailing chevron. Tapping resets `gameSetupProvider` then `context.push`es the matching Variant Selection.
+- **Three nav rows** below the cards: Statistics (→ `/stats`), History (→ `/history`), Players (→ `/players`). These are plain `InkWell` rows (icon + name + right-aligned descriptor, which goes under the name at large text), NOT game cards — Statistics is a nav row, not a game card.
+- The settings icon (`Icons.tune`, tooltip "Settings") is the `AppHeader` trailing action. Variant Selection and Player Selection carry the same action.
 
 ---
 
@@ -137,23 +140,25 @@ For full layout details, typography, and color usage see `docs/design/SCREEN_SPE
 
 ```
 ┌─────────────────────────────┐
-│  AppBar: "[Category]"       │
-├─────────────────────────────┤
-│  [501 — Double Out]         │  ← tappable variant tiles
-│  [301 — Double Out]         │    minimum 64dp height
-│  [Standard Cricket]         │    single tap → Player Selection
+│  ← DartLodge             ⚙ │
+│  X01                        │  ← category title
+│  [Latest played            ] │  ← tone card, X01 and Cricket only
+│  [501   In  Out  Legs      ] │
+│  [501                  ⓘ ›] │  ← outlined cards, 88dp (numbers) or 80dp (names)
+│  [301                  ⓘ ›] │    ⓘ → rules sheet; tap → Player Selection
 │  …                          │
 └─────────────────────────────┘
 ```
 
 - The path parameter is **`:category`**, not a game type. Valid values: `x01`, `cricket`, `casual`, `practice` (one per Home game card).
-  - `x01` — 301 / 501 / 701 variants.
+  - `x01` — 501 / 301 / 701 / 901.
   - `cricket` — standard / cut-throat / no-score × fixed / random / crazy target modes.
   - **`casual`** — Shanghai and Count-Up.
   - `practice` — Around the Clock, Bob's 27, Catch-40, Checkout Practice.
 - A single tap pre-selects the variant and navigates directly to Player Selection — no confirm button.
-- Reached via `context.go` from Home; the page wraps its body in `PopScope(canPop: false)` so the hardware back button redirects to Home instead of doing nothing.
-- Selected tile: `colorPrimaryContainer` background, 3dp `colorPrimary` left border.
+- Reached via `context.push` from Home; the page wraps its body in `PopScope(canPop: false)`, which pops, or goes to Home when the stack is empty (deep link).
+- When the user comes back from Player Selection, the chosen variant has a heavier outline in the text colour.
+- **Rules sheet** (`showRules`) — bottom sheet, 85 % of the height at most: title, tagline in secondary text, sections, then the related variants in a tone block.
 
 ---
 
@@ -161,50 +166,52 @@ For full layout details, typography, and color usage see `docs/design/SCREEN_SPE
 
 ```
 ┌─────────────────────────────┐
-│  AppBar: "Players"          │
+│  ← DartLodge             ⚙ │
+│  [501  Double Out, 1 leg  ✎] │  ← configuration summary, tone block
+│  Active lineup    2 / 6 players │
+│  [⠿ 1 Luke   Avg 51.2 HCP 0 ⊖] │  ← one card per player, throwing order
+│  [⠿ 2 Fallon Avg —    HCP 0 ⊖] │
+│  Roster         + New player │
+│  [✓ Luke ] [✓ Fallon] [Hugo ] │  ← names, three per row
+│  [Inès   ] [Nora    ]        │
 ├─────────────────────────────┤
-│  [501 · Double Out · Best of 3  ▾]  ← config chip, full-width, tappable
-├─────────────────────────────┤
-│  Selected players (drag to reorder) │
-│  [Avatar] [Avatar] …        │
-│   NAME     NAME             │
-├─────────────────────────────┤
-│  ┌─────────────────────┐    │
-│  │ [Av][Av][Av][Av]    │    │  ← 4-col roster grid
-│  │ NAME NAME NAME NAME │    │    ~2.33 rows visible (scroll cue)
-│  │ [Av][Av][Av][ + ]   │    │
-│  └─────────────────────┘    │
-├─────────────────────────────┤
-│  [START GAME]               │  ← full-width, SafeArea, 38% opacity when empty
+│  [Start game]               │  ← footer, disabled while the lineup is empty
 └─────────────────────────────┘
 ```
 
-- Config chip taps open the Game Config bottom sheet (Screen 4). The ⚙ icon is **not** present here.
-- Roster "+" cell opens an inline modal: avatar preview + name field + CREATE PLAYER. New player auto-selected.
-- Turn order matters — drag to reorder selected players.
+- Everything between the header and the footer is one scrollable. Dragging a card near an edge scrolls it.
+- The summary opens the Game Config bottom sheet (Screen 4). Catch 40 and Bob's 27 have nothing to configure: it has no edit icon and cannot be tapped.
+- Tapping a name of the roster adds the player to the lineup or takes them out. When the lineup is full, the other names are disabled and a tooltip says why.
+- "New player" opens a bottom sheet with one field (`CreatePlayerSheetWidget`). The new player joins the lineup, if it is not full.
+- An empty lineup shows a dashed box; an empty roster shows a button to add a player.
+- Turn order matters: drag a card by its handle to reorder.
 
 ---
 
 ### 4. Game Config — Modal Bottom Sheet (no route)
 
-> Game Config is **not** a routed screen. It is a `showModalBottomSheet<GameConfig>` opened from the config-summary chip on Player Selection (`player_selection_page.dart`). There is no `/game/config` URL.
+> Game Config is **not** a routed screen. It is a `showModalBottomSheet<GameConfig>` opened from the configuration summary on Player Selection (`player_selection_page.dart`). There is no `/game/config` URL.
 
 ```
 ┌─────────────────────────────┐
-│  ──── drag handle           │
-│  "Game Settings"            │
-│                             │
-│  Starting Score: [501▾]     │
-│  In Strategy:   [Any ▾]     │
-│  Out Strategy:  [Double▾]   │
-│  Legs to Win:   [− 3 +]     │
-│                             │
-│  [APPLY SETTINGS]           │
+│          ▬▬▬                │
+│  Configuration              │
+│  Type                       │
+│  [301|501|701|901|Custom]   │
+│  [−        601          +]  │  ← Custom only
+│  In strategy                │
+│  [Straight|Double|Master]   │
+│  Out strategy               │
+│  [Straight|Double|Master]   │
+│  Rounds        Legs to win  │
+│  [∞      ▾]    [−   2   +]  │
+│  [         Apply         ]  │
 └─────────────────────────────┘
 ```
 
-- Rendered as a modal bottom sheet (`maxChildSize: 0.75`).
-- Changes are local until APPLY SETTINGS is tapped. Drag-dismiss cancels without saving.
+- `BottomSheetFrameWidget`: the fields scroll, the title and Apply stay in place.
+- Cricket: scoring, targets, rounds and legs. Around the Clock: variant. Shanghai and Count-Up: rounds. Checkout: target mode, then checkout and target successes (fixed), from, to and target successes (random), plus the step (progressive). Catch 40 and Bob's 27 have no sheet.
+- Changes are local until Apply is tapped; it is disabled while nothing has changed. Dismissing the sheet cancels.
 
 ---
 
@@ -237,7 +244,7 @@ Segment input grid:
 - Active player: spotlight card with a 4dp `primaryFixed` left accent bar; opponents are chips in seat order without the active player.
 - Singles: `colorSurface`; doubles: `colorPrimaryContainer`; triples: `colorPrimary` background.
 
-**Camera-first variant.** When auto-scoring is on and a camera preview is available (`cameraFirst = autoScoringOn && cameraPreview != null`, #477), the board switches to an alternate at-distance-readable layout: a `HeroMetricWidget` for the active player's score (with the visit total in its trailing TURN slot), an `X01OtherPlayersStripWidget` for opponents, and a `ProminentDartBandWidget` carrying the dart indicator (the status bar hides its darts). The manual segment grid above is the `else` layout.
+**Camera-first variant.** When auto-scoring is on and a camera preview is available (`cameraFirst = autoScoringOn && cameraPreview != null`, #477), the board switches to an alternate at-distance-readable layout: a `HeroMetricWidget` for the active player's score (name above, visit total on the right), a `CheckoutBandWidget`, an `X01OtherPlayersStripWidget` for opponents, and a `ProminentDartBandWidget` carrying the dart indicator (the status bar hides its darts). The manual segment grid above is the `else` layout.
 
 ---
 
@@ -246,26 +253,27 @@ Segment input grid:
 Full-screen, no AppBar nav chrome. `GoRoute.onExit` confirm-before-leave (#319). Unified table — scoreboard columns and input button columns share the same rows.
 
 ```
-AppBar: "Cricket | Standard · Leg 1"                [⋮]
-Dart indicator: [T20] [○] [○]
+AppBar: DartLodge                                    [⋮]
+Status: Cricket  Round 4  Leg 1/3      5 M [T20] [ ] [ ]
 ──────────────────────────────────────────────────────
-| 64      | 32      | [MISS]  | [UNDO]  |  ← header row
-| ALICE   | BOB     |         |         |
+| 64      | 32      | [          Miss          ]  |  ← header row
+| Alice   | Bob     |                             |
+| MPR 2.1 | MPR 1.8 |                             |
 ──────────────────────────────────────────────────────
 | ⊗       | X       | [ 20 ] | [ 20 ] | [ 20 ] |
 | /       | ⊗       | [ 19 ] | [ 19 ] | [ 19 ] |
 | X       | X       | [ 18 ] | [ 18 ] | [ 18 ] |
-| ─       | /       | [ 17 ] | [ 17 ] | [ 17 ] |
-| ─       | ─       | [ 16 ] | [ 16 ] | [ 16 ] |
-| ─       | ─       | [ 15 ] | [ 15 ] | [ 15 ] |
-| ─       | ─       | [Bull] | [Bull] | (gap)  |  ← no triple for Bull
+| ·       | /       | [ 17 ] | [ 17 ] | [ 17 ] |
+| ·       | ·       | [ 16 ] | [ 16 ] | [ 16 ] |
+| ·       | ·       | [ 15 ] | [ 15 ] | [ 15 ] |
+| ·       | ·       | [    25    ] | [    50    ] |  ← no triple for the bull
 ──────────────────────────────────────────────────────
-|                              | [NEXT PLAYER]      |
+| [undo] | [            Next player             ]  |
 ```
 
-Mark symbols: `─` (0 marks) → `/` (1) → `X` (2) → `⊗` (3+, `colorCricketClosed`).
-Closed rows (all players ≥3 marks) are dimmed to 38% opacity; input buttons disabled.
-Input button styling mirrors X01: single = `colorSurface`, double = `colorPrimaryContainer`, triple = `colorPrimary`.
+Mark symbols: `·` (0 marks) → `/` (1) → `X` (2) → `⊗` (3+).
+Closed rows (all players ≥3 marks): marks in the outline colour, keys struck through, without fill and disabled.
+All keys share one fill; one, two or three dots tell the multiplier.
 
 **Camera-first variant.** Like X01, when `cameraFirst` is active the board uses the at-distance layout (#477): `HeroMetricWidget` for the active player's marks/score, a `CricketMarksStripWidget` for the per-target mark state, and `ProminentDartBandWidget` for the darts.
 
@@ -273,7 +281,7 @@ Input button styling mirrors X01: single = `colorSurface`, double = `colorPrimar
 
 ### 6b. Count Up Board (`/game/active/count-up/:gameId`)
 
-Full-screen, no AppBar nav chrome. The casual "Count Up" game (score-accumulation, fixed rounds). Unlike X01/Cricket/Practice, this board has **no** `GoRoute.onExit` confirm guard. Completion routes to Post-Game Summary.
+Full-screen, no AppBar nav chrome. The casual "Count Up" game (score-accumulation, fixed rounds). Same layout as the X01 board, without the checkout. Unlike X01/Cricket/Practice, this board has **no** `GoRoute.onExit` confirm guard. Completion routes to Post-Game Summary.
 
 ---
 
@@ -282,33 +290,33 @@ Full-screen, no AppBar nav chrome. The casual "Count Up" game (score-accumulatio
 Full-screen, no AppBar nav chrome. `GoRoute.onExit` confirm-before-leave (#319). Five sub-types share a common chrome:
 
 ```
-AppBar: "[Game Name]" / "[progress subtitle]"        [⋮]
-Dart indicator: [60] [T20] [○] [○]
+AppBar: DartLodge                                    [⋮]
+Status: [mode]  Round 4 / 20          [20] [D20] [ ]
 ────────────────────────────────────────────────────
-  DartboardHighlightWidget (Expanded)
-  current target highlighted colorPrimary; others 35% opacity
-────────────────────────────────────────────────────
-  Target label (48sp Oswald, colorPrimary)
-  Secondary metric (textBodyMedium, colorOnSurfaceVariant;
-    Bob's 27 / Shanghai score: headlineMedium, colorOnSurface)
+  PracticeTargetDisplayWidget: name (2+ players), target,
+    round, progress or score
   PracticePlayersStripWidget (ATC / Shanghai, 2+ players: the others' target / score)
+  DartboardHighlightWidget (Expanded; line drawing, target in the accent)
+    — Catch 40 and Checkout Practice: the keypad instead
 ────────────────────────────────────────────────────
-  Input buttons (varies per sub-type — see below)
+  Target bar (varies per sub-type — see below)
 ────────────────────────────────────────────────────
-  [↩ Undo]  [MISS]  [ACTION]
+  [undo]  [ Next round / Next player / Next target ]
 ```
 
-**7a. Around the Clock** — subtitle "Number: N / 20". Input: `[S-N] [D-N] [T-N]`. Action: `NEXT ROUND` (enabled when `dartsThrownInTurn == 3`). Ends when target advances past 20.
+Up to 6 players in Around the Clock and Shanghai. Games saved with more before that limit still open.
 
-**7b. Bob's 27** — subtitle "Target: D{N}". Score starts at 27; can go negative. Input: `[S-N] [D-N] [T-N]` (S and T dimmed, still tappable). Action: `NEXT ROUND`. Ends early if score ≤ 0 after any round.
+**7a. Around the Clock** — subtitle "Number: N / 20". Input: `[Miss] [N] [DN] [TN]`. Action: next round (next player with 2+), enabled from the first dart. Ends when target advances past 20.
+
+**7b. Bob's 27** — subtitle "Target: D{N}". Score starts at 27; can go negative. Input: `[Miss] [Double N]`. Action: next round. Ends early if score ≤ 0 after any round.
 
 **7c. Catch-40** — subtitle "Round N / {total}". Target threshold ≥40 per round. Input: full X01-style segment grid (MISS + singles + doubles + triples). Action: `NEXT ROUND`.
 
-**7d. Shanghai** — subtitle "Round N / {total}". Input: `[S-N] [D-N] [T-N]`. Shanghai bonus if all three hit in one turn. Action: `NEXT ROUND`.
+**7d. Shanghai** — subtitle "Round N / {total}". Input: `[Miss] [N] [DN] [TN]`. Shanghai bonus if all three hit in one turn. Action: next round (next player with 2+).
 
 **7e. Checkout Practice** — subtitle "{successes}/{attempts} checkouts". Input: full X01-style segment grid. Action: `END DRILL` (always enabled after 3 darts). No `MISS` button in bottom bar (use grid row 0). Turn advances automatically after 3 darts.
 
-**Camera-first variant.** When `cameraFirst` is active (#477), the practice board uses the at-distance layout: `PracticeTargetDisplayWidget(heroSize: true)` for the current target, a `PracticePlayersStripWidget`, and `ProminentDartBandWidget` for the darts.
+**Camera-first variant.** When `cameraFirst` is active (#477), the practice board uses the at-distance layout: `PracticeTargetDisplayWidget` for the current target, a `PracticePlayersStripWidget`, and `ProminentDartBandWidget` for the darts.
 
 ---
 
@@ -316,19 +324,18 @@ Dart indicator: [60] [T20] [○] [○]
 
 ```
 ┌─────────────────────────────┐
-│  AppBar: "Players"  [+]    │
+│  [←]  Players          [+]  │
+│  Alice                    ⋮ │
+│  Last active: Today         │
 ├─────────────────────────────┤
-│  [Avatar] ALICE             │
-│           3-dart avg 54.3   │
-│  [Avatar] BOB               │
-│           3-dart avg 41.0   │
-│  …                          │
+│  Bob                      ⋮ │
+│  Last active: 3 days ago    │
 └─────────────────────────────┘
 ```
 
-- Minimum row height 64dp. Tap row → Player Statistics (Screen 14).
+- Minimum row height 68 dp. Tap row → Player Statistics (Screen 14).
 - Each row has a ⋮ menu: **Edit** → Edit Player (Screen 11); **Delete** → the delete-player flow below.
-- Empty state: icon + "No players yet. Tap + to add your first player."
+- Empty state: icon, "No players yet" and a button that adds the first player.
 
 **Delete-player flow** (shared by the Player List menu and Edit Player — `showDeletePlayerFlow`). A player who belongs to any game (completed, in progress or abandoned) can never be deleted, so past games and stats stay correct. The flow checks `PlayerRepository.hasGameHistory` *before* offering a destructive action:
 - **No games** → confirmation dialog "Delete {name}? This cannot be undone." with a `colorError` Delete button → delete.
@@ -347,16 +354,16 @@ Merged into Player Statistics (Screen 14), the only player page: a Player List r
 
 ```
 ┌─────────────────────────────┐
-│  AppBar: "New Player"       │
+│  [←]  New player            │
+│  Player name                │
+│  [ Name field             ] │
+│  ⚠ error message            │
 ├─────────────────────────────┤
-│  Avatar preview (60dp)      │
-│  [      Name field      ]   │
-│  [CREATE PLAYER]            │
+│  [ Create player ]          │  ← footer
 └─────────────────────────────┘
 ```
 
-- Button disabled until name is non-empty and unique. Max 24 chars; counter shown at 80% limit.
-- Avatar initials update live as user types.
+- An empty or already used name is refused on submit, with the reason under the field. Max 30 characters; the counter shows from 24.
 
 ---
 
@@ -364,13 +371,13 @@ Merged into Player Statistics (Screen 14), the only player page: a Player List r
 
 Edits an existing player's name. Reached from the Player List ⋮ menu, the Edit action (✏) on Player Statistics (Screen 14) and the **Rename** action of the delete-player flow; the route receives the current name via `extra`. Save validation mirrors Create Player (non-empty, unique). Save and Back return to the previous screen. After a successful delete the page pops with `true`, and Player Statistics then closes too, so the user returns to the screen that opened Player Statistics (the Player List or the `/stats` picker; the Player List when it was the only route) rather than to the statistics of a deleted player.
 
-The **Delete player** button runs the delete-player flow (Screen 8). For a player with games it stays visible but disabled, with the hint "Players with games can't be deleted." under it; it is also disabled while that check loads, and enabled if the check fails.
+Same layout as Create Player, with Save in the footer. The **Delete player** button, under the field, runs the delete-player flow (Screen 8). For a player with games it stays visible but disabled, with the hint "Players with games can't be deleted." under it; it is also disabled while that check loads, and enabled if the check fails.
 
 ---
 
 ### 12. Stats Root (`/stats`) — Player Picker
 
-`StatsTabPage`. Reached from the Home **Statistics** nav row. Presents a player picker; selecting a player pushes their Player Statistics (Screen 14). (No longer "deferred".)
+`StatsTabPage`. Reached from the Home **Statistics** nav row. One row per player (name, chevron); a tap pushes their Player Statistics (Screen 14). Without players, an empty state offers to create one.
 
 ---
 
@@ -378,36 +385,33 @@ The **Delete player** button runs the delete-player flow (Screen 8). For a playe
 
 ```
 ┌─────────────────────────────┐
-│  [←]                  ✏  🏆 │  ← AppHeader: back + Edit + trophy → Achievements
-│  ALICE                      │
-│  🏆 Achievements          › │  ← achievements row → Achievements
-│     3 / 15 unlocked · Latest: First Win
+│  [←]  Alice           ✏  🏆 │  ← AppHeader: player name, Edit, trophy → Achievements
 ├─────────────────────────────┤
-│  [X01] [Cricket] [Practice] │  ← 3 game-type tabs
+│   X01     Cricket  Practice │  ← 3 game-type tabs
 ├─────────────────────────────┤
-│  [PPR 51.8] [Checkout % 30%]│  ← 2 headline cards (Cricket: MPR, Hit Rate)
-│  Legs won 7/14 · 5 games    │
-├─────────────────────────────┤
-│  [All X01▾][501][301] …    │  ← variant chip selector (X01 tab only)
-├─────────────────────────────┤
-│  [Last 10] [Last 100] [All] │  ← time range segmented button
-├─────────────────────────────┤
-│  PPR trend (line chart)     │  ← one-line "Need ≥2 games" note below 2 games
-├─────────────────────────────┤
-│  Detail table               │
-│  PPR | First9 PPR | CO% | … │
-├─────────────────────────────┤
+│  🏆 Achievements          › │  ← achievements row (X01 tab only) → Achievements
+│     3 / 15 unlocked, latest: First Win
+│  [All X01] [501] [301] …    │  ← variant chips
+│  [Last 10|Last 100|All]     │  ← time range (segmented choice)
+│  ┌ Avg PPR ───┬ Checkout % ┐│  ← headline: one block of figures
+│  │ 51.8       │ 30%        ││
+│  └────────────┴────────────┘│
+│  Legs won 7/14       5 games│
+│  PPR per leg (line chart)   │  ← one-line "Need ≥2 games" note below 2 points
+│  Stats detail (table)       │
 │  Impact heatmap (all-time)  │  ← StatsHeatmapSectionWidget
 └─────────────────────────────┘
 ```
 
 - **Three tabs:** X01, Cricket, Practice, each rendering full stats (headline, selectors, trend chart, detail table). There is no placeholder tab. (The Cricket tab adds a target-mode + variant chip selector; the Practice tab adds a game-type chip selector and an annotated dartboard for Around the Clock.)
-- **Headline first:** X01 opens on the 3-dart average (PPR) and checkout %; Cricket on MPR and hit rate; a line below gives legs won / played and the game count. Practice keeps its three per-drill cards.
-- **No games for the selection:** the headline, trend, table and heatmap give way to one line ("No Cricket games to show"); the selectors stay so the filter can be widened. Win % shows "—" without games and has no BEST value.
+- **Headline** (`StatsFiguresWidget`): X01 gives the 3-dart average (PPR) and checkout %, Cricket MPR and hit rate; a line below gives legs won / played and the game count. Practice gives three figures per drill.
+- **Order of the filters:** on X01 they come before the headline, on Cricket after it, on Practice the drill chips come first and the time range follows the figures.
+- **Trend chart** (`TrendChartWidget`): one figure, one value per leg (X01, Cricket) or per drill (Practice). A rate keeps a 0–100 % axis; any other figure gets three round grid values around its data.
+- **No games for the selection:** the headline, trend, table and heatmap give way to an empty state ("No Cricket games to show"); the selectors stay so the filter can be widened. Win % shows "—" without games and has no BEST value.
 - **Edit** (✏) in the AppHeader trailing actions, left of the trophy → `context.push` Edit Player (Screen 11) with the current name as `extra`. Disabled while the player loads, on a load error, and when the player does not exist. If the player is deleted on the Edit page, this page closes too.
 - **Back** pops; when the page is the only route (deep link, web reload, app restoration) it goes to the Player List instead.
 - **Achievements trophy** (🏆) in the AppHeader trailing actions → `/achievements/:playerId` (Screen 14a).
-- **Achievements row** under the player name: "Achievements", "3 / 15 unlocked · Latest: First Win" and a chevron; tapping it pushes `/achievements/:playerId` (Screen 14a). It shows "0 / 15 unlocked" when nothing is unlocked yet, so new players see that achievements exist. The statistics feature renders it through the `playerAchievementsEntryBuilder` core seam, wired in `main.dart`.
+- **Achievements row** at the top of the X01 tab: "Achievements", "3 / 15 unlocked, latest: First Win" and a chevron; tapping it pushes `/achievements/:playerId` (Screen 14a). It shows "0 / 15 unlocked" when nothing is unlocked yet, so new players see that achievements exist. The statistics feature renders it through the `playerAchievementsEntryBuilder` core seam, wired in `main.dart`.
 - **All-time impact heatmap** (`StatsHeatmapSectionWidget`) at the bottom of the X01 / Cricket / Practice tabs — see "Heatmap surfaces" below. It is **aggregated all-time per gameType** and explicitly **ignores** the Last 10 / Last 100 / All time-range selector. Auto-hidden when the player has no located darts for that gameType.
 - Reached from a Player List row tap or the Home Statistics row (via the `/stats` player picker).
 
@@ -415,9 +419,9 @@ The **Delete player** button runs the delete-player flow (Screen 8). For a playe
 
 ### 14a. Achievements (`/achievements/:playerId`)
 
-`AchievementsPage`. Reached from the achievements row or the trophy action on Player Statistics, or from the "View" action of an unlock toast. The header names the player and counts the unlocks ("ALICE · 3 / 15 UNLOCKED"). Lists the player's unlocked / locked achievements (epic #521) as one full-width card per row (trophy, title, full description, then the unlock date or the counter progress), unlocked first. Back returns to the previous screen.
+`AchievementsPage`. Reached from the achievements row or the trophy action on Player Statistics, or from the "View" action of an unlock toast. Under the page title, the player's name and the count of unlocks ("3 / 15 unlocked"). Lists the player's unlocked / locked achievements (epic #521) as one full-width card per row (trophy, title, full description, then the unlock date or the counter progress), unlocked first. Back returns to the previous screen, or to Player Statistics when the page is the only route.
 
-**Unlock toast.** When a completed game unlocks achievements, each player who unlocked something gets one toast that names them and every achievement they unlocked ("🏆 Sam unlocked First 180", or "🏆 Sam unlocked 3 achievements: First 180, First Win, Nine-Darter"). Its "View" action pushes that player's `/achievements/:playerId`. The toast still dismisses itself after 4 s (`persist: false`); toasts for several players queue one at a time.
+**Unlock toast.** When a completed game unlocks achievements, each player who unlocked something gets one toast that names them and every achievement they unlocked with a trophy icon ("Sam unlocked First 180", or "Sam unlocked 3 achievements: First 180, First Win, Nine-Darter"). Its "View" action pushes that player's `/achievements/:playerId`. The toast still dismisses itself after 4 s (`persist: false`); toasts for several players queue one at a time.
 
 ---
 
@@ -425,23 +429,28 @@ The **Delete player** button runs the delete-player flow (Screen 8). For a playe
 
 ```
 ┌─────────────────────────────┐
-│  AppBar: "Game Summary"     │  ← no back button
-├─────────────────────────────┤
-│  🏆 ALICE  WINNER            │  ← winner card (colorWinContainer bg)
-│   Avg: 72.3  Darts: 43      │
-│  BOB                        │  ← loser card (colorSurface)
-│   Avg: 54.1  Darts: –       │
-├─────────────────────────────┤
+│  ← DartLodge            ⚙   │
+│ ┌─────────────┬───────────┐ │
+│ │ [Winner]    │  Avg PPR  │ │  ← PostGameHeroCard
+│ │ Alice       │   72.3    │ │
+│ │ 2 legs won  │  Darts 43 │ │
+│ └─────────────┴───────────┘ │
+│  Statistics breakdown       │  ← PostGameStatsBreakdown
+│               Alice    Bob  │
+│  Avg PPR       72.3   54.1  │
+│  Darts           43     42  │
+│  …                          │
 │  Impact heatmap             │  ← GameHeatmapSectionWidget
-│  [ALICE ▾]  ●●● on board    │    (per-player selector if multi-competitor)
+│  [Alice | Bob]              │
 ├─────────────────────────────┤
-│  [PLAY AGAIN]  [DONE]       │
+│  [Done]  [   Play again   ] │  ← fixed footer
 └─────────────────────────────┘
 ```
 
-- No back button (`automaticallyImplyLeading: false`). Navigation is explicit via the two buttons.
-- Winner card: animated checkmark entrance (300ms scale-in) on first appear.
-- **Per-game impact heatmap** (`GameHeatmapSectionWidget`): renders detected dart impacts for the game on a mock dartboard. A per-player selector chooses which competitor's impacts to show (multi-competitor games). The whole section is **auto-hidden** when the game has no located darts (e.g. a fully-manual game).
+- The header and the footer are fixed; the body scrolls. Back and "Done" go to Home, "Play again" to the player selection with the same configuration.
+- Every player is in the breakdown; the result card shows the winner. A Count-Up draw, or a game ended from the menu, shows "No winner" with a neutral badge. X01, Cricket and Count-Up games ended from the menu return to Home: that state is seen from the history.
+- Practice drills played alone show the result card only.
+- **Per-game impact heatmap** (`GameHeatmapSectionWidget`): renders detected dart impacts for the game on a mock dartboard. A player selector chooses whose impacts to show (games with several players). The whole section is **auto-hidden** when the game has no located darts (e.g. a fully-manual game).
 
 ---
 
@@ -449,19 +458,26 @@ The **Delete player** button runs the delete-player flow (Screen 8). For a playe
 
 ```
 ┌─────────────────────────────┐
-│  AppBar: "History"          │
+│ ← History                   │
 ├─────────────────────────────┤
-│  [All▾] [Date range▾] [✕]  │  ← filter bar
+│ [Game type ▾] [Date range ▦]│  ← filters
 ├─────────────────────────────┤
-│  X01 · 501                  │
-│  ALICE won · 3 legs         │
-│  Mar 8 · 43 darts           │
-│  …                          │
+│ X01 501              Today  │
+│ Luke 🏆                     │
+│ Fallon              2 – 1   │
+├─────────────────────────────┤
+│ Count-Up         Yesterday  │
+│ Nora 🏆                412  │
+│ Luke                   380  │
+│ Hugo                   305  │
 └─────────────────────────────┘
 ```
 
 - Reached from Home History card. Infinite scroll; `loadNextPage()` fires within 200px of bottom.
-- Initial load: 3 shimmer skeleton cards. Empty state: icon + "No completed games yet."
+- Each card shows the game, its variant in lower case, the day, and the players: the winner first with a trophy, then the best scores. X01 and Cricket show the legs won (one figure for two players, none for a game played alone), Count-Up and Shanghai the points. Drills show the player only.
+- Scores are read card by card as the list builds them (`gameScoreboardProvider`); the names are there at once.
+- **Filters:** a menu for the game type, the Material range picker for the dates. The cross in the date field clears the dates only. The two fields stack when a value does not fit.
+- Loading: centred spinner. Empty state: icon + "No completed games yet", or "No games match these filters" with a **Clear filters** button.
 
 ---
 
@@ -469,21 +485,25 @@ The **Delete player** button runs the delete-player flow (Screen 8). For a playe
 
 ```
 ┌─────────────────────────────┐
-│  AppBar: "X01 · 501"  [←]  │
+│ ← Game detail               │
 ├─────────────────────────────┤
-│  ALICE won · 43 darts       │
-│  Mar 8, 2026                │
+│ X01, 501       Today, 21:34 │
+│ Luke       2 – 1     Fallon │
+│ [Winner]           Opponent │
 ├─────────────────────────────┤
-│  Per-player stat cards      │
-│  [Avg] [High checkout]      │
-│  [Legs] [Darts thrown]      │
+│              Luke    Fallon │
+│ Avg PPR      72.3      61.2 │
+│ …                           │
 ├─────────────────────────────┤
-│  Leg breakdown table        │
-│  Leg 1: ALICE 25 darts      │
-│  Leg 2: BOB   31 darts      │
-│  …                          │
+│ Leg breakdown               │
+│ Leg 1  Luke    17 darts  ⌄  │
+│ Leg 2  Fallon  21 darts  ⌄  │
 └─────────────────────────────┘
 ```
+
+- X01, Cricket and Count-Up: the result, then the figures of the players in the same order. One line per player when they are more than two or when their names do not fit. A game without a winner has an "Ended early" or a "Tie" badge.
+- A tap on a leg opens its turns, then its figures. A game of one leg shows its turns directly, under "Turn breakdown".
+- Drills and Shanghai: the result card of the post-game summary, with the game and its date on its first line. Checkout Practice adds its rounds.
 
 ---
 
@@ -493,31 +513,36 @@ The **Delete player** button runs the delete-player flow (Screen 8). For a playe
 ┌─────────────────────────────┐
 │  AppBar: "Settings"  [←]   │
 ├─────────────────────────────┤
-│  THEME                      │
-│   [Light | System | Dark]   │  ← 3-way SegmentedButton
-│  LANGUAGE                   │
-│   [Language selector]       │
-│  SOUND                      │
-│   [Sound effects]  toggle   │
-│  AUTO-SCORING               │
-│   [Camera auto-scoring  →]  │  → Auto-Scorer Settings
-│  ABOUT                      │
-│   [Version]                 │
-│  FEEDBACK                   │
-│   [Report a Bug]            │  → Sentry feedback dialog
-│  DANGER ZONE                │
-│   [Erase all data]          │  ← destructive (colorError)
+│  Theme                      │
+│   [Light | System | Dark]   │
+│  Language                   │
+│   Language     System  →    │
+│  Sound                      │
+│   Sound effects    toggle   │
+│  Scoring                    │
+│   Simplified keypad toggle  │
+│  Auto-scoring               │
+│   Camera (beta)        →    │
+│  About                      │
+│   Version          1.0.0    │
+│  Feedback                   │
+│   Crash reporting  toggle   │
+│   Contact us           →    │
+│   Report a bug         →    │
+│  Danger zone                │
+│   Erase all data            │
 └─────────────────────────────┘
 ```
 
-- Accessed via ⚙ in Home AppHeader only. Back returns to Home (`context.pop`, falling back to `context.go(home)`).
-- **Theme** — a 3-way `SegmentedButton` (Light / System / Dark). Not a Dark-Mode toggle.
+- Entry points: see *Navigation* above. Back returns to the page that opened it (`context.pop`, falling back to `context.go(home)`).
+- **Theme** — a 3-way `SegmentedChoiceWidget` (Light / System / Dark). Not a Dark-Mode toggle.
 - **Language** — locale selector (`null` = system locale); part of the i18n epic.
 - **Sound effects** — `SwitchListTile` toggling the sound-effects opt-in.
 - **Auto-Scoring** — a `ListTile` that `context.push`es Auto-Scorer Settings (Screen 19).
 - **About** — Version (read from `appVersionProvider`).
-- **Feedback** — "Report a Bug" opens a text dialog and submits via `Sentry.captureFeedback`.
-- **Danger Zone** — "Erase all data" (destructive, `colorError`); confirms, then clears the database, the saved camera recordings (training frames + recorded sessions) and any leftover export zip, then `context.go(home)`. Settings are kept (wiping them would re-enable crash reporting and reset the recording opt-ins). Wired through the core `eraseAllDataProvider` / `localDataErasersProvider` seam; `main.dart` registers the auto-scorer eraser.
+- **Scoring** — toggle of the simplified scoring keypad.
+- **Feedback** — crash-reporting toggle, contact address, and "Report a bug", which opens a text dialog and submits via `Sentry.captureFeedback`.
+- **Danger zone** — "Erase all data" (destructive, `colorError`); confirms, then clears the database, the saved camera recordings (training frames + recorded sessions) and any leftover export zip, then `context.go(home)`. Settings are kept (wiping them would re-enable crash reporting and reset the recording opt-ins). Wired through the core `eraseAllDataProvider` / `localDataErasersProvider` seam; `main.dart` registers the auto-scorer eraser.
 
 ---
 
@@ -525,13 +550,18 @@ The **Delete player** button runs the delete-player flow (Screen 8). For a playe
 
 `AutoScorerSettingsPage` (in the `auto_scorer` feature). Reached from the Auto-Scoring `ListTile` in Settings. Controls:
 
+- **Notice** — shown at the top while auto-scoring is off. Nothing is hidden or locked: the rows below act on recordings already on the device.
+- **Setup tips** — review-only re-read of the camera setup tips (diagram of the four calibration points, then the tips). On the game path the same page has a footer: "Don't show this again" and "Continue to camera".
+- **Status and news (beta)** — opens the community page in the browser.
 - **Use auto-scoring** — master opt-in for camera detection during games.
-- **Auto-advance when board is cleared** — opt-in to auto-advance the turn on a confirmed board-clear.
-- **Record sessions (debug)** — log the camera detection stream for off-device replay; "Export latest recording" shares the most recent session bundle.
-- **Setup tips** — review-only re-read of the camera setup tips.
-- **Collect training data** — opt-in to store board photos + corrections; "What to capture" is a `SegmentedButton` (All / Mistakes only); "Export training data" shares a zip of captured frames (with a clear-after-export prompt).
-- **Delete recordings** — removes the saved frames and recorded sessions (and any unsent export zip) from the device without exporting them; confirms with the counts, says "Nothing to delete." when empty. Shown with the export, hidden where neither store exists (web).
-- **Detection thresholds** — two confidence sliders (Calibration confidence, Dart confidence), 0.05–0.90.
+- **Detection model** — version, state and a "Check now" button. Hidden where model updates are not supported (web, iOS).
+- **Auto-advance when board is cleared** — opt-in to auto-advance the turn on a confirmed board-clear, and the wait before it (Fast / Normal / Safe). With the opt-in off, no wait is selected.
+- **Record for debugging & training** — one opt-in for the session traces and the board photos. "What to capture" (All / Mistakes only) shows no selection while it is off.
+- **Your contribution** — number of training photos on the device.
+- **Export recordings** — one zip with the photos and the sessions. A page says what it holds and where to send it, then the share sheet opens; a prompt offers to clear afterwards.
+- **Delete recordings** — removes the saved frames and recorded sessions (and any unsent export zip) from the device without exporting them; confirms with the counts, says "Nothing to delete." when empty. The recording rows are hidden where neither store exists (web).
+- **Detection thresholds** — two confidence sliders (Calibration confidence, Dart confidence), 5% to 90%.
+- **Technical display** — draws the raw detection boxes on the camera preview.
 
 ---
 
@@ -550,8 +580,7 @@ Dart-impact heatmaps render located dart positions on a mock dartboard. There ar
 
 | Context | Pattern |
 |---|---|
-| Full page initial load | Centered `CircularProgressIndicator` in `colorPrimary` on `colorBackground` |
-| List initial load | 3 shimmer skeleton cards in `colorSurfaceVariant`, `radiusMedium` |
+| Page or list initial load | Centred spinner (`LoadingSpinnerWidget`, DESIGN_SYSTEM §7.4) |
 | List pagination | Small `CircularProgressIndicator` centered below last item |
 | Button async action | `SizedBox(20×20)` `CircularProgressIndicator(strokeWidth: 2)` replaces button text |
 
@@ -559,25 +588,14 @@ Dart-impact heatmaps render located dart positions on a mock dartboard. There ar
 
 | Context | Pattern |
 |---|---|
-| Full page error | Centered `error_outline` icon (48dp) + message + "Retry" `TextButton` in `colorPrimary` |
+| Full page error | `ErrorRetryWidget` (DESIGN_SYSTEM.md §7.4) |
 | Snackbar (transient) | `colorErrorContainer` background, `colorOnErrorContainer` text, auto-dismiss 4s |
 | Validation error (inline) | Field border `colorError`; helper text below in `colorError`, `textBodySmall` |
 
 ### Empty States
 
-All empty states:
-- Centered layout
-- Large icon (64dp) in `colorOnSurfaceVariant` at 60% opacity
-- Primary message: `textBodyLarge`, `colorOnBackground`
-- Secondary message / CTA: `textBodyMedium`, `colorOnSurfaceVariant`
-- When a creation CTA exists: `FilledButton` in `colorPrimary`
+`EmptyStateWidget` (DESIGN_SYSTEM.md §7.4): icon, one sentence, and the action that fills the page when there is one.
 
 ### Dialogs
 
-All confirmation dialogs:
-- Title: `textHeadingSmall`
-- Body: `textBodyMedium`
-- Cancel: `TextButton`, `colorOnBackground`
-- Confirm: `FilledButton`, `colorPrimary` for neutral actions; `colorError` filled for destructive actions
-- Corner radius: `radiusMedium` (12dp)
-- Minimum width: `min(screen_width − 48dp, 320dp)`
+`AppDialogWidget` (DESIGN_SYSTEM.md §7.4). The confirming action is the last one; it is filled in the accent, or in `error` when it is destructive.

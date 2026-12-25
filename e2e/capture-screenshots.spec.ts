@@ -1,313 +1,324 @@
 /**
- * Screenshot generator for the Play Store listing (NOT a regression test).
+ * Screenshot generator for the Play Store listing and the landing page (NOT a
+ * regression test).
  *
  * Tagged `@screenshots` so it is EXCLUDED from regression slices and only runs
- * when explicitly selected — it needs a separately-running sim server, so a bare
- * `npx playwright test` should not pick it up. Serve the sim build on :6780
- * first (see docs/E2E_REGRESSION.md), then:
- *   npx playwright test --grep @screenshots --workers=1
+ * when explicitly selected. Serve the sim build on :6780 first (see
+ * docs/E2E_REGRESSION.md), then, from e2e/:
  *
- * Output: e2e/screenshots/<theme>-*.png (gitignored). Each screen is an isolated
- * test so one failure doesn't block the rest.
+ *   npx playwright test --grep @screenshots                      # English, dark
+ *   SHOT_LANGS=en,fr,de,es,it,nl,pt npx playwright test --grep @screenshots
+ *   SHOT_THEMES=dark,light npx playwright test --grep @screenshots
+ *
+ * Output: e2e/screenshots/raw/<lang>/<theme>-*.png (gitignored).
+ * `node compose-store-images.mjs` then frames them into the store images.
+ *
+ * Labels are read from the ARB files, so the same steps run in every language.
  *
  * deviceScaleFactor:2 intentionally DEVIATES from playwright.config.ts's "DPR 1"
  * rule: that rule exists because a 2.6× CanvasKit render blows the regression
- * suite's 10s actionTimeout. This generator is not a regression spec — it uses a
- * 180s per-test timeout and DPR 2 gives crisp 824x1830 store captures while
- * keeping the phone (412 logical) layout. Do not "fix" it back to DPR 1.
+ * suite's 10s actionTimeout. This generator has long per-test timeouts, and
+ * DPR 2 gives crisp 824x1830 captures of the phone (412 logical) layout.
  */
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test, expect, Browser, Page } from '@playwright/test';
 
 const BASE_URL = 'http://localhost:6780';
-const OUT = 'screenshots';
-const DPR = 2;
+const LANGS = (process.env.SHOT_LANGS ?? 'en').split(',');
+const THEMES = (process.env.SHOT_THEMES ?? 'dark').split(',') as ('light' | 'dark')[];
+const ARB_DIR = join(__dirname, '../lib/l10n/arb');
 
-const phone = (theme: 'light' | 'dark') => ({
-  viewport: { width: 412, height: 915 },
-  deviceScaleFactor: DPR,
-  locale: 'en-US',
-  colorScheme: theme,
-});
+type Xy = [number, number];
 
-const sim = (page: Page, call: string) =>
-  page.evaluate(`window.dartlodgeSim.${call}`);
+/** Clockwise order of the segments, starting from the top of the board. */
+const WIRE = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
 
-/** Points scored by one dart in the segment format ('T20', 'D16', 'SB', 'MISS'). */
-const segmentValue = (seg: string): number => {
-  if (seg === 'MISS') return 0;
-  if (seg === 'SB') return 25;
-  if (seg === 'DB') return 50;
-  const mult = seg[0] === 'T' ? 3 : seg[0] === 'D' ? 2 : 1;
-  const base = Number(mult === 1 ? seg : seg.slice(1));
-  if (!Number.isInteger(base) || base < 1 || base > 20) {
-    throw new Error(`segmentValue: unparseable segment '${seg}'`);
+/** Fixed seed: two runs scatter the darts the same way. */
+function random(seed: number): () => number {
+  let s = seed;
+  return () => {
+    s = (s * 1664525 + 1013904223) % 4294967296;
+    return s / 4294967296;
+  };
+}
+
+/**
+ * Plausible impact point for a segment. Heatmap frame: origin = centre,
+ * radius 1.0 = double ring, y grows downwards, 20 at the top.
+ */
+function impact(segment: string, rnd: () => number): Xy {
+  const spread = (k: number) => (rnd() + rnd() - 1) * k;
+  let radius: number;
+  let degrees = 90;
+  if (segment === 'MISS') radius = 1.1;
+  else if (segment === 'DB') radius = 0.02;
+  else if (segment === 'SB') radius = 0.07;
+  else {
+    const m = /^([DT]?)(\d+)$/.exec(segment);
+    if (!m) throw new Error(`impact: unparseable segment '${segment}'`);
+    radius = { D: 0.97, T: 0.6, '': 0.78 }[m[1] as 'D' | 'T' | ''];
+    degrees = 90 - 18 * WIRE.indexOf(Number(m[2]));
   }
-  return mult * base;
-};
-
-async function boot(browser: Browser, theme: 'light' | 'dark'): Promise<Page> {
-  const context = await browser.newContext(phone(theme));
-  const page = await context.newPage();
-  await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('flutter-view, flt-glass-pane', { timeout: 60000 });
-  await page.evaluate(() =>
-    document.querySelector('flt-semantics-placeholder')
-      ?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
-  await page.waitForFunction(
-    () => !!(window as any).dartlodgeSim, { timeout: 60000 });
-  await page.waitForTimeout(1500);
-  return page;
+  const a = ((degrees + spread(14)) * Math.PI) / 180;
+  radius += spread(0.1);
+  return [radius * Math.cos(a), -radius * Math.sin(a)];
 }
 
-for (const theme of ['light', 'dark'] as const) {
-  test.describe(`Store screenshots — ${theme}`, { tag: '@screenshots' }, () => {
-    test.describe.configure({ timeout: 180000 });
+class Shooter {
+  private constructor(
+    readonly page: Page,
+    private readonly arb: Record<string, string>,
+    private readonly out: string,
+  ) {}
 
-    const shot = async (page: Page, name: string) => {
-      await page.waitForTimeout(800);
-      await page.screenshot({ path: `${OUT}/${theme}-${name}.png` });
-    };
+  private readonly rnd = random(7);
 
-    test('home', async ({ browser }) => {
-      const page = await boot(browser, theme);
-      await shot(page, '01-home');
-      await page.context().close();
+  static async boot(browser: Browser, lang: string, theme: 'light' | 'dark') {
+    const context = await browser.newContext({
+      viewport: { width: 412, height: 915 },
+      deviceScaleFactor: 2,
+      locale: lang,
+      colorScheme: theme,
     });
-
-    test('x01-board', async ({ browser }) => {
-      const page = await boot(browser, theme);
-      await page.getByRole('button', { name: /X01/i }).click();
-      await page.getByRole('button', { name: /Select 501/i }).click();
-      await page.getByRole('button', { name: /NEW PLAYER/ }).click();
-      await page.getByRole('textbox', { name: /Player name/i }).fill('Luke');
-      await page.getByRole('button', { name: /CREATE PLAYER/i }).click();
-      await page.getByRole('button', { name: /START GAME/i }).click();
-      await expect(page.getByRole('button', { name: 'Triple 20 20', exact: true }))
-        .toBeVisible({ timeout: 15000 });
-      for (let i = 0; i < 3; i++) {
-        await page.getByRole('button', { name: 'Triple 20 20', exact: true }).click();
-      }
-      await shot(page, '02-x01-board');
-      await page.context().close();
+    const page = await context.newPage();
+    const arb = JSON.parse(readFileSync(join(ARB_DIR, `app_${lang}.arb`), 'utf8'));
+    await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('flutter-view, flt-glass-pane', { timeout: 60000 });
+    await page.waitForSelector('flt-semantics-placeholder', { state: 'attached' });
+    // The engine ignores a click on the placeholder that has no coordinates.
+    await page.evaluate(() => {
+      const el = document.querySelector('flt-semantics-placeholder')!;
+      const r = el.getBoundingClientRect();
+      el.dispatchEvent(new MouseEvent('click', {
+        bubbles: true,
+        clientX: r.left + r.width / 2,
+        clientY: r.top + r.height / 2,
+      }));
     });
+    await page.waitForFunction(() => 'dartlodgeSim' in window, undefined, { timeout: 60000 });
+    await page.waitForTimeout(1500);
+    return new Shooter(page, arb, `screenshots/raw/${lang}/${theme}`);
+  }
 
-    test('cricket-board (2 players)', async ({ browser }) => {
-      const page = await boot(browser, theme);
-      await page.getByRole('button', { name: /Cricket/i }).click();
-      await page.getByRole('button', { name: /Standard/i }).first().click({ force: true });
-      // Two players → both columns populate.
-      await page.getByRole('button', { name: /NEW PLAYER/ }).click();
-      await page.getByRole('textbox', { name: /Player name/i }).fill('Luke');
-      await page.getByRole('button', { name: /CREATE PLAYER/i }).click();
-      await page.getByRole('button', { name: /NEW PLAYER/ }).click();
-      await page.getByRole('textbox', { name: /Player name/i }).fill('Fallon');
-      await page.getByRole('button', { name: /CREATE PLAYER/i }).click();
-      await page.getByRole('button', { name: /START GAME/i }).click();
-      await expect(page.getByRole('button', { name: 'Triple 20 20', exact: true }))
-        .toBeVisible({ timeout: 15000 });
-      // P1: open 20, 19, 18.
-      await page.getByRole('button', { name: 'Triple 20 20', exact: true }).click();
-      await page.getByRole('button', { name: 'Triple 19 19', exact: true }).click();
-      await page.getByRole('button', { name: 'Triple 18 18', exact: true }).click();
-      await page.getByRole('button', { name: /NEXT PLAYER/i }).click({ force: true });
-      // P2: open 20, hit 17, 16.
-      await page.getByRole('button', { name: 'Triple 20 20', exact: true }).click();
-      await page.getByRole('button', { name: 'Triple 17 17', exact: true }).click();
-      await page.getByRole('button', { name: 'Double 16 16', exact: true }).click();
-      await shot(page, '03-cricket-board');
-      await page.context().close();
-    });
+  /** Localized label, with its `{placeholder}` replaced by [arg]. */
+  label(key: string, arg = ''): string {
+    const value = this.arb[key];
+    if (!value) throw new Error(`no ARB entry '${key}'`);
+    return value.replace(/\{\w+\}/, arg);
+  }
 
-    test('game-detail (history breakdown width #693)', async ({ browser }) => {
-      const page = await boot(browser, theme);
-      await sim(page, 'enableAutoScoring()');
-      // Play a quick 301 double-out checkout so a completed game lands in
-      // history, then open its detail page.
-      await page.getByRole('button', { name: /X01/i }).click();
-      await page.getByRole('button', { name: /Select 301/i }).click();
-      await page.getByRole('button', { name: /NEW PLAYER/ }).click();
-      await page.getByRole('textbox', { name: /Player name/i }).fill('Luke');
-      await page.getByRole('button', { name: /CREATE PLAYER/i }).click();
-      await page.getByRole('button', { name: /START GAME/i }).click();
-      await expect(page.getByRole('button', { name: /Start camera/i }))
-        .toBeVisible({ timeout: 15000 });
-      for (const seg of ['T20', 'T20', 'T20']) await sim(page, `emit('${seg}')`);
-      // Let the visit land before advancing (see playOne below).
-      await expect(page.getByText('121').first()).toBeVisible({ timeout: 10000 });
-      await sim(page, 'advance()');
-      for (const seg of ['T20', 'T11', 'D14']) await sim(page, `emit('${seg}')`);
-      await expect(page.getByRole('button', { name: /DONE/i }))
-        .toBeVisible({ timeout: 15000 });
-      await page.getByRole('button', { name: /DONE/i }).click({ force: true });
+  button(name: string) {
+    return this.page.getByRole('button', { name }).first();
+  }
 
-      // Home → Sessions (history) → first game card → detail.
-      await page.evaluate(() =>
-        document.querySelector('flt-semantics-placeholder')
-          ?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
-      await page.waitForTimeout(600);
-      await page.getByText(/Sessions/i).first().click({ force: true });
-      await page.waitForTimeout(1000);
-      await page.evaluate(() =>
-        document.querySelector('flt-semantics-placeholder')
-          ?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
-      await page.waitForTimeout(600);
-      await page.getByText(/Luke/).first().click({ force: true });
-      await page.waitForTimeout(1200);
-      await shot(page, '07-game-detail');
-      await page.context().close();
-    });
+  async shot(name: string) {
+    await this.page.waitForTimeout(900);
+    await this.page.screenshot({ path: `${this.out}-${name}.png` });
+  }
 
-    test('post-game summary + impact heatmap', async ({ browser }) => {
-      const page = await boot(browser, theme);
-      await sim(page, 'enableAutoScoring()');
-      await page.getByRole('button', { name: /X01/i }).click();
-      await page.getByRole('button', { name: /Select 301/i }).click();
+  sim(call: string) {
+    return this.page.evaluate(`window.dartlodgeSim.${call}`);
+  }
 
-      // Config sheet → LEGS TO WIN 1 → 2 → APPLY (2 legs = 12 positioned darts).
-      await page.getByText(/Double Out/i).first().click({ force: true });
-      await expect(page.getByText('LEGS TO WIN', { exact: true })).toBeVisible({ timeout: 10000 });
-      await page.getByRole('button', { name: 'Increase legs to win' }).click({ force: true });
-      // Wait for the stepper to reach 2 before APPLY: a tap that lands while the
-      // sheet is still rebuilding is lost and leaves the sheet open. Decrement is
-      // enabled only once legs to win > 1.
-      await expect(page.getByRole('button', { name: 'Decrease legs to win' }))
-        .toBeEnabled();
-      await page.getByRole('button', { name: /APPLY/i }).click({ force: true });
+  private screenText() {
+    return this.page.evaluate(() =>
+      [...document.querySelectorAll('flt-semantics')]
+        .map((e) => (e.getAttribute('aria-label') ?? '') + (e.childElementCount ? '' : e.textContent))
+        .join('|'));
+  }
 
-      await page.getByRole('button', { name: /NEW PLAYER/ }).click();
-      await page.getByRole('textbox', { name: /Player name/i }).fill('Luke');
-      await page.getByRole('button', { name: /CREATE PLAYER/i }).click();
-      await page.getByRole('button', { name: /START GAME/i }).click();
-      await expect(page.getByRole('button', { name: /Start camera/i }))
-        .toBeVisible({ timeout: 15000 });
+  /**
+   * Runs one sim call and waits until the screen shows its effect. `emit()`
+   * and `advance()` resolve before they are applied, so without this the next
+   * call can be dropped.
+   */
+  private async simAndSettle(call: string) {
+    const before = await this.screenText();
+    await this.sim(call);
+    await expect.poll(() => this.screenText(), { timeout: 10000 }).not.toBe(before);
+    await this.page.waitForTimeout(300);
+  }
 
-      // Heatmap frame: origin = centre, radius 1.0 = double ring, 20 at top
-      // (T20 ≈ y -0.6). Cluster around T20; checkout darts add spread.
-      const t20 = (): [number, number] => [
-        (Math.random() - 0.5) * 0.2,
-        -0.6 + (Math.random() - 0.5) * 0.2,
-      ];
-      const emitPos = (seg: string, xy: [number, number]) =>
-        sim(page, `emit('${seg}', ${xy[0].toFixed(3)}, ${xy[1].toFixed(3)})`);
-      async function positionedCheckout301() {
-        await emitPos('T20', t20());
-        await emitPos('T20', t20());
-        await emitPos('T20', t20());
-        await expect(page.getByText('121').first()).toBeVisible({ timeout: 10000 });
-        await sim(page, 'advance()');
-        await emitPos('T20', t20());
-        await emitPos('T11', [0.32 + Math.random() * 0.1, -0.12]);
-        await emitPos('D14', [-0.5 + Math.random() * 0.1, 0.22]);
-      }
+  /** Throws one visit; `next` hands the board to the next player. */
+  async visit(darts: string[], next = true) {
+    for (const d of darts) {
+      const [x, y] = impact(d, this.rnd);
+      await this.simAndSettle(`emit('${d}', ${x.toFixed(3)}, ${y.toFixed(3)})`);
+    }
+    if (next) await this.simAndSettle('advance()');
+  }
 
-      await positionedCheckout301();
-      await expect(page.getByRole('button', { name: /Next Leg/i }))
-        .toBeVisible({ timeout: 15000 });
-      await page.getByRole('button', { name: /Next Leg/i }).click({ force: true });
-      await expect(page.getByText('301').first()).toBeVisible({ timeout: 15000 });
-      await positionedCheckout301();
+  /** Manual scoring: hands the board to the next player. */
+  async nextPlayer() {
+    const next = this.button(this.label('gameNextPlayer'));
+    // The button is rebuilt when the visit completes.
+    await expect(next).toBeVisible();
+    await this.page.waitForTimeout(300);
+    await next.click({ force: true });
+    await this.page.waitForTimeout(700);
+  }
 
-      await expect(page.getByRole('button', { name: /DONE/i }))
-        .toBeVisible({ timeout: 15000 });
-      // Completing the game unlocks achievements (here first_180 + first_win),
-      // shown as one self-dismissing 4s snackbar for the player. Wait it out
-      // so the toast doesn't slice across the bottom of these marketing shots
-      // (9s leaves margin).
-      await page.waitForTimeout(9000);
-      await shot(page, '04-post-game');
-      await page.mouse.wheel(0, 1400);
-      await page.waitForTimeout(900);
-      await shot(page, '05-heatmap');
-      await page.context().close();
-    });
-  });
+  async addPlayer(name: string) {
+    await this.button(this.label('playersNewPlayer')).click();
+    await this.page.getByRole('textbox', { name: this.label('setupPlayerNameLabel') }).fill(name);
+    await this.button(this.label('playersCreatePlayer')).click();
+    await this.page.waitForTimeout(500);
+  }
+
+  async start(game: string, variant: string | null, newPlayers: string[]) {
+    await this.button(game).click();
+    // Without a variant name, take the first card. The word order depends on
+    // the language: "Select 501", "501 auswählen".
+    const [before, after] = this.arb.setupSelectVariant.split('{title}');
+    await this.page.getByRole('button', { name: new RegExp(`${before}${variant ?? '.+'}${after}`) })
+      .first().click();
+    for (const p of newPlayers) await this.addPlayer(p);
+    await this.button(this.label('setupStartGame')).click();
+  }
+
+  async close() {
+    await this.page.context().close();
+  }
 }
 
-// Statistics page — needs a populated career, so seed ~10 X01 games for one
-// player via the sim, then open the per-player stats. Dark only (chosen theme).
-test.describe('Store screenshots — stats page', { tag: '@screenshots' }, () => {
-  test.describe.configure({ timeout: 600000 });
+for (const lang of LANGS) {
+  for (const theme of THEMES) {
+    test.describe(`Store screenshots: ${lang}, ${theme}`, { tag: '@screenshots' }, () => {
+      test('home and manual scoring boards', async ({ browser }) => {
+        test.setTimeout(240000);
+        const s = await Shooter.boot(browser, lang, theme);
+        await s.shot('01-home');
 
-  test('player statistics over 10 X01 games', async ({ browser }) => {
-    const page = await boot(browser, 'dark');
-    await sim(page, 'enableAutoScoring()');
+        const tap = async (key: string, n: number) => {
+          await s.button(`${s.label(key, String(n))} ${n}`).click();
+          await s.page.waitForTimeout(500);
+        };
+        const next = async () => {
+          await s.nextPlayer();
+        };
+        const triple = 'gameSegmentTriple';
+        const double = 'gameSegmentDouble';
+        const single = 'gameSegmentSingle';
 
-    // Varied 301 double-out games (turns of segments) so the career stats look
-    // alive: different averages, all four score buckets, a 180, varied checkouts
-    // (24→161), and one missed-double dart (checkout % < 100%). Each verified to
-    // sum to 301 and finish on a double.
-    const RECIPES: string[][][] = [
-      [['T20', 'T20', 'T20'], ['T20', 'T11', 'D14']],                       // 180; out 121
-      [['T20', 'T20', '20'], ['T20', 'T17', 'DB']],                         // out 161 (highest)
-      [['T20', '20', '20'], ['T20', 'T20', '20'], ['T11', 'D14']],          // out 61
-      [['20', '20', '20'], ['20', '20', '20'], ['T20', 'T20', '20'], ['9', 'D16']], // low avg; out 41
-      [['T20', 'T19', '20'], ['T20', 'T20', '20'], ['MISS', 'D12']],        // missed double; out 24
-    ];
-
-    async function playOne(recipe: string[][], create: boolean) {
-      await page.getByRole('button', { name: /X01/i }).click();
-      await page.getByRole('button', { name: /Select 301/i }).click();
-      if (create) {
-        await page.getByRole('button', { name: /NEW PLAYER/ }).click();
-        await page.getByRole('textbox', { name: /Player name/i }).fill('Luke');
-        await page.getByRole('button', { name: /CREATE PLAYER/i }).click();
-      }
-      // For games 2-10 Luke is already in the ACTIVE LINEUP: GameSetupNotifier
-      // re-seeds the lineup from the most-recently-active player on rebuild, so
-      // the player we just played auto-selects. Go straight to START GAME.
-      await page.getByRole('button', { name: /START GAME/i }).click();
-      await expect(page.getByRole('button', { name: /Start camera/i }))
-        .toBeVisible({ timeout: 15000 });
-      // `emit()` resolves before its dart is applied (the sink queues it), so
-      // wait for the visit's remaining score before `advance()`. Otherwise the
-      // advance can run while the turn still has no dart, which makes it a
-      // no-op, and the next visit's darts are dropped as a full turn.
-      let remaining = 301;
-      for (let t = 0; t < recipe.length; t++) {
-        for (const seg of recipe[t]) await sim(page, `emit('${seg}')`);
-        if (t < recipe.length - 1) {
-          remaining -= recipe[t].reduce((sum, seg) => sum + segmentValue(seg), 0);
-          await expect(page.getByText(String(remaining), { exact: true }).first())
-            .toBeVisible({ timeout: 10000 });
-          await sim(page, 'advance()');
+        await s.start('X01', '501', ['Luke', 'Fallon']);
+        await expect(s.button(s.label(triple, '20'))).toBeVisible({ timeout: 15000 });
+        // Luke is left with 61 and one dart thrown, so the checkout shows.
+        const legs = [
+          [[triple, 20], [single, 20], [single, 20]],
+          [[triple, 19], [single, 19], [single, 7]],
+          [[triple, 20], [single, 20], [single, 5]],
+          [[triple, 20], [single, 20], [single, 20]],
+          [[triple, 19], [single, 19], [single, 19]],
+          [[single, 20], [single, 5], [single, 20]],
+          [[triple, 20], [single, 20], [single, 20]],
+          [[triple, 20], [single, 1], [single, 20]],
+          [[triple, 20]],
+        ] as const;
+        for (const [i, v] of legs.entries()) {
+          for (const [k, n] of v) await tap(k, n);
+          if (i < legs.length - 1) await next();
         }
-      }
-      await expect(page.getByRole('button', { name: /DONE/i }))
-        .toBeVisible({ timeout: 15000 });
-      await page.getByRole('button', { name: /DONE/i }).click({ force: true });
-      await expect(page.getByRole('button', { name: /X01/i }))
-        .toBeVisible({ timeout: 15000 });
-    }
+        await s.shot('02-x01-board');
+        await s.close();
 
-    // 10 games = the 5 recipes played twice.
-    for (let i = 0; i < 10; i++) {
-      await playOne(RECIPES[i % RECIPES.length], i === 0);
-    }
+        const c = await Shooter.boot(browser, lang, theme);
+        const mark = async (key: string, n: number) => {
+          await c.button(`${c.label(key, String(n))} ${n}`).click();
+          await c.page.waitForTimeout(500);
+        };
+        await c.start('Cricket', null, ['Luke', 'Fallon']);
+        await expect(c.button(c.label(triple, '20'))).toBeVisible({ timeout: 15000 });
+        const visits = [
+          [[triple, 20], [single, 20], [single, 19]],
+          [[triple, 19], [double, 18], [single, 17]],
+          [[triple, 18], [double, 19], [single, 20]],
+          [[single, 18], [triple, 17], [single, 17]],
+          [[triple, 16], [single, 17]],
+        ] as const;
+        for (const [i, v] of visits.entries()) {
+          for (const [k, n] of v) await mark(k, n);
+          if (i < visits.length - 1) {
+            await c.nextPlayer();
+          }
+        }
+        await c.shot('03-cricket-board');
+        await c.close();
+      });
 
-    // Re-activate the CanvasKit semantics tree (it can go stale after many
-    // navigations) so getByText sees the home rows again.
-    await page.evaluate(() =>
-      document.querySelector('flt-semantics-placeholder')
-        ?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
-    await page.waitForTimeout(600);
+      // Statistics, history and the heatmap need a played career: a series of
+      // solo games, then a match between two players.
+      test('heatmap, statistics and game detail', async ({ browser }) => {
+        test.setTimeout(900000);
+        const s = await Shooter.boot(browser, lang, theme);
+        await s.sim('enableAutoScoring()');
+        const board = () =>
+          expect(s.button(s.label('autoScorerStartCamera'))).toBeVisible({ timeout: 15000 });
+        const finish = async () => {
+          await expect(s.button(s.label('statsPlayAgain'))).toBeVisible({ timeout: 20000 });
+          // An unlocked achievement shows a snackbar for 4 s; keep it out of
+          // the pictures.
+          await s.page.waitForTimeout(6000);
+        };
 
-    // Open statistics from the home "STATISTICS" row (the a11y label also
-    // includes "ANALYZE DATA", so match non-exact).
-    await page.getByText(/STATISTICS/i).first().click({ force: true });
-    await page.waitForTimeout(1200);
+        // Every recipe sums to its starting score and finishes on a double.
+        const solo: string[][][] = [
+          [['T20', '20', '5'], ['20', '20', '1'], ['T20', '5', '20'], ['20', '14', 'D8'], ['20', 'D10']],
+          [['T20', 'T20', '20'], ['T19', '20', '20'], ['T20', 'D2']],
+          [['20', '20', '5'], ['T20', '20', '1'], ['19', 'T19', '20'], ['T19', 'D11']],
+          [['T20', 'T20', 'T20'], ['T20', '5', '20'], ['MISS', 'D18']],
+          [['20', '1', '20'], ['T20', '20', '20'], ['20', '5', 'T20'], ['T17', 'D12']],
+          [['T20', '20', 'T19'], ['T20', '20', '20'], ['16', '16', 'D16']],
+        ];
+        for (const [g, recipe] of solo.entries()) {
+          await s.start('X01', '301', g === 0 ? ['Luke'] : []);
+          await board();
+          for (const [i, v] of recipe.entries()) await s.visit(v, i < recipe.length - 1);
+          await finish();
+          await s.button(s.label('commonDone')).click();
+          await expect(s.button('X01')).toBeVisible({ timeout: 15000 });
+        }
 
-    // /stats is a "SELECT A PLAYER" list → re-activate semantics on this fresh
-    // page (CanvasKit drops it per navigation), then open Luke's stats.
-    await page.evaluate(() =>
-      document.querySelector('flt-semantics-placeholder')
-        ?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
-    await page.waitForTimeout(600);
-    // The player-row a11y label combines "Luke" + "Last active: Today", so match
-    // non-exact (same reason STATISTICS is matched non-exact).
-    await page.getByText(/Luke/).first().click({ force: true });
-    await page.waitForTimeout(1800);
-    await page.screenshot({ path: 'screenshots/dark-06-stats.png' });
-    await page.context().close();
-  });
-});
+        // The last player is already in the line-up, so only one is added.
+        await s.start('X01', '501', ['Fallon']);
+        await board();
+        const luke = [['T20', '20', '20'], ['T20', 'T20', '5'], ['T20', 'T20', 'T20'], ['20', 'T20', 'D8']];
+        const fallon = [['T20', '20', '5'], ['T19', '19', '7'], ['T20', 'T20', '1']];
+        for (const [i, v] of luke.entries()) {
+          await s.visit(v, i < luke.length - 1);
+          if (i < fallon.length) await s.visit(fallon[i]);
+        }
+        await finish();
+        await s.button(s.label('commonDone')).click();
+        await expect(s.button('X01')).toBeVisible({ timeout: 15000 });
+
+        await s.button(s.label('statsTitle')).click();
+        await s.page.waitForTimeout(2000);
+        await s.button('Luke').click();
+        await s.page.waitForTimeout(3000);
+        await s.shot('05-stats');
+        // Scroll until the heatmap title is near the top of the screen.
+        const title = s.page.getByText(s.label('statsHeatmapTitle')).first();
+        await s.page.mouse.move(200, 560);
+        for (let i = 0; i < 30; i++) {
+          const box = await title.boundingBox().catch(() => null);
+          if (box && box.y < 160) break;
+          await s.page.mouse.wheel(0, 100);
+          await s.page.waitForTimeout(200);
+        }
+        await s.shot('04-heatmap');
+
+        await s.page.goto(`${BASE_URL}/#/`);
+        await s.page.waitForTimeout(2000);
+        await s.button(s.label('historyTitle')).click();
+        await s.page.waitForTimeout(2500);
+        await s.shot('07-history');
+        await s.button('Fallon').click();
+        await s.page.waitForTimeout(3000);
+        await s.shot('06-game-detail');
+        await s.close();
+      });
+    });
+  }
+}

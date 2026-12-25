@@ -3,15 +3,21 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/app_font.dart';
+
 /// Auto-discovered by `flutter test`. Disables continuous animations
 /// (e.g. `PulsingNextButtonWidget`) so `pumpAndSettle` doesn't hang on
 /// indefinite repeats. Tests that need real animation timing can flip
 /// `accessibilityFeaturesTestValue` back per-test.
+///
+/// Also loads the bundled typeface: the default test font draws each character
+/// as a square, about twice as wide, and reports overflows no phone shows.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
   final binding = TestWidgetsFlutterBinding.instance;
   binding.platformDispatcher.accessibilityFeaturesTestValue =
       const _DisableAnimations();
+  await loadAppFont();
   await testMain();
 }
 

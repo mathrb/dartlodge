@@ -16,7 +16,6 @@ class PracticeStatsDetailTableWidget extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final rows = switch (stats.gameType) {
       GameType.aroundTheClock => <StatsTableRow>[
-          StatsTableHeader(l10n.statsColValue, leftLabel: l10n.statsColMetric),
           StatsTableDataRow(l10n.statsDrillsPlayed, stats.totalGames.toString()),
           StatsTableDataRow(l10n.statsCompletions, stats.atcCompletions.toString()),
           StatsTableDataRow(l10n.statsHitRate, StatFormatter.fmtPct(stats.atcHitRate)),
@@ -26,7 +25,6 @@ class PracticeStatsDetailTableWidget extends StatelessWidget {
               l10n.statsBestTurnsToComplete, StatFormatter.fmtInt(stats.atcBestTurns)),
         ],
       GameType.bobs27 => <StatsTableRow>[
-          StatsTableHeader(l10n.statsColValue, leftLabel: l10n.statsColMetric),
           StatsTableDataRow(l10n.statsDrillsPlayed, stats.totalGames.toString()),
           StatsTableDataRow(l10n.statsAvgScore,
               StatFormatter.fmtDouble(stats.bobs27AvgScore, decimals: 1)),
@@ -37,7 +35,6 @@ class PracticeStatsDetailTableWidget extends StatelessWidget {
               l10n.statsDoublesHitRate, StatFormatter.fmtPct(stats.bobs27DoubleHitRate)),
         ],
       GameType.shanghai => <StatsTableRow>[
-          StatsTableHeader(l10n.statsColValue, leftLabel: l10n.statsColMetric),
           StatsTableDataRow(l10n.statsDrillsPlayed, stats.totalGames.toString()),
           StatsTableDataRow(l10n.statsAvgScore,
               StatFormatter.fmtDouble(stats.shanghaiAvgScore, decimals: 1)),
@@ -45,7 +42,6 @@ class PracticeStatsDetailTableWidget extends StatelessWidget {
           StatsTableDataRow(l10n.statsShanghaiCount, stats.shanghaiCount.toString()),
         ],
       GameType.catch40 => <StatsTableRow>[
-          StatsTableHeader(l10n.statsColValue, leftLabel: l10n.statsColMetric),
           StatsTableDataRow(l10n.statsDrillsPlayed, stats.totalGames.toString()),
           StatsTableDataRow(l10n.statsCatch40AvgScore,
               StatFormatter.fmtDouble(stats.catch40AvgScore, decimals: 1)),
@@ -59,7 +55,6 @@ class PracticeStatsDetailTableWidget extends StatelessWidget {
           StatsTableDataRow(l10n.statsFailed, stats.catch40FailedCheckouts.toString()),
         ],
       GameType.checkoutPractice => <StatsTableRow>[
-          StatsTableHeader(l10n.statsColValue, leftLabel: l10n.statsColMetric),
           StatsTableDataRow(l10n.statsTotalAttempts, stats.checkoutAttempts.toString()),
           StatsTableDataRow(l10n.statsTotalSuccesses, stats.checkoutSuccesses.toString()),
           StatsTableDataRow(

@@ -1,5 +1,9 @@
 # Axis 3 — Visual design — detailed test plan
 
+> **Superseded by the redesign.** This is the record of the 2026-06 verification
+> cycle: its checklists describe the previous design, including tokens that no
+> longer exist. Check a screen against `docs/design/DESIGN_SYSTEM.md` instead.
+
 > **Status: pass 1 (checklists per dimension).** Axis 3 is fundamentally *visual*:
 > pass 1 produces the **compliance checklists** + the **gallery of surfaces to capture**;
 > **pass 2** (deferred) captures each surface in Pixel 6a portrait and inspects it against the checklists.
@@ -52,7 +56,7 @@ Verify that every screen follows the design system and that the whole is consist
 - [ ] Segment grid touch target ≥ 48dp.
 - [ ] Scrollable bottom padding = `space16` (64dp) above the nav bar; top/bottom SafeArea (Pixel 6a notch/gesture bar).
 - [ ] **No overflow/clipping at 412×915** (no yellow-black stripes, no unintended ellipsis, no truncated card).
-- [ ] Active card: 4dp left accent + shadow (`opacityActiveCardShadow` 0.50); inactive without shadow.
+- [ ] Active card: accent outline, no shadow (DESIGN_SYSTEM §5).
 - [ ] Strips (X01/Cricket/Practice) aligned with each other (padding 16h/4v, 8dp gap).
 
 ### 2.4 Camera-first / at-distance (#477)
@@ -85,8 +89,8 @@ Verify that every screen follows the design system and that the whole is consist
 - [ ] Smooth KDE rendering (Gaussian + `FilterQuality.medium`), not blocky despite the 64×64 grid; density clipped to the disc (round clipPath).
 - [ ] Self-drawn board correct (20 alternating black/cream segments, green/red double/triple rings, single+double bull, 20 at the top); square (AspectRatio 1, maxWidth 320) without distortion.
 - [ ] Board colours = domain literals (#195), not tokens — don't report.
-- [ ] Section title `labelSmall` CAPS `letterSpacing 1.2` (`primaryFixed` all-time / `onSurfaceVariant` post-game).
-- [ ] Multi-player post-game: `SegmentedButton` selector per competitor; "N darts not located" note if mixed.
+- [ ] Section title: `PostGameSectionLabel` (sentence case, text colour) post-game; `labelSmall` `primaryFixed` all-time.
+- [ ] Multi-player post-game: `PlayerSelectorWidget` (segments, or chips when the names do not fit); "N darts not located" note if mixed.
 - [ ] Section auto-hidden (`SizedBox.shrink`) if no position is located — no empty board/flash.
 - [ ] All-time: one board per gameType tab, visibly ignores the `TimeRangeSelector`.
 - [ ] ⚠️ **To confirm (oracle gap)**: no segment numbers and no colour legend/scale (DESIGN_SYSTEM says "readable legend" — the widget doesn't draw one).

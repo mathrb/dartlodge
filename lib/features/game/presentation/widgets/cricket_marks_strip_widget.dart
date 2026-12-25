@@ -1,8 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_theme.dart';
+import 'camera_first_density.dart';
 import 'cricket_mark_painter.dart';
+import 'cricket_player_colors.dart';
+import 'score_numeral_fit.dart';
 
 /// Per-player row data for [CricketMarksStripWidget]. [marks] is aligned to the
 /// widget's `targets` list (one mark count per target). [legs] is the
@@ -25,10 +30,10 @@ typedef CricketMarksRow = ({
 /// the width remaining after the fixed name and score columns, so the grid
 /// fits any phone width by construction.
 ///
-/// Colour semantics: closed (3+) = `AppTheme.boardAccent`; 1–2 marks = `onSurface`;
-/// unmarked = ghost dot. A **dead** target (closed by every player) renders
-/// its header struck-through and all its marks greyed — at a glance, nowhere
-/// useful to aim.
+/// The active row is highlighted (DESIGN_SYSTEM.md §2.4). Marks use the text
+/// colour, a number without marks shows a dot. A **dead** target (closed by
+/// every player) renders its header struck through and its marks faded: at a
+/// glance, nowhere useful to aim.
 ///
 /// Game-state-free: the board resolves `targets` (display order, 25 = Bull)
 /// and each player's per-target [marks] / score, so the widget is testable in
@@ -51,8 +56,10 @@ class CricketMarksStripWidget extends StatelessWidget {
   /// variant, which has no score).
   final bool showScore;
 
-  static const double _nameWidth = 68;
-  static const double _scoreWidth = 60;
+  static const double _nameWidth = 64;
+  static const double _minScoreWidth = 60;
+  static const double _outerPadding = 6;
+  static const double _innerPadding = 10;
 
   int _marksAt(CricketMarksRow r, int i) =>
       i < r.marks.length ? r.marks[i] : 0;
@@ -71,171 +78,222 @@ class CricketMarksStripWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (rows.isEmpty) return const SizedBox.shrink();
+    final compact = CameraFirstDensity.compactOf(context);
+    // Rows and glyphs get smaller as players join, so that the grid keeps
+    // fitting above the dart band and the camera.
+    final (rowHeight, glyph, scoreSize, nameSize) = switch (rows.length) {
+      <= 2 => compact ? (56.0, 28.0, 36.0, 16.0) : (76.0, 32.0, 46.0, 16.0),
+      <= 4 => compact ? (40.0, 25.0, 30.0, 15.0) : (56.0, 28.0, 36.0, 16.0),
+      _ => compact ? (33.0, 22.0, 30.0, 14.0) : (42.0, 25.0, 30.0, 15.0),
+    };
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: _outerPadding),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final forTargetsAndScore =
+              constraints.maxWidth - _innerPadding * 2 - _nameWidth;
+          final (scoreStyle, scoreWidth) = _scoreFit(
+            context,
+            scoreSize,
+            forTargetsAndScore,
+            glyph,
+          );
+          final glyphSize = math.min(
+            glyph,
+            (forTargetsAndScore - scoreWidth) / targets.length,
+          );
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _header(context, compact: compact, scoreWidth: scoreWidth),
+              for (final r in rows)
+                _row(
+                  context,
+                  r,
+                  compact: compact,
+                  height: rowHeight,
+                  glyphSize: glyphSize,
+                  nameSize: nameSize,
+                  scoreStyle: scoreStyle,
+                  scoreWidth: scoreWidth,
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  /// One score size for every row: the largest, from [preferred] down, whose
+  /// widest numeral (at least three digits, §3.2) leaves the target columns
+  /// as wide as their glyph.
+  (TextStyle, double) _scoreFit(
+    BuildContext context,
+    double preferred,
+    double available,
+    double glyph,
+  ) {
+    if (!showScore) return (AppTextStyles.scoreSmall, 0);
+    final sample = widestScoreNumeral(context, [for (final r in rows) r.score]);
+    final maxWidth = math.max(_minScoreWidth, available - glyph * targets.length);
+    final ladder = [
+      for (final s in const [46, 36, 30, 28, 24])
+        AppTextStyles.scoreMedium.copyWith(fontSize: s.toDouble()),
+    ];
+    final style =
+        fitScoreStyle(
+          context,
+          ladder,
+          AppTextStyles.scoreMedium.copyWith(fontSize: preferred),
+          sample,
+          maxWidth,
+        ) ??
+        ladder.last;
+    return (
+      style,
+      math.max(_minScoreWidth, scoreNumeralWidth(context, style, sample)),
+    );
+  }
+
+  Widget _header(
+    BuildContext context, {
+    required bool compact,
+    required double scoreWidth,
+  }) {
     final cs = Theme.of(context).colorScheme;
-
-    // Compress rows (and glyphs) as the player count grows so the grid keeps
-    // fitting above the dart band + camera region.
-    final compact = rows.length > 2;
-    final rowHeight = compact ? 40.0 : 56.0;
-    final glyphSize = compact ? 26.0 : 34.0;
-
-    Widget targetCell(Widget child) =>
-        Expanded(child: Center(child: child));
-
-    final header = SizedBox(
-      height: 28,
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        _innerPadding,
+        compact ? 6 : 12,
+        _innerPadding,
+        compact ? 2 : 6,
+      ),
       child: Row(
         children: [
           const SizedBox(width: _nameWidth),
           for (var i = 0; i < targets.length; i++)
-            targetCell(
-              Text(
-                targets[i] == 25 ? 'B' : '${targets[i]}',
-                style: AppTextStyles.titleMedium.copyWith(
-                  color: _isDead(i)
-                      ? cs.onSurfaceVariant
-                          .withValues(alpha: AppTheme.opacityDisabled)
-                      : cs.onSurfaceVariant,
-                  decoration: _isDead(i) ? TextDecoration.lineThrough : null,
+            Expanded(
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    targets[i] == 25 ? 'B' : '${targets[i]}',
+                    maxLines: 1,
+                    style: AppTextStyles.segmentButton.copyWith(
+                      fontSize: 22,
+                      height: 1,
+                      color: _isDead(i) ? cs.outline : cs.onSurface,
+                      decoration: _isDead(i)
+                          ? TextDecoration.lineThrough
+                          : null,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          SizedBox(width: scoreWidth),
+        ],
+      ),
+    );
+  }
+
+  Widget _row(
+    BuildContext context,
+    CricketMarksRow r, {
+    required bool compact,
+    required double height,
+    required double glyphSize,
+    required double nameSize,
+    required TextStyle scoreStyle,
+    required double scoreWidth,
+  }) {
+    final colors = CricketPlayerColors.of(context, active: r.isActive);
+    Widget secondary(String text) => Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: AppTextStyles.labelSmall.copyWith(
+        fontSize: 14,
+        height: 1.15,
+        color: colors.secondary,
+      ),
+    );
+    // A third line needs a taller row; on a short screen the legs, which
+    // decide the match, take the place of the MPR.
+    final legsOnly = compact && r.legs != null;
+    return Container(
+      height: r.legs != null && !compact ? math.max(height, 52) : height,
+      padding: const EdgeInsets.symmetric(horizontal: _innerPadding),
+      decoration: BoxDecoration(
+        color: colors.fill,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
+      ),
+      child: Row(
+        children: [
+          // The text lines sit in a fixed-height row: at a large system font
+          // they scale down rather than overflowing; the width stays pinned
+          // so a long name still ellipsizes (#801).
+          SizedBox(
+            width: _nameWidth,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: SizedBox(
+                width: _nameWidth - 4,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      r.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.labelMedium.copyWith(
+                        fontSize: nameSize,
+                        height: 1.15,
+                        fontWeight: r.isActive
+                            ? FontWeight.w700
+                            : FontWeight.w600,
+                        color: colors.name,
+                      ),
+                    ),
+                    if (!legsOnly) secondary('MPR ${r.mpr}'),
+                    if (r.legs != null) secondary(r.legs!),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          for (var i = 0; i < targets.length; i++)
+            Expanded(
+              child: Center(
+                child: Semantics(
+                  label: semanticsForMarks(_marksAt(r, i)),
+                  child: SizedBox.square(
+                    dimension: glyphSize,
+                    child: CustomPaint(
+                      painter: CricketMarkPainter(
+                        marks: _marksAt(r, i),
+                        color: colors.forMark(
+                          _marksAt(r, i),
+                          dead: _isDead(i),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
           if (showScore)
             SizedBox(
-              width: _scoreWidth,
-              child: Center(
-                child: Text(
-                  'SC',
-                  style: AppTextStyles.labelSmall.copyWith(
-                    color: cs.onSurfaceVariant,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-
-    Color markColor(int marks, bool dead) {
-      if (dead) {
-        // Greyed even when closed: the whole column is out of play.
-        return cs.onSurfaceVariant.withValues(alpha: AppTheme.opacityDisabled);
-      }
-      return switch (marks) {
-        <= 0 => cs.onSurfaceVariant
-            .withValues(alpha: AppTheme.opacityGhostBorderStrong),
-        1 || 2 => cs.onSurface,
-        _ => AppTheme.boardAccent(context),
-      };
-    }
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          header,
-          for (final r in rows)
-            Container(
-              height: rowHeight,
-              decoration: BoxDecoration(
-                color: r.isActive ? cs.surfaceContainerLow : null,
-                borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-              ),
-              child: Row(
-                children: [
-                  // Name + MPR are two text lines in a fixed-height row: a
-                  // large system font outgrows the compact 40dp row (7dp over
-                  // at 150%). Scaled down rather than overflowing; the width
-                  // stays pinned so a long name still ellipsizes (#801).
-                  SizedBox(
-                    width: _nameWidth,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: SizedBox(
-                        width: _nameWidth,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              r.name.toUpperCase(),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTextStyles.labelMedium.copyWith(
-                                color: r.isActive
-                                    ? AppTheme.boardAccent(context)
-                                    : cs.onSurfaceVariant,
-                                letterSpacing: 1.2,
-                              ),
-                            ),
-                            // Live MPR (#696) under the name — small, so the marks
-                            // grid stays dominant. Active player tinted `primary`
-                            // like the manual table's MPR; inactive muted.
-                            Text(
-                              'MPR ${r.mpr}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTextStyles.labelSmall.copyWith(
-                                color:
-                                    r.isActive ? cs.primary : cs.onSurfaceVariant,
-                              ),
-                            ),
-                            // Match score in a multi-leg game; the FittedBox
-                            // above scales the third line down if the row is
-                            // too short for it.
-                            if (r.legs != null)
-                              Text(
-                                r.legs!,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTextStyles.labelSmall.copyWith(
-                                  color: cs.onSurfaceVariant,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  for (var i = 0; i < targets.length; i++)
-                    targetCell(
-                      Semantics(
-                        label: semanticsForMarks(_marksAt(r, i)),
-                        child: SizedBox(
-                          width: glyphSize,
-                          height: glyphSize,
-                          child: CustomPaint(
-                            painter: CricketMarkPainter(
-                              marks: _marksAt(r, i),
-                              color: markColor(_marksAt(r, i), _isDead(i)),
-                              strokeWidth: 4,
-                              zeroAsDot: true,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  if (showScore)
-                    SizedBox(
-                      width: _scoreWidth,
-                      child: Center(
-                        child: Text(
-                          '${r.score}',
-                          maxLines: 1,
-                          // Inactive players dimmer than the active one
-                          // (DESIGN_SYSTEM §2.6 inactiveScore).
-                          style: AppTextStyles.headlineMedium.copyWith(
-                            color: r.isActive
-                                ? cs.onSurface
-                                : cs.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
+              width: scoreWidth,
+              child: Text(
+                '${r.score}',
+                textAlign: TextAlign.right,
+                textScaler: AppTheme.scoreNumeralTextScaler(context),
+                maxLines: 1,
+                softWrap: false,
+                style: scoreStyle.copyWith(color: colors.score),
               ),
             ),
         ],

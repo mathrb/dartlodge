@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,10 +11,10 @@ import '../../../../core/game/dart_input_sink.dart';
 import '../../../../core/providers/auto_scorer_providers.dart';
 import '../../../../core/providers/board_camera_preview_provider.dart';
 import '../../../../core/utils/app_text_styles.dart';
-import '../../../../core/utils/app_theme.dart';
 import '../../../../core/utils/cricket_segment_utils.dart';
 import '../../../../core/utils/screen_wakelock.dart';
 import '../../../../core/widgets/app_header.dart';
+import '../../../../core/widgets/bottom_sheet_frame_widget.dart';
 import '../../domain/models/cricket_variant_label.dart';
 import '../../domain/models/game_state.dart';
 import '../../domain/models/match_format.dart';
@@ -26,12 +28,12 @@ import '../widgets/cap_winner_selection_dialog_widget.dart';
 import '../widgets/cricket_marks_strip_widget.dart';
 import '../widgets/cricket_unified_table_widget.dart';
 import '../widgets/end_game_dialog_widget.dart';
+import '../widgets/game_bottom_bar_widget.dart';
 import '../widgets/game_status_bar_widget.dart';
 import '../widgets/leg_complete_modal_widget.dart';
 import '../widgets/legs_won_label.dart';
 import '../widgets/live_average.dart';
 import '../widgets/prominent_dart_band_widget.dart';
-import '../widgets/pulsing_next_button_widget.dart';
 
 /// Trailing-menu actions on the active-game board (#331). Mirrors the
 /// X01 board's enum; kept local to each board so the menu shape can
@@ -342,7 +344,12 @@ class _CricketBoardPageState extends ConsumerState<CricketBoardPage> {
                     onDartTapped: gameState.isComplete || cameraFirst
                         ? null
                         : (index) =>
-                              _showCorrectionSheet(context, gameState, index),
+                              _showCorrectionSheet(
+                                context,
+                                gameState,
+                                index,
+                                currentTurnDarts,
+                              ),
                     showDarts: !cameraFirst,
                   ),
                   if (cameraFirst)
@@ -373,6 +380,7 @@ class _CricketBoardPageState extends ConsumerState<CricketBoardPage> {
                                     gameState,
                                     index,
                                     dartsThrownInTurn,
+                                    currentTurnDarts,
                                   ),
                             tapEmptySlots:
                                 !gameState.isComplete && gameState.turnActive,
@@ -383,65 +391,34 @@ class _CricketBoardPageState extends ConsumerState<CricketBoardPage> {
                   else
                     // Manual mode keeps the full scoring table.
                     Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 4,
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(
-                            AppTheme.radiusLarge,
-                          ),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: cs.surfaceContainerLow,
-                              borderRadius: BorderRadius.circular(
-                                AppTheme.radiusLarge,
-                              ),
-                              border: Border.all(
-                                color: cs.outlineVariant.withValues(
-                                  alpha: 0.15,
-                                ),
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(
-                                    alpha: AppTheme.shadowAlphaCard,
-                                  ),
-                                  blurRadius: 24,
-                                  offset: const Offset(0, 8),
-                                ),
-                              ],
-                            ),
-                            child: CricketUnifiedTableWidget(
-                              gameState: gameState,
-                              onSegmentTapped:
-                                  (gameState.isComplete ||
-                                      !gameState.turnActive)
-                                  ? (_) {}
-                                  : (segment) => _notifier.processDart(segment),
-                              onMiss:
-                                  (gameState.isComplete ||
-                                      !gameState.turnActive)
-                                  ? () {}
-                                  : () => _notifier.processDart('MISS'),
-                            ),
-                          ),
-                        ),
+                      child: CricketUnifiedTableWidget(
+                        gameState: gameState,
+                        onSegmentTapped:
+                            (gameState.isComplete || !gameState.turnActive)
+                            ? (_) {}
+                            : (segment) => _notifier.processDart(segment),
+                        onMiss: (gameState.isComplete || !gameState.turnActive)
+                            ? () {}
+                            : () => _notifier.processDart('MISS'),
                       ),
                     ),
-                  _BottomActionBar(
-                    canUndo: canUndo,
-                    canNext: canNext,
-                    isMultiplayer: gameState.competitors.length > 1,
-                    dartsThrownInTurn: dartsThrownInTurn,
+                  GameBottomBarWidget(
+                    nextLabel: gameState.competitors.length > 1
+                        ? l10n.gameNextPlayer
+                        : l10n.gameNextRound,
                     pulseNext: canNext && !gameState.turnActive,
-                    onUndo: () => _notifier.undoDart(),
-                    onNextRound: () {
-                      _notifier.nextPlayer();
-                      // Reset the auto-scorer's per-turn cap in lock-step (#380).
-                      ref.read(activeTurnSignalProvider.notifier).bump();
-                    },
+                    onUndo: canUndo ? () => _notifier.undoDart() : null,
+                    // #627: gated on at least one dart (mis-tap guard), then
+                    // advances with no confirmation: `nextPlayer()` fills the
+                    // unthrown darts with MISS. A deliberate pass is a MISS.
+                    onNext: canNext && dartsThrownInTurn > 0
+                        ? () {
+                            _notifier.nextPlayer();
+                            // Reset the auto-scorer's per-turn cap in
+                            // lock-step (#380).
+                            ref.read(activeTurnSignalProvider.notifier).bump();
+                          }
+                        : null,
                   ),
                 ],
               ),
@@ -450,6 +427,13 @@ class _CricketBoardPageState extends ConsumerState<CricketBoardPage> {
         );
       },
     );
+  }
+
+  /// Height of the scoring table in a sheet: 60 % of the screen, more on a
+  /// short one so that the keys keep a touch-sized height.
+  static double _sheetTableHeight(BuildContext context) {
+    final height = MediaQuery.sizeOf(context).height;
+    return math.max(height * 0.6, math.min(height * 0.72, 460));
   }
 
   void _confirmBack(BuildContext context) => _showEndConfirm(context);
@@ -462,6 +446,7 @@ class _CricketBoardPageState extends ConsumerState<CricketBoardPage> {
     BuildContext context,
     GameState gameState,
     int dartIndex,
+    List<String> darts,
   ) {
     final notifier = ref.read(
       activeCricketGameProvider(widget.gameId).notifier,
@@ -469,19 +454,13 @@ class _CricketBoardPageState extends ConsumerState<CricketBoardPage> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Text(
-                AppLocalizations.of(context).gameCorrectDart(dartIndex + 1),
-                style: AppTextStyles.titleMedium,
-              ),
-            ),
-            SizedBox(
-              height: MediaQuery.of(sheetContext).size.height * 0.6,
+      builder: (sheetContext) => BottomSheetFrameWidget(
+        title: AppLocalizations.of(context).gameCorrectDart(dartIndex + 1),
+        titleTrailing: darts.elementAtOrNull(dartIndex),
+        titleStyle: AppTextStyles.titleLarge,
+        childPadding: EdgeInsets.zero,
+        child: SizedBox(
+              height: _sheetTableHeight(sheetContext),
               child: CricketUnifiedTableWidget(
                 gameState: gameState,
                 // Correction sheet (#590): keep closed rows tappable so a dart
@@ -498,8 +477,6 @@ class _CricketBoardPageState extends ConsumerState<CricketBoardPage> {
                 },
               ),
             ),
-          ],
-        ),
       ),
     );
   }
@@ -511,9 +488,10 @@ class _CricketBoardPageState extends ConsumerState<CricketBoardPage> {
     GameState gameState,
     int index,
     int dartsThrownInTurn,
+    List<String> darts,
   ) {
     if (index < dartsThrownInTurn) {
-      _showCorrectionSheet(context, gameState, index);
+      _showCorrectionSheet(context, gameState, index, darts);
     } else {
       _showEntrySheet(context);
     }
@@ -527,19 +505,12 @@ class _CricketBoardPageState extends ConsumerState<CricketBoardPage> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Text(
-                AppLocalizations.of(context).gameEnterDart,
-                style: AppTextStyles.titleMedium,
-              ),
-            ),
-            SizedBox(
-              height: MediaQuery.of(sheetContext).size.height * 0.6,
+      builder: (sheetContext) => BottomSheetFrameWidget(
+        title: AppLocalizations.of(context).gameEnterDart,
+        titleStyle: AppTextStyles.titleLarge,
+        childPadding: EdgeInsets.zero,
+        child: SizedBox(
+              height: _sheetTableHeight(sheetContext),
               child: Consumer(
                 builder: (ctx, ref, _) {
                   final s = ref
@@ -574,8 +545,6 @@ class _CricketBoardPageState extends ConsumerState<CricketBoardPage> {
                 },
               ),
             ),
-          ],
-        ),
       ),
     );
   }
@@ -600,98 +569,6 @@ class _CricketBoardPageState extends ConsumerState<CricketBoardPage> {
           context.go(GameRoutes.home);
         },
         onCancel: () => Navigator.of(dialogContext).pop(),
-      ),
-    );
-  }
-}
-
-// ── Bottom bar ────────────────────────────────────────────────────────────────
-
-class _BottomActionBar extends StatelessWidget {
-  const _BottomActionBar({
-    required this.canUndo,
-    required this.canNext,
-    required this.isMultiplayer,
-    required this.dartsThrownInTurn,
-    required this.pulseNext,
-    required this.onUndo,
-    required this.onNextRound,
-  });
-
-  final bool canUndo;
-  final bool canNext;
-  final bool isMultiplayer;
-  final int dartsThrownInTurn;
-  final bool pulseNext;
-  final VoidCallback onUndo;
-  final VoidCallback onNextRound;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context);
-
-    // #627: NEXT is gated on ≥1 dart (mis-tap guard, consistent across all
-    // boards) and advances with no confirmation — `nextPlayer()` silently
-    // fills the unthrown darts with MISS. A deliberate pass = throw a MISS.
-    final canAdvance = canNext && dartsThrownInTurn > 0;
-
-    return SafeArea(
-      child: Container(
-        decoration: BoxDecoration(
-          color: cs.surfaceContainerHighest.withValues(
-            alpha: AppTheme.opacityBottomBarBackground,
-          ),
-          border: Border(
-            top: BorderSide(
-              color: cs.surfaceContainer.withValues(
-                alpha: AppTheme.opacityBottomBarTopEdge,
-              ),
-            ),
-          ),
-        ),
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
-        child: Row(
-          children: [
-            // Undo — square button
-            Opacity(
-              opacity: canUndo ? 1.0 : 0.38,
-              child: InkWell(
-                onTap: canUndo ? onUndo : null,
-                borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
-                splashColor: AppTheme.kineticSplashColor,
-                highlightColor: AppTheme.kineticSplashColor,
-                child: Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: cs.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
-                    border: Border.all(
-                      color: cs.outlineVariant.withValues(
-                        alpha: AppTheme.opacityGhostBorderStrong,
-                      ),
-                    ),
-                  ),
-                  child: Icon(
-                    Icons.undo,
-                    color: cs.onSurface,
-                    semanticLabel: l10n.gameUndoLastDart,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            // Next player / round — primary neon button
-            Expanded(
-              child: PulsingNextButtonWidget(
-                label: isMultiplayer ? l10n.gameNextPlayer : l10n.gameNextRound,
-                onPressed: canAdvance ? onNextRound : null,
-                pulse: pulseNext,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

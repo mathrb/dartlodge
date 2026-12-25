@@ -235,6 +235,12 @@ GameState _playCountUp(List<(String, List<String>)> turns) {
   return gs;
 }
 
+/// A dart in the camera-first band; the visit total above can read the same.
+Finder _inBand(String segment) => find.descendant(
+      of: find.byType(ProminentDartBandWidget),
+      matching: find.text(segment),
+    );
+
 void main() {
   group('CountUpBoardPage localization (#596 / F-006)', () {
     testWidgets('solo board uses localized NEXT ROUND (fr)', (tester) async {
@@ -244,9 +250,9 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      // The hardcoded 'NEXT ROUND' must be gone; the French label is shown.
-      expect(find.text('TOUR SUIVANT'), findsOneWidget);
-      expect(find.text('NEXT ROUND'), findsNothing);
+      // The hardcoded 'Next round' must be gone; the French label is shown.
+      expect(find.text('Tour suivant'), findsOneWidget);
+      expect(find.text('Next round'), findsNothing);
     });
 
     testWidgets('multiplayer board uses localized NEXT PLAYER (fr)',
@@ -264,8 +270,8 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('JOUEUR SUIVANT'), findsOneWidget);
-      expect(find.text('NEXT PLAYER'), findsNothing);
+      expect(find.text('Joueur suivant'), findsOneWidget);
+      expect(find.text('Next player'), findsNothing);
     });
 
     testWidgets('camera-first layout shows the hero score + camera, not the grid (#601)',
@@ -336,7 +342,7 @@ void main() {
 
       final button = tester.widget<FilledButton>(
         find.ancestor(
-          of: find.text('NEXT ROUND'),
+          of: find.text('Next round'),
           matching: find.byType(FilledButton),
         ).first,
       );
@@ -353,7 +359,7 @@ void main() {
 
       final button = tester.widget<FilledButton>(
         find.ancestor(
-          of: find.text('NEXT ROUND'),
+          of: find.text('Next round'),
           matching: find.byType(FilledButton),
         ).first,
       );
@@ -388,7 +394,7 @@ void main() {
 
       // The single thrown dart shows '20' in the prominent band; tapping it
       // opens the correction sheet (title "Correct dart 1").
-      await tester.tap(find.text('20'));
+      await tester.tap(_inBand('20'));
       await tester.pumpAndSettle();
       expect(find.text('Correct dart 1'), findsOneWidget);
 
@@ -427,7 +433,7 @@ void main() {
           _buildApp(notifier, cameraFirst: true, simplified: true));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('20'));
+      await tester.tap(_inBand('20'));
       await tester.pumpAndSettle();
       expect(find.byType(SimplifiedDartInputGridWidget), findsOneWidget);
       expect(find.byType(DartInputGridWidget), findsNothing);
@@ -497,7 +503,7 @@ void main() {
 
       // An empty tappable slot renders an add-circle icon; tap the first to
       // open the manual-entry sheet.
-      final emptySlots = find.byIcon(Icons.add_circle_outline);
+      final emptySlots = find.byIcon(Icons.add);
       expect(emptySlots, findsNWidgets(3));
       await tester.tap(emptySlots.first);
       await tester.pumpAndSettle();
@@ -544,7 +550,7 @@ void main() {
 
       // Tap the filled slot (its segment text '20') to open the correction
       // sheet.
-      await tester.tap(find.text('20'));
+      await tester.tap(_inBand('20'));
       await tester.pumpAndSettle();
 
       final grid =
@@ -680,11 +686,11 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text(bobPpr), findsOneWidget,
-          reason: 'Bob: 240 points over 2 visits, handicap excluded');
-      expect(find.text(annPpr), findsOneWidget,
+      // Only the player at the oche shows a PPR on the manual board.
+      expect(find.text('PPR $annPpr'), findsOneWidget,
           reason: 'Ann: 240 points over 7 darts, not "—" mid-visit');
-      expect(find.text('—'), findsNothing);
+      expect(find.text('240'), findsOneWidget);
+      expect(find.text('340'), findsOneWidget);
     });
 
     testWidgets('camera-first layout: hero and opponents strip agree',

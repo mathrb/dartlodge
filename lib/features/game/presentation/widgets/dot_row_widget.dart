@@ -6,10 +6,20 @@ import 'package:flutter/material.dart';
 /// ([SimplifiedDartInputGridWidget]) varies the count live with the armed
 /// multiplier.
 class DotRow extends StatelessWidget {
-  const DotRow({required this.count, required this.color, super.key});
+  const DotRow({
+    required this.count,
+    required this.color,
+    this.size = 4,
+    this.gap = 2,
+    super.key,
+  });
 
   final int count;
   final Color color;
+
+  /// Diameter of a dot, and space between two.
+  final double size;
+  final double gap;
 
   @override
   Widget build(BuildContext context) {
@@ -18,14 +28,11 @@ class DotRow extends StatelessWidget {
       children: List.generate(
         count,
         (_) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 1),
+          padding: EdgeInsets.symmetric(horizontal: gap / 2),
           child: Container(
-            width: 4,
-            height: 4,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: color,
-            ),
+            width: size,
+            height: size,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: color),
           ),
         ),
       ),

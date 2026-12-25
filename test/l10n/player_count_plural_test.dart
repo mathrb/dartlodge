@@ -8,8 +8,8 @@ import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 void main() {
   const cases = <String, ({String countOne, String countSix, String maxOne, String maxSix})>{
     'en': (
-      countOne: '1 / 1 Player',
-      countSix: '2 / 6 Players',
+      countOne: '1 / 1 player',
+      countSix: '2 / 6 players',
       maxOne: 'Maximum 1 player reached',
       maxSix: 'Maximum 6 players reached',
     ),
@@ -57,6 +57,10 @@ void main() {
 
       test('lineup counter is singular when max is 1', () {
         expect(l10n.setupLineupCountMax(1, 1), expected.countOne);
+        expect(
+          l10n.setupLineupCountMax(0, 1),
+          expected.countOne.replaceFirst('1', '0'),
+        );
         expect(l10n.setupLineupCountMax(2, 6), expected.countSix);
       });
 

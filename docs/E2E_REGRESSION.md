@@ -60,23 +60,23 @@ Lessons from driving the web build in a spec (see the `x01_*`, `count_up_sim`,
   no re-await is needed after dismissing a Next Leg modal.
 - **Manual entry:** the segment grid renders only when auto-scoring is OFF.
   Buttons carry semantic + visible label, e.g. `'Triple 20 20'`, `'Single 11 11'`,
-  `'Double Bull'`, `'Miss MISS'`. The board UNDO button has a `semanticLabel`
+  `'Double Bull'`, `'Miss'`. The board UNDO button has a `semanticLabel`
   (match `/Undo/i`); tag undo tests `@correction` (the coverage map maps
   `UndoLastDartUseCase` → `@correction`).
-- **Force-click pulsing buttons** — NEXT ROUND / NEXT PLAYER, APPLY, Next Leg:
+- **Force-click pulsing buttons** — NEXT ROUND / NEXT PLAYER, Apply, Next Leg:
   `click({ force: true })`, they otherwise fail Playwright's stability gate.
 - **Avoid a bare `getByText('<number>')`** — score numerals collide (the
   remaining score vs a dart-slot value vs a stepper value). Use `{ exact: true }`,
   `.first()`, or a scoped locator.
 - **`getByText('<label>')` substring-matches accessible button names too** —
-  `getByText('LEGS TO WIN')` now resolves to 3 nodes (the `<span>` + the stepper's
+  `getByText('Legs to win')` now resolves to 3 nodes (the `<span>` + the stepper's
   "Increase/Decrease legs to win" buttons) → strict-mode violation. Use
   `{ exact: true }`. Corollary: adding a `semanticLabel` can break existing
   `getByText` specs — grep `e2e/*.spec.ts` for that string when you add one.
 - **Game config (in/out strategy, legs-to-win, starting score)** is edited via
-  the config-summary chip on the player-selection screen → bottom sheet → fields
-  → `APPLY`. There is no routed config page, and there is no "Custom" variant
-  tile (removed pre-1.0). The `LEGS TO WIN` stepper's +/- icon buttons carry accessible names
+  the configuration summary on the player-selection screen → bottom sheet → fields
+  → `Apply`. There is no routed config page, and there is no "Custom" variant
+  tile (removed pre-1.0; "Custom" is a segment of the X01 Type field). The `Legs to win` stepper's +/- icon buttons carry accessible names
   (#666) — target the "+" by name, e.g. `getByRole('button', { name: 'Increase
   legs to win' })` (English; pin `locale: 'en-US'` on the context, as
   `x01_match.spec.ts` does).
@@ -116,7 +116,7 @@ Lessons from driving the web build in a spec (see the `x01_*`, `count_up_sim`,
 | `@i18n` | localized-string rendering |
 | `@autoscorer` | camera-first board + `DartInputSink` sim path |
 | `@smoke` | app boots + home renders (always cheap to run) |
-| `@screenshots` | **generator, not a regression spec** — `capture-screenshots.spec.ts` drives the sim build to produce Play-Store / landing-page screenshots (boards in light + dark; the player-stats screen is dark-only, seeded from 10 X01 games). Needs the sim server on `:6780`; run only via `npx playwright test --grep @screenshots`. Excluded from regression slices. |
+| `@screenshots` | **generator, not a regression spec**: `capture-screenshots.spec.ts` drives the sim build to produce the Play Store and landing-page captures, in the languages of `SHOT_LANGS` and the themes of `SHOT_THEMES`; `compose-store-images.mjs` frames them (see `docs/play-store/README.md`). Needs the sim server on `:6780`; run only via `npx playwright test --grep @screenshots`. Excluded from regression slices. |
 
 ---
 
@@ -225,7 +225,7 @@ on the left → run the tag(s) on the right before merging.
   + multi-attempt reset, bust revert, target-mode launch (fixed/progressive/
   random), and manual entry. Remaining gap: **quota-based completion → post-game
   summary** is not automated — setting a finite `target_successes` needs the
-  TARGET SUCCESSES dropdown, and the Flutter dropdown menu (like the board
+  Target successes dropdown, and the Flutter dropdown menu (like the board
   "Show menu" overlay) resets the CanvasKit semantics tree and isn't drivable by
   Playwright (the same wall as cricket's round-cap dropdown). The on-board score
   (0 vs reverted-170) distinguishes a checkout from a bust without it.

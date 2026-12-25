@@ -96,6 +96,27 @@ else
   printf '\n# Use Flutter built-in Kotlin support. See tools/post-create-android.sh.\nandroid.builtInKotlin=true\n' >> "$GRADLE_PROPS"
 fi
 
+# Paint the launch window in the app's own surface colours (light / dark, see
+# AppColors in lib/core/utils/app_colors.dart) instead of the template's
+# white / black, so there is no flash before the first Flutter frame when the
+# app follows the system theme (a theme forced in the app's settings is only
+# known once Flutter runs). The
+# window background points straight at a colour, not at the template's
+# launch_background drawable: Android 12+ only reuses windowBackground for its
+# own splash screen when it is a single colour.
+RES="android/app/src/main/res"
+if [[ ! -f $RES/values/styles.xml || ! -f $RES/values-night/styles.xml ]]; then
+  echo "no $RES/values[-night]/styles.xml found — run 'flutter create --platforms=android --org app .' first" >&2
+  exit 1
+fi
+write_launch_colour() {
+  printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="launch_surface">%s</color>\n</resources>\n' "$2" > "$RES/$1/launch_colors.xml"
+}
+write_launch_colour values "#F6F9F8"
+write_launch_colour values-night "#22302E"
+sed -i -E 's#(<item name="android:windowBackground">)[^<]*(</item>)#\1@color/launch_surface\2#' \
+  "$RES/values/styles.xml" "$RES/values-night/styles.xml"
+
 # `flutter create` regenerates the default counter-app smoke test that
 # references a non-existent `MyApp` class. Drop it so `flutter analyze` stays
 # clean — but only if the file is the generated smoke test (matches `MyApp`).
@@ -105,4 +126,4 @@ if [[ -f test/widget_test.dart ]] && grep -q "MyApp" test/widget_test.dart; then
   rm -f test/widget_test.dart
 fi
 
-echo "android applicationId set to app.dartlodge, label set to DartLodge, minSdk left at Flutter's default, R8 shrinking disabled, built-in Kotlin enabled"
+echo "android applicationId set to app.dartlodge, label set to DartLodge, minSdk left at Flutter's default, R8 shrinking disabled, built-in Kotlin enabled, launch colours set"

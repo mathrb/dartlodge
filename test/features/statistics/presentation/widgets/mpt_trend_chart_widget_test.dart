@@ -29,7 +29,7 @@ Widget _wrap(List<PlayerLegSnapshot> history) => ProviderScope(
 );
 
 void main() {
-  testWidgets('the MPT line is straight and its axis starts at 0', (
+  testWidgets('the MPR line is straight, between round values', (
     tester,
   ) async {
     await tester.pumpWidget(_wrap([_leg(1, 2.4), _leg(2, 2.0), _leg(3, 4.0)]));
@@ -39,6 +39,6 @@ void main() {
     final bar = data.lineBarsData.single;
     expect(bar.spots.map((s) => s.y), [2.4, 2.0, 4.0]);
     expect(bar.isCurved, isFalse);
-    expect(data.minY, 0);
+    expect((data.minY, data.maxY), (2, 4));
   });
 }

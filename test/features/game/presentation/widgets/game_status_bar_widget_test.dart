@@ -161,7 +161,7 @@ void main() {
 
     // Metadata still present.
     expect(find.text('501'), findsOneWidget);
-    expect(find.text('ROUND 3'), findsOneWidget);
+    expect(find.text('Round 3'), findsOneWidget);
     // Darts, placeholders and the turn-sum cluster are gone.
     expect(find.text('T20'), findsNothing);
     expect(find.bySemanticsLabel('dart not thrown'), findsNothing);
@@ -193,5 +193,34 @@ void main() {
 
     expect(find.text('60'), findsNothing);
     expect(find.text('20'), findsNWidgets(3));
+  });
+
+  testWidgets('metadata keeps its size on a 360 dp phone, slots included',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    for (final (label, showTotal, leg, marks) in [
+      ('501', false, 0, null),
+      ('Count-Up', true, null, null),
+      ('Standard', true, 1, 6),
+    ]) {
+      await tester.pumpWidget(_wrap(GameStatusBarWidget(
+        configLabel: label,
+        roundInLeg: 6,
+        currentTurnDarts: const [],
+        currentLegIndex: leg,
+        maxLegs: leg == null ? null : 3,
+        showTurnTotal: showTotal,
+        turnMarks: marks,
+      )));
+      // The visit's marks are on the board already: no room for them here.
+      expect(find.text('6 M'), findsNothing);
+      final natural = tester.getSize(find.text(label)).height;
+      // At least 14 out of 15 once painted (DESIGN_SYSTEM §3.3).
+      expect(tester.getRect(find.text(label)).height,
+          greaterThanOrEqualTo(natural * 14 / 15),
+          reason: label);
+    }
   });
 }

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:dart_lodge/app/app_router.dart';
 import 'package:dart_lodge/core/providers/statistics_providers.dart';
-import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/features/game/domain/entities/competitor.dart';
 import 'package:dart_lodge/features/game/domain/entities/game.dart';
-import 'package:dart_lodge/features/game/domain/models/game_config.dart';
 import 'package:dart_lodge/features/game/domain/models/game_result.dart';
 import 'package:dart_lodge/core/widgets/error_retry_widget.dart';
 import 'package:dart_lodge/core/widgets/loading_spinner_widget.dart';
@@ -19,6 +18,9 @@ import 'package:dart_lodge/features/history/presentation/widgets/game_summary_ca
 import 'package:dart_lodge/features/game/domain/entities/game_event.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/features/history/domain/turn_breakdown.dart';
+import 'package:dart_lodge/features/history/domain/game_scoreboard.dart';
+import 'package:dart_lodge/features/history/presentation/widgets/competitor_score_rows_widget.dart';
+import 'package:dart_lodge/features/history/presentation/widgets/match_result_header_widget.dart';
 import 'package:dart_lodge/features/history/presentation/widgets/leg_breakdown_table_widget.dart';
 import 'package:dart_lodge/features/history/presentation/widgets/turn_breakdown_table_widget.dart';
 import 'package:dart_lodge/core/widgets/game_summary_section_widget.dart';
@@ -30,10 +32,16 @@ class GameDetailPage extends ConsumerWidget {
 
   const GameDetailPage({required this.gameId, super.key});
 
-  String _formatDateTime(BuildContext context, DateTime dt) => DateFormat(
-        'd MMM y, HH:mm',
-        Localizations.localeOf(context).toLanguageTag(),
-      ).format(dt);
+  /// The day as in the list, with the time to tell games of one evening apart.
+  static String _dateTimeLabel(BuildContext context, DateTime? date) {
+    final day = GameSummaryCardWidget.dayLabel(context, date);
+    if (date == null) return day;
+    final time = DateFormat(
+      'HH:mm',
+      Localizations.localeOf(context).toLanguageTag(),
+    ).format(date);
+    return '$day, $time';
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -41,35 +49,50 @@ class GameDetailPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.historyGameDetailTitle)),
-      body: asyncState.when(
-        loading: () => const LoadingSpinnerWidget(),
-        error: (e, _) => ErrorRetryWidget(
-          message: l10n.historyGameLoadError(e.toString()),
-          onRetry: () => ref.invalidate(gameDetailProvider(gameId)),
+      appBar: AppBar(
+        leading: BackButton(
+          onPressed: () => popOrGo(context, GameRoutes.history),
         ),
-        data: (detail) {
-          if (detail == null) {
-            return Center(child: Text(l10n.historyGameNotFound));
-          }
-          return _buildBody(context, ref, detail);
-        },
+        title: Text(l10n.historyGameDetailTitle),
+      ),
+      body: SafeArea(
+        child: asyncState.when(
+          loading: () => const LoadingSpinnerWidget(),
+          error: (e, _) => ErrorRetryWidget(
+            message: l10n.historyGameLoadError(e.toString()),
+            onRetry: () => ref.invalidate(gameDetailProvider(gameId)),
+          ),
+          data: (detail) {
+            if (detail == null) {
+              return Center(child: Text(l10n.historyGameNotFound));
+            }
+            return _buildBody(context, ref, detail);
+          },
+        ),
       ),
     );
   }
 
   Widget _buildBody(
-      BuildContext context, WidgetRef ref, GameDetailState detail) {
+    BuildContext context,
+    WidgetRef ref,
+    GameDetailState detail,
+  ) {
     final game = detail.game!;
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final winner = game.winnerCompetitorId;
 
-    final sortedCompetitors = [...detail.competitors]..sort((a, b) {
-        if (a.competitorId == winner) return -1;
-        if (b.competitorId == winner) return 1;
-        return 0;
-      });
+    final stats = detail.gameStats;
+    final scoreboard = stats == null ? null : GameScoreboard.fromStats(stats);
+    final ranked = GameScoreboard.rank(
+      detail.competitors,
+      winnerId: winner,
+      scoreboard: scoreboard,
+    );
+    final variant = GameSummaryCardWidget.variantLabel(l10n, game.config);
+    final typeName = GameSummaryCardWidget.gameTypeName(game.gameType);
+    final gameLabel = variant.isEmpty ? typeName : '$typeName, $variant';
+    final dateLabel = _dateTimeLabel(context, game.endTime);
 
     // Leg Breakdown is only meaningful for the game-stats-backed types
     // (X01, Cricket, Count-Up) that play in legs. Practice drills and
@@ -86,20 +109,37 @@ class GameDetailPage extends ConsumerWidget {
     final showCheckoutRounds = game.gameType == GameType.checkoutPractice;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
       child: Column(
         // Stretch so the cards/sections/breakdown fill the phone width instead
-        // of hugging the left with a wide empty band on the right (#693). The
-        // wide multi-column turn tables keep their own horizontal scroll.
+        // of hugging the left with a wide empty band on the right (#693).
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildMatchHeader(context, game, sortedCompetitors, winner, theme),
-          const SizedBox(height: 16),
-          _StatsSection(gameId: gameId, gameStats: detail.gameStats, game: game),
+          if (isGameStatsBacked(game.gameType.name)) ...[
+            MatchResultHeaderWidget(
+              game: game,
+              competitors: ranked,
+              gameLabel: gameLabel,
+              dateLabel: dateLabel,
+              scoreboard: scoreboard,
+            ),
+            if (stats != null) ...[
+              const SizedBox(height: 8),
+              GameSummarySectionWidget(
+                gameStats: _inOrder(stats, ranked),
+                showResult: false,
+              ),
+            ],
+          ] else
+            _DrillResult(
+              gameId: gameId,
+              competitors: ranked,
+              caption: GameCaptionRow(game: Text(gameLabel), date: dateLabel),
+            ),
           if (showLegBreakdown) ...[
             const SizedBox(height: 24),
-            // Renders its own section label: "LEG BREAKDOWN" for a multi-leg
-            // match, or just "TURN BREAKDOWN" when the only leg is the whole
+            // Renders its own section label: "Leg breakdown" for a multi-leg
+            // match, or just "Turn breakdown" when the only leg is the whole
             // game (its stats would repeat the breakdown above).
             LegBreakdownTableWidget(
               legs: detail.legStats,
@@ -110,8 +150,8 @@ class GameDetailPage extends ConsumerWidget {
           ],
           if (showCheckoutRounds) ...[
             const SizedBox(height: 24),
-            PostGameSectionLabel(l10n.historyRoundBreakdown.toUpperCase()),
-            const SizedBox(height: 16),
+            PostGameSectionLabel(l10n.historyRoundBreakdown),
+            const SizedBox(height: 4),
             _CheckoutRoundsBreakdown(
               game: game,
               competitors: detail.competitors,
@@ -123,136 +163,64 @@ class GameDetailPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildMatchHeader(
-    BuildContext context,
-    Game game,
-    List<Competitor> sortedCompetitors,
-    String? winner,
-    ThemeData theme,
-  ) {
-    final variant = game.config.maybeMap(
-      x01: (c) => '${c.startingScore}',
-      cricket: (c) => switch (c.targetMode) {
-        'random' => 'random ${c.scoring}',
-        'crazy' => 'crazy ${c.scoring}',
-        _ => c.scoring,
-      },
-      aroundTheClock: (c) => c.variant,
-      orElse: () => '',
-    );
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    GameSummaryCardWidget.gameTypeName(game.gameType),
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onPrimaryContainer,
-                    ),
-                  ),
-                ),
-                if (variant.isNotEmpty) ...[
-                  const SizedBox(width: 8),
-                  Text(variant, style: theme.textTheme.bodySmall),
-                ],
-              ],
-            ),
-            if (game.endTime != null) ...[
-              const SizedBox(height: 6),
-              Text(
-                _formatDateTime(context, game.endTime!),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-            const SizedBox(height: 8),
-            ...sortedCompetitors.map((c) {
-              final isWinner = c.competitorId == winner;
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Row(
-                  children: [
-                    if (isWinner)
-                      Icon(Icons.emoji_events,
-                          size: 18, color: AppTheme.award(context)),
-                    if (isWinner) const SizedBox(width: 6),
-                    Text(
-                      c.name,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        fontWeight:
-                            isWinner ? FontWeight.bold : FontWeight.normal,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }),
-          ],
-        ),
-      ),
+  /// The columns of the figures in the order of the result above them.
+  static GameStats _inOrder(GameStats stats, List<Competitor> ranked) {
+    final rank = {for (final (i, c) in ranked.indexed) c.competitorId: i};
+    int of(CompetitorStats c) => rank[c.competitorId] ?? ranked.length;
+    return stats.copyWith(
+      byCompetitor: [...stats.byCompetitor]
+        ..sort((a, b) => of(a).compareTo(of(b))),
     );
   }
-
 }
 
-/// Picks the right summary surface for [game]'s type — mirrors the
-/// post-game summary's routing (#255). X01/cricket/count-up render the
-/// shared `GameSummarySectionWidget` (PPR/checkout/180s for X01, MPR for
-/// cricket, count-up panel for count-up); shanghai renders its dedicated
-/// hero card; the four practice drills render `PracticeSummaryWidget`.
-/// Without this branch, every game type rendered the X01-shaped chrome
-/// (empty `—` / `0` rows, sometimes misleading PPR for drills).
-class _StatsSection extends ConsumerWidget {
-  const _StatsSection({
+/// Result of a drill or of a Shanghai game: the card of the post-game summary
+/// (#255), which also names the player, under [caption].
+class _DrillResult extends ConsumerWidget {
+  const _DrillResult({
     required this.gameId,
-    required this.gameStats,
-    required this.game,
+    required this.competitors,
+    required this.caption,
   });
 
   final String gameId;
-  final GameStats? gameStats;
-  final Game game;
+  final List<Competitor> competitors;
+  final Widget caption;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (isGameStatsBacked(game.gameType.name)) {
-      final stats = gameStats;
-      if (stats == null) return const SizedBox.shrink();
-      return GameSummarySectionWidget(gameStats: stats);
-    }
     final asyncResult = ref.watch(gameResultProvider(gameId));
+    // Without a result, the page still says which game this is.
+    final namesOnly = [
+      caption,
+      const SizedBox(height: 4),
+      CompetitorScoreRowsWidget(competitors: competitors, winnerId: null),
+    ];
     return asyncResult.when(
-      loading: () => const Padding(
-        padding: EdgeInsets.symmetric(vertical: 24),
-        child: Center(child: CircularProgressIndicator()),
-      ),
-      error: (err, _) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        child: Text(
-          AppLocalizations.of(context).historyErrorLoadingSummary(
-            err.toString(),
+      loading: () => const LoadingSpinnerWidget(height: 160),
+      error: (err, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ...namesOnly,
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: Text(
+              AppLocalizations.of(context)
+                  .historyErrorLoadingSummary(err.toString()),
+            ),
           ),
-        ),
+        ],
       ),
-      data: (result) {
-        if (result == null) return const SizedBox.shrink();
-        return switch (result) {
-          ShanghaiResult() => ShanghaiSummaryWidget(result: result),
-          _ => PracticeSummaryWidget(result: result),
-        };
+      data: (result) => switch (result) {
+        null => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: namesOnly,
+        ),
+        ShanghaiResult() => ShanghaiSummaryWidget(
+          result: result,
+          caption: caption,
+        ),
+        _ => PracticeSummaryWidget(result: result, caption: caption),
       },
     );
   }

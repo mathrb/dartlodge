@@ -24,7 +24,7 @@ class PracticeGameTypeChipSelectorWidget extends ConsumerWidget {
         GameType.aroundTheClock => 'Around the Clock',
         GameType.bobs27 => "Bob's 27",
         GameType.shanghai => 'Shanghai',
-        GameType.catch40 => 'Catch-40',
+        GameType.catch40 => 'Catch 40',
         GameType.checkoutPractice => 'Checkout',
         _ => type.name,
       };

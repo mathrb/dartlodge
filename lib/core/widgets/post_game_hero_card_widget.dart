@@ -1,353 +1,349 @@
 import 'package:flutter/material.dart';
 
+import '../utils/app_spacing.dart';
 import '../utils/app_text_styles.dart';
 import '../utils/app_theme.dart';
 import 'text_measurer.dart';
 
-/// One row in the right-hand side column of a [PostGameHeroCard].
+/// One figure of a [PostGameHeroCard].
 class PostGameHeroStat {
-  const PostGameHeroStat({
-    required this.label,
-    required this.value,
-    this.emphasize = false,
-    this.danger = false,
-  });
+  const PostGameHeroStat({required this.label, required this.value});
 
   final String label;
   final String value;
-
-  /// Renders the value in the card's accent color (primary on bright cards,
-  /// neutral on muted cards). Off by default — additional stats below the
-  /// emphasized one are rendered in onSurface.
-  final bool emphasize;
-
-  /// Renders the value in `colorScheme.error`. Used by Bob's 27 to flag a
-  /// negative final score so the post-game card matches the in-game error
-  /// styling instead of falsely celebrating it in the accent colour (#339).
-  /// Takes precedence over [emphasize] when both are set.
-  final bool danger;
 }
 
-/// Reusable post-game result card — rounded container with an accent left
-/// border, a headline / subline on the left, and an optional column of side
-/// stats on the right. Extracted from `GameSummarySectionWidget`'s former
-/// private `_WinnerCard` so practice drills and Shanghai can share the
-/// chrome (#230).
+/// The result of a finished game: an outlined card with an optional badge, a
+/// headline and a subline on the left, and the main figures on the right
+/// (DESIGN_SYSTEM.md §7.2). The figures move below the header, in two
+/// columns, when there are more than two or when the text does not fit.
 class PostGameHeroCard extends StatelessWidget {
   const PostGameHeroCard({
     super.key,
     required this.headline,
     this.badge,
-    this.badgeIcon,
     this.subline,
-    this.sideStats = const [],
-    this.accentColor,
-    this.backgroundIcon,
+    this.stats = const [],
     this.muted = false,
+    this.caption,
   });
 
-  /// Big headline text (uppercased by this widget). For winner cards this is
-  /// the competitor name; for drills it can be a status string like
-  /// `Checked out!` or a numeric headline like `170 → 0`.
+  /// The winner's name, or a status such as "Not checked out".
   final String headline;
 
-  /// Optional pill above the headline (e.g. `WINNER`). When null the pill
-  /// row is omitted.
+  /// Short state above the headline (e.g. "Winner").
   final String? badge;
-  final IconData? badgeIcon;
 
-  /// Optional small caption below the headline (e.g. `1 LEG WON`).
   final String? subline;
 
-  final List<PostGameHeroStat> sideStats;
+  /// The first one is the main figure: it is the largest, and it takes the
+  /// accent unless [muted].
+  final List<PostGameHeroStat> stats;
 
-  /// Override for the left border + badge background + emphasized stat
-  /// color. Defaults to `cs.primaryFixed` for the fills and
-  /// `AppTheme.accentForeground` for the emphasized stat and badge icon (or
-  /// `cs.outlineVariant` for both when [muted] is true).
-  final Color? accentColor;
-
-  /// Decorative outline icon in the top-right of the headline area
-  /// (e.g. `Icons.emoji_events` for winners). Omitted when null.
-  final IconData? backgroundIcon;
-
-  /// When true the card uses neutral colors throughout — used for
-  /// non-celebratory outcomes like Bob's 27 busted-to-zero.
+  /// Nothing to celebrate (a tie, a game ended early, a lost drill): no accent
+  /// on the badge or on the main figure.
   final bool muted;
 
-  static const double _padding = 20;
-  static const double _accentBorder = 4;
-  static const double _pillHorizontalPadding = 12;
-  static const double _badgeIconGap = 8;
-  static const double _badgeIconSize = 20;
+  /// First line of the card, over its whole width (e.g. the game and its date
+  /// in the history). The figures then go below the header.
+  final Widget? caption;
 
-  static TextStyle _headlineStyle(ColorScheme cs) => AppTextStyles.headlineSmall
-      .copyWith(color: cs.onSurface, fontWeight: FontWeight.w900);
+  static const EdgeInsets _headerPadding = EdgeInsets.symmetric(
+    horizontal: 20,
+    vertical: 18,
+  );
+  static const EdgeInsets _badgePadding = EdgeInsets.symmetric(
+    horizontal: 12,
+    vertical: 4,
+  );
+  static const double _statsPadding = 12;
 
-  static TextStyle? _badgeStyle(TextTheme tt, Color onAccent) =>
-      tt.labelSmall?.copyWith(color: onAccent, fontWeight: FontWeight.w900);
+  /// Share of the card the figures take beside the header, room permitting.
+  static const double _statsShare = 0.47;
+  static const double _minHeadlineSize = 20;
 
-  static TextStyle? _sublineStyle(TextTheme tt, ColorScheme cs) =>
-      tt.bodySmall?.copyWith(
-        color: cs.onSurfaceVariant,
-        letterSpacing: 1.2,
-        fontWeight: FontWeight.w600,
-      );
+  static TextStyle _headlineStyle(ColorScheme cs) =>
+      AppTextStyles.headlineLarge.copyWith(color: cs.onSurface);
+
+  static TextStyle _badgeStyle(Color color) => AppTextStyles.labelSmall
+      .copyWith(color: color, fontWeight: FontWeight.w700);
+
+  static TextStyle _sublineStyle(ColorScheme cs) => AppTextStyles.labelMedium
+      .copyWith(color: cs.onSurfaceVariant, height: 1.2);
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    final accent = accentColor ?? (muted ? cs.outlineVariant : cs.primaryFixed);
-    // Text and icons need the theme-aware accent: the neon fill colour is
-    // ~1.2:1 on the light surfaces (DESIGN_SYSTEM §2.6).
-    final accentText = accentColor ??
-        (muted ? cs.outlineVariant : AppTheme.accentForeground(context));
-    final onAccent = muted ? cs.onSurface : cs.onPrimaryFixed;
+    final measure = TextMeasurer.of(context);
 
-    final header = _buildHeader(cs, tt, accent, accentText, onAccent);
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
-      child: Container(
-        decoration: BoxDecoration(
-          color: cs.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
-          border: Border(
-            left: BorderSide(color: accent, width: _accentBorder),
-          ),
-        ),
-        child: sideStats.isEmpty
-            ? SizedBox(width: double.infinity, child: header)
-            : LayoutBuilder(
-                builder: (context, constraints) {
-                  // Side by side only while the header column keeps room for
-                  // its widest word and the stats column for its numerals.
-                  // Otherwise (large system text, long names) the stats move
-                  // below the header instead of squeezing the name into
-                  // mid-word breaks (DESIGN_SYSTEM §13).
-                  final measure = TextMeasurer.of(context);
-                  // The Container already deducts the accent border from
-                  // these constraints; the + 1 is the stats column's own
-                  // left border.
-                  final needed =
-                      _headerMinWidth(measure, cs, tt, onAccent) +
-                      _sideColumnWidth(measure, cs, tt) +
-                      1;
-                  return needed <= constraints.maxWidth
-                      ? _buildSideBySide(cs, accentText, header)
-                      : _buildStacked(cs, accentText, header);
-                },
-              ),
-      ),
+    return Container(
+      width: double.infinity,
+      decoration: AppTheme.outlinedCardDecoration(cs),
+      child: caption == null
+          ? _result(cs, measure)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                  child: caption,
+                ),
+                _result(cs, measure),
+              ],
+            ),
     );
   }
 
-  Widget _buildHeader(
-    ColorScheme cs,
-    TextTheme tt,
-    Color accent,
-    Color accentText,
-    Color onAccent,
-  ) {
-    return Padding(
-      padding: const EdgeInsets.all(_padding),
-      child: Stack(
-        children: [
-          if (backgroundIcon != null)
-            Positioned(
-              right: -24,
-              top: -24,
-              child: Icon(
-                backgroundIcon,
-                size: 120,
-                color: cs.onSurface.withValues(alpha: 0.04),
-              ),
-            ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _result(ColorScheme cs, TextMeasurer measure) => LayoutBuilder(
+    builder: (context, constraints) {
+      final width = constraints.maxWidth;
+      if (stats.isEmpty) return _header(cs, measure, width);
+
+      final headerNeeds = _headerMinWidth(measure, cs);
+      final statsNeed = _statsMinWidth(context, measure, cs);
+      // Beside the header only while no word of it has to break.
+      if (caption == null &&
+          stats.length <= 2 &&
+          headerNeeds + statsNeed <= width) {
+        final wanted = width * _statsShare;
+        final statsWidth = wanted < statsNeed
+            ? statsNeed
+            : (wanted > width - headerNeeds ? width - headerNeeds : wanted);
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (badge != null) ...[
-                Row(
+              Expanded(child: _header(cs, measure, width - statsWidth)),
+              _figures(
+                cs,
+                width: statsWidth,
+                border: Border(left: _line(cs)),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: _pillHorizontalPadding,
-                        vertical: 4,
+                    for (final (i, stat) in stats.indexed) ...[
+                      if (i > 0) const SizedBox(height: AppSpacing.space3),
+                      _HeroStat(
+                        stat: stat,
+                        main: i == 0,
+                        large: i == 0,
+                        accent: !muted,
                       ),
-                      decoration: BoxDecoration(
-                        color: accent,
-                        borderRadius: BorderRadius.circular(
-                          AppTheme.radiusFull,
-                        ),
-                      ),
-                      child: Text(badge!, style: _badgeStyle(tt, onAccent)),
-                    ),
-                    if (badgeIcon != null) ...[
-                      const SizedBox(width: _badgeIconGap),
-                      Icon(badgeIcon, color: accentText, size: _badgeIconSize),
                     ],
                   ],
                 ),
-                const SizedBox(height: 12),
-              ],
-              // Headlines wrap at word boundaries only: the layout choice in
-              // [build] guarantees the column is at least as wide as the
-              // widest word. Up to three lines fit multi-word status
-              // headlines like "Not checked out"; the ellipsis is only a
-              // last-resort overflow guard (#341).
-              Text(
-                headline.toUpperCase(),
-                style: _headlineStyle(cs),
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
               ),
-              if (subline != null) ...[
-                const SizedBox(height: 4),
-                Text(subline!, style: _sublineStyle(tt, cs)),
-              ],
             ],
           ),
-        ],
-      ),
-    );
-  }
+        );
+      }
 
-  Widget _buildSideBySide(ColorScheme cs, Color accent, Widget header) {
-    return IntrinsicHeight(
-      child: Row(
+      return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(child: header),
-          Container(
-            padding: const EdgeInsets.all(_padding),
-            decoration: BoxDecoration(
-              color: cs.surfaceContainer,
-              border: Border(
-                left: BorderSide(
-                  color: cs.outlineVariant.withValues(alpha: 0.15),
-                ),
-              ),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (var i = 0; i < sideStats.length; i++) ...[
-                  if (i > 0) ...[
-                    const SizedBox(height: 16),
-                    Container(
-                      height: 1,
-                      width: 48,
-                      color: cs.outlineVariant.withValues(
-                        alpha: AppTheme.opacityGhostBorderStrong,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                  _SideStat(stat: sideStats[i], accent: accent),
-                ],
-              ],
+          _header(cs, measure, width),
+          _figures(
+            cs,
+            border: Border(top: _line(cs)),
+            child: _grid(
+              twoColumns:
+                  _statWidth(context, measure, cs, largeFirst: false) * 2 +
+                      2 * _statsPadding <=
+                  width,
             ),
           ),
         ],
-      ),
-    );
-  }
+      );
+    },
+  );
 
-  Widget _buildStacked(ColorScheme cs, Color accent, Widget header) {
+  static BorderSide _line(ColorScheme cs) =>
+      BorderSide(color: cs.outline, width: AppTheme.outlineWidth);
+
+  Widget _figures(
+    ColorScheme cs, {
+    required Border border,
+    required Widget child,
+    double? width,
+  }) => Container(
+    width: width,
+    padding: const EdgeInsets.symmetric(
+      horizontal: _statsPadding,
+      vertical: 14,
+    ),
+    decoration: BoxDecoration(border: border),
+    child: child,
+  );
+
+  Widget _grid({required bool twoColumns}) {
+    final perRow = twoColumns ? 2 : 1;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        header,
-        Container(
-          padding: const EdgeInsets.all(_padding),
-          decoration: BoxDecoration(
-            color: cs.surfaceContainer,
-            border: Border(
-              top: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.15)),
-            ),
-          ),
-          child: Wrap(
-            alignment: WrapAlignment.spaceEvenly,
-            spacing: 24,
-            runSpacing: 16,
+        for (var i = 0; i < stats.length; i += perRow) ...[
+          if (i > 0) const SizedBox(height: AppSpacing.space3),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final stat in sideStats)
-                _SideStat(stat: stat, accent: accent),
+              for (var j = i; j < i + perRow && j < stats.length; j++)
+                Expanded(
+                  child: _HeroStat(
+                    stat: stats[j],
+                    main: j == 0,
+                    large: false,
+                    accent: !muted,
+                  ),
+                ),
             ],
           ),
-        ),
+        ],
       ],
     );
   }
 
-  /// Narrowest header column (padding included) that fits the pill on one
-  /// line and the widest word of the headline and subline.
-  double _headerMinWidth(
-    TextMeasurer measure,
-    ColorScheme cs,
-    TextTheme tt,
-    Color onAccent,
-  ) {
-    var content = measure.widestWord(
-      headline.toUpperCase(),
-      _headlineStyle(cs),
+  Widget _header(ColorScheme cs, TextMeasurer measure, double width) {
+    final style = _headlineStyle(cs);
+    // A single word wider than the card gets a smaller size: it must not
+    // break in the middle.
+    final available = width - _headerPadding.horizontal;
+    final widest = measure.widestWord(headline, style);
+    var size = style.fontSize!;
+    if (widest > available && available > 0) {
+      size = (size * available / widest).floorToDouble();
+      if (size < _minHeadlineSize) size = _minHeadlineSize;
+    }
+
+    // Read as a whole, before the figures.
+    return MergeSemantics(
+      child: Padding(
+        padding: _headerPadding,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: badge == null
+              ? MainAxisAlignment.center
+              : MainAxisAlignment.start,
+          children: [
+            if (badge != null) ...[
+              Container(
+                padding: _badgePadding,
+                decoration: BoxDecoration(
+                  color: muted ? cs.surfaceContainer : cs.primary,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
+                ),
+                child: Text(
+                  badge!,
+                  style: _badgeStyle(muted ? cs.onSurface : cs.onPrimary),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.space4),
+            ],
+            Text(
+              headline,
+              style: style.copyWith(fontSize: size),
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+            ),
+            if (subline != null) ...[
+              const SizedBox(height: AppSpacing.space2),
+              Text(subline!, style: _sublineStyle(cs)),
+            ],
+          ],
+        ),
+      ),
     );
-    if (subline != null) {
-      final w = measure.widestWord(subline!, _sublineStyle(tt, cs));
-      if (w > content) content = w;
-    }
-    if (badge != null) {
-      var w =
-          measure.width(badge!, _badgeStyle(tt, onAccent)) +
-          2 * _pillHorizontalPadding;
-      if (badgeIcon != null) w += _badgeIconGap + _badgeIconSize;
-      if (w > content) content = w;
-    }
-    return content + 2 * _padding;
   }
 
-  /// Width the side stats column takes when laid out at its natural size.
-  double _sideColumnWidth(TextMeasurer measure, ColorScheme cs, TextTheme tt) {
-    var content = 48.0; // divider
-    for (final stat in sideStats) {
-      final label = measure.width(stat.label, _SideStat.labelStyle(tt, cs));
-      final value = measure.width(stat.value, _SideStat.valueStyle);
+  /// Narrowest header (padding included) that breaks no word.
+  double _headerMinWidth(TextMeasurer measure, ColorScheme cs) {
+    final content = [
+      measure.widestWord(headline, _headlineStyle(cs)),
+      if (subline != null) measure.widestWord(subline!, _sublineStyle(cs)),
+      if (badge != null)
+        measure.width(badge!, _badgeStyle(cs.onSurface)) +
+            _badgePadding.horizontal,
+    ].reduce((a, b) => a > b ? a : b);
+    return content.ceilToDouble() + _headerPadding.horizontal;
+  }
+
+  /// Narrowest column (padding included) beside the header.
+  double _statsMinWidth(
+    BuildContext context,
+    TextMeasurer measure,
+    ColorScheme cs,
+  ) =>
+      _statWidth(context, measure, cs, largeFirst: true) +
+      2 * _statsPadding +
+      AppTheme.outlineWidth;
+
+  /// Width that keeps every figure and every label on one line.
+  double _statWidth(
+    BuildContext context,
+    TextMeasurer measure,
+    ColorScheme cs, {
+    required bool largeFirst,
+  }) {
+    final numerals = TextMeasurer(
+      measure.defaultStyle,
+      AppTheme.scoreNumeralTextScaler(context),
+      measure.textDirection,
+    );
+    var content = 0.0;
+    for (final (i, stat) in stats.indexed) {
+      final label = measure.width(stat.label, _HeroStat.labelStyle(cs));
+      final value = numerals.width(
+        stat.value,
+        _HeroStat.valueStyle(large: largeFirst && i == 0),
+      );
       if (label > content) content = label;
       if (value > content) content = value;
     }
-    return content + 2 * _padding;
+    return content.ceilToDouble();
   }
 }
 
-class _SideStat extends StatelessWidget {
-  const _SideStat({required this.stat, required this.accent});
+class _HeroStat extends StatelessWidget {
+  const _HeroStat({
+    required this.stat,
+    required this.main,
+    required this.large,
+    required this.accent,
+  });
 
   final PostGameHeroStat stat;
-  final Color accent;
+  final bool main;
+  final bool large;
+  final bool accent;
 
-  static TextStyle? labelStyle(TextTheme tt, ColorScheme cs) =>
-      tt.labelSmall?.copyWith(color: cs.onSurfaceVariant, letterSpacing: 1.5);
+  static TextStyle labelStyle(ColorScheme cs) =>
+      AppTextStyles.bodyMedium.copyWith(
+        color: cs.onSurfaceVariant,
+        fontWeight: FontWeight.w600,
+        height: 1.2,
+      );
 
-  static TextStyle get valueStyle => AppTextStyles.scoreMedium;
+  static TextStyle valueStyle({required bool large}) =>
+      large ? AppTextStyles.scoreMedium : AppTextStyles.scoreSmall;
 
   @override
   Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    return Column(
-      children: [
-        Text(stat.label, style: labelStyle(tt, cs)),
-        const SizedBox(height: 4),
-        Text(
-          stat.value,
-          style: valueStyle.copyWith(
-            color: stat.danger
-                ? cs.error
-                : (stat.emphasize ? accent : cs.onSurface),
+    return MergeSemantics(
+      child: Column(
+        children: [
+          Text(stat.label, textAlign: TextAlign.center, style: labelStyle(cs)),
+          const SizedBox(height: AppSpacing.space1),
+          Text(
+            stat.value,
+            textScaler: AppTheme.scoreNumeralTextScaler(context),
+            maxLines: 1,
+            softWrap: false,
+            style: valueStyle(large: large).copyWith(
+              color: main && accent
+                  ? AppTheme.accentForeground(context)
+                  : cs.onSurface,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

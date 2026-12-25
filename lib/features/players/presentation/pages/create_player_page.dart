@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:dart_lodge/app/app_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import '../providers/players_provider.dart';
 import '../state/player_form_state.dart';
 import '../widgets/player_form_field_widget.dart';
+import '../widgets/player_form_layout_widget.dart';
 
 class CreatePlayerPage extends ConsumerStatefulWidget {
   const CreatePlayerPage({super.key});
@@ -49,7 +50,9 @@ class _CreatePlayerPageState extends ConsumerState<CreatePlayerPage> {
     ref.listen<PlayerFormState>(createPlayerProvider, (prev, next) {
       final wasSubmitting = prev?.isSubmitting ?? false;
       if (wasSubmitting && !next.isSubmitting && next.nameError == null) {
-        context.pop();
+        // Not a plain pop: Back may already have closed the page while the
+        // write was running.
+        popOrGo(context, GameRoutes.players);
       }
     });
 
@@ -57,27 +60,25 @@ class _CreatePlayerPageState extends ConsumerState<CreatePlayerPage> {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.playersNewPlayer)),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            PlayerFormFieldWidget(
-              controller: _controller,
-              focusNode: _focusNode,
-              error: state.nameError,
-              onChanged: (v) =>
-                  ref.read(createPlayerProvider.notifier).setName(v),
-              onSubmitted: _submit,
-            ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: state.isSubmitting ? null : _submit,
-              child: Text(l10n.playersCreatePlayer),
-            ),
-          ],
+      appBar: AppBar(
+        leading: BackButton(
+          onPressed: () => popOrGo(context, GameRoutes.players),
         ),
+        title: Text(l10n.playersNewPlayer),
+      ),
+      body: PlayerFormLayoutWidget(
+        submitLabel: l10n.playersCreatePlayer,
+        onSubmit: state.isSubmitting ? null : _submit,
+        children: [
+          PlayerFormFieldWidget(
+            controller: _controller,
+            focusNode: _focusNode,
+            error: state.nameError,
+            onChanged: (v) =>
+                ref.read(createPlayerProvider.notifier).setName(v),
+            onSubmitted: _submit,
+          ),
+        ],
       ),
     );
   }

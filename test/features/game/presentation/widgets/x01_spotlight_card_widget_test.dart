@@ -3,18 +3,17 @@
 // The remaining must never clip, at any phone width, for 3- and 4-digit
 // scores.
 
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'package:dart_lodge/core/utils/app_colors.dart';
 import 'package:dart_lodge/core/utils/app_text_styles.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/x01_spotlight_card_widget.dart';
+
 
 Future<void> _pump(
   WidgetTester tester, {
@@ -58,9 +57,9 @@ Future<void> _pump(
                 turnTotal: turnTotal,
                 busted: busted,
                 checkoutRoute: route,
-                turnLabel: 'TURN',
+                turnLabel: 'Turn',
                 bustLabel: 'BUST',
-                checkoutLabel: 'CHECKOUT',
+                checkoutLabel: 'Checkout',
                 bustFlashAnim: controller,
                 solo: solo,
                 sampleValues: sampleValues,
@@ -92,39 +91,30 @@ void _expectNotClipped(RenderParagraph p, String label) {
 double _fontSize(RenderParagraph p) => (p.text as TextSpan).style!.fontSize!;
 
 void main() {
-  setUpAll(() async {
-    GoogleFonts.config.allowRuntimeFetching = false;
-    final family = AppTextStyles.scoreMedium.fontFamily!;
-    final bytes = File('assets/fonts/google_fonts/SpaceGrotesk-Bold.ttf')
-        .readAsBytesSync();
-    await (FontLoader(
-      family,
-    )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
-  });
-
   testWidgets('line 1 shows the name and PPR; legs only in a match', (
     tester,
   ) async {
     await _pump(tester);
-    expect(find.text('ALICE'), findsOneWidget);
+    expect(find.text('Alice'), findsOneWidget);
     expect(find.text('PPR 58.4'), findsOneWidget);
 
     // The PPR readout sits at the card's right edge.
     final card = tester.getRect(find.byType(X01SpotlightCardWidget));
     expect(
       tester.getRect(find.text('PPR 58.4')).right,
-      closeTo(card.right - 13, 1),
+      closeTo(card.right - 16, 1),
     );
 
-    await _pump(tester, legsWon: 'LEGS 1');
-    expect(find.text('PPR 58.4 · LEGS 1'), findsOneWidget);
+    await _pump(tester, legsWon: 'Legs 1');
+    expect(find.text('PPR 58.4 · Legs 1'), findsOneWidget);
   });
 
-  testWidgets('the TURN slot shows the total in the board accent', (
+  testWidgets('the visit total is in the accent, named for screen readers', (
     tester,
   ) async {
     await _pump(tester, turnTotal: 34);
-    expect(find.text('TURN'), findsOneWidget);
+    expect(find.text('Turn'), findsNothing);
+    expect(find.bySemanticsLabel('Turn\n34'), findsOneWidget);
     final total = tester.widget<Text>(find.text('34'));
     expect(total.style?.color, AppColors.primary);
 
@@ -146,14 +136,14 @@ void main() {
     tester,
   ) async {
     await _pump(tester, score: 141, route: 'T20 · T19 · D12');
-    expect(find.text('CHECKOUT'), findsOneWidget);
-    expect(find.text('T20 · T19 · D12'), findsOneWidget);
+    expect(find.text('Checkout'), findsOneWidget);
+    expect(find.text('T20 T19 D12'), findsOneWidget);
 
     final cardFinder = find.byType(X01SpotlightCardWidget);
     final withRoute = tester.getSize(cardFinder).height;
     await _pump(tester, score: 301);
-    expect(find.text('CHECKOUT'), findsOneWidget);
-    expect(find.text('T20 · T19 · D12'), findsNothing);
+    expect(find.text('Checkout'), findsOneWidget);
+    expect(find.text('T20 T19 D12'), findsNothing);
     expect(
       tester.getSize(cardFinder).height,
       withRoute,
@@ -205,7 +195,7 @@ void main() {
     await _pump(
       tester,
       width: 360,
-      legsWon: 'LEGS 1',
+      legsWon: 'Legs 1',
       route: 'T20 · T19 · D12',
       textScale: 2.0,
     );

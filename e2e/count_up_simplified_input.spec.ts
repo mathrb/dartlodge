@@ -48,16 +48,16 @@ test.describe('Count-Up simplified keypad (#720)', { tag: ['@countup'] }, () => 
       // off (default), so the manual simplified keypad is up.
       await page.getByRole('button', { name: /Casual/i }).click();
       await page.getByRole('button', { name: /Select Count-Up/i }).click();
-      await page.getByRole('button', { name: /NEW PLAYER/ }).click();
+      await page.getByRole('button', { name: 'New player', exact: true }).click();
       await page.getByRole('textbox', { name: /Player name/i }).fill('Cody720');
       await page.getByRole('button', { name: /CREATE PLAYER/i }).click();
       await page.getByRole('button', { name: /START GAME/i }).click();
 
-      await expect(page.getByRole('button', { name: 'Triple TRIPLE', exact: true }))
+      await expect(page.getByRole('button', { name: 'Triple', exact: true }))
         .toBeVisible({ timeout: 15000 });
 
       // Arm Triple, tap 20 → T20 = 60 (Count-Up accumulates). 0 → 60.
-      await page.getByRole('button', { name: 'Triple TRIPLE', exact: true }).click();
+      await page.getByRole('button', { name: 'Triple', exact: true }).click();
       await page.getByRole('button', { name: '20 20', exact: true }).click();
       await expect(page.getByText('60', { exact: true }).first()).toBeVisible({ timeout: 10000 });
 

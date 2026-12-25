@@ -37,14 +37,14 @@ void main() {
     )));
 
     // Hero card
-    expect(find.text('ALICE'), findsOneWidget);
+    expect(find.text('Alice'), findsOneWidget);
     expect(find.text('Shanghai'), findsOneWidget);
     // Hero label "TOTAL SCORE" + table row "TOTAL SCORE" (uppercased category).
-    expect(find.text('TOTAL SCORE'), findsNWidgets(2));
-    expect(find.text('SHANGHAIS'), findsOneWidget);
-    expect(find.text('SHANGHAI BONUSES'), findsOneWidget);
-    expect(find.text('BEST ROUND'), findsOneWidget);
-    expect(find.text('ROUNDS PLAYED'), findsOneWidget);
+    expect(find.text('Total score'), findsNWidgets(2));
+    expect(find.text('Shanghais'), findsOneWidget);
+    expect(find.text('Shanghai bonuses'), findsOneWidget);
+    expect(find.text('Best round'), findsOneWidget);
+    expect(find.text('Rounds played'), findsOneWidget);
 
     // Values appear at least once (hero or table).
     expect(find.text('248'), findsWidgets);
@@ -71,8 +71,8 @@ void main() {
       ),
     )));
 
-    expect(find.text('BOB'), findsOneWidget);
-    expect(find.text('SHANGHAIS'), findsOneWidget);
+    expect(find.text('Bob'), findsOneWidget);
+    expect(find.text('Shanghais'), findsOneWidget);
     expect(find.text('0'), findsWidgets);
   });
 
@@ -104,9 +104,9 @@ void main() {
       ),
     )));
 
-    // Hero shows the winner.
-    expect(find.text('ALICE'), findsOneWidget);
-    expect(find.text('WINNER'), findsOneWidget);
+    // The winner is on the hero and in the breakdown.
+    expect(find.text('Alice'), findsNWidgets(2));
+    expect(find.text('Winner'), findsOneWidget);
     // Bob is surfaced as a column too — not hidden because he didn't win.
     expect(find.text('Bob'), findsOneWidget);
     // Per-player score row visible.
@@ -165,15 +165,13 @@ void main() {
         ),
       )));
 
-      expect(find.text('ENDED EARLY'), findsOneWidget);
-      expect(find.text('NO WINNER'), findsOneWidget);
-      // The hero uppercases its headline; the breakdown keeps names as-is.
-      expect(find.text('ANA'), findsNothing,
-          reason: 'the first-listed leader must not headline the hero');
-      expect(find.text('WINNER'), findsNothing);
-      // No hero side stats: TOTAL SCORE appears only as the table row.
-      expect(find.text('SHANGHAIS'), findsNothing);
-      expect(find.text('TOTAL SCORE'), findsOneWidget);
+      expect(find.text('Ended early'), findsOneWidget);
+      expect(find.text('No winner'), findsOneWidget);
+      expect(find.text('Winner'), findsNothing);
+      // No hero figures: the total score is only a table row.
+      expect(find.text('Shanghais'), findsNothing);
+      expect(find.text('Total score'), findsOneWidget);
+      // Once each, in the breakdown: nobody headlines the hero.
       for (final name in ['Ana', 'Ben', 'Cal', 'Dee']) {
         expect(find.text(name), findsOneWidget);
       }
@@ -199,8 +197,8 @@ void main() {
         ),
       )));
 
-      expect(find.text('ENDED EARLY'), findsOneWidget);
-      expect(find.text('ALICE'), findsOneWidget);
+      expect(find.text('Ended early'), findsOneWidget);
+      expect(find.text('Alice'), findsOneWidget);
       // Hero stat + table cell both read 14; neither may be accent-coloured.
       for (final t in tester.widgetList<Text>(find.text('14'))) {
         expect(t.style?.color, onSurface());
@@ -226,7 +224,7 @@ void main() {
         ),
       )));
 
-      expect(find.text('ENDED EARLY'), findsNothing);
+      expect(find.text('Ended early'), findsNothing);
       final heroScore = tester.widgetList<Text>(find.text('248')).first;
       expect(heroScore.style?.color, isNot(onSurface()));
     });
@@ -241,10 +239,10 @@ void main() {
         ),
       )));
 
-      expect(find.text('ENDED EARLY'), findsNothing);
-      expect(find.text('NO WINNER'), findsNothing);
-      expect(find.text('BEN'), findsOneWidget);
-      expect(find.text('WINNER'), findsOneWidget);
+      expect(find.text('Ended early'), findsNothing);
+      expect(find.text('No winner'), findsNothing);
+      expect(find.text('Ben'), findsNWidgets(2));
+      expect(find.text('Winner'), findsOneWidget);
     });
   });
 }

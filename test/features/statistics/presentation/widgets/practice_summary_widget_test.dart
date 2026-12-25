@@ -36,14 +36,14 @@ void main() {
         ),
       )));
 
-      expect(find.text('ALICE'), findsOneWidget);
+      expect(find.text('Alice'), findsOneWidget);
       expect(find.text('Around the Clock'), findsOneWidget);
-      expect(find.text('TURNS'), findsOneWidget);
+      expect(find.text('Turns'), findsOneWidget);
       expect(find.text('12'), findsOneWidget);
-      expect(find.text('DARTS'), findsOneWidget);
+      expect(find.text('Darts'), findsOneWidget);
       expect(find.text('35'), findsOneWidget);
       // No doubles-only tag when variant is standard.
-      expect(find.text('DOUBLES ONLY'), findsNothing);
+      expect(find.text('Around the Clock (Doubles only)'), findsNothing);
       // Solo drill: no per-player breakdown grid.
       expect(find.text('Finished'), findsNothing);
     });
@@ -66,7 +66,7 @@ void main() {
         ),
       )));
 
-      expect(find.text('DOUBLES ONLY'), findsOneWidget);
+      expect(find.text('Around the Clock (Doubles only)'), findsOneWidget);
     });
 
     testWidgets(
@@ -92,12 +92,12 @@ void main() {
         ),
       )));
 
-      expect(find.text('ALICE'), findsOneWidget);
-      expect(find.text('TURNS'), findsOneWidget);
+      expect(find.text('Alice'), findsOneWidget);
+      expect(find.text('Turns'), findsOneWidget);
       // No breakdown grid — single-player completion uses hero-only chrome.
-      expect(find.text('LAST TARGET HIT'), findsNothing);
-      expect(find.text('FINISHED'), findsNothing);
-      expect(find.text('WINNER'), findsNothing);
+      expect(find.text('Last target hit'), findsNothing);
+      expect(find.text('Finished'), findsNothing);
+      expect(find.text('Winner'), findsNothing);
     });
 
     testWidgets('Around the Clock multi-player renders winner hero + per-player breakdown',
@@ -135,17 +135,16 @@ void main() {
         ),
       )));
 
-      // Hero shows the winner's data.
-      expect(find.text('ALICE'), findsOneWidget);
-      // Breakdown surfaces all 3 competitors (Alice carries the WINNER tag).
+      // The winner is on the hero and in the breakdown.
+      expect(find.text('Alice'), findsNWidgets(2));
+      // Breakdown surfaces all 3 competitors.
       // Bob appears at minimum in the breakdown column header.
       expect(find.text('Bob'), findsWidgets);
       expect(find.text('Carol'), findsWidgets);
-      expect(find.text('WINNER'), findsOneWidget);
-      // Per-player rows are present — category labels are uppercased
-      // by the breakdown chrome (#230).
-      expect(find.text('LAST TARGET HIT'), findsOneWidget);
-      expect(find.text('FINISHED'), findsOneWidget);
+      expect(find.text('Winner'), findsOneWidget);
+      // Per-player rows are present.
+      expect(find.text('Last target hit'), findsOneWidget);
+      expect(find.text('Finished'), findsOneWidget);
       // Non-winners' highest-target values surface.
       expect(find.text('13'), findsOneWidget);
       expect(find.text('4'), findsOneWidget);
@@ -160,11 +159,11 @@ void main() {
         ),
       )));
 
-      expect(find.text('ALICE'), findsOneWidget);
+      expect(find.text('Alice'), findsOneWidget);
       expect(find.text('Catch 40'), findsOneWidget);
-      expect(find.text('SCORE'), findsOneWidget);
+      expect(find.text('Score'), findsOneWidget);
       expect(find.text('78 / 120'), findsOneWidget);
-      expect(find.text('TARGETS'), findsOneWidget);
+      expect(find.text('Targets'), findsOneWidget);
       expect(find.text('26 / 40'), findsOneWidget);
     });
 
@@ -179,14 +178,14 @@ void main() {
         ),
       )));
 
-      expect(find.text('ALICE'), findsOneWidget);
+      expect(find.text('Alice'), findsOneWidget);
       expect(find.text("Bob's 27"), findsOneWidget);
-      expect(find.text('FINAL SCORE'), findsOneWidget);
+      expect(find.text('Final score'), findsOneWidget);
       expect(find.text('162'), findsOneWidget);
-      expect(find.text('ROUND'), findsOneWidget);
+      expect(find.text('Round'), findsOneWidget);
       // 21 rounds incl. the Double-Bull finale (#588).
       expect(find.text('21 / 21'), findsOneWidget);
-      expect(find.text('BUSTED'), findsNothing);
+      expect(find.text('Busted'), findsNothing);
     });
 
     testWidgets("Bob's 27 busted shows BUSTED tag + muted style",
@@ -200,7 +199,7 @@ void main() {
         ),
       )));
 
-      expect(find.text('BUSTED'), findsOneWidget);
+      expect(find.text('Busted'), findsOneWidget);
       expect(find.text("Bob's 27: drill ended"), findsOneWidget);
     });
 
@@ -234,14 +233,13 @@ void main() {
 
       // Pre-fix: Alice rendered as the hero "winner" with 0/0 stats.
       // Post-fix: a generic "no winner" hero with the ENDED EARLY badge.
-      expect(find.text('ENDED EARLY'), findsOneWidget);
-      expect(find.text('NO WINNER'), findsOneWidget,
-          reason: 'PostGameHeroCard uppercases the headline');
-      expect(find.text('ALICE'), findsNothing,
-          reason: 'Alice must not appear as the hero headline');
+      expect(find.text('Ended early'), findsOneWidget);
+      expect(find.text('No winner'), findsOneWidget);
+      expect(find.text('Alice'), findsOneWidget,
+          reason: 'Alice is only in the breakdown, not the hero headline');
       // The hero's WINNER subtitle column should not appear when no winner
       // (the breakdown table below still shows zeroed stats per player).
-      expect(find.text('WINNER'), findsNothing);
+      expect(find.text('Winner'), findsNothing);
     });
 
     group('drill ended early from the menu', () {
@@ -283,15 +281,14 @@ void main() {
           ),
         )));
 
-        expect(find.text('ENDED EARLY'), findsOneWidget);
-        expect(find.text('NO WINNER'), findsOneWidget);
-        // The hero uppercases its headline; the breakdown keeps names as-is.
-        expect(find.text('ALEXANDRA'), findsNothing,
-            reason: 'the first-listed player must not headline the hero');
-        expect(find.text('Alexandra'), findsOneWidget);
-        expect(find.text('WINNER'), findsNothing);
+        expect(find.text('Ended early'), findsOneWidget);
+        expect(find.text('No winner'), findsOneWidget);
+        expect(find.text('Alexandra'), findsOneWidget,
+            reason: 'only in the breakdown: the first-listed player must not '
+                'headline the hero');
+        expect(find.text('Winner'), findsNothing);
         // Each player's progress is still in the breakdown.
-        expect(find.text('LAST TARGET HIT'), findsOneWidget);
+        expect(find.text('Last target hit'), findsOneWidget);
       });
 
       testWidgets(
@@ -314,10 +311,9 @@ void main() {
           ),
         )));
 
-        expect(find.text('ENDED EARLY'), findsOneWidget);
-        expect(find.text('DOUBLES ONLY'), findsNothing,
-            reason: 'one badge slot: ended early wins');
-        expect(find.text('ALICE'), findsOneWidget);
+        expect(find.text('Ended early'), findsOneWidget);
+        expect(find.text('Around the Clock (Doubles only)'), findsOneWidget);
+        expect(find.text('Alice'), findsOneWidget);
         final turns = tester.widget<Text>(find.text('4'));
         expect(turns.style?.color, onSurface(),
             reason: 'the turns stat must not be accent-emphasised');
@@ -335,8 +331,8 @@ void main() {
           ),
         )));
 
-        expect(find.text('ENDED EARLY'), findsOneWidget);
-        expect(find.text('BUSTED'), findsNothing);
+        expect(find.text('Ended early'), findsOneWidget);
+        expect(find.text('Busted'), findsNothing);
         expect(find.text("Bob's 27"), findsOneWidget);
         final score = tester.widget<Text>(find.text('27'));
         expect(score.style?.color, onSurface());
@@ -353,7 +349,7 @@ void main() {
           ),
         )));
 
-        expect(find.text('ENDED EARLY'), findsNothing);
+        expect(find.text('Ended early'), findsNothing);
         final score = tester.widget<Text>(find.text('162'));
         expect(score.style?.color, isNot(onSurface()));
       });
@@ -368,16 +364,14 @@ void main() {
           ),
         )));
 
-        expect(find.text('ENDED EARLY'), findsOneWidget);
+        expect(find.text('Ended early'), findsOneWidget);
         final score = tester.widget<Text>(find.text('3 / 120'));
         expect(score.style?.color, onSurface());
       });
     });
 
-    testWidgets("Bob's 27 negative final score renders in error colour (#339)",
+    testWidgets("Bob's 27 negative final score is not celebrated (#339)",
         (tester) async {
-      const lightTheme = AppTheme.light;
-      final errorColor = lightTheme().colorScheme.error;
       await tester.pumpWidget(_wrap(const PracticeSummaryWidget(
         result: GameResult.bobs27(
           competitorName: 'Alice',
@@ -387,10 +381,9 @@ void main() {
         ),
       )));
 
-      // The final-score Text renders the literal "-3"; its colour should
-      // be the theme's error colour, not the standard accent.
-      final scoreText = tester.widget<Text>(find.text('-3'));
-      expect(scoreText.style?.color, errorColor);
+      // A true minus sign, in the text colour and not in the accent.
+      final scoreText = tester.widget<Text>(find.text('−3'));
+      expect(scoreText.style?.color, AppTheme.light().colorScheme.onSurface);
     });
 
     testWidgets('170 Checkout single attempt success shows "Checked out!"',
@@ -405,14 +398,14 @@ void main() {
         ),
       )));
 
-      expect(find.text('CHECKED OUT!'), findsOneWidget);
+      expect(find.text('Checked out!'), findsOneWidget);
       expect(find.text('Alice'), findsOneWidget);
-      expect(find.text('DARTS'), findsOneWidget);
-      expect(find.text('FROM'), findsOneWidget);
+      expect(find.text('Darts'), findsOneWidget);
+      expect(find.text('From'), findsOneWidget);
       expect(find.text('170'), findsOneWidget);
       // #636: darts-per-checkout side-stat (9 darts / 1 checkout = 9), so "9"
       // now appears twice (DARTS total + DARTS/CHECKOUT).
-      expect(find.text('DARTS/CHECKOUT'), findsOneWidget);
+      expect(find.text('Darts/checkout'), findsOneWidget);
       expect(find.text('9'), findsNWidgets(2));
     });
 
@@ -428,9 +421,9 @@ void main() {
         ),
       )));
 
-      expect(find.text('NOT CHECKED OUT'), findsOneWidget);
+      expect(find.text('Not checked out'), findsOneWidget);
       expect(find.text('170'), findsOneWidget);
-      expect(find.text('CHECKED OUT'), findsNothing);
+      expect(find.text('Goal reached'), findsNothing);
     });
 
     testWidgets(
@@ -449,15 +442,15 @@ void main() {
         ),
       )));
 
-      expect(find.text('1 OF 2 CHECKOUTS'), findsOneWidget);
-      expect(find.text('1 OF 3 CHECKOUTS'), findsNothing);
-      expect(find.text('SUCCESS RATE'), findsOneWidget);
+      expect(find.text('1 of 2 checkouts'), findsOneWidget);
+      expect(find.text('1 of 3 checkouts'), findsNothing);
+      expect(find.text('Success rate'), findsOneWidget);
       expect(find.text('33%'), findsOneWidget);
-      expect(find.text('DARTS'), findsOneWidget);
+      expect(find.text('Darts'), findsOneWidget);
       // #636: DARTS/CHECKOUT side-stat (9 / 1 = 9) → "9" appears twice.
-      expect(find.text('DARTS/CHECKOUT'), findsOneWidget);
+      expect(find.text('Darts/checkout'), findsOneWidget);
       expect(find.text('9'), findsNWidgets(2));
-      expect(find.text('CHECKED OUT'), findsNothing);
+      expect(find.text('Goal reached'), findsNothing);
     });
 
     testWidgets(
@@ -477,8 +470,8 @@ void main() {
         ),
       )));
 
-      expect(find.text('CHECKED OUT'), findsOneWidget);
-      expect(find.text('2 OF 2 CHECKOUTS'), findsOneWidget);
+      expect(find.text('Goal reached'), findsOneWidget);
+      expect(find.text('2 of 2 checkouts'), findsOneWidget);
     });
 
     testWidgets('170 Checkout ∞ mode shows a plain checkout count (#603)',
@@ -494,8 +487,8 @@ void main() {
         ),
       )));
 
-      expect(find.text('3 CHECKOUTS'), findsOneWidget);
-      expect(find.text('CHECKED OUT'), findsNothing);
+      expect(find.text('3 checkouts'), findsOneWidget);
+      expect(find.text('Goal reached'), findsNothing);
     });
 
     testWidgets('Checkout ∞ mode with one checkout uses the singular',
@@ -513,8 +506,8 @@ void main() {
         ),
       )));
 
-      expect(find.text('1 CHECKOUT'), findsOneWidget);
-      expect(find.text('1 CHECKOUTS'), findsNothing);
+      expect(find.text('1 checkout'), findsOneWidget);
+      expect(find.text('1 checkouts'), findsNothing);
     });
 
     testWidgets('170 Checkout no success shows "Not checked out" (#603)',
@@ -530,8 +523,8 @@ void main() {
         ),
       )));
 
-      expect(find.text('NOT CHECKED OUT'), findsOneWidget);
-      expect(find.text('CHECKED OUT'), findsNothing);
+      expect(find.text('Not checked out'), findsOneWidget);
+      expect(find.text('Goal reached'), findsNothing);
     });
   });
 }

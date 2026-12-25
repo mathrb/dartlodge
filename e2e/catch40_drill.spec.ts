@@ -7,7 +7,7 @@
  * scores 3, in 3 darts 2 (99 in 3 darts is the exception: 3), in 4-6 darts 1,
  * and a failure 0. Rules oracle: docs/games/catch-40.md.
  *
- * The board renders a progress line "Target {t} | Visit {v}/2 | Score {s}",
+ * The board renders a progress line "Target {t}, visit {v}/2, score {s}",
  * which every assertion here reads. Score only moves when a target is closed
  * (NEXT TARGET, or `advance()` on the sim path), so each closed target asserts
  * its own points.
@@ -47,7 +47,7 @@ async function boot(browser: Browser): Promise<Page> {
 async function startDrill(page: Page, player: string): Promise<void> {
   await page.getByRole('button', { name: /Practice/i }).click();
   await page.getByRole('button', { name: /Select Catch 40/i }).click();
-  await page.getByRole('button', { name: /NEW PLAYER/ }).click();
+  await page.getByRole('button', { name: 'New player', exact: true }).click();
   await page.getByRole('textbox', { name: /Player name/i }).fill(player);
   await page.getByRole('button', { name: /CREATE PLAYER/i }).click();
   await page.getByRole('button', { name: /START GAME/i }).click();
@@ -56,10 +56,10 @@ async function startDrill(page: Page, player: string): Promise<void> {
 
 /** The board's progress line for target [t], visit [v], drill score [s]. */
 function progress(page: Page, t: number, v: number, s: number) {
-  return page.getByText(`Target ${t} | Visit ${v}/2 | Score ${s}`, { exact: true });
+  return page.getByText(`Target ${t}, visit ${v}/2, score ${s}`, { exact: true });
 }
 
-/** Manual keypad tap by accessible name ("Double 18 18", "Miss MISS"). */
+/** Manual keypad tap by accessible name ("Double 18 18", "Miss"). */
 async function tap(page: Page, name: string): Promise<void> {
   await page.getByRole('button', { name, exact: true }).click();
   await page.waitForTimeout(250);
@@ -132,7 +132,7 @@ test.describe('Catch 40 drill', { tag: ['@catch40'] }, () => {
     await startDrill(page, 'C40manual');
 
     // 61 in 2 darts (SB + D18) → 3 pts.
-    await tap(page, 'Single Bull 25 BULL');
+    await tap(page, 'Single Bull 25');
     await tap(page, 'Double 18 18');
     await nextTarget(page);
     await expect(progress(page, 62, 1, 3)).toBeVisible({ timeout: 10000 });
@@ -157,7 +157,7 @@ test.describe('Catch 40 drill', { tag: ['@catch40'] }, () => {
     await expect(progress(page, 64, 1, 6)).toBeVisible({ timeout: 10000 });
 
     // 64: six misses → 0 pts, still moves on.
-    for (let i = 0; i < 6; i++) await tap(page, 'Miss MISS');
+    for (let i = 0; i < 6; i++) await tap(page, 'Miss');
     await nextTarget(page);
     await expect(progress(page, 65, 1, 6)).toBeVisible({ timeout: 10000 });
 
@@ -170,7 +170,7 @@ test.describe('Catch 40 drill', { tag: ['@catch40'] }, () => {
     await startDrill(page, 'C40undo');
 
     // 61 in 2 darts → 3 pts.
-    await tap(page, 'Single Bull 25 BULL');
+    await tap(page, 'Single Bull 25');
     await tap(page, 'Double 18 18');
     await nextTarget(page);
     await expect(progress(page, 62, 1, 3)).toBeVisible({ timeout: 10000 });
@@ -209,6 +209,10 @@ test.describe('Catch 40 drill', { tag: ['@catch40'] }, () => {
         await sim(page, `emit('${dart}')`);
         await page.waitForTimeout(150);
       }
+      // The board clear is ignored while the turn has no recorded dart yet, so
+      // wait until the last one landed (the target is closed).
+      await expect(page.getByRole('button', { name: 'NEXT TARGET' }))
+        .toBeEnabled({ timeout: 10000 });
       // advance() = board clear: closes a finished or a failed (6-dart) target.
       await sim(page, 'advance()');
       score += plan.points;
@@ -223,9 +227,9 @@ test.describe('Catch 40 drill', { tag: ['@catch40'] }, () => {
     expect(successes).toBe(30);
 
     await page.waitForURL('**/post-game/**', { timeout: 15000 });
-    await expect(page.getByText(`${score} / 120`, { exact: true })).toBeVisible({ timeout: 10000 });
-    await expect(page.getByText(`${successes} / 40`, { exact: true })).toBeVisible();
-    await expect(page.getByText('ENDED EARLY')).toHaveCount(0);
+    await expect(page.getByText(`${score} / 120`)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(`${successes} / 40`)).toBeVisible();
+    await expect(page.getByText('Ended early')).toHaveCount(0);
 
     await page.context().close();
   });
@@ -236,38 +240,41 @@ test.describe('Catch 40 drill', { tag: ['@catch40'] }, () => {
     await sim(page, 'enableAutoScoring()');
     await startDrill(page, 'C40clear');
 
+    // The board clear is ignored while the turn has no recorded dart yet: wait
+    // for the dart in the band.
+    const throwAndClear = async (dart: string) => {
+      await sim(page, `emit('${dart}')`);
+      await expect(page.getByRole('button', { name: dart, exact: true }))
+        .toBeVisible({ timeout: 10000 });
+      await sim(page, 'advance()');
+    };
+
     // 61: T19 leaves 4, then the board is cleared with 2 darts undetected.
-    await sim(page, "emit('T19')");
-    await page.waitForTimeout(150);
-    await sim(page, 'advance()');
+    await throwAndClear('T19');
     await expect(progress(page, 61, 2, 0)).toBeVisible({ timeout: 10000 });
 
     // D2 checks out on the 4th dart: 1 point, not the 2-dart 3.
-    await sim(page, "emit('D2')");
-    await page.waitForTimeout(150);
-    await sim(page, 'advance()');
+    await throwAndClear('D2');
     await expect(progress(page, 62, 1, 1)).toBeVisible({ timeout: 10000 });
 
     // 62: one dart per visit, cleared each time -> the target fails after
     // two visits (6 darts), not five.
     for (let v = 1; v <= 2; v++) {
       await expect(progress(page, 62, v, 1)).toBeVisible({ timeout: 10000 });
-      await sim(page, "emit('1')");
-      await page.waitForTimeout(150);
-      await sim(page, 'advance()');
+      await throwAndClear('1');
     }
     await expect(progress(page, 63, 1, 1)).toBeVisible({ timeout: 10000 });
 
     await page.context().close();
   });
 
-  test('End Drill from the board menu shows an ENDED EARLY summary', async ({ browser }) => {
+  test('End Drill from the board menu shows an "Ended early" summary', async ({ browser }) => {
     test.setTimeout(120000);
     const page = await boot(browser);
     await startDrill(page, 'C40end');
 
     // 61 in 2 darts → 3 pts, then end on 62.
-    await tap(page, 'Single Bull 25 BULL');
+    await tap(page, 'Single Bull 25');
     await tap(page, 'Double 18 18');
     await nextTarget(page);
     await expect(progress(page, 62, 1, 3)).toBeVisible({ timeout: 10000 });
@@ -278,9 +285,9 @@ test.describe('Catch 40 drill', { tag: ['@catch40'] }, () => {
       .evaluate((el) => (el as HTMLElement).click());
 
     await page.waitForURL('**/post-game/**', { timeout: 15000 });
-    await expect(page.getByText('ENDED EARLY')).toBeVisible({ timeout: 10000 });
-    await expect(page.getByText('3 / 120', { exact: true })).toBeVisible();
-    await expect(page.getByText('1 / 40', { exact: true })).toBeVisible();
+    await expect(page.getByText('Ended early')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('3 / 120')).toBeVisible();
+    await expect(page.getByText('1 / 40')).toBeVisible();
 
     await page.context().close();
   });

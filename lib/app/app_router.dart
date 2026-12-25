@@ -36,6 +36,20 @@ import 'package:dart_lodge/features/auto_scorer/presentation/pages/auto_scorer_s
 
 part 'app_router.g.dart';
 
+/// Back to the previous page, or to [fallback] when this page is the only one
+/// (deep link, web reload, app restoration).
+///
+/// Does nothing once the page is on its way out: the second tap of a fast
+/// double tap would otherwise leave the page below too.
+void popOrGo(BuildContext context, String fallback) {
+  if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+  if (context.canPop()) {
+    context.pop();
+  } else {
+    context.go(fallback);
+  }
+}
+
 // ── Route string constants ────────────────────────────────────────────────────
 
 abstract final class GameRoutes {
@@ -131,7 +145,7 @@ Widget _gameDetailPage(BuildContext _, GoRouterState s) =>
 Widget _autoScorerSettingsPage(BuildContext _, GoRouterState __) =>
     const AutoScorerSettingsPage();
 Widget _errorPage(BuildContext _, GoRouterState s) => Scaffold(
-    appBar: AppBar(title: const Text('Error')),
+    appBar: AppBar(titleSpacing: 16, title: const Text('Error')),
     body: Center(child: Text('Page not found: ${s.uri}')));
 
 // ── onExit handlers (browser-back / route-exit confirmation, #319) ───────────

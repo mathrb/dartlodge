@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
+import 'package:dart_lodge/app/app_router.dart';
 import 'package:dart_lodge/core/providers/players_providers.dart';
 import 'package:dart_lodge/core/utils/app_spacing.dart';
+import 'package:dart_lodge/core/utils/app_text_styles.dart';
 import 'package:dart_lodge/core/utils/stat_formatter.dart';
 import 'package:dart_lodge/core/widgets/app_header.dart';
 import 'package:dart_lodge/core/widgets/error_retry_widget.dart';
@@ -32,23 +33,14 @@ class AchievementsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
 
     final metricsAsync = ref.watch(achievementMetricsProvider(playerId));
     final unlockedAsync = ref.watch(unlockedAchievementsProvider(playerId));
-    // Header: "ALEXANDRA · 3 / 15 UNLOCKED". Until the player loads (or if it
-    // fails) the page title stands in for the name; the count reads 0 until the
-    // unlocked map loads, like the grid below.
-    final playerName = ref.watch(playerProvider(playerId)).value?.name ??
-        l10n.achievementsPageTitle;
+    // The count reads 0 until the unlocked map loads, like the list below.
+    final playerName = ref.watch(playerProvider(playerId)).value?.name;
     final summary =
         AchievementSummary.fromUnlocked(unlockedAsync.value ?? const {});
-    final header = l10n.achievementsPageHeader(
-      playerName,
-      StatFormatter.fmtInt(summary.unlocked),
-      StatFormatter.fmtInt(summary.total),
-    );
 
     return Scaffold(
       backgroundColor: cs.surface,
@@ -61,21 +53,26 @@ class AchievementsPage extends ConsumerWidget {
                   const EdgeInsets.symmetric(horizontal: AppSpacing.space4),
               child: AppHeader(
                 showBack: true,
-                // Guard against popping below the root route: a rapid back
-                // multi-tap otherwise dispatches an extra pop → "nothing to
-                // pop" (MY-DARTS-J).
-                onBack: () {
-                  if (context.canPop()) context.pop();
-                },
+                title: l10n.achievementsPageTitle,
+                onBack: () =>
+                    popOrGo(context, GameRoutes.playerStats(playerId)),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.space4,
-                  AppSpacing.space2, AppSpacing.space4, AppSpacing.space2),
-              child: Text(
-                header.toUpperCase(),
-                style: tt.labelSmall
-                    ?.copyWith(color: cs.onSurfaceVariant, letterSpacing: 1.2),
+            _content(
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.space4,
+                  0,
+                  AppSpacing.space4,
+                  AppSpacing.space2,
+                ),
+                child: _PlayerSummary(
+                  name: playerName,
+                  count: l10n.achievementsEntrySummary(
+                    StatFormatter.fmtInt(summary.unlocked),
+                    StatFormatter.fmtInt(summary.total),
+                  ),
+                ),
               ),
             ),
             Expanded(
@@ -98,24 +95,23 @@ class AchievementsPage extends ConsumerWidget {
                   // its content, so descriptions and dates wrap at any text
                   // scale (a fixed-ratio grid cut them, #526 follow-up).
                   // Capped width keeps lines readable on wide screens.
-                  return Align(
-                    alignment: Alignment.topCenter,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                          maxWidth: _maxContentWidth),
-                      child: ListView.separated(
-                        padding: const EdgeInsets.all(AppSpacing.space4),
-                        itemCount: ordered.length,
-                        separatorBuilder: (_, _) =>
-                            const SizedBox(height: AppSpacing.space3),
-                        itemBuilder: (context, i) {
-                          final s = ordered[i];
-                          return AchievementCard(
-                            status: s,
-                            unlockedAt: unlocked[s.achievement.id],
-                          );
-                        },
+                  return _content(
+                    ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.space4,
+                        AppSpacing.space1,
+                        AppSpacing.space4,
+                        AppSpacing.space4,
                       ),
+                      itemCount: ordered.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 10),
+                      itemBuilder: (context, i) {
+                        final s = ordered[i];
+                        return AchievementCard(
+                          status: s,
+                          unlockedAt: unlocked[s.achievement.id],
+                        );
+                      },
                     ),
                   );
                 },
@@ -126,6 +122,14 @@ class AchievementsPage extends ConsumerWidget {
       ),
     );
   }
+
+  static Widget _content(Widget child) => Align(
+    alignment: Alignment.topCenter,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: _maxContentWidth),
+      child: child,
+    ),
+  );
 
   /// Unlocked first (most recent first), then locked by progress descending
   /// (closest to threshold first); ties keep registry order (stable sort).
@@ -143,5 +147,43 @@ class AchievementsPage extends ConsumerWidget {
         .compareTo(unlocked[a.achievement.id]!));
     lockedList.sort((a, b) => b.progress.compareTo(a.progress));
     return [...unlockedList, ...lockedList];
+  }
+}
+
+/// Whose achievements these are, and how many are unlocked. The count goes
+/// below a name that leaves it no room.
+class _PlayerSummary extends StatelessWidget {
+  const _PlayerSummary({required this.name, required this.count});
+
+  /// Null until the player loads, or when it does not exist.
+  final String? name;
+  final String count;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.end,
+        spacing: AppSpacing.space3,
+        runSpacing: AppSpacing.space1,
+        children: [
+          if (name != null)
+            Text(
+              name!,
+              style: AppTextStyles.headlineMedium.copyWith(color: cs.onSurface),
+            ),
+          Text(
+            count,
+            style: AppTextStyles.labelMedium.copyWith(
+              color: cs.onSurfaceVariant,
+              height: 1.2,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

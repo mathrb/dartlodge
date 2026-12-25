@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:dart_lodge/core/utils/app_text_styles.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
 import 'package:go_router/go_router.dart';
@@ -20,6 +21,7 @@ import 'package:dart_lodge/features/game/presentation/state/active_practice_stat
 import 'package:dart_lodge/features/game/presentation/widgets/camera_first_body_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/dart_input_grid_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/game_status_bar_widget.dart';
+import 'package:dart_lodge/features/game/presentation/widgets/active_player_name_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/dartboard_highlight_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/end_game_dialog_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/hero_metric_widget.dart';
@@ -378,7 +380,7 @@ void main() {
         AsyncValue.error(Exception('DB error'), StackTrace.empty);
     await tester.pump();
 
-    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
     expect(find.text('Failed to load drill.'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
   });
@@ -446,7 +448,8 @@ void main() {
     expect(find.text('Around the Clock'), findsOneWidget);
     // ATC subtitle is now "Round N" — "Number" read as a duplicate of
     // the target number above (#288).
-    expect(find.text('Round 3'), findsOneWidget);
+    // The status bar shows the round too.
+    expect(find.text('Round 3'), findsNWidgets(2));
   });
 
   // ── 6. AppBar overflow menu shows End Drill ───────────────────────────────
@@ -513,8 +516,15 @@ void main() {
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
 
-    expect(find.text("BOB'S TURN"), findsOneWidget);
-    expect(find.text("ALICE'S TURN"), findsNothing);
+    final name = find.byType(ActivePlayerNameWidget);
+    expect(find.descendant(of: name, matching: find.text('Bob')),
+        findsOneWidget);
+    // The others are listed under the target.
+    for (final other in ['Alice', 'Carol']) {
+      expect(find.text(other), findsOneWidget);
+      expect(find.descendant(of: name, matching: find.text(other)),
+          findsNothing);
+    }
   });
 
   testWidgets(
@@ -524,7 +534,7 @@ void main() {
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining("'S TURN"), findsNothing);
+    expect(find.byType(ActivePlayerNameWidget), findsNothing);
   });
 
   testWidgets(
@@ -551,7 +561,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final btn = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'NEXT ROUND'),
+      find.widgetWithText(FilledButton, 'Next round'),
     );
     expect(btn.onPressed, isNull,
         reason: '0-dart NEXT ROUND tap would silently skip the round');
@@ -582,7 +592,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final btn = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'NEXT ROUND'),
+      find.widgetWithText(FilledButton, 'Next round'),
     );
     expect(btn.onPressed, isNull,
         reason: 'ATC 0-dart NEXT ROUND now gated alongside Shanghai (#336)');
@@ -611,7 +621,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final btn = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'NEXT ROUND'),
+      find.widgetWithText(FilledButton, 'Next round'),
     );
     expect(btn.onPressed, isNull,
         reason: "Bob's 27 0-dart NEXT now gated alongside the others (#627)");
@@ -638,7 +648,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final btn = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'NEXT ROUND'),
+      find.widgetWithText(FilledButton, 'Next round'),
     );
     expect(btn.onPressed, isNull,
         reason: 'Checkout Practice 0-dart NEXT now gated alongside the others (#627)');
@@ -667,7 +677,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final btn = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'NEXT ROUND'),
+      find.widgetWithText(FilledButton, 'Next round'),
     );
     expect(btn.onPressed, isNotNull,
         reason: 'NEXT ROUND must enable once the player has committed a dart');
@@ -703,7 +713,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final btn = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'NEXT TARGET'),
+      find.widgetWithText(FilledButton, 'Next target'),
     );
     expect(btn.onPressed, isNotNull,
         reason: 'NEXT TARGET must be enabled after a 2-dart checkout');
@@ -727,9 +737,9 @@ void main() {
     expect(dartboardFinder, findsWidgets);
   });
 
-  // ── 8. Target label uses scoreMedium / Space Grotesk + primary color ──────
+  // ── 8. Target label uses the app font and the text colour ──────
 
-  testWidgets('8. Target label uses Oswald font and primary color',
+  testWidgets('8. Target label uses the app font and the text colour',
       (tester) async {
     final gs = _practiceState(
       competitor: _practiceCompetitor(currentTarget: 17, practiceRound: 17),
@@ -748,8 +758,8 @@ void main() {
     expect(targetWidget, findsOneWidget);
 
     final text = tester.widget<Text>(targetWidget);
-    expect(text.style?.color, colorScheme.primary);
-    expect(text.style?.fontFamily?.toLowerCase().contains('spacegrotesk'), isTrue);
+    expect(text.style?.color, colorScheme.onSurface);
+    expect(text.style?.fontFamily, AppTextStyles.fontFamily);
   });
 
   // ── 11. Undo disabled when dartsThrownInTurn=0 and no dart throws ─────────
@@ -810,7 +820,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final nextRoundBtn = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'NEXT ROUND'),
+      find.widgetWithText(FilledButton, 'Next round'),
     );
     expect(nextRoundBtn.onPressed, isNotNull);
   });
@@ -831,7 +841,7 @@ void main() {
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(FilledButton, 'NEXT ROUND'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Next round'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'END DRILL'), findsNothing);
   });
 
@@ -845,7 +855,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final nextRoundBtn = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'NEXT ROUND'),
+      find.widgetWithText(FilledButton, 'Next round'),
     );
     expect(nextRoundBtn.onPressed, isNotNull);
   });
@@ -957,7 +967,7 @@ void main() {
 
     final missInInputButtons = find.descendant(
       of: find.byType(PracticeInputButtonsWidget),
-      matching: find.text('MISS'),
+      matching: find.text('Miss'),
     );
     expect(missInInputButtons, findsOneWidget);
   });
@@ -971,7 +981,7 @@ void main() {
 
     final missInInputButtons = find.descendant(
       of: find.byType(PracticeInputButtonsWidget),
-      matching: find.text('MISS'),
+      matching: find.text('Miss'),
     );
     expect(missInInputButtons, findsOneWidget);
   });
@@ -1213,7 +1223,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('D1'), findsOneWidget);
-    expect(find.text('ROUND 1 / 21'), findsOneWidget);
+    expect(find.text('Round 1 / 21'), findsOneWidget);
   });
 
   testWidgets("23a. Bob's 27: bull round shows DB target and ROUND 21 / 21",
@@ -1246,7 +1256,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('DB'), findsOneWidget);
-    expect(find.text('ROUND 21 / 21'), findsOneWidget);
+    expect(find.text('Round 21 / 21'), findsOneWidget);
     expect(find.text('D21'), findsNothing);
   });
 
@@ -1293,7 +1303,7 @@ void main() {
       dartsThrownInTurn: 0,
       dartThrows: const [],
     );
-    expect(find.text('ROUND 1'), findsOneWidget);
+    expect(find.text('Round 1'), findsOneWidget);
   });
 
   testWidgets(
@@ -1304,7 +1314,7 @@ void main() {
       dartsThrownInTurn: 1,
       dartThrows: const ['T20'],
     );
-    expect(find.text('ROUND 1'), findsOneWidget);
+    expect(find.text('Round 1'), findsOneWidget);
   });
 
   testWidgets(
@@ -1317,8 +1327,8 @@ void main() {
       dartsThrownInTurn: 0,
       dartThrows: const ['T20', 'T20', 'DB'],
     );
-    expect(find.text('ROUND 2'), findsOneWidget);
-    expect(find.text('ROUND 1'), findsNothing);
+    expect(find.text('Round 2'), findsOneWidget);
+    expect(find.text('Round 1'), findsNothing);
   });
 
   // ── 23e. Checkout Practice ROUND label semantics (#327) ─────────────────
@@ -1357,10 +1367,10 @@ void main() {
 
     // 6 darts of round 1 + round 2 (3 each); after the 2nd TurnEnded
     // dartsThrownInTurn=0 with 6 darts → displayedRound=3.
-    expect(find.text('ROUND 3'), findsOneWidget);
-    expect(find.text('ROUND 3 / 3'), findsNothing,
+    expect(find.text('Round 3'), findsOneWidget);
+    expect(find.text('Round 3 / 3'), findsNothing,
         reason: 'success target must NOT appear as round denominator');
-    expect(find.text('ROUND 4 / 3'), findsNothing);
+    expect(find.text('Round 4 / 3'), findsNothing);
   });
 
   testWidgets(
@@ -1394,7 +1404,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Success 1/3 · 1 dart thrown'), findsOneWidget);
+    expect(find.text('Success 1/3, 1 dart thrown'), findsOneWidget);
   });
 
   testWidgets(
@@ -1516,7 +1526,7 @@ void main() {
 
     expect(find.text('D1'), findsOneWidget,
         reason: 'Target stays on just-played D1, not the engine-bumped D2.');
-    expect(find.text('ROUND 1 / 21'), findsOneWidget,
+    expect(find.text('Round 1 / 21'), findsOneWidget,
         reason: 'Round indicator stays at 1/21 until NEXT ROUND.');
     expect(find.text('D2'), findsNothing);
   });
@@ -1535,7 +1545,7 @@ void main() {
     await tester.pumpWidget(_buildAppCameraFirst(notifier));
     await tester.pumpAndSettle();
 
-    // Hero metric (F2 via heroSize) shows the target large; dart band present.
+    // Hero metric (F2) shows the target large; dart band present.
     expect(find.byType(HeroMetricWidget), findsOneWidget);
     expect(find.byType(ProminentDartBandWidget), findsOneWidget);
     // The aim dartboard highlight is hidden (the camera IS the board), the
@@ -1562,12 +1572,10 @@ void main() {
     // Active player (Alice, target 14) is the hero; the opponent (Bob, 7) is
     // in the strip.
     expect(find.byType(PracticePlayersStripWidget), findsOneWidget);
-    expect(find.text('BOB'), findsWidgets);
-    expect(find.text('7'), findsWidgets);
-    // The active player (Alice) is the hero, not duplicated into the strip —
-    // her name header is "ALICE'S TURN", so a bare 'ALICE' chip would only
-    // appear if the exclusion filter were broken.
-    expect(find.text('ALICE'), findsNothing);
+    expect(find.text('Bob'), findsOneWidget);
+    expect(find.text('7'), findsOneWidget);
+    // The active player (Alice) is the hero, not duplicated into the strip.
+    expect(find.text('Alice'), findsOneWidget);
   });
 
   testWidgets('Camera-first solo drill shows no other-players strip',
@@ -1616,7 +1624,7 @@ void main() {
     expect(find.text('Correct dart 3'), findsOneWidget);
 
     // The segment buttons must be live: tapping MISS corrects dart 3.
-    await tester.tap(find.text('MISS'));
+    await tester.tap(find.text('Miss'));
     await tester.pumpAndSettle();
 
     expect(notifier.corrections, [(2, 'MISS')]);
@@ -1683,14 +1691,14 @@ void main() {
       await tester.pumpAndSettle();
 
       // Empty slot 2 → manual entry for a dart the camera missed.
-      await tester.tap(find.byIcon(Icons.add_circle_outline).first);
+      await tester.tap(find.byIcon(Icons.add).first);
       await tester.pumpAndSettle();
       expect(find.text('Enter dart'), findsOneWidget);
 
       // Same full picker as correction — not the target-scoped bar, so a dart
       // on another number is recorded as that number, not forced to MISS.
       expect(find.byType(DartInputGridWidget), findsOneWidget);
-      expect(find.text('D-3'), findsNothing);
+      expect(find.text('T3'), findsNothing);
       expect(find.text('Double 3'), findsNothing);
       tester
           .widget<DartInputGridWidget>(find.byType(DartInputGridWidget))
@@ -1724,7 +1732,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Empty slots stay inert in manual mode: no "+" to add a dart.
-    expect(find.byIcon(Icons.add_circle_outline), findsNothing);
+    expect(find.byIcon(Icons.add), findsNothing);
 
     await tester.tap(inBar('D5'));
     await tester.pumpAndSettle();
@@ -1733,8 +1741,8 @@ void main() {
 
     // The live-entry bar, scoped to 5 (not the advanced 6), and no full grid.
     expect(inSheet(find.byType(DartInputGridWidget)), findsNothing);
-    expect(inSheet(find.text('D-6')), findsNothing);
-    await tester.tap(inSheet(find.text('S-5')));
+    expect(inSheet(find.text('D6')), findsNothing);
+    await tester.tap(inSheet(find.text('5')));
     await tester.pumpAndSettle();
 
     expect(notifier.corrections, [(0, '5')]);
@@ -1783,7 +1791,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Correct dart 3'), findsOneWidget);
 
-    await tester.tap(inSheet(find.text('MISS')));
+    await tester.tap(inSheet(find.text('Miss')));
     await tester.pumpAndSettle();
     expect(notifier.corrections, [(2, 'MISS')]);
   });
@@ -1805,12 +1813,12 @@ void main() {
     await tester.tap(inBar('D5'));
     await tester.pumpAndSettle();
 
-    await tester.tap(inSheet(find.text('S-5')), warnIfMissed: false);
-    await tester.tap(inSheet(find.text('T-5')), warnIfMissed: false);
+    await tester.tap(inSheet(find.text('5')), warnIfMissed: false);
+    await tester.tap(inSheet(find.text('T5')), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(notifier.corrections, isEmpty);
 
-    await tester.tap(inSheet(find.text('MISS')));
+    await tester.tap(inSheet(find.text('Miss')));
     await tester.pumpAndSettle();
     expect(notifier.corrections, [(0, 'MISS')]);
   });
@@ -1833,7 +1841,7 @@ void main() {
     // Bob's 27 has one target per turn: no replay lookup needed.
     expect(notifier.targetBeforeQueries, isEmpty);
 
-    await tester.tap(inSheet(find.text('MISS')));
+    await tester.tap(inSheet(find.text('Miss')));
     await tester.pumpAndSettle();
     expect(notifier.corrections, [(0, 'MISS')]);
   });
@@ -1870,7 +1878,7 @@ void main() {
 
     expect(find.byType(PracticeInputButtonsWidget), findsOneWidget);
     expect(find.byType(ProminentDartBandWidget), findsNothing);
-    expect(find.byType(HeroMetricWidget), findsNothing);
+    expect(find.byType(DartboardHighlightWidget), findsOneWidget);
   });
 
   // ── Sound wiring ─────────────────────────────────────────────────────────────
@@ -2144,12 +2152,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(PracticePlayersStripWidget), findsOneWidget);
-      expect(inStrip('ALICE'), findsOneWidget);
+      expect(inStrip('Alice'), findsOneWidget);
       expect(inStrip('4'), findsOneWidget);
-      expect(inStrip('BOB'), findsOneWidget);
+      expect(inStrip('Bob'), findsOneWidget);
       expect(inStrip('7'), findsOneWidget);
       // The active player is the hero, not a chip.
-      expect(inStrip('CID'), findsNothing);
+      expect(inStrip('Cid'), findsNothing);
       // Manual entry still works next to the strip.
       expect(find.byType(DartboardHighlightWidget), findsOneWidget);
       expect(find.byType(PracticeInputButtonsWidget), findsOneWidget);
@@ -2165,13 +2173,42 @@ void main() {
       await tester.pumpWidget(_buildApp(notifier));
       await tester.pumpAndSettle();
 
-      expect(inStrip('ALICE'), findsOneWidget);
+      expect(inStrip('Alice'), findsOneWidget);
       expect(inStrip('8'), findsOneWidget);
-      expect(inStrip('BOB'), findsOneWidget);
+      expect(inStrip('Bob'), findsOneWidget);
       expect(inStrip('21'), findsOneWidget);
-      expect(inStrip('CID'), findsNothing);
+      expect(inStrip('Cid'), findsNothing);
       expect(tester.takeException(), isNull);
     });
+
+    // Saved before the cap of six players.
+    for (final cameraFirst in [false, true]) {
+      testWidgets(
+          'a 7-player game fits a small phone '
+          '(${cameraFirst ? 'camera-first' : 'manual'})', (tester) async {
+        setPhoneViewport(tester, size: const Size(360, 640));
+        final gs = _practiceState(gameType: GameType.shanghai).copyWith(
+          competitors: [
+            for (var i = 0; i < 7; i++)
+              _practiceCompetitor(id: 'c$i', name: 'Player $i')
+                  .copyWith(score: 100 + i),
+          ],
+          currentTurnIndex: 0,
+        );
+        final notifier =
+            _FakeActivePracticeNotifier(_activeState(gameState: gs));
+        await tester.pumpWidget(cameraFirst
+            ? _buildAppCameraFirst(notifier)
+            : _buildApp(notifier));
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        for (var i = 1; i < 7; i++) {
+          expect(inStrip('Player $i'), findsOneWidget);
+          expect(inStrip('${100 + i}'), findsOneWidget);
+        }
+      });
+    }
 
     testWidgets('solo drill shows no strip', (tester) async {
       setPhoneViewport(tester);
@@ -2204,14 +2241,14 @@ void main() {
         expect(tester.takeException(), isNull);
         final scoreText = tester.widget<Text>(find.text('Score: 27'));
         final theme = Theme.of(tester.element(find.text('Score: 27')));
-        expect(scoreText.style?.fontSize, 28);
+        expect(scoreText.style?.fontSize, 26);
         expect(scoreText.style?.color, theme.colorScheme.onSurface);
 
         // The score and both inputs sit fully inside the viewport.
         const screen = Rect.fromLTWH(0, 0, 412, 915);
         for (final f in [
           find.text('Score: 27'),
-          find.text('MISS'),
+          find.text('Miss'),
           find.text('Double 1'),
         ]) {
           final r = tester.getRect(f);
@@ -2231,8 +2268,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(inStrip('BOB'), findsOneWidget);
-      expect(find.text('Score: 1 | Round 3/7'), findsOneWidget);
+      expect(inStrip('Bob'), findsOneWidget);
+      expect(find.text('Score: 1, round 3/7'), findsOneWidget);
     });
 
     // Small phone at 2.0x text: the dartboard is the only flex child, so the
@@ -2258,7 +2295,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        expect(find.text('MISS'), findsOneWidget);
+        expect(find.text('Miss'), findsOneWidget);
       });
     }
   });

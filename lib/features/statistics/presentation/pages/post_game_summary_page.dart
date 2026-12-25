@@ -1,17 +1,17 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/app_router.dart';
-import '../../../../core/utils/app_text_styles.dart';
-import '../../../../core/utils/app_theme.dart';
+import '../../../../core/utils/app_spacing.dart';
 import '../../../../core/utils/constants.dart';
 import '../../../../core/widgets/app_header.dart';
+import '../../../../core/widgets/error_retry_widget.dart';
 import 'package:dart_lodge/core/providers/statistics_providers.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import '../../../../core/widgets/game_summary_section_widget.dart';
+import '../../../../core/widgets/loading_spinner_widget.dart';
+import '../../../../core/widgets/page_footer_widget.dart';
 import '../../../game/domain/models/game_result.dart';
 import '../../../game/presentation/providers/game_setup_provider.dart';
 import '../utils/post_game_routing.dart';
@@ -24,7 +24,7 @@ import '../widgets/shanghai_summary_widget.dart';
 ///
 /// Categories: `x01`, `cricket`, `casual` (shanghai, count-up), `practice`
 /// (around-the-clock, catch40, bobs27, checkoutPractice). Drives the
-/// PLAY AGAIN button's replay-category target.
+/// "Play again" button's replay-category target.
 @visibleForTesting
 String categoryForGameType(String gameTypeName) {
   if (gameTypeName == GameType.x01.name) return 'x01';
@@ -53,68 +53,64 @@ class PostGameSummaryPage extends ConsumerWidget {
       },
       child: Scaffold(
         body: SafeArea(
-          child: asyncStats.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (err, _) =>
-                Center(child: Text(l10n.statsError(err.toString()))),
-            data: (gameStats) {
-              final usesGameStats = isGameStatsBacked(gameStats.gameType);
-              // StackFit.expand: the Scaffold body hands the Stack loose
-              // constraints, so without it the Stack shrinks to the scroll
-              // view's content height and the "sticky" footer floats right
-              // under a short practice / Shanghai body instead of sitting at
-              // the bottom of the screen.
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  // Game-stats-backed types (X01 / Cricket / Count-Up) have
-                  // rich content that already fills the viewport. Practice
-                  // / Shanghai results are typically a single hero card —
-                  // before #338 they were top-anchored with a large gap
-                  // down to the sticky footer. Add vertical breathing room
-                  // above the hero so the empty area below reads as
-                  // intentional layout rather than a missing section.
-                  SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // The icons, inside their 48 dp buttons, line up with the cards.
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.space1,
+                ),
+                child: AppHeader(
+                  showBack: true,
+                  onBack: () => context.go(GameRoutes.home),
+                  trailing: IconButton(
+                    icon: Icon(Icons.tune, semanticLabel: l10n.settingsTitle),
+                    onPressed: () => context.push(GameRoutes.settings),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: asyncStats.when(
+                  loading: () => const LoadingSpinnerWidget(),
+                  error: (err, _) => ErrorRetryWidget(
+                    title: l10n.commonError,
+                    message: '$err',
+                    onRetry: () => ref.invalidate(gameStatsProvider(gameId)),
+                  ),
+                  data: (gameStats) => SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.space4,
+                      0,
+                      AppSpacing.space4,
+                      AppSpacing.space6,
+                    ),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        AppHeader(
-                          showBack: true,
-                          onBack: () => context.go('/'),
-                          trailing: IconButton(
-                            icon: Icon(Icons.settings_outlined,
-                                semanticLabel: l10n.settingsTitle),
-                            onPressed: () =>
-                                context.push(GameRoutes.settings),
-                          ),
-                        ),
-                        if (usesGameStats) ...[
+                        if (isGameStatsBacked(gameStats.gameType)) ...[
                           GameSummarySectionWidget(gameStats: gameStats),
                           GameHeatmapSectionWidget(gameStats: gameStats),
                         ] else
-                          Padding(
-                            padding: const EdgeInsets.only(top: 64),
-                            child: _GameResultBody(gameId: gameId),
-                          ),
+                          _GameResultBody(gameId: gameId),
                       ],
                     ),
                   ),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    child: _StickyFooter(
-                      gameId: gameId,
-                      playAgainCategory:
-                          categoryForGameType(gameStats.gameType),
-                    ),
-                  ),
-                ],
-              );
-            },
+                ),
+              ),
+            ],
           ),
         ),
+        // In the Scaffold's own slot, so that an achievement toast shows above
+        // the buttons and not over them.
+        bottomNavigationBar: switch (asyncStats.value) {
+          final gameStats? => _SummaryFooter(
+            gameId: gameId,
+            playAgainCategory: categoryForGameType(gameStats.gameType),
+          ),
+          null => null,
+        },
       ),
     );
   }
@@ -125,45 +121,45 @@ class _GameResultBody extends ConsumerWidget {
 
   final String gameId;
 
+  static const double _placeholderHeight = 200;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncResult = ref.watch(gameResultProvider(gameId));
     final l10n = AppLocalizations.of(context);
     return asyncResult.when(
-      loading: () => const Padding(
-        padding: EdgeInsets.symmetric(vertical: 32),
-        child: Center(child: CircularProgressIndicator()),
-      ),
+      loading: () => const LoadingSpinnerWidget(height: _placeholderHeight),
       error: (err, _) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 32),
-        child: Text(l10n.statsError(err.toString())),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.space8),
+        child: ErrorRetryWidget(
+          message: l10n.statsError(err.toString()),
+          onRetry: () => ref.invalidate(gameResultProvider(gameId)),
+        ),
       ),
-      data: (result) {
-        if (result == null) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 32),
-            child: Text(l10n.statsNoResult),
-          );
-        }
-        return switch (result) {
-          ShanghaiResult() => ShanghaiSummaryWidget(result: result),
-          _ => PracticeSummaryWidget(result: result),
-        };
+      data: (result) => switch (result) {
+        null => Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.space8),
+          child: Text(l10n.statsNoResult, textAlign: TextAlign.center),
+        ),
+        ShanghaiResult() => ShanghaiSummaryWidget(result: result),
+        _ => PracticeSummaryWidget(result: result),
       },
     );
   }
 }
 
-// ── Sticky Footer ─────────────────────────────────────────────────────────────
-
-class _StickyFooter extends ConsumerWidget {
-  const _StickyFooter({
+/// The two ways out of the summary, always at the bottom of the screen.
+class _SummaryFooter extends ConsumerWidget {
+  const _SummaryFooter({
     required this.gameId,
     required this.playAgainCategory,
   });
 
   final String gameId;
   final String playAgainCategory;
+
+  static const double _buttonHeight = 56;
+  static const double _doneWidth = 130;
 
   /// Re-launches the same drill/game type without making the player walk
   /// back through variant selection. Delegates to
@@ -184,116 +180,39 @@ class _StickyFooter extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
-
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          decoration: BoxDecoration(
-            color: cs.surfaceContainerHighest.withValues(alpha: 0.8),
-            border: Border(
-              top: BorderSide(
-                color: cs.surfaceContainer
-                    .withValues(alpha: AppTheme.opacityBottomBarTopEdge),
+    return SafeArea(
+      top: false,
+      child: PageFooterWidget(
+        child: Row(
+          children: [
+            SizedBox(
+              width: _doneWidth,
+              height: _buttonHeight,
+              child: OutlinedButton(
+                onPressed: () => context.go(GameRoutes.home),
+                child: _oneLine(l10n.commonDone),
               ),
             ),
-          ),
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
-          child: Row(
-            children: [
-              Expanded(
-                child: _FooterButton(
-                  label: l10n.commonDone.toUpperCase(),
-                  icon: Icons.check_circle_outline,
-                  isPrimary: false,
-                  onTap: () => context.go(GameRoutes.home),
+            const SizedBox(width: AppSpacing.space3),
+            Expanded(
+              child: SizedBox(
+                height: _buttonHeight,
+                child: FilledButton.icon(
+                  onPressed: () => _playAgain(context, ref),
+                  icon: const Icon(Icons.refresh, size: 20),
+                  label: _oneLine(l10n.statsPlayAgain),
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _FooterButton(
-                  label: l10n.statsPlayAgain.toUpperCase(),
-                  icon: Icons.refresh,
-                  isPrimary: true,
-                  onTap: () => _playAgain(context, ref),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
-}
 
-class _FooterButton extends StatelessWidget {
-  const _FooterButton({
-    required this.label,
-    required this.icon,
-    required this.isPrimary,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool isPrimary;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-
-    final bgColor = isPrimary ? cs.primaryFixed : cs.surfaceContainerHighest;
-    final fgColor = isPrimary ? cs.onPrimaryFixed : cs.onSurface;
-
-    return Material(
-      color: bgColor,
-      borderRadius: BorderRadius.circular(AppTheme.radiusXLarge),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppTheme.radiusXLarge),
-        splashColor: AppTheme.kineticSplashColor,
-        highlightColor: AppTheme.kineticSplashColor,
-        child: Container(
-          height: 56,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppTheme.radiusXLarge),
-            border: isPrimary
-                ? null
-                : Border.all(
-                    color: cs.outlineVariant.withValues(
-                        alpha: AppTheme.opacityGhostBorderStrong),
-                  ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Decorative: the Text below already labels the button.
-              ExcludeSemantics(
-                child: Icon(icon, color: fgColor, size: 20),
-              ),
-              const SizedBox(width: 8),
-              // Long labels at large text (de "NOCHMAL SPIELEN" at 2.0x)
-              // scale down on one line instead of being cut at the edge.
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    style: AppTextStyles.labelLarge.copyWith(
-                      color: fgColor,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  /// A long label at large text (de "Nochmal spielen" at 2.0x) scales down
+  /// instead of being cut at the edge of its button.
+  static Widget _oneLine(String label) =>
+      FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1));
 }

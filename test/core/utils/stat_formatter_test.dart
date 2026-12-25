@@ -152,6 +152,12 @@ void main() {
     });
   });
 
+  test('StatFormatter.fmtScore uses a true minus sign', () {
+    expect(StatFormatter.fmtScore(162), '162');
+    expect(StatFormatter.fmtScore(0), '0');
+    expect(StatFormatter.fmtScore(-3), '−3');
+  });
+
   group('StatFormatter.fmtIntGrouped', () {
     test('null returns the em-dash placeholder', () {
       expect(StatFormatter.fmtIntGrouped(null, 'en'), '—');

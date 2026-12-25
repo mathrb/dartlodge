@@ -13,6 +13,7 @@ import '../../../../core/utils/app_theme.dart';
 import '../../../../core/utils/constants.dart';
 import '../../../../core/utils/screen_wakelock.dart';
 import '../../../../core/widgets/app_header.dart';
+import '../../../../core/widgets/bottom_sheet_frame_widget.dart';
 import '../../../../core/widgets/error_retry_widget.dart';
 import '../../../../core/widgets/loading_spinner_widget.dart';
 import '../../domain/models/game_state.dart';
@@ -20,16 +21,17 @@ import '../providers/active_practice_provider.dart';
 import '../sound/wire_game_sounds.dart';
 import '../state/active_practice_state.dart';
 import '../widgets/camera_first_body_widget.dart';
+import '../widgets/camera_first_density.dart';
 import '../widgets/catch40_visit_total.dart';
 import '../widgets/checkout_practice_turn_total.dart';
 import '../widgets/dartboard_highlight_widget.dart';
 import '../widgets/end_game_dialog_widget.dart';
+import '../widgets/game_bottom_bar_widget.dart';
 import '../widgets/game_status_bar_widget.dart';
 import '../widgets/practice_input_buttons_widget.dart';
 import '../widgets/practice_players_strip_widget.dart';
 import '../widgets/practice_target_display_widget.dart';
 import '../widgets/prominent_dart_band_widget.dart';
-import '../widgets/pulsing_next_button_widget.dart';
 
 enum _DrillAction { endDrill, settings, reportBug }
 
@@ -322,15 +324,11 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
         // game shows above it has to be able to cede.
         final targetDisplay = PracticeTargetDisplayWidget(
           gameType: gs.gameType,
-          // Camera-first (#445): enlarge the key target to the hero size.
-          heroSize: cameraFirst,
           currentTarget: effectiveTarget,
           practiceRound: displayedRound,
           totalRounds: _totalRounds(gs),
           score: competitor.score,
-          // Multi-player ATC / Shanghai: surface whose turn it is
-          // (#276). Solo drills pass null and keep the previous
-          // target-only chrome.
+          // Multi-player ATC / Shanghai: surface whose turn it is (#276).
           currentPlayerName: gs.competitors.length > 1 ? competitor.name : null,
           practiceAttempts: isCheckout
               // Per-round count, not session-cumulative (#328).
@@ -354,19 +352,48 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
         final playersStrip = (isAtc || isShanghai) && gs.competitors.length > 1
             ? PracticePlayersStripWidget(
                 players: [
-                  for (int i = 0; i < gs.competitors.length; i++)
-                    if (i != gs.currentTurnIndex)
-                      (
-                        name: gs.competitors[i].name,
-                        value: isAtc
-                            // ATC initialises currentTarget to 1; 0 is not
-                            // a valid target, so fall back to the first.
-                            ? (gs.competitors[i].currentTarget ?? 1)
-                            : gs.competitors[i].score,
-                      ),
+                  for (final c in gs.competitors)
+                    (
+                      name: c.name,
+                      value: isAtc
+                          // ATC initialises currentTarget to 1; 0 is not
+                          // a valid target, so fall back to the first.
+                          ? (c.currentTarget ?? 1)
+                          : c.score,
+                    ),
                 ],
+                activeIndex: gs.currentTurnIndex,
+                // Two digits for a target, three for a Shanghai score.
+                sampleValues: [isAtc ? 20 : 100],
               )
             : null;
+
+        final usesKeypad = PracticeInputButtonsWidget.usesKeypad(gs.gameType);
+        final input = PracticeInputButtonsWidget(
+          gameType: gs.gameType,
+          currentTarget: effectiveTarget,
+          doublesOnly: doublesOnly,
+          enabled:
+              !gs.isComplete &&
+              gs.dartsThrownInTurn < 3 &&
+              (!usesKeypad || gs.turnActive),
+          onDartThrown: (seg) => _notifier.processDart(seg),
+        );
+        final canUndo =
+            !gs.isComplete &&
+            (gs.dartsThrownInTurn > 0 ||
+                gs.competitors.any((c) => c.dartThrows.isNotEmpty));
+        // #627: the next turn needs at least one dart on every board (the
+        // mis-tap guard first added for Shanghai/ATC in #289/#336). With 0
+        // darts it would silently hand the turn over (filling 3 MISS), which
+        // reads as an accidental forfeit; a deliberate pass remains available
+        // by throwing a MISS. 1–2 darts advance silently with MISS-fill, no
+        // confirmation. Catch 40 moves on once the target is done instead.
+        final canNext =
+            !gs.isComplete &&
+            (isCatch40
+                ? gs.catch40TargetRemaining == 0 || gs.catch40DartsOnTarget >= 6
+                : gs.dartsThrownInTurn > 0);
 
         return PopScope(
           canPop: false,
@@ -459,6 +486,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
                             index,
                             effectiveTarget,
                             doublesOnly,
+                            currentTurnDarts,
                           ),
                     showDarts: !cameraFirst,
                     // Checkout Practice: a busted turn scored 0 — don't show the
@@ -474,28 +502,6 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
                     // Bob's 27 and Shanghai score differently — hide it.
                     showTurnTotal: isCatch40 || isCheckout,
                   ),
-                  // Camera-first hides the aim dartboard (the camera IS the board).
-                  if (!cameraFirst)
-                    Expanded(
-                      child: DartboardHighlightWidget(
-                        // The highlight widget treats null as the bull; map Bob's
-                        // 27's bull-round segment (25) to null so the finale lights
-                        // up the bullseye, not a (non-existent) number 25 (#588).
-                        currentTarget: (isBobs27 && effectiveTarget == 25)
-                            ? null
-                            : effectiveTarget,
-                        doublesOnly: doublesOnly,
-                        bobs27: isBobs27,
-                        noHighlight: isCatch40 || isCheckout,
-                      ),
-                    ),
-                  if (!cameraFirst) targetDisplay,
-                  if (isShanghai && !cameraFirst)
-                    _ShanghaiBonus(show: practiceState.showShanghaiBonus),
-                  // The other players' standing is on screen in both layouts:
-                  // the board is read from the oche, so manual entry must not
-                  // hide who is ahead (the X01 board shows every player too).
-                  if (!cameraFirst) ?playersStrip,
                   // Camera-first (#445): the multi-player progress strip (ATC /
                   // Shanghai) → the prominent dart band → the camera region, which
                   // fills whatever height is left (#760). Manual entry / correction
@@ -526,61 +532,70 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
                                     index,
                                     effectiveTarget,
                                     doublesOnly,
+                                    currentTurnDarts,
                                   ),
                             tapEmptySlots: !gs.isComplete && gs.turnActive,
                           ),
                         ],
                       ),
                     )
-                  else if (isCatch40 || isCheckout)
-                    Expanded(
-                      flex: 2,
-                      child: PracticeInputButtonsWidget(
-                        gameType: gs.gameType,
-                        currentTarget: effectiveTarget,
-                        doublesOnly: doublesOnly,
-                        enabled:
-                            !gs.isComplete &&
-                            gs.dartsThrownInTurn < 3 &&
-                            gs.turnActive,
-                        onDartThrown: (seg) => _notifier.processDart(seg),
+                  else ...[
+                    // Manual entry. The other players' standing is on screen
+                    // here too: the board is read from the oche, so it must not
+                    // hide who is ahead.
+                    CameraFirstDensity(
+                      compact: AppHeader.compactOf(context),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [targetDisplay, ?playersStrip],
                       ),
-                    )
-                  else
-                    PracticeInputButtonsWidget(
-                      gameType: gs.gameType,
-                      currentTarget: effectiveTarget,
-                      doublesOnly: doublesOnly,
-                      enabled: !gs.isComplete && gs.dartsThrownInTurn < 3,
-                      onDartThrown: (seg) => _notifier.processDart(seg),
                     ),
-                  _BottomBar(
-                    gameType: gs.gameType,
-                    canUndo:
-                        !gs.isComplete &&
-                        (gs.dartsThrownInTurn > 0 ||
-                            gs.competitors.any((c) => c.dartThrows.isNotEmpty)),
-                    // #627: NEXT ROUND is gated on ≥1 dart on every board (the
-                    // mis-tap guard first added for Shanghai/ATC in #289/#336 is
-                    // now consistent everywhere). Tapping with 0 darts would
-                    // silently hand the turn over (filling 3 MISS), which reads as
-                    // an accidental forfeit; a deliberate pass remains available by
-                    // throwing a MISS, then NEXT. 1–2 darts advance silently with
-                    // MISS-fill, no confirmation. Catch 40 uses NEXT TARGET
-                    // (`showNextTarget`) below, so this gate doesn't apply to it.
-                    showNextRound: !gs.isComplete && gs.dartsThrownInTurn > 0,
-                    showNextTarget:
-                        isCatch40 &&
-                        (gs.catch40TargetRemaining == 0 ||
-                            gs.catch40DartsOnTarget >= 6) &&
-                        !gs.isComplete,
+                    if (usesKeypad) ...[
+                      const SizedBox(height: 8),
+                      Expanded(child: input),
+                    ] else ...[
+                      Expanded(
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 360),
+                              child: DartboardHighlightWidget(
+                                // Null is the bull: Bob's 27 ends on it, and
+                                // there is no number 25 on the board (#588).
+                                currentTarget: (isBobs27 && effectiveTarget == 25)
+                                    ? null
+                                    : effectiveTarget,
+                                doublesOnly: doublesOnly,
+                                bobs27: isBobs27,
+                              ),
+                            ),
+                            if (isShanghai)
+                              _ShanghaiBonus(
+                                show: practiceState.showShanghaiBonus,
+                              ),
+                          ],
+                        ),
+                      ),
+                      input,
+                    ],
+                  ],
+                  GameBottomBarWidget(
+                    nextLabel: isCatch40
+                        ? l10n.gameNextTarget
+                        : gs.competitors.length > 1
+                        ? l10n.gameNextPlayer
+                        : l10n.gameNextRound,
                     pulseNext: !gs.isComplete && !gs.turnActive,
-                    onUndo: () => _notifier.undoDart(),
-                    onNextRound: () async {
-                      await _notifier.startNextTurn();
-                      // Reset the auto-scorer's per-turn cap in lock-step (#380).
-                      ref.read(activeTurnSignalProvider.notifier).bump();
-                    },
+                    onUndo: canUndo ? () => _notifier.undoDart() : null,
+                    onNext: !canNext
+                        ? null
+                        : () async {
+                            await _notifier.startNextTurn();
+                            // Reset the auto-scorer's per-turn cap in lock-step
+                            // (#380).
+                            ref.read(activeTurnSignalProvider.notifier).bump();
+                          },
                   ),
                 ],
               ),
@@ -604,6 +619,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
     int index,
     int? effectiveTarget,
     bool doublesOnly,
+    List<String> darts,
   ) async {
     final notifier = ref.read(activePracticeProvider(widget.gameId).notifier);
     final l10n = AppLocalizations.of(context);
@@ -618,6 +634,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
         await _showSegmentSheet(
           context,
           title: l10n.gameCorrectDart(index + 1),
+          current: darts.elementAtOrNull(index),
           gameType: gs.gameType,
           currentTarget: effectiveTarget,
           doublesOnly: doublesOnly,
@@ -664,6 +681,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
     int index,
     int? effectiveTarget,
     bool doublesOnly,
+    List<String> darts,
   ) async {
     if (index >= gs.dartsThrownInTurn || _correctionSheetBusy) return;
     _correctionSheetBusy = true;
@@ -681,6 +699,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
       await _showSegmentSheet(
         context,
         title: l10n.gameCorrectDart(index + 1),
+          current: darts.elementAtOrNull(index),
         gameType: gs.gameType,
         currentTarget: target,
         doublesOnly: doublesOnly,
@@ -706,6 +725,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
   Future<void> _showSegmentSheet(
     BuildContext context, {
     required String title,
+    String? current,
     required GameType gameType,
     required int? currentTarget,
     required bool doublesOnly,
@@ -716,40 +736,40 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Text(title, style: AppTextStyles.titleMedium),
-            ),
-            SizedBox(
-              height: MediaQuery.of(sheetContext).size.height * 0.55,
-              child: Consumer(
-                builder: (ctx, ref, _) {
-                  final s = ref
-                      .watch(activePracticeProvider(widget.gameId))
-                      .value;
-                  final active =
-                      s != null &&
-                      !s.gameState.isComplete &&
-                      (!requireActiveTurn || s.gameState.turnActive);
-                  return PracticeInputButtonsWidget(
-                    gameType: gameType,
-                    currentTarget: currentTarget,
-                    doublesOnly: doublesOnly,
-                    enabled: active,
-                    fullBoard: fullBoard,
-                    onDartThrown: (seg) {
-                      onSegment(seg);
-                      Navigator.of(sheetContext).pop();
-                    },
-                  );
+      builder: (sheetContext) => BottomSheetFrameWidget(
+        title: title,
+        titleStyle: AppTextStyles.titleLarge,
+        titleTrailing: current,
+        childPadding: EdgeInsets.zero,
+        child: SizedBox(
+          // The keypad fills a given height; the bar of a target has its own.
+          height:
+              PracticeInputButtonsWidget.usesKeypad(
+                gameType,
+                fullBoard: fullBoard,
+              )
+              ? MediaQuery.sizeOf(sheetContext).height * 0.55
+              : null,
+          child: Consumer(
+            builder: (ctx, ref, _) {
+              final s = ref.watch(activePracticeProvider(widget.gameId)).value;
+              final active =
+                  s != null &&
+                  !s.gameState.isComplete &&
+                  (!requireActiveTurn || s.gameState.turnActive);
+              return PracticeInputButtonsWidget(
+                gameType: gameType,
+                currentTarget: currentTarget,
+                doublesOnly: doublesOnly,
+                enabled: active,
+                fullBoard: fullBoard,
+                onDartThrown: (seg) {
+                  onSegment(seg);
+                  Navigator.of(sheetContext).pop();
                 },
-              ),
-            ),
-          ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -831,97 +851,6 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
       return darts.where((d) => d.isNotEmpty).length;
     }
     return darts.skip(darts.length - n).where((d) => d.isNotEmpty).length;
-  }
-}
-
-class _BottomBar extends StatelessWidget {
-  const _BottomBar({
-    required this.gameType,
-    required this.canUndo,
-    required this.showNextRound,
-    required this.pulseNext,
-    required this.onUndo,
-    required this.onNextRound,
-    this.showNextTarget = false,
-  });
-
-  final GameType gameType;
-  final bool canUndo;
-  final bool showNextRound;
-  final bool showNextTarget;
-  final bool pulseNext;
-  final VoidCallback onUndo;
-  final Future<void> Function() onNextRound;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context);
-    final isCatch40 = gameType == GameType.catch40;
-
-    final nextEnabled = isCatch40 ? showNextTarget : showNextRound;
-    final nextLabel = isCatch40 ? l10n.gameNextTarget : l10n.gameNextRound;
-    final VoidCallback? onNext = nextEnabled ? () => onNextRound() : null;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest.withValues(
-          alpha: AppTheme.opacityBottomBarBackground,
-        ),
-        border: Border(
-          top: BorderSide(
-            color: cs.surfaceContainer.withValues(
-              alpha: AppTheme.opacityBottomBarTopEdge,
-            ),
-          ),
-        ),
-      ),
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
-      child: SafeArea(
-        top: false,
-        child: Row(
-          children: [
-            // Undo — square button
-            Opacity(
-              opacity: canUndo ? 1.0 : 0.38,
-              child: InkWell(
-                onTap: canUndo ? onUndo : null,
-                borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
-                splashColor: AppTheme.kineticSplashColor,
-                highlightColor: AppTheme.kineticSplashColor,
-                child: Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: cs.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
-                    border: Border.all(
-                      color: cs.outlineVariant.withValues(
-                        alpha: AppTheme.opacityGhostBorderStrong,
-                      ),
-                    ),
-                  ),
-                  child: Icon(
-                    Icons.undo,
-                    color: cs.onSurface,
-                    semanticLabel: l10n.gameUndoLastDart,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            // Next — wide primary neon button
-            Expanded(
-              child: PulsingNextButtonWidget(
-                label: nextLabel,
-                onPressed: onNext,
-                pulse: pulseNext,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
 
@@ -1018,12 +947,12 @@ class _ShanghaiBonusState extends State<_ShanghaiBonus>
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             decoration: BoxDecoration(
               color: colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
             ),
             child: Text(
-              'SHANGHAI!',
-              style: AppTextStyles.displayLarge.copyWith(
-                color: colorScheme.primary,
+              'Shanghai!',
+              style: AppTextStyles.scoreSlot.copyWith(
+                color: colorScheme.onPrimaryContainer,
               ),
             ),
           ),

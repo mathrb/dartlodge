@@ -9,8 +9,8 @@ void main() {
     const expected = <GameType, int?>{
       GameType.x01: 6,
       GameType.cricket: 6,
-      GameType.aroundTheClock: null,
-      GameType.shanghai: null,
+      GameType.aroundTheClock: 6,
+      GameType.shanghai: 6,
       GameType.catch40: 1,
       GameType.bobs27: 1,
       GameType.checkoutPractice: 1,

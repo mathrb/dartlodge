@@ -51,7 +51,7 @@ void main() {
         onDartThrown: thrown.add,
       )));
 
-      await tester.tap(find.text('S-5'), warnIfMissed: false);
+      await tester.tap(find.text('5'), warnIfMissed: false);
       await tester.pump();
       expect(thrown, isEmpty,
           reason: 'S-5 is dimmed in Doubles Only — tap should be ignored');
@@ -68,7 +68,7 @@ void main() {
         onDartThrown: thrown.add,
       )));
 
-      await tester.tap(find.text('T-5'), warnIfMissed: false);
+      await tester.tap(find.text('T5'), warnIfMissed: false);
       await tester.pump();
       expect(thrown, isEmpty,
           reason: 'T-5 is dimmed in Doubles Only — tap should be ignored');
@@ -84,9 +84,9 @@ void main() {
         onDartThrown: thrown.add,
       )));
 
-      await tester.tap(find.text('D-5'));
+      await tester.tap(find.text('D5'));
       await tester.pump();
-      await tester.tap(find.text('MISS'));
+      await tester.tap(find.text('Miss'));
       await tester.pump();
       expect(thrown, ['D5', 'MISS']);
     });
@@ -102,9 +102,9 @@ void main() {
         onDartThrown: thrown.add,
       )));
 
-      await tester.tap(find.text('S-5'));
+      await tester.tap(find.text('5'));
       await tester.pump();
-      await tester.tap(find.text('T-5'));
+      await tester.tap(find.text('T5'));
       await tester.pump();
       expect(thrown, ['5', 'T5']);
     });
@@ -133,7 +133,7 @@ void main() {
 
         // The full board picker replaces the restricted target bar entirely.
         expect(find.byType(DartInputGridWidget), findsOneWidget);
-        expect(find.text('D-19'), findsNothing);
+        expect(find.text('D19'), findsNothing);
 
         // Single Bull (text '25') is a segment the restricted ATC/Bob's bars
         // never offer — tapping it proves the full picker is wired through.
@@ -157,7 +157,7 @@ void main() {
 
       // The full grid is shown regardless of doublesOnly; a single fires.
       expect(find.byType(DartInputGridWidget), findsOneWidget);
-      expect(find.text('S-19'), findsNothing);
+      expect(find.text('T19'), findsNothing);
       await tester.tap(find.text('25')); // Single Bull
       await tester.pump();
       expect(thrown, ['SB']);
@@ -173,8 +173,8 @@ void main() {
         onDartThrown: thrown.add,
       )));
 
-      // The restricted bar shows S-19; the full grid never would.
-      expect(find.text('S-19'), findsOneWidget);
+      // The restricted bar shows T19; the full grid never would.
+      expect(find.text('T19'), findsOneWidget);
       expect(find.bySemanticsLabel('Single 1'), findsNothing);
     });
   });
@@ -237,7 +237,7 @@ void main() {
 
         expect(find.byType(SimplifiedDartInputGridWidget), findsNothing);
         expect(find.byType(DartInputGridWidget), findsNothing);
-        expect(find.text('MISS'), findsOneWidget);
+        expect(find.text('Miss'), findsOneWidget);
       });
     }
   });

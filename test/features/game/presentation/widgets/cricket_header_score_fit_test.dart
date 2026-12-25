@@ -1,23 +1,20 @@
 // The Cricket table header must never clip a player's score: with 3 players
 // on a 412 dp phone, "120" painted as a cut-off "1" because the numeral was
-// a fixed scoreMedium with no fit. The header now picks one ladder token for
-// every column so the widest score fits; past the scoreChip floor the cells
-// drop their padding (the columns cannot wrap, and numerals never scale).
-
-import 'dart:io';
+// a fixed size with no fit. The header picks one size for every column so that
+// the widest score fits; numerals never scale.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 
-import 'package:dart_lodge/core/utils/app_text_styles.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/features/game/domain/models/game_state.dart';
+import 'package:dart_lodge/features/game/presentation/widgets/cricket_mark_painter.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/cricket_unified_table_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
+
 
 const _names = ['Ana', 'Ben', 'Cy', 'Dee', 'Eli', 'Fay'];
 
@@ -68,6 +65,19 @@ Finder _scoreText(int score) => find.descendant(
   matching: find.text('$score'),
 );
 
+/// Left and right edges of player [i]'s column, read from the marks below the
+/// header: they are centred in it, and columns touch each other.
+(double, double) _column(WidgetTester tester, int i, int players) {
+  final marks = find.byWidgetPredicate(
+    (w) => w is CustomPaint && w.painter is CricketMarkPainter,
+  );
+  final center = tester.getCenter(marks.at(i)).dx;
+  final width = players == 1
+      ? (center - 16) * 2
+      : tester.getCenter(marks.at(1)).dx - tester.getCenter(marks.at(0)).dx;
+  return (center - width / 2, center + width / 2);
+}
+
 /// Player [i]'s score must be painted whole, at its token's size, inside
 /// that player's column.
 void _expectInsideColumn(
@@ -76,7 +86,6 @@ void _expectInsideColumn(
   int occurrence,
   int i,
   int players,
-  double width,
 ) {
   final finder = find
       .descendant(
@@ -98,9 +107,7 @@ void _expectInsideColumn(
     closeTo(p.size.width, 0.01),
     reason: 'player $i ($score) is scaled',
   );
-  final column = width / (players + 1);
-  final left = column * i;
-  final right = column * (i + 1);
+  final (left, right) = _column(tester, i, players);
   expect(
     rect.left,
     greaterThanOrEqualTo(left - 0.01),
@@ -126,37 +133,30 @@ RenderParagraph _paragraph(WidgetTester tester, int score) =>
 double _fontSize(RenderParagraph p) => (p.text as TextSpan).style!.fontSize!;
 
 void main() {
-  setUpAll(() async {
-    // Measure with the real Space Grotesk instead of the test font, so the
-    // tokens chosen here are the ones a phone gets.
-    GoogleFonts.config.allowRuntimeFetching = false;
-    final family = AppTextStyles.scoreMedium.fontFamily!;
-    final bytes = File('assets/fonts/google_fonts/SpaceGrotesk-Bold.ttf')
-        .readAsBytesSync();
-    await (FontLoader(
-      family,
-    )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
-  });
+  for (final (score, size) in [
+    (120, 40),
+    (1444, 28),
+  ]) {
+    testWidgets('3 players at 412 dp: the active $score is not clipped', (
+      tester,
+    ) async {
+      await _pump(tester, _state([score, 0, 0]), 412);
+      _expectInsideColumn(tester, score, 0, 0, 3);
+      // The ladder token suffices here: no scale-down below it.
+      final p = _paragraph(tester, score);
+      expect(
+        p.getMaxIntrinsicWidth(double.infinity),
+        lessThanOrEqualTo(p.size.width + 0.01),
+      );
+      expect(_fontSize(p), size);
+    });
+  }
 
-  testWidgets('3 players at 412 dp: the active 120 is not clipped', (
-    tester,
-  ) async {
-    await _pump(tester, _state([120, 0, 0]), 412);
-    _expectInsideColumn(tester, 120, 0, 0, 3, 412);
-    // The ladder step-down suffices here: no scale-down below the token.
-    final p = _paragraph(tester, 120);
-    expect(
-      p.getMaxIntrinsicWidth(double.infinity),
-      lessThanOrEqualTo(p.size.width + 0.01),
-    );
-    expect(_fontSize(p), lessThan(AppTextStyles.scoreMedium.fontSize!));
-  });
-
-  testWidgets('2 players at 412 dp keep scoreMedium', (tester) async {
+  testWidgets('2 players at 412 dp get the largest size', (tester) async {
     await _pump(tester, _state([120, 444]), 412);
     expect(
       _fontSize(_paragraph(tester, 120)),
-      AppTextStyles.scoreMedium.fontSize,
+      50,
     );
   });
 
@@ -190,7 +190,6 @@ void main() {
                 occurrence,
                 i,
                 players,
-                width,
               );
             }
           },

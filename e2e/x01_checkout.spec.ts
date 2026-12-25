@@ -67,7 +67,7 @@ async function startAutoSolo(
   await sim(page, 'enableAutoScoring()'); // boards mount camera-first
   await page.getByRole('button', { name: /X01/i }).click();
   await page.getByRole('button', { name: scoreLabel }).click();
-  await page.getByRole('button', { name: /NEW PLAYER/ }).click();
+  await page.getByRole('button', { name: 'New player', exact: true }).click();
   await page.getByRole('textbox', { name: /Player name/i }).fill(player);
   await page.getByRole('button', { name: /CREATE PLAYER/i }).click(); // auto-selects
   await page.getByRole('button', { name: /START GAME/i }).click();
@@ -102,15 +102,15 @@ test.describe('X01 checkout → win → summary', { tag: ['@x01', '@stats'] }, (
     // The summary footer's DONE button is the deterministic "we got there" proof.
     await expect(page.getByRole('button', { name: /DONE/i }))
       .toBeVisible({ timeout: 15000 });
-    await expect(page.getByText('STATISTICS BREAKDOWN')).toBeVisible();
+    await expect(page.getByText('Statistics breakdown')).toBeVisible();
 
     // X01 stats, computed from this exact leg (#634 padded-visit convention does
     // NOT apply — no bust — so all six darts count):
     //   Avg PPR = 301 / 6 * 3 = 150.5
     //   Checkout = 1 / 1 attempt = 100%
-    //   Best Out = the 121 finish
+    //   Best out = the 121 finish
     //   180s = 1 (the opening three T20s)
-    await expect(page.getByText('AVG PPR').first()).toBeVisible();
+    await expect(page.getByText('Avg PPR').first()).toBeVisible();
     await expect(page.getByText('150.5').first()).toBeVisible({ timeout: 10000 });
     await expect(page.getByText('CHECKOUT').first()).toBeVisible();
     await expect(page.getByText('100%')).toBeVisible();
@@ -131,7 +131,7 @@ test.describe('X01 checkout → win → summary', { tag: ['@x01', '@stats'] }, (
     const page = await boot(browser);
     await page.getByRole('button', { name: /X01/i }).click();
     await page.getByRole('button', { name: /Select 301/i }).click();
-    await page.getByRole('button', { name: /NEW PLAYER/ }).click();
+    await page.getByRole('button', { name: 'New player', exact: true }).click();
     await page.getByRole('textbox', { name: /Player name/i }).fill('Mira');
     await page.getByRole('button', { name: /CREATE PLAYER/i }).click();
     await page.getByRole('button', { name: /START GAME/i }).click();
@@ -157,7 +157,7 @@ test.describe('X01 checkout → win → summary', { tag: ['@x01', '@stats'] }, (
     // Game completes → post-game summary.
     await expect(page.getByRole('button', { name: /DONE/i }))
       .toBeVisible({ timeout: 15000 });
-    await expect(page.getByText('STATISTICS BREAKDOWN')).toBeVisible();
+    await expect(page.getByText('Statistics breakdown')).toBeVisible();
     await expect(page.getByText('150.5').first()).toBeVisible();
 
     await page.context().close();

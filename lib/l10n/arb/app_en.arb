@@ -32,7 +32,7 @@
   "@settingsAutoScoringSection": {
     "description": "Settings section header for camera auto-scoring"
   },
-  "settingsAutoScoringTitle": "Camera auto-scoring",
+  "settingsAutoScoringTitle": "Camera auto-scoring (beta)",
   "@settingsAutoScoringTitle": {
     "description": "Auto-scoring settings row title"
   },
@@ -76,7 +76,7 @@
   "@settingsFeedbackSection": {
     "description": "Settings section header for feedback"
   },
-  "settingsReportBug": "Report a Bug",
+  "settingsReportBug": "Report a bug",
   "@settingsReportBug": {
     "description": "Report-a-bug row title and dialog title"
   },
@@ -116,19 +116,23 @@
   "@settingsReportBugDisabled": {
     "description": "Report-a-bug row subtitle shown when crash reporting is off this session"
   },
-  "settingsDangerZoneSection": "Danger Zone",
+  "settingsDangerZoneSection": "Danger zone",
   "@settingsDangerZoneSection": {
     "description": "Settings section header for destructive actions"
   },
-  "settingsEraseAllData": "Erase All Data",
+  "settingsEraseAllData": "Erase all data",
   "@settingsEraseAllData": {
-    "description": "Erase-all-data row title and confirm button"
+    "description": "Erase-all-data row title"
+  },
+  "settingsEraseAllDataAction": "Erase",
+  "@settingsEraseAllDataAction": {
+    "description": "Confirm button of the erase-all-data dialog"
   },
   "settingsEraseAllDataSubtitle": "Permanently delete all players, games and camera recordings",
   "@settingsEraseAllDataSubtitle": {
     "description": "Erase-all-data row subtitle"
   },
-  "settingsEraseAllDataTitle": "Erase All Data?",
+  "settingsEraseAllDataTitle": "Erase all data?",
   "@settingsEraseAllDataTitle": {
     "description": "Title of the erase-all-data confirmation dialog"
   },
@@ -178,57 +182,53 @@
   },
   "homeSubtitleCricket": "Strategic Play",
   "@homeSubtitleCricket": {
-    "description": "Home Cricket card subtitle (rendered upper-case)"
+    "description": "Home Cricket card subtitle"
   },
   "homeSubtitleCasual": "Shanghai, Count-Up",
   "@homeSubtitleCasual": {
-    "description": "Home Casual card subtitle (rendered upper-case)"
+    "description": "Home Casual card subtitle"
   },
   "homeSubtitlePractice": "Improve Skills",
   "@homeSubtitlePractice": {
-    "description": "Home Practice card subtitle (rendered upper-case)"
+    "description": "Home Practice card subtitle"
   },
   "homeNavStatistics": "Analyze Data",
   "@homeNavStatistics": {
-    "description": "Home Statistics nav-row descriptor (rendered upper-case)"
+    "description": "Home Statistics nav-row descriptor"
   },
   "homeNavHistory": "Sessions",
   "@homeNavHistory": {
-    "description": "Home History nav-row descriptor (rendered upper-case)"
+    "description": "Home History nav-row descriptor"
   },
   "homeNavPlayers": "Roster",
   "@homeNavPlayers": {
-    "description": "Home Players nav-row descriptor (rendered upper-case)"
+    "description": "Home Players nav-row descriptor"
   },
   "homeCategoryCasual": "Casual",
   "@homeCategoryCasual": {
-    "description": "Casual game category (Shanghai, Count-Up): Home card title and variant selection header (rendered upper-case)"
+    "description": "Casual game category (Shanghai, Count-Up): Home card title and variant selection header"
   },
   "homeCategoryPractice": "Practice",
   "@homeCategoryPractice": {
-    "description": "Practice drill category: Home card title and variant selection header (rendered upper-case)"
+    "description": "Practice drill category: Home card title and variant selection header"
   },
-  "statisticsBreakdown": "Statistics Breakdown",
+  "statisticsBreakdown": "Statistics breakdown",
   "@statisticsBreakdown": {
-    "description": "Post-game stats breakdown table title (rendered upper-case)"
+    "description": "Post-game stats breakdown table title"
   },
   "statsPracticeTab": "Practice",
   "@statsPracticeTab": {
     "description": "Practice tab label on the player statistics page"
   },
-  "commonName": "Name",
-  "@commonName": {
-    "description": "Generic Name field label"
-  },
   "playersTitle": "Players",
   "@playersTitle": {
     "description": "Players list screen title"
   },
-  "playersNewPlayer": "New Player",
+  "playersNewPlayer": "New player",
   "@playersNewPlayer": {
     "description": "Create-player screen title"
   },
-  "playersCreatePlayer": "Create Player",
+  "playersCreatePlayer": "Create player",
   "@playersCreatePlayer": {
     "description": "Create-player submit button"
   },
@@ -295,6 +295,15 @@
   "@playersAddPlayerTooltip": {
     "description": "Tooltip for the add-player buttons"
   },
+  "playersOptionsTooltip": "Options for {name}",
+  "@playersOptionsTooltip": {
+    "description": "Tooltip of the menu button of a player in the list",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "playersNoPlayersYet": "No players yet",
   "@playersNoPlayersYet": {
     "description": "Empty-state title on the players list"
@@ -349,7 +358,7 @@
   "@historyTitle": {
     "description": "History list screen title"
   },
-  "historyLoadFailed": "Failed to load history. Tap retry to try again.",
+  "historyLoadFailed": "Failed to load history",
   "@historyLoadFailed": {
     "description": "Error message on the history list"
   },
@@ -361,7 +370,7 @@
   "@historyNoMatches": {
     "description": "Empty state on the history list when an active filter matches no game"
   },
-  "historyGameDetailTitle": "Game Detail",
+  "historyGameDetailTitle": "Game detail",
   "@historyGameDetailTitle": {
     "description": "Game detail screen title"
   },
@@ -378,15 +387,15 @@
       }
     }
   },
-  "historyLegBreakdown": "Leg Breakdown",
+  "historyLegBreakdown": "Leg breakdown",
   "@historyLegBreakdown": {
     "description": "Leg breakdown section title"
   },
-  "historyRoundBreakdown": "Round Breakdown",
+  "historyRoundBreakdown": "Round breakdown",
   "@historyRoundBreakdown": {
     "description": "Round breakdown section title (checkout practice)"
   },
-  "historyTurnBreakdown": "Turn Breakdown",
+  "historyTurnBreakdown": "Turn breakdown",
   "@historyTurnBreakdown": {
     "description": "Turn breakdown subsection title"
   },
@@ -411,7 +420,11 @@
   "@historyFilterAll": {
     "description": "Filter option: all game types"
   },
-  "historyFilterDateRange": "Date Range",
+  "historyFilterAnyDate": "Any",
+  "@historyFilterAnyDate": {
+    "description": "Value of the date-range filter when it is not set"
+  },
+  "historyFilterDateRange": "Date range",
   "@historyFilterDateRange": {
     "description": "Date-range filter button label"
   },
@@ -425,15 +438,24 @@
   },
   "historyWinner": "Winner",
   "@historyWinner": {
-    "description": "Leg winner column header and competitor label"
+    "description": "Read by screen readers before the name of the winner"
   },
   "historyOpponent": "Opponent",
   "@historyOpponent": {
-    "description": "Non-winner competitor label"
+    "description": "Label under the player who lost a two-player game"
   },
-  "historyCategory": "Category",
-  "@historyCategory": {
-    "description": "Stat-table category column header"
+  "historyFilterDateClear": "Clear dates",
+  "@historyFilterDateClear": {
+    "description": "Tooltip of the button that clears the date-range filter"
+  },
+  "historyLegDarts": "{count, plural, one{1 dart} other{{count} darts}}",
+  "@historyLegDarts": {
+    "description": "Leg breakdown: darts the winner of the leg threw",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "historyNoLegs": "No legs completed",
   "@historyNoLegs": {
@@ -447,7 +469,7 @@
   "@statCheckout": {
     "description": "X01 stat: checkout percentage"
   },
-  "statBestOut": "Best Out",
+  "statBestOut": "Best out",
   "@statBestOut": {
     "description": "X01 stat: highest checkout"
   },
@@ -571,10 +593,6 @@
   "@summaryWinner": {
     "description": "Post-game winner badge/label"
   },
-  "summaryOpponent": "Opponent",
-  "@summaryOpponent": {
-    "description": "Post-game runner-up label"
-  },
   "summaryDarts": "Darts",
   "@summaryDarts": {
     "description": "Post-game darts-thrown stat label"
@@ -590,7 +608,7 @@
   },
   "commonDone": "Done",
   "commonYes": "Yes",
-  "statsSelectPlayer": "SELECT A PLAYER",
+  "statsSelectPlayer": "Select a player",
   "statsAddPlayersHint": "Add players to start tracking stats",
   "statsPlayersLoadFailed": "Failed to load players: {error}",
   "@statsPlayersLoadFailed": {
@@ -624,16 +642,16 @@
       }
     }
   },
-  "statsDrillsPlayed": "Drills Played",
+  "statsDrillsPlayed": "Drills played",
   "statsCompletions": "Completions",
-  "statsHitRate": "Hit Rate",
-  "statsBestScore": "Best Score",
-  "statsAvgScore": "Avg Score",
+  "statsHitRate": "Hit rate",
+  "statsBestScore": "Best score",
+  "statsAvgScore": "Avg score",
   "statsShanghais": "Shanghais",
   "statsAttempts": "Attempts",
   "statsSuccesses": "Successes",
-  "statsSuccessRate": "Success Rate",
-  "statsGamesPlayed": "Games Played",
+  "statsSuccessRate": "Success rate",
+  "statsGamesPlayed": "Games played",
   "statsError": "Error: {error}",
   "@statsError": {
     "placeholders": {
@@ -674,12 +692,10 @@
       }
     }
   },
-  "statsColAverage": "AVERAGE",
-  "statsColBest": "BEST",
-  "statsColTotal": "TOTAL",
-  "statsColPerLeg": "PER LEG",
-  "statsColValue": "VALUE",
-  "statsColMetric": "METRIC",
+  "statsColAverage": "Average",
+  "statsColBest": "Best",
+  "statsColTotal": "Total",
+  "statsColPerLeg": "Per leg",
   "statsFirst9Ppr": "First 9 PPR",
   "statsCheckoutPct": "Checkout %",
   "statsCheckoutPoints": "Checkout points",
@@ -689,18 +705,18 @@
   "stats7PlusMarkTurns": "7+ mark turns",
   "stats8PlusMarkTurns": "8+ mark turns",
   "stats9PlusMarkTurns": "9+ mark turns",
-  "statsAvgTurnsToComplete": "Avg Turns to Complete",
-  "statsBestTurnsToComplete": "Best Turns to Complete",
-  "statsCompletionRate": "Completion Rate",
-  "statsDoublesHitRate": "Doubles Hit Rate",
-  "statsShanghaiCount": "Shanghai Count",
-  "statsCatch40AvgScore": "Avg Score (/ 120)",
+  "statsAvgTurnsToComplete": "Avg turns to complete",
+  "statsBestTurnsToComplete": "Best turns to complete",
+  "statsCompletionRate": "Completion rate",
+  "statsDoublesHitRate": "Doubles hit rate",
+  "statsShanghaiCount": "Shanghai count",
+  "statsCatch40AvgScore": "Avg score (/ 120)",
   "stats2DartCheckouts": "2-dart checkouts",
   "stats3DartCheckouts": "3-dart checkouts",
   "stats46DartCheckouts": "4–6 dart checkouts",
   "statsFailed": "Failed",
-  "statsTotalAttempts": "Total Attempts",
-  "statsTotalSuccesses": "Total Successes",
+  "statsTotalAttempts": "Total attempts",
+  "statsTotalSuccesses": "Total successes",
   "statsRangeLast10": "Last 10",
   "statsRangeLast100": "Last 100",
   "statsRangeAll": "All",
@@ -720,9 +736,46 @@
       }
     }
   },
-  "statsChartPoints": "Points",
-  "statsChartLegs": "Legs",
-  "statsChartCheckoutScore": "Checkout score",
+  "statsTrendPerLeg": "{stat} per leg",
+  "@statsTrendPerLeg": {
+    "description": "Title of a trend chart, one point per leg",
+    "placeholders": {
+      "stat": {
+        "type": "String"
+      }
+    }
+  },
+  "statsTrendPerDrill": "{stat} per drill",
+  "@statsTrendPerDrill": {
+    "description": "Title of a trend chart, one point per practice drill",
+    "placeholders": {
+      "stat": {
+        "type": "String"
+      }
+    }
+  },
+  "statsTrendLeg": "Leg {number}",
+  "@statsTrendLeg": {
+    "description": "Name of a point under a trend chart",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "statsTrendDrill": "Drill {number}",
+  "@statsTrendDrill": {
+    "description": "Name of a point under a trend chart",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "statsHitRateByNumber": "Hit rate by number, in %",
+  "@statsHitRateByNumber": {
+    "description": "Title of the Around the Clock board with a rate around each number"
+  },
   "statsNeedTwoGames": "Need ≥2 games for a trend",
   "statsChartScore": "Score",
   "summaryScore": "Score",
@@ -731,7 +784,7 @@
   "summaryRound": "Round",
   "bobs27BustedBadge": "Busted",
   "@bobs27BustedBadge": {
-    "description": "Post-game badge when a Bob's 27 drill ends on a score of zero or below (shown upper-case)"
+    "description": "Post-game badge when a Bob's 27 drill ends on a score of zero or below"
   },
   "bobs27BustedSubline": "Bob's 27: drill ended",
   "@bobs27BustedSubline": {
@@ -741,6 +794,10 @@
   "summarySuccessRate": "Success rate",
   "summaryDartsPerCheckout": "Darts/checkout",
   "summaryCheckedOut": "Checked out!",
+  "summaryGoalReached": "Goal reached",
+  "@summaryGoalReached": {
+    "description": "Badge on the post-game card when the number of checkouts to reach was reached"
+  },
   "summaryNotCheckedOut": "Not checked out",
   "summaryCheckoutQuotaProgress": "{successes} of {target} checkouts",
   "@summaryCheckoutQuotaProgress": {
@@ -806,17 +863,17 @@
       }
     }
   },
-  "gameNextPlayer": "NEXT PLAYER",
+  "gameNextPlayer": "Next player",
   "@gameNextPlayer": {
-    "description": "Bottom-bar button: hand the turn to the next player (uppercase)"
+    "description": "Bottom-bar button: hand the turn to the next player"
   },
-  "gameNextRound": "NEXT ROUND",
+  "gameNextRound": "Next round",
   "@gameNextRound": {
-    "description": "Bottom-bar button: advance to the next round (uppercase)"
+    "description": "Bottom-bar button: advance to the next round"
   },
-  "gameNextTarget": "NEXT TARGET",
+  "gameNextTarget": "Next target",
   "@gameNextTarget": {
-    "description": "Bottom-bar button: advance to the next Catch 40 target (uppercase)"
+    "description": "Bottom-bar button: advance to the next Catch 40 target"
   },
   "gameNotFound": "Game not found",
   "@gameNotFound": {
@@ -825,10 +882,6 @@
   "gameDrillLoadFailed": "Failed to load drill.",
   "@gameDrillLoadFailed": {
     "description": "Error title when a practice drill fails to load"
-  },
-  "gameCheckoutHint": "Suggestions appear in checkout range",
-  "@gameCheckoutHint": {
-    "description": "Placeholder hint in the checkout banner when no checkout is available"
   },
   "gameRoundLimitReached": "Round limit reached",
   "@gameRoundLimitReached": {
@@ -866,9 +919,9 @@
   "@gameNextLeg": {
     "description": "Leg-complete modal button to start the next leg"
   },
-  "gameRound": "ROUND {round}",
+  "gameRound": "Round {round}",
   "@gameRound": {
-    "description": "Status bar round indicator without a total (uppercase)",
+    "description": "Status bar round indicator without a total",
     "placeholders": {
       "round": {
         "type": "int"
@@ -884,9 +937,9 @@
       }
     }
   },
-  "gameRoundOf": "ROUND {round} / {total}",
+  "gameRoundOf": "Round {round} / {total}",
   "@gameRoundOf": {
-    "description": "Status bar round indicator with a total (uppercase)",
+    "description": "Status bar round indicator with a total",
     "placeholders": {
       "round": {
         "type": "int"
@@ -896,9 +949,9 @@
       }
     }
   },
-  "gameLegOf": "LEG {leg} / {total}",
+  "gameLegOf": "Leg {leg} / {total}",
   "@gameLegOf": {
-    "description": "Status bar leg indicator (uppercase); LEG kept as the darts loanword",
+    "description": "Status bar leg indicator; Leg kept as the darts loanword",
     "placeholders": {
       "leg": {
         "type": "int"
@@ -908,9 +961,9 @@
       }
     }
   },
-  "gameLegsWon": "LEGS {count}",
+  "gameLegsWon": "Legs {count}",
   "@gameLegsWon": {
-    "description": "Per-player legs-won readout on the X01/Cricket board in multi-leg matches (uppercase); LEGS kept as the darts loanword. count is pre-formatted.",
+    "description": "Per-player legs-won readout on the X01/Cricket board in multi-leg matches; Legs kept as the darts loanword. count is pre-formatted.",
     "placeholders": {
       "count": {
         "type": "String"
@@ -928,15 +981,6 @@
   "gameNumberClosed": "Number already closed",
   "@gameNumberClosed": {
     "description": "Tooltip on a cricket number that is already closed by all players"
-  },
-  "gamePlayerTurn": "{name}'S TURN",
-  "@gamePlayerTurn": {
-    "description": "Practice header showing whose turn it is; name is already uppercased",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
   },
   "gamePracticeRound": "Round {round}",
   "@gamePracticeRound": {
@@ -956,7 +1000,7 @@
       }
     }
   },
-  "gameShanghaiProgress": "Score: {score} | Round {round}/{total}",
+  "gameShanghaiProgress": "Score: {score}, round {round}/{total}",
   "@gameShanghaiProgress": {
     "description": "Shanghai secondary metric: score and round progress",
     "placeholders": {
@@ -971,7 +1015,7 @@
       }
     }
   },
-  "gameCatch40Progress": "Target {target} | Visit {visit}/2 | Score {score}",
+  "gameCatch40Progress": "Target {target}, visit {visit}/2, score {score}",
   "@gameCatch40Progress": {
     "description": "Catch 40 secondary metric: target, visit and score",
     "placeholders": {
@@ -995,7 +1039,7 @@
       }
     }
   },
-  "gameCheckoutSuccess": "Success {successes}/{target} · {dartsLine}",
+  "gameCheckoutSuccess": "Success {successes}/{target}, {dartsLine}",
   "@gameCheckoutSuccess": {
     "description": "Checkout-practice progress line; dartsLine is the localized darts-thrown text",
     "placeholders": {
@@ -1010,31 +1054,31 @@
       }
     }
   },
-  "setupGameConfig": "GAME CONFIG",
+  "setupGameConfig": "Configuration",
   "@setupGameConfig": {
     "description": "Game config bottom-sheet header"
   },
-  "setupApply": "APPLY",
+  "setupApply": "Apply",
   "@setupApply": {
     "description": "Game config Apply button"
   },
-  "setupSectionType": "TYPE",
+  "setupSectionType": "Type",
   "@setupSectionType": {
     "description": "Config field label: X01 score type"
   },
-  "setupSectionInStrategy": "IN STRATEGY",
+  "setupSectionInStrategy": "In strategy",
   "@setupSectionInStrategy": {
     "description": "Config field label: X01 in (opening) strategy"
   },
-  "setupSectionOutStrategy": "OUT STRATEGY",
+  "setupSectionOutStrategy": "Out strategy",
   "@setupSectionOutStrategy": {
     "description": "Config field label: X01 out (checkout) strategy"
   },
-  "setupSectionRounds": "ROUNDS",
+  "setupSectionRounds": "Rounds",
   "@setupSectionRounds": {
     "description": "Config field label: rounds (also the metadata chip)"
   },
-  "setupSectionLegsToWin": "LEGS TO WIN",
+  "setupSectionLegsToWin": "Legs to win",
   "@setupSectionLegsToWin": {
     "description": "Config field label: legs to win"
   },
@@ -1046,7 +1090,58 @@
   "@setupLegsDecrement": {
     "description": "Accessible name for the legs-to-win stepper decrement (−) button"
   },
-  "setupCustomScore": "SET",
+  "setupStrategyStraight": "Straight",
+  "@setupStrategyStraight": {
+    "description": "X01 in/out strategy: any segment opens or finishes. Darts term, stays English like in the rules texts"
+  },
+  "setupStrategyDouble": "Double",
+  "@setupStrategyDouble": {
+    "description": "X01 in/out strategy: a double opens or finishes. Darts term, stays English like in the rules texts"
+  },
+  "setupStrategyMaster": "Master",
+  "@setupStrategyMaster": {
+    "description": "X01 in/out strategy: a double or a triple opens or finishes. Darts term, stays English like in the rules texts"
+  },
+  "setupStrategyIn": "{strategy} In",
+  "@setupStrategyIn": {
+    "description": "Configuration summary: the X01 in strategy, e.g. \"Double In\"",
+    "placeholders": {
+      "strategy": {
+        "type": "String"
+      }
+    }
+  },
+  "setupStrategyOut": "{strategy} Out",
+  "@setupStrategyOut": {
+    "description": "Configuration summary: the X01 out strategy, e.g. \"Double Out\"",
+    "placeholders": {
+      "strategy": {
+        "type": "String"
+      }
+    }
+  },
+  "setupAtcStandard": "Standard",
+  "@setupAtcStandard": {
+    "description": "Around the Clock variant: 1 to 20. Same word as in rulesAtcVariantsB1"
+  },
+  "setupAtcReverse": "Reverse",
+  "@setupAtcReverse": {
+    "description": "Around the Clock variant: 20 down to 1. Same word as in rulesAtcVariantsB2"
+  },
+  "setupAtcDoublesOnly": "Doubles only",
+  "@setupAtcDoublesOnly": {
+    "description": "Around the Clock variant: only doubles count. Keep it short: it takes a third of a row in the configuration sheet"
+  },
+  "setupSuccessesCount": "{count, plural, one{{count} success} other{{count} successes}}",
+  "@setupSuccessesCount": {
+    "description": "Configuration summary: checkouts to hit before a Checkout Practice drill ends",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "setupCustomScore": "Custom",
   "@setupCustomScore": {
     "description": "X01 config Type segment that picks a custom starting score with a stepper (201 to 1501). Keep it short: it shares one row with 301/501/701/901."
   },
@@ -1058,27 +1153,27 @@
   "@setupStartingScoreDecrement": {
     "description": "Accessible name for the custom starting score stepper decrement (−) button"
   },
-  "setupSectionScoring": "SCORING",
+  "setupSectionScoring": "Scoring",
   "@setupSectionScoring": {
     "description": "Config field label: cricket scoring"
   },
-  "setupSectionTargets": "TARGETS",
+  "setupSectionTargets": "Targets",
   "@setupSectionTargets": {
     "description": "Config field label: cricket target mode"
   },
-  "setupSectionVariant": "VARIANT",
+  "setupSectionVariant": "Variant",
   "@setupSectionVariant": {
     "description": "Config field label: Around the Clock variant"
   },
-  "setupSectionTargetSuccesses": "TARGET SUCCESSES",
-  "setupSectionCheckoutMode": "TARGET MODE",
-  "checkoutModeFixed": "FIXED",
-  "checkoutModeRandom": "RANDOM",
-  "checkoutModeProgressive": "PROGRESSIVE",
-  "setupSectionCheckout": "CHECKOUT",
-  "setupSectionFrom": "FROM",
-  "setupSectionTo": "TO",
-  "setupSectionStep": "STEP",
+  "setupSectionTargetSuccesses": "Target successes",
+  "setupSectionCheckoutMode": "Target mode",
+  "checkoutModeFixed": "Fixed",
+  "checkoutModeRandom": "Random",
+  "checkoutModeProgressive": "Progressive",
+  "setupSectionCheckout": "Checkout",
+  "setupSectionFrom": "From",
+  "setupSectionTo": "To",
+  "setupSectionStep": "Step",
   "@setupSectionTargetSuccesses": {
     "description": "Config field label: checkout-practice target successes"
   },
@@ -1095,11 +1190,20 @@
   "@setupNoLimit": {
     "description": "Accessibility label for the ∞ option of a config dropdown (no round or success limit)"
   },
-  "setupActiveLineup": "ACTIVE LINEUP",
+  "setupActiveLineup": "Active lineup",
   "@setupActiveLineup": {
     "description": "Player selection: active lineup section header"
   },
-  "setupRoster": "ROSTER",
+  "setupLineupAverage": "Avg {value}",
+  "@setupLineupAverage": {
+    "description": "Three-dart average of a player in the line-up",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "setupRoster": "Roster",
   "@setupRoster": {
     "description": "Player selection: roster section header"
   },
@@ -1107,7 +1211,7 @@
   "@setupAddNewPlayer": {
     "description": "Accessibility label for the add-player icon"
   },
-  "setupLineupCountMax": "{max, plural, one{{count} / 1 Player} other{{count} / {max} Players}}",
+  "setupLineupCountMax": "{max, plural, one{{count} / 1 player} other{{count} / {max} players}}",
   "@setupLineupCountMax": {
     "description": "Selected / max player count",
     "placeholders": {
@@ -1119,7 +1223,7 @@
       }
     }
   },
-  "setupLineupCount": "{count, plural, one{1 Player} other{{count} Players}}",
+  "setupLineupCount": "{count, plural, one{1 player} other{{count} players}}",
   "@setupLineupCount": {
     "description": "Selected player count when there is no max",
     "placeholders": {
@@ -1132,13 +1236,9 @@
   "@setupSelectAtLeastOne": {
     "description": "Tooltip on the disabled START GAME button"
   },
-  "setupStartGame": "START GAME",
+  "setupStartGame": "Start game",
   "@setupStartGame": {
     "description": "Start-game button label"
-  },
-  "setupStartGameSemantic": "Start game",
-  "@setupStartGameSemantic": {
-    "description": "Accessibility label for the start-game icon"
   },
   "setupCouldNotStartSelection": "Could not start game. Please check your selection.",
   "@setupCouldNotStartSelection": {
@@ -1147,10 +1247,6 @@
   "setupCouldNotStartRetry": "Could not start game. Please try again.",
   "@setupCouldNotStartRetry": {
     "description": "SnackBar when the game can't start (unexpected error)"
-  },
-  "setupGameConfigSemantic": "Game configuration",
-  "@setupGameConfigSemantic": {
-    "description": "Accessibility label for the config-summary chip icon"
   },
   "setupEditConfig": "Edit game config",
   "@setupEditConfig": {
@@ -1181,10 +1277,6 @@
       }
     }
   },
-  "setupSelected": "Selected",
-  "@setupSelected": {
-    "description": "Accessibility label for a selected roster cell"
-  },
   "setupMaxPlayersReached": "{max, plural, one{Maximum 1 player reached} other{Maximum {max} players reached}}",
   "@setupMaxPlayersReached": {
     "description": "Tooltip on a disabled roster cell at max players",
@@ -1198,11 +1290,11 @@
   "@setupPlayerNameLabel": {
     "description": "Label for the create-player name field"
   },
-  "setupRoundsInfinite": "∞ Rounds",
+  "setupRoundsInfinite": "∞ rounds",
   "@setupRoundsInfinite": {
     "description": "Config summary chip: unlimited rounds"
   },
-  "setupRoundsCount": "{count, plural, one{1 Round} other{{count} Rounds}}",
+  "setupRoundsCount": "{count, plural, one{1 round} other{{count} rounds}}",
   "@setupRoundsCount": {
     "description": "Config summary chip: round count",
     "placeholders": {
@@ -1229,27 +1321,19 @@
       }
     }
   },
-  "setupGameSelection": "GAME SELECTION",
-  "@setupGameSelection": {
-    "description": "Variant selection breadcrumb label"
-  },
-  "setupSelectVariantHint": "Select your match variation to begin",
-  "@setupSelectVariantHint": {
-    "description": "Variant selection instruction line"
-  },
-  "setupLatestPlayed": "✦ LATEST PLAYED",
+  "setupLatestPlayed": "Latest played",
   "@setupLatestPlayed": {
     "description": "Badge on the last-played config card"
   },
-  "setupChipIn": "IN",
+  "setupChipIn": "In",
   "@setupChipIn": {
     "description": "Metadata chip label: in (opening) strategy"
   },
-  "setupChipOut": "OUT",
+  "setupChipOut": "Out",
   "@setupChipOut": {
     "description": "Metadata chip label: out (checkout) strategy"
   },
-  "setupChipLegs": "LEGS",
+  "setupChipLegs": "Legs",
   "@setupChipLegs": {
     "description": "Metadata chip label: legs (darts loanword)"
   },
@@ -1871,7 +1955,7 @@
   "@autoScorerAutoAdvanceTitle": {
     "description": "Toggle: auto-advance turn when board cleared"
   },
-  "autoScorerAutoAdvanceSubtitle": "When all darts are removed, advance to the next player automatically instead of pressing NEXT.",
+  "autoScorerAutoAdvanceSubtitle": "When all darts are removed, advance to the next player automatically instead of pressing “Next player”.",
   "@autoScorerAutoAdvanceSubtitle": {
     "description": "Subtitle for the auto-advance toggle"
   },
@@ -2205,6 +2289,10 @@
   "@autoScorerDeleteRecordingsFailed": {
     "description": "Snackbar when the recordings could not be read or deleted"
   },
+  "autoScorerSetupTipsTitle": "Place the camera",
+  "@autoScorerSetupTipsTitle": {
+    "description": "Title of the camera setup tips page; short, it has to fit the header of a phone"
+  },
   "autoScorerSetupTipsTile": "Camera setup tips",
   "@autoScorerSetupTipsTile": {
     "description": "Tile/title: camera setup tips"
@@ -2298,10 +2386,6 @@
   "@autoScorerReady": {
     "description": "Idle state label before starting the camera"
   },
-  "autoScorerTapToCorrect": "Tap a dart to correct a misread",
-  "@autoScorerTapToCorrect": {
-    "description": "Hint shown while detecting"
-  },
   "autoScorerRemoveDarts": "Remove darts",
   "@autoScorerRemoveDarts": {
     "description": "Tooltip: tell the tracker the darts were pulled"
@@ -2371,6 +2455,11 @@
   },
   "@autoScorerAimHint": {
     "description": "Aim view: initial hint"
+  },
+  "autoScorerMarkersCount": "{found} / 4 markers",
+  "@autoScorerMarkersCount": {
+    "description": "Aim view: how many of the four board markers the camera has",
+    "placeholders": { "found": { "type": "int" } }
   },
   "autoScorerMarkersReframe": "Reframe so all four markers show. Any board rotation is fine.",
   "@autoScorerMarkersReframe": {
@@ -2618,7 +2707,7 @@
       }
     }
   },
-  "achievementsEntryLatest": "Latest: {title}",
+  "achievementsEntryLatest": "latest: {title}",
   "@achievementsEntryLatest": {
     "description": "Statistics page achievements row: the most recently unlocked achievement",
     "placeholders": {
@@ -2627,22 +2716,7 @@
       }
     }
   },
-  "achievementsPageHeader": "{player} · {unlocked} / {total} unlocked",
-  "@achievementsPageHeader": {
-    "description": "Achievements page header: player name and unlocked count",
-    "placeholders": {
-      "player": {
-        "type": "String"
-      },
-      "unlocked": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "achievementUnlockedToast": "🏆 {player} unlocked {title}",
+  "achievementUnlockedToast": "{player} unlocked {title}",
   "@achievementUnlockedToast": {
     "description": "Toast shown when a player unlocks one achievement",
     "placeholders": {
@@ -2654,7 +2728,7 @@
       }
     }
   },
-  "achievementUnlockedToastMany": "🏆 {player} unlocked {count} achievements: {titles}",
+  "achievementUnlockedToastMany": "{player} unlocked {count} achievements: {titles}",
   "@achievementUnlockedToastMany": {
     "description": "Toast shown when a player unlocks several achievements in one game (count is 2 or more); titles is a comma-separated list",
     "placeholders": {
@@ -2762,15 +2836,15 @@
   },
   "gameTurnTotalLabel": "Turn",
   "@gameTurnTotalLabel": {
-    "description": "Over-line above the running total of the current visit on the X01 board (shown uppercased). Use the word the app uses for a visit (historyColTurn)."
+    "description": "Over-line above the running total of the current visit on the X01 board. Use the word the app uses for a visit (historyColTurn)."
   },
-  "gameTurnCheckout": "CHECKOUT",
-  "@gameTurnCheckout": {
-    "description": "Short flag for the visit that checked out (game-detail turn breakdown)"
-  },
-  "gameCheckoutBandLabel": "CHECKOUT",
+  "gameCheckoutBandLabel": "Checkout",
   "@gameCheckoutBandLabel": {
     "description": "Label of the X01 board band that shows the suggested checkout route"
+  },
+  "autoScorerBetaTag": "beta",
+  "@autoScorerBetaTag": {
+    "description": "Tag in the corner of the in-game camera preview"
   },
   "autoScorerCommunityTitle": "Auto-scoring: status and news (beta)",
   "@autoScorerCommunityTitle": {

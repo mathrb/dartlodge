@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
+
+import '../../../../core/utils/app_spacing.dart';
+import '../../../../core/utils/stat_formatter.dart';
 import '../../../../core/widgets/post_game_hero_card_widget.dart';
 import '../../../../core/widgets/post_game_stats_breakdown_widget.dart';
 import '../../../game/domain/models/game_result.dart';
@@ -13,9 +16,12 @@ import '../../../game/domain/models/game_result.dart';
 /// Shares the chrome (`PostGameHeroCard`, `PostGameStatsBreakdown`) with the
 /// x01/cricket summary so a single visual language covers every game type.
 class ShanghaiSummaryWidget extends StatelessWidget {
-  const ShanghaiSummaryWidget({super.key, required this.result});
+  const ShanghaiSummaryWidget({super.key, required this.result, this.caption});
 
   final ShanghaiResult result;
+
+  /// Names the game in place of the card's own line.
+  final Widget? caption;
 
   @override
   Widget build(BuildContext context) {
@@ -26,9 +32,7 @@ class ShanghaiSummaryWidget extends StatelessWidget {
     final winnerId = result.winnerCompetitorId;
     final winner = winnerId == null
         ? null
-        : competitors
-            .where((c) => c.competitorId == winnerId)
-            .firstOrNull;
+        : competitors.where((c) => c.competitorId == winnerId).firstOrNull;
     // Lead is the winner if present, else the highest-scoring competitor
     // (already sorted top to bottom by `_buildShanghaiCompetitors`).
     final lead = winner ?? competitors.first;
@@ -42,55 +46,54 @@ class ShanghaiSummaryWidget extends StatelessWidget {
     final noHeadliner = endedEarly && competitors.length > 1;
 
     final hero = PostGameHeroCard(
-      badge: endedEarly ? l10n.summaryEndedEarly.toUpperCase() : null,
+      badge: endedEarly
+          ? l10n.summaryEndedEarly
+          : (winner != null && competitors.length > 1
+                ? l10n.summaryWinner
+                : null),
       headline: noHeadliner ? l10n.summaryNoWinner : lead.competitorName,
-      subline: 'Shanghai',
+      caption: caption,
+      subline: caption == null ? 'Shanghai' : null,
       muted: endedEarly,
-      sideStats: noHeadliner
+      stats: noHeadliner
           ? const <PostGameHeroStat>[]
           : [
               PostGameHeroStat(
-                label: l10n.summaryTotalScore.toUpperCase(),
-                value: '${lead.totalScore}',
-                emphasize: !endedEarly,
+                label: l10n.summaryTotalScore,
+                value: StatFormatter.fmtInt(lead.totalScore),
               ),
               PostGameHeroStat(
-                label: l10n.statsShanghais.toUpperCase(),
-                value: '${lead.shanghaiBonuses}',
+                label: l10n.statsShanghais,
+                value: StatFormatter.fmtInt(lead.shanghaiBonuses),
               ),
             ],
     );
 
     // Solo path: keep the previous single-column breakdown unchanged.
     if (competitors.length == 1) {
-      const noHighlight = [false];
       return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           hero,
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.space6),
           PostGameStatsBreakdown(
             columns: [PostGameBreakdownColumn(name: l10n.summaryResult)],
             rows: [
               PostGameBreakdownRow(
                 category: l10n.summaryTotalScore,
                 values: ['${lead.totalScore}'],
-                highlights: noHighlight,
               ),
               PostGameBreakdownRow(
                 category: l10n.summaryShanghaiBonuses,
                 values: ['${lead.shanghaiBonuses}'],
-                highlights: noHighlight,
               ),
               PostGameBreakdownRow(
                 category: l10n.summaryBestRound,
                 values: ['${lead.bestRound}'],
-                highlights: noHighlight,
               ),
               PostGameBreakdownRow(
                 category: l10n.summaryRoundsPlayed,
                 values: ['${lead.roundsPlayed}'],
-                highlights: noHighlight,
               ),
             ],
           ),
@@ -102,25 +105,24 @@ class ShanghaiSummaryWidget extends StatelessWidget {
       for (final c in competitors)
         PostGameBreakdownColumn(
           name: c.competitorName,
-          subtitle:
-              c.competitorId == winnerId ? l10n.summaryWinner.toUpperCase() : null,
           emphasize: c.competitorId == winnerId,
         ),
     ];
     PostGameBreakdownRow row(
-        String category, String Function(ShanghaiCompetitorResult) cell) {
+      String category,
+      String Function(ShanghaiCompetitorResult) cell,
+    ) {
       return PostGameBreakdownRow(
         category: category,
         values: [for (final c in competitors) cell(c)],
-        highlights: [for (final c in competitors) c.competitorId == winnerId],
       );
     }
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         hero,
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.space6),
         PostGameStatsBreakdown(
           columns: columns,
           rows: [

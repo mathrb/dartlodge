@@ -9,7 +9,7 @@
  *
  * Driven via the sim bridge in the default ∞-quota mode. NOTE: quota-based
  * auto-completion → post-game summary is NOT covered here — setting a finite
- * `target_successes` needs the config TARGET SUCCESSES dropdown, and the Flutter
+ * `target_successes` needs the config Target successes dropdown, and the Flutter
  * dropdown menu (like the board "Show menu" overlay) resets the CanvasKit
  * semantics tree and isn't drivable by Playwright (same wall as cricket's
  * round-cap dropdown). The on-board score (0 vs reverted-170) is what cleanly
@@ -46,7 +46,7 @@ async function startCheckout(page: Page, player: string): Promise<void> {
   await sim(page, 'enableAutoScoring()');
   await page.getByRole('button', { name: /Practice/i }).click();
   await page.getByRole('button', { name: /Select Checkout/i }).click();
-  await page.getByRole('button', { name: /NEW PLAYER/ }).click();
+  await page.getByRole('button', { name: 'New player', exact: true }).click();
   await page.getByRole('textbox', { name: /Player name/i }).fill(player);
   await page.getByRole('button', { name: /CREATE PLAYER/i }).click();
   await page.getByRole('button', { name: /START GAME/i }).click();

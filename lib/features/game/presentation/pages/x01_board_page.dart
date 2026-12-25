@@ -10,9 +10,9 @@ import '../../../../core/game/dart_input_sink.dart';
 import '../../../../core/providers/auto_scorer_providers.dart';
 import '../../../../core/providers/board_camera_preview_provider.dart';
 import '../../../../core/utils/app_text_styles.dart';
-import '../../../../core/utils/app_theme.dart';
 import '../../../../core/utils/screen_wakelock.dart';
 import '../../../../core/widgets/app_header.dart';
+import '../../../../core/widgets/bottom_sheet_frame_widget.dart';
 import '../../../../core/widgets/error_retry_widget.dart';
 import '../../../../core/widgets/loading_spinner_widget.dart';
 import '../../domain/models/match_format.dart';
@@ -24,14 +24,15 @@ import '../widgets/cap_winner_selection_dialog_widget.dart';
 import '../widgets/end_game_dialog_widget.dart';
 import '../widgets/game_status_bar_widget.dart';
 import '../widgets/hero_metric_widget.dart';
+import '../widgets/checkout_band_widget.dart';
+import '../widgets/game_bottom_bar_widget.dart';
 import '../widgets/leg_complete_modal_widget.dart';
 import '../widgets/legs_won_label.dart';
 import '../widgets/live_average.dart';
 import '../widgets/manual_scoring_input.dart';
 import '../widgets/prominent_dart_band_widget.dart';
-import '../widgets/pulsing_next_button_widget.dart';
 import '../widgets/x01_checkout_suggestion.dart';
-import '../widgets/x01_opponent_chips_widget.dart';
+import '../widgets/x01_manual_opponents_widget.dart';
 import '../widgets/x01_other_players_strip_widget.dart';
 import '../widgets/x01_spotlight_card_widget.dart';
 import '../widgets/x01_turn_total.dart';
@@ -155,7 +156,7 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
             duration: const Duration(seconds: 2),
             content: Text(
               AppLocalizations.of(context).gameTurnBust,
-              style: AppTextStyles.headlineSmall.copyWith(
+              style: AppTextStyles.titleMedium.copyWith(
                 color: cs.onErrorContainer,
               ),
             ),
@@ -203,6 +204,14 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
             builder: (_) => LegCompleteModalWidget(
               winnerName: winner.name,
               legNumber: gs.currentLegIndex,
+              standings: [
+                for (final c in gs.competitors)
+                  (
+                    name: c.name,
+                    legs: c.legsWon,
+                    wonLeg: c.competitorId == nextLeg,
+                  ),
+              ],
               onNextLeg: () => ref
                   .read(activeGameProvider(widget.gameId).notifier)
                   .dismissLegModal(),
@@ -241,7 +250,7 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
     final cameraPreview = ref.watch(boardCameraPreviewBuilderProvider);
 
     return asyncState.when(
-      loading: () => Scaffold(body: LoadingSpinnerWidget(color: cs.primary)),
+      loading: () => const Scaffold(body: LoadingSpinnerWidget()),
       error: (err, _) => Scaffold(
         body: ErrorRetryWidget(
           title: l10n.commonError,
@@ -339,15 +348,18 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
                     roundInLeg: roundInLeg,
                     totalRounds: gameState.x01TotalRounds,
                     currentTurnDarts: currentTurnDarts,
-                    // The visit's score drop, the figure the spotlight's TURN
-                    // shows: 0 for a bust or a visit that never got in.
-                    turnTotal: x01TurnTotal(gameState),
+                    // The spotlight card already shows the visit total.
+                    showTurnTotal: false,
                     // Manual mode: tap a thrown dart to correct it (#376).
                     // Camera-first (#443) hides the darts here — they move to
                     // the prominent dart band below.
                     onDartTapped: gameState.isComplete || cameraFirst
                         ? null
-                        : (index) => _showCorrectionSheet(context, index),
+                        : (index) => _showCorrectionSheet(
+                            context,
+                            index,
+                            currentTurnDarts,
+                          ),
                     showDarts: !cameraFirst,
                   ),
                   if (cameraFirst)
@@ -365,7 +377,7 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
                           // correction lives in the band's modal.
                           HeroMetricWidget(
                             value: '${activeCompetitor.score}',
-                            label: activeCompetitor.name,
+                            playerName: activeCompetitor.name,
                             // Live PPR for the active player (#696), kept visible in
                             // camera-first as it is in the manual layout.
                             // In a multi-leg match the legs-won readout follows
@@ -390,13 +402,19 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
                                 ? null
                                 : cs.onSurfaceVariant,
                           ),
-                          _CheckoutBanner(
-                            score: currentScore,
-                            outStrategy: gameState.outStrategy,
-                            dartsThrownInTurn: dartsThrownInTurn,
+                          CheckoutBandWidget(
+                            route: reachableCheckoutSuggestion(
+                              currentScore,
+                              gameState.outStrategy,
+                              dartsThrownInTurn,
+                            ),
                           ),
                           if (gameState.competitors.length > 1)
                             X01OtherPlayersStripWidget(
+                              sampleValues: [
+                                for (final c in gameState.competitors)
+                                  c.startingScore,
+                              ],
                               players: [
                                 for (
                                   int i = 0;
@@ -428,6 +446,7 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
                                     context,
                                     index,
                                     dartsThrownInTurn,
+                                    currentTurnDarts,
                                   ),
                             // Empty-slot manual entry only while the turn is live —
                             // adding a dart to an inactive turn would throw.
@@ -442,7 +461,9 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
                     // remaining and the visit total side by side, checkout
                     // inside), then the opponents' chips in seat order.
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                      padding: AppHeader.compactOf(context)
+                          ? const EdgeInsets.fromLTRB(8, 6, 8, 0)
+                          : const EdgeInsets.fromLTRB(16, 10, 16, 0),
                       child: X01SpotlightCardWidget(
                         // One card per player: a turn change shows the next
                         // player's remaining at once instead of counting
@@ -463,7 +484,7 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
                           gameState.outStrategy,
                           dartsThrownInTurn,
                         ),
-                        turnLabel: l10n.gameTurnTotalLabel.toUpperCase(),
+                        turnLabel: l10n.gameTurnTotalLabel,
                         bustLabel: l10n.gameTurnBust,
                         checkoutLabel: l10n.gameCheckoutBandLabel,
                         bustFlashAnim: _bustFlashAnim,
@@ -475,31 +496,25 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
                       ),
                     ),
                     if (gameState.competitors.length > 1)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
-                        child: X01OpponentChipsWidget(
-                          opponents: [
-                            for (
-                              int i = 0;
-                              i < gameState.competitors.length;
-                              i++
-                            )
-                              if (i != gameState.currentTurnIndex)
-                                (
-                                  name: gameState.competitors[i].name,
-                                  score: gameState.competitors[i].score,
-                                  legs: legsWonLabel(
-                                    context,
-                                    gameState,
-                                    gameState.competitors[i],
-                                  ),
+                      X01ManualOpponentsWidget(
+                        opponents: [
+                          for (int i = 0; i < gameState.competitors.length; i++)
+                            if (i != gameState.currentTurnIndex)
+                              (
+                                name: gameState.competitors[i].name,
+                                score: gameState.competitors[i].score,
+                                ppr: null,
+                                legs: legsWonLabel(
+                                  context,
+                                  gameState,
+                                  gameState.competitors[i],
                                 ),
-                          ],
-                          sampleValues: [
-                            for (final c in gameState.competitors)
-                              c.startingScore,
-                          ],
-                        ),
+                              ),
+                        ],
+                        sampleValues: [
+                          for (final c in gameState.competitors)
+                            c.startingScore,
+                        ],
                       ),
                     const SizedBox(height: 8),
                     Expanded(
@@ -511,15 +526,17 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
                       ),
                     ),
                   ],
-                  _BottomActionBar(
-                    canUndo: canUndo,
-                    canNext: canNext,
-                    isMultiplayer: gameState.competitors.length > 1,
+                  GameBottomBarWidget(
+                    nextLabel: gameState.competitors.length > 1
+                        ? l10n.gameNextPlayer
+                        : l10n.gameNextRound,
                     pulseNext: canNext && !gameState.turnActive,
-                    onUndo: () => ref
-                        .read(activeGameProvider(widget.gameId).notifier)
-                        .undoDart(),
-                    onNextRound: () {
+                    onUndo: canUndo
+                        ? () => ref
+                              .read(activeGameProvider(widget.gameId).notifier)
+                              .undoDart()
+                        : null,
+                    onNext: !canNext ? null : () {
                       ref
                           .read(activeGameProvider(widget.gameId).notifier)
                           .advanceTurn();
@@ -564,7 +581,11 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
   ///
   /// A padded slot (a visit that busted in under 3 darts) holds no recorded
   /// dart, so the tap does nothing.
-  Future<void> _showCorrectionSheet(BuildContext context, int dartIndex) async {
+  Future<void> _showCorrectionSheet(
+    BuildContext context,
+    int dartIndex,
+    List<String> darts,
+  ) async {
     if (_correctionSheetBusy) return;
     _correctionSheetBusy = true;
     try {
@@ -572,28 +593,26 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
           .read(activeGameProvider(widget.gameId).notifier)
           .canCorrectTurnDart(dartIndex);
       if (!canCorrect || !context.mounted) return;
-      await _openCorrectionSheet(context, dartIndex);
+      await _openCorrectionSheet(context, dartIndex, darts);
     } finally {
       _correctionSheetBusy = false;
     }
   }
 
-  Future<void> _openCorrectionSheet(BuildContext context, int dartIndex) {
+  Future<void> _openCorrectionSheet(
+    BuildContext context,
+    int dartIndex,
+    List<String> darts,
+  ) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Text(
-                AppLocalizations.of(context).gameCorrectDart(dartIndex + 1),
-                style: AppTextStyles.titleMedium,
-              ),
-            ),
-            SizedBox(
+      builder: (sheetContext) => BottomSheetFrameWidget(
+        title: AppLocalizations.of(context).gameCorrectDart(dartIndex + 1),
+        titleTrailing: darts.elementAtOrNull(dartIndex),
+        titleStyle: AppTextStyles.titleLarge,
+        childPadding: EdgeInsets.zero,
+        child: SizedBox(
               height: MediaQuery.of(sheetContext).size.height * 0.55,
               child: ManualScoringInput(
                 onSegmentTapped: (segment) {
@@ -604,17 +623,20 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
                 },
               ),
             ),
-          ],
-        ),
       ),
     );
   }
 
   /// Camera-first dart-indicator tap (#427): a thrown slot opens correction; an
   /// empty slot opens manual entry for a dart the camera missed.
-  void _onSlotTapped(BuildContext context, int index, int dartsThrownInTurn) {
+  void _onSlotTapped(
+    BuildContext context,
+    int index,
+    int dartsThrownInTurn,
+    List<String> darts,
+  ) {
     if (index < dartsThrownInTurn) {
-      _showCorrectionSheet(context, index);
+      _showCorrectionSheet(context, index, darts);
     } else {
       _showEntrySheet(context);
     }
@@ -627,18 +649,11 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Text(
-                AppLocalizations.of(context).gameEnterDart,
-                style: AppTextStyles.titleMedium,
-              ),
-            ),
-            SizedBox(
+      builder: (sheetContext) => BottomSheetFrameWidget(
+        title: AppLocalizations.of(context).gameEnterDart,
+        titleStyle: AppTextStyles.titleLarge,
+        childPadding: EdgeInsets.zero,
+        child: SizedBox(
               height: MediaQuery.of(sheetContext).size.height * 0.55,
               // Watch the live turn so the grid disables if the turn ends while
               // the sheet is open (e.g. the camera fills the 3rd dart) — guards
@@ -667,8 +682,6 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
                 },
               ),
             ),
-          ],
-        ),
       ),
     );
   }
@@ -684,200 +697,6 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
           context.go(GameRoutes.home);
         },
         onCancel: () => Navigator.of(dialogContext).pop(),
-      ),
-    );
-  }
-}
-
-// ── Private widgets ────────────────────────────────────────────────────────────
-
-/// Camera-first checkout banner (#478): the suggestion is at-distance
-/// readable (the player stands at the oche, ~2.4 m from the mounted phone).
-/// The manual board shows the route inside its spotlight card instead.
-class _CheckoutBanner extends StatelessWidget {
-  const _CheckoutBanner({
-    required this.score,
-    required this.outStrategy,
-    required this.dartsThrownInTurn,
-  });
-
-  final int score;
-  final String outStrategy;
-  final int dartsThrownInTurn;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    // Only surface suggestions reachable with the darts left in this turn —
-    // a 3-dart route is misleading on the 3rd dart of a turn (#367).
-    final suggestion = reachableCheckoutSuggestion(
-      score,
-      outStrategy,
-      dartsThrownInTurn,
-    );
-    final highlight = suggestion != null;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      child: Container(
-        decoration: BoxDecoration(
-          color: cs.surfaceContainer,
-          borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: IntrinsicHeight(
-          child: Row(
-            children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                width: highlight ? 2 : 0,
-                color: cs.primaryFixed,
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
-                  ),
-                  // At 412px (Pixel 6A) the long suggestion-hint text used
-                  // to butt up against the CHECKOUT label with no visible
-                  // gap ("CHECKOUTSuggestions appear..."). Add a 12px gap
-                  // and let the suggestion text ellipsise so the two labels
-                  // never collide (#330).
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        AppLocalizations.of(context).gameCheckoutBandLabel,
-                        style: AppTextStyles.labelMedium.copyWith(
-                          // Dimmed while there is no reachable
-                          // route, but at 0.8 it still reads on the
-                          // light grey (3.1:1; 0.35 was 1.56:1).
-                          color: highlight
-                              ? cs.onSurfaceVariant
-                              : cs.onSurfaceVariant.withValues(alpha: 0.8),
-                          letterSpacing: 1.2,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Flexible(
-                        child: Text(
-                          suggestion ??
-                              AppLocalizations.of(context).gameCheckoutHint,
-                          // The at-distance bump applies only to a REAL
-                          // suggestion: the placeholder at headlineMedium
-                          // ellipsised ("Suggestions app…") on a 412dp screen
-                          // (device-verified on rc112), and it's not an
-                          // at-distance info anyway.
-                          style:
-                              (highlight
-                                      ? AppTextStyles.headlineMedium
-                                      : AppTextStyles.labelLarge)
-                                  .copyWith(
-                                    // The route is accent TEXT: the neon
-                                    // on dark, `primary` on light (the neon
-                                    // is 1.16:1 on the light grey). The
-                                    // placeholder is a full-opacity hint
-                                    // (~4.5:1 on light; 0.25 was 1.36:1).
-                                    color: highlight
-                                        ? AppTheme.boardAccent(context)
-                                        : cs.onSurfaceVariant,
-                                  ),
-                          textAlign: TextAlign.end,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BottomActionBar extends StatelessWidget {
-  const _BottomActionBar({
-    required this.canUndo,
-    required this.canNext,
-    required this.isMultiplayer,
-    required this.pulseNext,
-    required this.onUndo,
-    required this.onNextRound,
-  });
-
-  final bool canUndo;
-  final bool canNext;
-  final bool isMultiplayer;
-  final bool pulseNext;
-  final VoidCallback onUndo;
-  final VoidCallback onNextRound;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context);
-
-    return SafeArea(
-      child: Container(
-        decoration: BoxDecoration(
-          color: cs.surfaceContainerHighest.withValues(
-            alpha: AppTheme.opacityBottomBarBackground,
-          ),
-          border: Border(
-            top: BorderSide(
-              color: cs.surfaceContainer.withValues(
-                alpha: AppTheme.opacityBottomBarTopEdge,
-              ),
-            ),
-          ),
-        ),
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
-        child: Row(
-          children: [
-            // Undo — square button
-            Opacity(
-              opacity: canUndo ? 1.0 : 0.38,
-              child: InkWell(
-                onTap: canUndo ? onUndo : null,
-                borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
-                splashColor: AppTheme.kineticSplashColor,
-                highlightColor: AppTheme.kineticSplashColor,
-                child: Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: cs.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
-                    border: Border.all(
-                      color: cs.outlineVariant.withValues(
-                        alpha: AppTheme.opacityGhostBorderStrong,
-                      ),
-                    ),
-                  ),
-                  child: Icon(
-                    Icons.undo,
-                    color: cs.onSurface,
-                    semanticLabel: l10n.gameUndoLastDart,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            // Next player / round — primary neon button
-            Expanded(
-              child: PulsingNextButtonWidget(
-                label: isMultiplayer ? l10n.gameNextPlayer : l10n.gameNextRound,
-                onPressed: canNext ? onNextRound : null,
-                pulse: pulseNext,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

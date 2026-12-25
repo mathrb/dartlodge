@@ -41,7 +41,7 @@ void main() {
       await tester.pumpWidget(_wrap(
           SimplifiedDartInputGridWidget(onSegmentTapped: thrown.add)));
 
-      await tester.tap(find.text('DOUBLE'));
+      await tester.tap(find.text('Double'));
       await tester.pump();
       await tester.tap(find.text('20'));
       await tester.pump();
@@ -57,7 +57,7 @@ void main() {
       await tester.pumpWidget(_wrap(
           SimplifiedDartInputGridWidget(onSegmentTapped: thrown.add)));
 
-      await tester.tap(find.text('TRIPLE'));
+      await tester.tap(find.text('Triple'));
       await tester.pump();
       await tester.tap(find.text('20'));
       await tester.pump();
@@ -70,9 +70,9 @@ void main() {
       await tester.pumpWidget(_wrap(
           SimplifiedDartInputGridWidget(onSegmentTapped: thrown.add)));
 
-      await tester.tap(find.text('DOUBLE'));
+      await tester.tap(find.text('Double'));
       await tester.pump();
-      await tester.tap(find.text('DOUBLE'));
+      await tester.tap(find.text('Double'));
       await tester.pump();
       await tester.tap(find.text('20'));
       await tester.pump();
@@ -89,7 +89,7 @@ void main() {
       expect(find.text('1'), findsOneWidget);
       expect(find.text('8'), findsOneWidget);
       expect(find.text('15'), findsOneWidget);
-      expect(find.text('25'), findsOneWidget); // Bull, single by default
+      expect(find.text('Bull'), findsOneWidget);
     });
 
     testWidgets('MISS emits MISS', (tester) async {
@@ -97,7 +97,7 @@ void main() {
       await tester.pumpWidget(_wrap(
           SimplifiedDartInputGridWidget(onSegmentTapped: thrown.add)));
 
-      await tester.tap(find.text('MISS'));
+      await tester.tap(find.text('Miss'));
       await tester.pump();
 
       expect(thrown, ['MISS']);
@@ -108,7 +108,7 @@ void main() {
       await tester.pumpWidget(_wrap(
           SimplifiedDartInputGridWidget(onSegmentTapped: thrown.add)));
 
-      await tester.tap(find.text('25'));
+      await tester.tap(find.text('Bull'));
       await tester.pump();
 
       expect(thrown, ['SB']);
@@ -120,10 +120,10 @@ void main() {
       await tester.pumpWidget(_wrap(
           SimplifiedDartInputGridWidget(onSegmentTapped: thrown.add)));
 
-      await tester.tap(find.text('DOUBLE'));
+      await tester.tap(find.text('Double'));
       await tester.pump();
-      // The Bull cell now reads 50; tapping it scores a double bull.
-      await tester.tap(find.text('50'));
+      // With Double armed, Bull scores a double bull.
+      await tester.tap(find.text('Bull'));
       await tester.pump();
       // Arm should have cleared: the next number is a plain single.
       await tester.tap(find.text('20'));
@@ -138,10 +138,10 @@ void main() {
       await tester.pumpWidget(_wrap(
           SimplifiedDartInputGridWidget(onSegmentTapped: thrown.add)));
 
-      await tester.tap(find.text('TRIPLE'));
+      await tester.tap(find.text('Triple'));
       await tester.pump();
       // Bull is disabled (there is no triple bull): the tap does nothing…
-      await tester.tap(find.text('BULL'), warnIfMissed: false);
+      await tester.tap(find.text('Bull'), warnIfMissed: false);
       await tester.pump();
       // …and the arm is still set, so the next number is a triple.
       await tester.tap(find.text('20'));
@@ -156,9 +156,9 @@ void main() {
       await tester.pumpWidget(_wrap(
           SimplifiedDartInputGridWidget(onSegmentTapped: thrown.add)));
 
-      await tester.tap(find.text('TRIPLE'));
+      await tester.tap(find.text('Triple'));
       await tester.pump();
-      await tester.tap(find.text('MISS'));
+      await tester.tap(find.text('Miss'));
       await tester.pump();
       // Arm cleared → next number is a plain single.
       await tester.tap(find.text('20'));
@@ -174,7 +174,7 @@ void main() {
           SimplifiedDartInputGridWidget(onSegmentTapped: thrown.add)));
 
       // Arm Double but never throw, then the turn ends (enabled → false)…
-      await tester.tap(find.text('DOUBLE'));
+      await tester.tap(find.text('Double'));
       await tester.pump();
       await tester.pumpWidget(_wrap(SimplifiedDartInputGridWidget(
         onSegmentTapped: thrown.add,
@@ -213,7 +213,7 @@ void main() {
       await tester.pumpWidget(_wrap(
           SimplifiedDartInputGridWidget(onSegmentTapped: (_) {})));
 
-      await tester.tap(find.text('DOUBLE'));
+      await tester.tap(find.text('Double'));
       await tester.pump();
 
       // 20 numbers + the double-bull cell.
@@ -226,7 +226,7 @@ void main() {
       await tester.pumpWidget(_wrap(
           SimplifiedDartInputGridWidget(onSegmentTapped: (_) {})));
 
-      await tester.tap(find.text('TRIPLE'));
+      await tester.tap(find.text('Triple'));
       await tester.pump();
 
       // 20 numbers only — the Bull cell is inert (no triple bull) and dot-free.
@@ -239,7 +239,7 @@ void main() {
       await tester.pumpWidget(_wrap(
           SimplifiedDartInputGridWidget(onSegmentTapped: (_) {})));
 
-      await tester.tap(find.text('TRIPLE'));
+      await tester.tap(find.text('Triple'));
       await tester.pump();
       await tester.tap(find.text('20'));
       await tester.pump();
@@ -256,39 +256,37 @@ void main() {
       )));
 
       await tester.tap(find.text('20'), warnIfMissed: false);
-      await tester.tap(find.text('DOUBLE'), warnIfMissed: false);
-      await tester.tap(find.text('MISS'), warnIfMissed: false);
+      await tester.tap(find.text('Double'), warnIfMissed: false);
+      await tester.tap(find.text('Miss'), warnIfMissed: false);
       await tester.pump();
 
       expect(thrown, isEmpty);
     });
   });
-  // The dots and the Bull "25" sub-label used the brand neon `primaryFixed`
-  // at 70% in both themes (~1.1:1 on the light keys). They now go through
-  // `AppTheme.boardAccent`, like the full keypad.
-  group('accent colour', () {
+  // Never the accent, too close to the text colour in the light theme.
+  group('dot colour', () {
     List<Color> dotColours(WidgetTester tester) => tester
         .widgetList<DotRow>(find.byType(DotRow))
         .map((d) => d.color)
         .toList();
 
-    testWidgets('light theme: dots are primary, never the neon',
+    testWidgets('light theme: dots are secondary text',
         (tester) async {
       await tester.pumpWidget(
           _wrap(SimplifiedDartInputGridWidget(onSegmentTapped: (_) {})));
 
       final colours = dotColours(tester);
       expect(colours, isNotEmpty);
-      expect(colours, everyElement(AppColors.primary));
+      expect(colours, everyElement(AppColors.onSurfaceVariant));
     });
 
-    testWidgets('dark theme: dots keep the neon at 70%', (tester) async {
+    testWidgets('dark theme: dots are secondary text', (tester) async {
       await tester.pumpWidget(_wrap(
           SimplifiedDartInputGridWidget(onSegmentTapped: (_) {}),
           dark: true));
 
       expect(dotColours(tester),
-          everyElement(AppColorsDark.primaryFixed.withValues(alpha: 0.7)));
+          everyElement(AppColorsDark.onSurfaceVariant));
     });
   });
 }

@@ -20,8 +20,7 @@
 
   Visual source of truth is landing/index.html. The CSS below is a deliberate
   subset of it. There is no shared stylesheet on purpose: two branded pages do
-  not justify one, and index.html has been through a typography pass that a
-  refactor would put at risk.
+  not justify one, and index.html is a page of its own with a different layout.
 -->
 <html lang="en">
 <head>
@@ -33,138 +32,115 @@
   <meta property="og:title" content="DartLodge — Community" />
   <meta property="og:description" content="Become a tester, see where camera assist stands, what shipped recently, and how to reach the project." />
   <meta property="og:type" content="website" />
-  <link rel="icon" href="favicon.png" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon.png" type="image/png" />
+  <meta name="theme-color" content="#22302E" />
   <style>
     /* Self-hosted, NOT the Google Fonts CDN — see the note in index.html. */
     @font-face {
-      font-family: 'Space Grotesk';
-      font-style: normal;
-      font-weight: 400 700;
+      font-family: 'Barlow Semi Condensed';
+      font-weight: 500;
       font-display: swap;
-      src: url('fonts/space-grotesk.woff2') format('woff2');
+      src: url('fonts/barlow-semi-condensed-medium.woff2') format('woff2');
     }
+    @font-face {
+      font-family: 'Barlow Semi Condensed';
+      font-weight: 600;
+      font-display: swap;
+      src: url('fonts/barlow-semi-condensed-semibold.woff2') format('woff2');
+    }
+    /* The app's dark theme: docs/design/DESIGN_SYSTEM.md §2.1. */
     :root {
-      --bg: #0C0E10;
-      --bg-1: #111416;
-      --bg-2: #171A1C;
-      --line: rgba(255,255,255,0.07);
-      --neon: #00FFAB;
-      --on-neon: #002112;
-      --text: #E7E5E5;
-      --muted: #ACABAA;
-      --maxw: 1140px;
-      --font: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+      color-scheme: dark;
+      --surface: #22302E;
+      --tone: #2D3D3A;
+      --outline: #6F827E;
+      --accent: #FFDD6E;
+      --text: #F4F3EC;
+      --muted: #B6C2BE;
+      --font: 'Barlow Semi Condensed', ui-sans-serif, system-ui, sans-serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { overflow-x: clip; scroll-behavior: smooth; scroll-padding-top: 72px; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     body {
       font-family: var(--font);
-      background: var(--bg);
+      font-weight: 500;
+      font-size: 1.125rem;
+      line-height: 1.5;
+      background: var(--surface);
       color: var(--text);
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(60% 40% at 78% -5%, rgba(0,255,171,0.16), transparent 60%),
-        radial-gradient(45% 35% at 5% 12%, rgba(31,196,106,0.10), transparent 60%);
-    }
-    .wrap { position: relative; z-index: 1; max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    h1, h2, h3 { font-weight: 600; text-wrap: balance; }
+    h2 { font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.1; }
+    a { color: inherit; }
+    a:focus-visible, .gallery:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .muted { color: var(--muted); }
 
     /* ---- Header ---- */
-    header {
-      position: sticky; top: 0; z-index: 50;
-      backdrop-filter: blur(12px);
-      background: rgba(12,14,16,0.72);
-      border-bottom: 1px solid var(--line);
-    }
+    header { position: sticky; top: 0; z-index: 50; background: var(--surface); border-bottom: 1px solid var(--outline); }
     .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-    .brand { font-weight: 700; font-size: 1.35rem; letter-spacing: 0.06em; color: var(--neon); text-decoration: none; }
-    .brand span { color: var(--text); }
+    .brand { font-weight: 600; font-size: 1.6rem; text-decoration: none; }
     .nav-links { display: flex; align-items: center; gap: 28px; }
-    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: color .2s; }
-    .nav-links a:hover { color: var(--text); }
-    @media (max-width: 720px) { .nav-links { gap: 16px; } .nav-links a { font-size: 0.9rem; } }
-    /* The nav needs 347px of its own, so it fits from 360px up (a common
-       Android width) but is clipped below that by body{overflow-x:hidden}.
-       index.html hides its non-CTA links on small screens for the same reason;
-       here Source is the one worth keeping. */
+    .nav-links a { text-decoration: none; padding: 10px 0; }
+    .nav-links a:hover { text-decoration: underline; }
+    @media (max-width: 720px) { .nav-links { gap: 16px; } }
+    /* Below 360px the three links no longer fit beside the name; Source is the
+       one worth keeping here. */
     @media (max-width: 359px) { .nav-links a:not(:last-child) { display: none; } }
 
-    /* ---- Page head ---- */
-    .page-head { padding: 64px 0 8px; }
-    .page-head h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; margin: 12px 0 16px; }
-    .lede { color: var(--muted); font-size: 1.12rem; max-width: 52ch; }
+    /* ---- Page head and sections ---- */
+    .page-head { padding: 56px 0 8px; }
+    h1 { font-size: clamp(2.6rem, 6vw, 4rem); line-height: 1; margin-bottom: 16px; }
+    .lede { color: var(--muted); font-size: 1.3rem; max-width: 52ch; }
+    section { padding: 40px 0; }
+    .sec-head { max-width: 42rem; margin-bottom: 24px; }
+    .sec-head h2 { margin-bottom: 8px; }
+    .tag-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+    .beta { font-size: 1rem; line-height: 1.3; font-weight: 600; color: var(--accent); border: 2px solid var(--accent); padding: 0 8px; border-radius: 6px; }
 
-    /* ---- Section scaffolding ---- */
-    section { padding: 44px 0; position: relative; }
-    .sec-head { max-width: 680px; margin-bottom: 28px; }
-    .sec-tag { font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--neon); font-weight: 600; }
-    .sec-head h2 { font-size: clamp(1.6rem, 3.4vw, 2.2rem); font-weight: 700; letter-spacing: -0.02em; margin: 10px 0 12px; }
-    .tag-row { display: flex; align-items: center; gap: 12px; }
-    .beta { font-size: 0.62rem; letter-spacing: 0.14em; font-weight: 700; color: var(--neon); border: 1px solid rgba(0,255,171,0.5); padding: 2px 7px; border-radius: 6px; text-transform: uppercase; }
-
-    /* ---- Prose + cards ---- */
-    .prose { color: var(--muted); font-size: 1.02rem; max-width: 68ch; }
+    /* ---- Text and cards ---- */
+    .prose { color: var(--muted); max-width: 68ch; }
     .prose + .prose { margin-top: 14px; }
-    .prose a { color: var(--neon); text-decoration: none; border-bottom: 1px solid rgba(0,255,171,0.35); }
-    .prose a:hover { border-bottom-color: var(--neon); }
-    .sub-head { margin: 34px 0 10px; font-size: 1.12rem; font-weight: 700; }
-    .card {
-      background: linear-gradient(180deg, var(--bg-1), var(--bg));
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 26px;
-    }
-    .card h3 { font-size: 1.12rem; font-weight: 700; margin-bottom: 10px; }
-    .card p { color: var(--muted); font-size: 0.98rem; }
-    .card p + p { margin-top: 10px; }
-    /* The issues URL is a single 282px unbreakable token; without this it
-       overflows the card on a 320px screen. */
-    .card a { color: var(--neon); text-decoration: none; overflow-wrap: anywhere; }
-    .card a:hover { text-decoration: underline; }
+    .prose strong, .facts strong, .steps strong, .card strong { color: var(--text); font-weight: 600; }
+    .prose a:hover, .card a:hover { color: var(--accent); }
+    .sub-head { margin: 32px 0 8px; font-size: 1.4rem; line-height: 1.2; }
+    .card { background: var(--tone); border-radius: 16px; padding: 24px; }
+    .card h3 { font-size: 1.4rem; line-height: 1.2; margin-bottom: 10px; }
+    .card p { color: var(--muted); }
+    /* The issues URL is a single unbreakable token; without this it overflows
+       the card on a 320px screen. */
+    .card a { overflow-wrap: anywhere; }
+    .routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px; }
 
-    /* ---- Fact list (model specs) ---- */
-    .facts { list-style: none; margin-top: 18px; display: grid; gap: 8px; max-width: 68ch; }
-    .facts li { color: var(--muted); font-size: 0.95rem; }
-    .facts li::before { content: '•'; color: var(--neon); margin-right: 10px; }
-    .facts strong { color: var(--text); font-weight: 600; }
+    .facts { margin: 18px 0 0 1.1em; display: grid; gap: 8px; max-width: 66ch; color: var(--muted); }
+    .steps { margin: 4px 0 0 1.2em; display: grid; gap: 10px; color: var(--muted); }
+    .steps li::marker { color: var(--text); font-weight: 600; }
+    .card .note { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--outline); font-size: 1.05rem; }
 
     /* ---- Journal ---- */
-    .journal { display: grid; gap: 18px; max-width: 760px; }
-    .entry { border-left: 2px solid rgba(0,255,171,0.35); padding: 2px 0 2px 20px; }
-    .entry time { display: block; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--neon); font-weight: 600; }
-    .entry h3 { font-size: 1.08rem; font-weight: 700; margin: 6px 0 8px; }
-    .entry p { color: var(--muted); font-size: 0.98rem; }
-
-    /* ---- Contact routes ---- */
-    .routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
-    /* ---- Tester steps ---- */
-    .steps { margin: 4px 0 0 1.2em; display: grid; gap: 10px; color: var(--muted); font-size: 0.98rem; }
-    .steps li::marker { color: var(--neon); font-weight: 700; }
-    .steps strong { color: var(--text); font-weight: 600; }
-
-    .note { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); color: #8f9391; font-size: 0.88rem; }
+    .journal { max-width: 760px; }
+    .entry { border-top: 1px solid var(--outline); padding: 16px 0 24px; }
+    .entry time { color: var(--muted); font-size: 1.05rem; }
+    .entry h3 { font-size: 1.4rem; line-height: 1.2; margin: 2px 0 6px; }
+    .entry p { color: var(--muted); }
 
     /* ---- Footer ---- */
-    footer { border-top: 1px solid var(--line); padding: 46px 0; margin-top: 30px; }
+    footer { border-top: 1px solid var(--outline); padding: 40px 0; margin-top: 40px; }
     .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; align-items: center; }
-    .foot-links { display: flex; flex-wrap: wrap; gap: 24px; }
-    .foot-links a { color: var(--muted); text-decoration: none; font-size: 0.95rem; transition: color .2s; }
-    .foot-links a:hover { color: var(--neon); }
-    .foot .fine { color: #6b6f6e; font-size: 0.85rem; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+    .foot-links a { color: var(--muted); padding: 8px 0; }
+    .foot-links a:hover { color: var(--text); }
+    .fine { color: var(--muted); font-size: 1rem; margin-top: 4px; }
   </style>
 </head>
 <body>
   <header>
     <div class="wrap nav">
-      <a class="brand" href="index.html">DART<span>LODGE</span></a>
+      <a class="brand" href="index.html">DartLodge</a>
       <nav class="nav-links">
         <a href="index.html#features">Features</a>
         <a href="index.html#games">Games</a>
@@ -175,30 +151,28 @@
 
   <main class="wrap">
     <div class="page-head">
-      <div class="sec-tag">Testers, camera assist &amp; contact</div>
       <h1>Community</h1>
       <p class="lede">How to become a tester, where the camera feature stands, what shipped recently, and how to reach the project.</p>
     </div>
 
     <section id="testers">
       <div class="sec-head">
-        <div class="sec-tag">Android · closed test</div>
         <h2>Become a tester</h2>
         <p class="prose">DartLodge is in a closed test on Google Play before its public release. Four steps, about five minutes. Instructions in English and in French.</p>
       </div>
       <div class="routes">
         <div class="card" lang="en">
-          <h3>🇬🇧 How to join</h3>
+          <h3>How to join</h3>
           <ol class="steps">
             <li><strong>Join the testers group</strong> with the Google account you use on the Play Store: <a href="https://groups.google.com/g/dartlodge-testers" target="_blank" rel="noopener">groups.google.com/g/dartlodge-testers</a>. Only the maintainer can see members' addresses, and only the maintainer posts.</li>
             <li><strong>Opt in to the test</strong> with that same account: <a href="https://play.google.com/apps/testing/app.dartlodge" target="_blank" rel="noopener">play.google.com/apps/testing/app.dartlodge</a>, then tap “Become a tester”.</li>
             <li><strong>Install DartLodge</strong> from the link on that page. The Play Store can take a few minutes to show it after you opt in.</li>
             <li><strong>Play a few games a week for 14 days</strong>, and keep the app installed until the end. Your usage is what lets the app go public.</li>
           </ol>
-          <p class="note">Found a bug or have an idea? Post it in #feedback on <a href="https://discord.gg/hjwafNngus" target="_blank" rel="noopener">Discord</a>, or use <strong>Settings → Report a Bug</strong> in the app.</p>
+          <p class="note">Found a bug or have an idea? Post it in #feedback on <a href="https://discord.gg/hjwafNngus" target="_blank" rel="noopener">Discord</a>, or use <strong>Settings → Report a bug</strong> in the app.</p>
         </div>
         <div class="card" lang="fr">
-          <h3>🇫🇷 Comment participer</h3>
+          <h3>Comment participer</h3>
           <ol class="steps">
             <li><strong>Rejoignez le groupe des testeurs</strong> avec le compte Google de votre Play Store&nbsp;: <a href="https://groups.google.com/g/dartlodge-testers" target="_blank" rel="noopener">groups.google.com/g/dartlodge-testers</a>. Seul le mainteneur voit les adresses des membres, et lui seul publie.</li>
             <li><strong>Inscrivez-vous au test</strong> avec ce même compte&nbsp;: <a href="https://play.google.com/apps/testing/app.dartlodge" target="_blank" rel="noopener">play.google.com/apps/testing/app.dartlodge</a>, puis touchez «&nbsp;Devenir testeur&nbsp;».</li>
@@ -213,15 +187,14 @@
     <section>
       <div class="sec-head">
         <div class="tag-row">
-          <div class="sec-tag">Status</div>
+          <h2>Where camera assist stands</h2>
           <span class="beta">Beta</span>
         </div>
-        <h2>Where camera assist stands</h2>
       </div>
       <p class="prose">Camera assist is experimental. It is off by default, and when you turn it on, detection runs entirely on your device: camera frames are not uploaded.</p>
       <ul class="facts">
         <li>Current detection model: <strong>dart_round27_withcal</strong></li>
-        <li>800 × 800 input · 5 classes · about 10.8 MB</li>
+        <li>800 × 800 input, 5 classes, about 10.8 MB</li>
         <li>The model ships inside the app. On Android, a newer one can arrive over the air from the project's GitHub releases: verified by SHA-256 before it is used, downloaded on an unmetered connection only, with the bundled model as the fallback.</li>
       </ul>
 
@@ -235,7 +208,6 @@
 
     <section id="news">
       <div class="sec-head">
-        <div class="sec-tag">Journal</div>
         <h2>What's new</h2>
       </div>
       <div class="journal">
@@ -259,15 +231,14 @@
 
     <section>
       <div class="sec-head">
-        <div class="sec-tag">Contact</div>
         <h2>Reach the project</h2>
         <p class="prose">Three ways, and the catch on each one stated up front.</p>
       </div>
       <div class="routes">
         <div class="card">
           <h3>Report a bug, from the app</h3>
-          <p>Open <strong>Settings → Report a Bug</strong>, or the menu on any board while you are playing. It goes straight to the project. No account, nothing to sign up for.</p>
-          <p class="note">One catch worth knowing: that entry is hidden when crash reporting is turned off, because it travels on the same channel. If you cannot find it, turn crash reporting back on in Settings.</p>
+          <p>Open <strong>Settings → Report a bug</strong>, or the menu on any board while you are playing. It goes straight to the project. No account, nothing to sign up for.</p>
+          <p class="note">One catch worth knowing: it travels on the same channel as crash reporting. When crash reporting is turned off, the entry is disabled in Settings and missing from the board menu. To use it, turn crash reporting back on in Settings, then restart the app.</p>
         </div>
         <div class="card">
           <h3>Open an issue on GitHub</h3>
@@ -286,8 +257,8 @@
   <footer>
     <div class="wrap foot">
       <div>
-        <a class="brand" href="index.html" style="font-size:1.15rem;">DART<span>LODGE</span></a>
-        <div class="fine" style="margin-top:8px;">Built with Flutter · MIT-licensed · "DartLodge", the logo and store assets are reserved (see TRADEMARK).</div>
+        <a class="brand" href="index.html">DartLodge</a>
+        <p class="fine">Built with Flutter, MIT-licensed. "DartLodge", the logo and store assets are reserved (see Trademark).</p>
       </div>
       <div class="foot-links">
         <a href="app/">Play in browser</a>

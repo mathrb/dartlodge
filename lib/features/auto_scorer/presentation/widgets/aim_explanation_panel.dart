@@ -1,3 +1,5 @@
+import 'package:dart_lodge/core/utils/app_text_styles.dart';
+import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -5,8 +7,8 @@ import 'package:flutter/material.dart';
 /// (#743, design S2.1 + S2.5).
 ///
 /// Says what is happening, what usually causes it, and that the player can just
-/// play — by hand, still usefully. It replaces the hint region **in place**: it
-/// is not a dialog and not a pushed route, because the player is holding a
+/// play — by hand, still usefully. It opens **in place**, under the status
+/// banner: it is not a dialog and not a pushed route, because the player is holding a
 /// phone at a board and an interruption that must be dismissed before
 /// re-aiming would be worse than the silence it fixes.
 ///
@@ -48,95 +50,165 @@ class AimExplanationPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    return ConstrainedBox(
-      // The camera fills the screen behind this, and the aim controls (zoom,
-      // capture, Cancel/confirm) are stacked at the bottom of the same screen
-      // — roughly a quarter of it. Cap the panel below the remaining room so
-      // the two can never meet on a short screen, and scroll the prose inside
-      // when it needs more (large text scales, small phones).
-      constraints: BoxConstraints(
-        maxWidth: 480,
-        maxHeight: MediaQuery.sizeOf(context).height * 0.45,
-      ),
-      child: Card(
+    // The caller gives it the room between the banner and the controls
+    // ([AimBlocksLayout]); the prose scrolls inside when it needs more (large
+    // text scales, small phones).
+    return DecoratedBox(
+      decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Only the prose scrolls. The two actions stay pinned below it,
-              // so a small screen (or a large text scale) can never hide the
-              // way out of a panel that is itself about being stuck.
-              Flexible(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(l10n.autoScorerExplainTitle,
-                          style: theme.textTheme.titleMedium),
-                      const SizedBox(height: 8),
-                      Text(l10n.autoScorerExplainCauses,
-                          style: theme.textTheme.bodyMedium),
-                      const SizedBox(height: 12),
-                      Text(l10n.autoScorerExplainLoop,
-                          style: theme.textTheme.bodyMedium),
-                      const SizedBox(height: 12),
-                      // The recording state is part of the honest story: with
-                      // it off, playing by hand helps nobody, so say so and
-                      // offer the switch.
-                      if (recordingOn)
-                        Text(l10n.autoScorerExplainRecordingOn,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant))
-                      else ...[
-                        Text(l10n.autoScorerExplainRecordingOff,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant)),
-                        const SizedBox(height: 4),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton.icon(
-                            onPressed: onEnableRecording,
-                            icon:
-                                const Icon(Icons.fiber_manual_record_outlined),
-                            label:
-                                Text(l10n.autoScorerExplainEnableRecording),
-                          ),
+        borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
+        border: Border.all(
+          color: theme.colorScheme.outline,
+          width: AppTheme.outlineWidth,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Only the prose scrolls. The two actions stay pinned below it,
+            // so a small screen (or a large text scale) can never hide the
+            // way out of a panel that is itself about being stuck.
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l10n.autoScorerExplainTitle,
+                      style: theme.textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.autoScorerExplainCauses,
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      l10n.autoScorerExplainLoop,
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 12),
+                    // The recording state is part of the honest story: with
+                    // it off, playing by hand helps nobody, so say so and
+                    // offer the switch.
+                    if (recordingOn)
+                      Text(
+                        l10n.autoScorerExplainRecordingOn,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
-                      ],
+                      )
+                    else ...[
+                      Text(
+                        l10n.autoScorerExplainRecordingOff,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
                       const SizedBox(height: 4),
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: TextButton.icon(
-                          onPressed: onOpenCommunity,
-                          icon: const Icon(Icons.open_in_new, size: 18),
-                          label: Text(l10n.autoScorerCommunityTitle),
+                        child: _Link(
+                          label: l10n.autoScorerExplainEnableRecording,
+                          onPressed: onEnableRecording,
                         ),
                       ),
                     ],
-                  ),
+                    const SizedBox(height: 4),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: _Link(
+                        label: l10n.autoScorerCommunityTitle,
+                        onPressed: onOpenCommunity,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+            ),
+            const SizedBox(height: 8),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  TextButton(
-                    onPressed: onKeepAiming,
-                    child: Text(l10n.autoScorerExplainKeepAiming),
+                  Expanded(
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 52),
+                        padding: _buttonPadding,
+                        textStyle: _buttonText,
+                      ),
+                      onPressed: onKeepAiming,
+                      child: Text(
+                        l10n.autoScorerExplainKeepAiming,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                   ),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    onPressed: onPlayAnyway,
-                    child: Text(l10n.autoScorerExplainPlayAnyway),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 52),
+                        padding: _buttonPadding,
+                        textStyle: _buttonText.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      onPressed: onPlayAnyway,
+                      child: Text(
+                        l10n.autoScorerExplainPlayAnyway,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static const EdgeInsets _buttonPadding = EdgeInsets.symmetric(
+    horizontal: 10,
+    vertical: 6,
+  );
+
+  static final TextStyle _buttonText = AppTextStyles.labelMedium.copyWith(
+    height: 1.15,
+  );
+}
+
+/// A tertiary action inside the prose: underlined text, full tap height.
+class _Link extends StatelessWidget {
+  const _Link({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.onSurface;
+    return TextButton(
+      style: TextButton.styleFrom(
+        minimumSize: const Size(0, 48),
+        padding: EdgeInsets.zero,
+        foregroundColor: color,
+      ),
+      onPressed: onPressed,
+      child: Text(
+        label,
+        style: AppTextStyles.labelMedium.copyWith(
+          color: color,
+          height: 1.2,
+          decoration: TextDecoration.underline,
+          decorationColor: color,
         ),
       ),
     );

@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:dart_lodge/core/providers/auto_scorer_providers.dart';
+import 'package:dart_lodge/core/utils/app_text_styles.dart';
+import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/model_update/model_compatibility.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/model_update/resolved_model.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/framing/aim_outcome.dart';
@@ -24,6 +26,8 @@ import 'package:dart_lodge/features/auto_scorer/presentation/providers/technical
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/auto_scorer_setup_tips_view.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/auto_scorer_camera_bar_widget.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/auto_scorer_yolo_view.dart';
+import 'package:dart_lodge/features/auto_scorer/presentation/widgets/camera_idle_view_widget.dart';
+import 'package:dart_lodge/features/auto_scorer/presentation/widgets/camera_preview_frame_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -410,9 +414,7 @@ class _AutoScorerBoardOverlayState
     final scheme = Theme.of(context).colorScheme;
     final running = _mode == _Mode.running && _session != null;
     final preview = running
-        ? ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: AutoScorerYoloPreview(
+        ? AutoScorerYoloPreview(
               session: _session!,
               gameId: widget.gameId,
               modelPath: _resolvedModel!.path,
@@ -443,30 +445,32 @@ class _AutoScorerBoardOverlayState
                 if (phaseImpliesCalibration(s.phase)) _everCalibrated = true;
                 _status.value = s;
               },
-            ),
-          )
+            )
         : null;
-    // The line under the bar row states what the player can do. In learning
-    // mode the "tap a dart to correct" tip is moot — nothing is detected — so
-    // it gives way to a plain statement of the situation (#741). It listens on
-    // [_status] like the chip, because the learning-mode state changes with an
-    // incoming status and not with a setState.
+    // In learning mode (#741) nothing is detected, so a line under the bar row
+    // says what the player can do. It listens on [_status] like the status
+    // line, because the state changes with an incoming status and not with a
+    // setState.
     final hint = running
         ? ValueListenableBuilder<TrackerStatus>(
             valueListenable: _status,
             builder: (context, status, __) {
-              final l10n = AppLocalizations.of(context);
               final learning = calibrationAlertOf(
                       phase: status.phase, everCalibrated: _everCalibrated) ==
                   CalibrationAlert.learningMode;
-              return Align(
+              if (!learning) return const SizedBox.shrink();
+              // One line whatever the language and text size: on a short phone
+              // every line here is taken from the camera image.
+              return FittedBox(
+                fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  learning
-                      ? l10n.autoScorerLearningModeHint
-                      : l10n.autoScorerTapToCorrect,
-                  style:
-                      TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
+                  AppLocalizations.of(context).autoScorerLearningModeHint,
+                  maxLines: 1,
+                  textScaler: MediaQuery.textScalerOf(context)
+                      .clamp(maxScaleFactor: 1.3),
+                  style: AppTextStyles.bodySmall
+                      .copyWith(color: scheme.onSurfaceVariant),
                 ),
               );
             },
@@ -491,19 +495,19 @@ class _AutoScorerBoardOverlayState
       if (preview != null)
         Expanded(
             child: Padding(
-                padding: const EdgeInsets.only(bottom: 4), child: preview)),
-      // In idle/aim there is no preview yet; centre the Start action in the
-      // open space instead of pinning it to the top.
+                padding: const EdgeInsets.only(bottom: 8),
+                child: CameraPreviewFrame(child: preview))),
+      // In idle/aim there is no preview yet: the Start action takes the space.
       if (preview == null)
-        Expanded(child: Center(child: _barRow()))
+        Expanded(child: _barRow())
       else
         _barRow(),
       if (hint != null) hint,
     ];
     return Material(
-      color: scheme.surfaceContainerHigh,
+      color: AppTheme.cameraArea(context),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
         child: Column(
           children: children,
         ),
@@ -512,7 +516,6 @@ class _AutoScorerBoardOverlayState
   }
 
   Widget _barRow() {
-    final l10n = AppLocalizations.of(context);
     if (_mode == _Mode.running) {
       final recording = ref.watch(dataCollectionEnabledProvider).value ?? false;
       // The whole row listens, not just the chip: the calibration alert decides
@@ -536,34 +539,10 @@ class _AutoScorerBoardOverlayState
     }
     // idle / aim: a single Start action (plus the last error, if any). While the
     // aim modal is up, show a spinner behind it rather than re-exposing "Start".
-    final scheme = Theme.of(context).colorScheme;
-    final busy = _starting || _mode == _Mode.aim;
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            _error ?? l10n.autoScorerReady,
-            style: TextStyle(
-                color: _error != null ? scheme.error : scheme.onSurfaceVariant),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        if (busy)
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12),
-            child: SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2)),
-          )
-        else
-          FilledButton.tonalIcon(
-            onPressed: _start,
-            icon: const Icon(Icons.videocam_outlined, size: 18),
-            label: Text(l10n.autoScorerStartCamera),
-          ),
-      ],
+    return CameraIdleView(
+      error: _error,
+      busy: _starting || _mode == _Mode.aim,
+      onStart: _start,
     );
   }
 }

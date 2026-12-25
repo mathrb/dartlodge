@@ -37,7 +37,7 @@ async function startAtc(page: Page, player: string): Promise<void> {
   await sim(page, 'enableAutoScoring()');
   await page.getByRole('button', { name: /Practice/i }).click();
   await page.getByRole('button', { name: /Select Around the Clock/i }).click();
-  await page.getByRole('button', { name: /NEW PLAYER/ }).click();
+  await page.getByRole('button', { name: 'New player', exact: true }).click();
   await page.getByRole('textbox', { name: /Player name/i }).fill(player);
   await page.getByRole('button', { name: /CREATE PLAYER/i }).click();
   await page.getByRole('button', { name: /START GAME/i }).click();
@@ -72,7 +72,7 @@ test.describe('Around the Clock — Standard', { tag: ['@atc', '@autoscorer'] },
     }
 
     // Game completes → auto-navigates to the post-game summary (practice has no
-    // STATISTICS BREAKDOWN; the shared footer DONE + the "Around the Clock"
+    // Statistics breakdown; the shared footer DONE + the "Around the Clock"
     // subline are the deterministic proof).
     await expect(page.getByRole('button', { name: /DONE/i }))
       .toBeVisible({ timeout: 15000 });

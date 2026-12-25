@@ -11,7 +11,6 @@ import 'package:dart_lodge/features/game/domain/models/game_state.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/cricket_marks_strip_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/cricket_unified_table_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/legs_won_label.dart';
-import 'package:dart_lodge/features/game/presentation/widgets/player_score_section_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/x01_other_players_strip_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
@@ -53,11 +52,6 @@ GameState _gameState({
   cricketScoring: 'standard',
 );
 
-AnimationController _flashController() => AnimationController(
-  vsync: const TestVSync(),
-  duration: const Duration(milliseconds: 200),
-);
-
 void main() {
   group('legsWonLabel', () {
     testWidgets('formats the tally in a multi-leg game, null in a single leg', (
@@ -87,7 +81,7 @@ void main() {
           ),
         ),
       );
-      expect(multiLabel, 'LEGS 1');
+      expect(multiLabel, 'Legs 1');
       expect(singleLabel, isNull);
     });
 
@@ -112,54 +106,7 @@ void main() {
           locale: const Locale('it'),
         ),
       );
-      expect(label, 'LEG VINTI 2');
-    });
-  });
-
-  group('X01 player cards', () {
-    testWidgets('show each player\'s legs won in a best-of match', (
-      tester,
-    ) async {
-      final controller = _flashController();
-      addTearDown(controller.dispose);
-      await tester.pumpWidget(
-        _wrap(
-          PlayerScoreSectionWidget(
-            gameState: _gameState(
-              gameType: GameType.x01,
-              legsToWin: 2,
-              competitors: [
-                _competitor('Sam', legsWon: 1, score: 501),
-                _competitor('Alex', legsWon: 0, score: 501),
-              ],
-            ),
-            bustFlashAnim: controller,
-          ),
-        ),
-      );
-      expect(find.text('LEGS 1'), findsOneWidget);
-      expect(find.text('LEGS 0'), findsOneWidget);
-    });
-
-    testWidgets('hide the readout in a single-leg game', (tester) async {
-      final controller = _flashController();
-      addTearDown(controller.dispose);
-      await tester.pumpWidget(
-        _wrap(
-          PlayerScoreSectionWidget(
-            gameState: _gameState(
-              gameType: GameType.x01,
-              legsToWin: 1,
-              competitors: [
-                _competitor('Sam', score: 501),
-                _competitor('Alex', score: 501),
-              ],
-            ),
-            bustFlashAnim: controller,
-          ),
-        ),
-      );
-      expect(find.textContaining('LEGS'), findsNothing);
+      expect(label, 'Leg vinti 2');
     });
   });
 
@@ -183,7 +130,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('LEGS 1'), findsNWidgets(2));
+      expect(find.text('Legs 1'), findsNWidgets(2));
     });
 
     testWidgets('hides the readout in a single-leg game', (tester) async {
@@ -200,7 +147,7 @@ void main() {
           ),
         ),
       );
-      expect(find.textContaining('LEGS'), findsNothing);
+      expect(find.textContaining('Legs'), findsNothing);
     });
   });
 
@@ -212,14 +159,14 @@ void main() {
         _wrap(
           const X01OtherPlayersStripWidget(
             players: [
-              (name: 'Alex', score: 280, ppr: '50.1', legs: 'LEGS 1'),
+              (name: 'Alex', score: 280, ppr: '50.1', legs: 'Legs 1'),
               (name: 'Kim', score: 301, ppr: '40.0', legs: null),
             ],
           ),
         ),
       );
-      expect(find.text('LEGS 1'), findsOneWidget);
-      expect(find.textContaining('LEGS'), findsOneWidget);
+      expect(find.text('Legs 1'), findsOneWidget);
+      expect(find.textContaining('Legs'), findsOneWidget);
     });
 
     testWidgets('Cricket marks strip shows the readout when given', (
@@ -236,7 +183,7 @@ void main() {
                 score: 0,
                 isActive: true,
                 mpr: '0',
-                legs: 'LEGS 1',
+                legs: 'Legs 1',
               ),
               (
                 name: 'Alex',
@@ -250,8 +197,8 @@ void main() {
           ),
         ),
       );
-      expect(find.text('LEGS 1'), findsOneWidget);
-      expect(find.textContaining('LEGS'), findsOneWidget);
+      expect(find.text('Legs 1'), findsOneWidget);
+      expect(find.textContaining('Legs'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

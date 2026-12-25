@@ -16,16 +16,16 @@ import 'package:flutter/material.dart';
 /// to eat the ~140px band preview.
 const double kRecognitionHaloWidth = 3.0;
 
-/// Colour of a recognition grade — the in-game halo, and the aim view's status
-/// banner. Red (nothing) → amber (getting there) →
-/// green (good). Design tokens only: `error` from the scheme, `award` and
-/// `success` from [AppTheme], so both themes stay accessible.
+/// Colour of a recognition grade on the in-game halo (DESIGN_SYSTEM.md §7.5):
+/// `error` (nothing seen), neutral (getting
+/// there), `success` (board recognised). The accent is not a state colour, and
+/// in the light theme it is a green close to `success`.
 Color recognitionColor(BuildContext context, RecognitionGrade grade) {
   switch (grade) {
     case RecognitionGrade.none:
       return Theme.of(context).colorScheme.error;
     case RecognitionGrade.partial:
-      return AppTheme.award(context);
+      return Theme.of(context).colorScheme.onSurfaceVariant;
     case RecognitionGrade.ready:
       return AppTheme.success(context);
   }
@@ -66,7 +66,7 @@ class RecognitionHalo extends StatelessWidget {
     super.key,
     required this.grade,
     required this.child,
-    this.borderRadius = 8,
+    this.borderRadius = AppTheme.radiusMedium,
   });
 
   /// Null paints the neutral border instead of a grade colour — see
@@ -81,7 +81,7 @@ class RecognitionHalo extends StatelessWidget {
         decoration: _haloDecoration(context, grade, borderRadius),
         child: ClipRRect(
           // Clip a hair inside the stroke so the child can't paint over it.
-          borderRadius: BorderRadius.circular(borderRadius - 1),
+          borderRadius: BorderRadius.circular(borderRadius - kRecognitionHaloWidth),
           child: child,
         ),
       );

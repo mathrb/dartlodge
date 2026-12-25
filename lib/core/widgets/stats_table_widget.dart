@@ -2,23 +2,20 @@ import 'package:flutter/material.dart';
 
 import '../glossary/stat_term.dart';
 import '../utils/app_spacing.dart';
+import '../utils/app_theme.dart';
 import 'glossary_term_label.dart';
 
 sealed class StatsTableRow {}
 
 /// Header row for a stats table.
 ///
-/// Two-column mode (x01/cricket): `StatsTableHeader('AVERAGE', 'BEST')` — renders
-/// an empty label column on the left with both value columns right-aligned.
-///
-/// Single-column mode (practice): `StatsTableHeader('VALUE', leftLabel: 'METRIC')`
-/// — renders [leftLabel] in the expanded left column and [col1] in the single
-/// right-aligned value column.
+/// `StatsTableHeader('Average', col2: 'Best')`: an empty label column on the
+/// left and both value columns right-aligned. A table with one value column
+/// needs no header.
 class StatsTableHeader extends StatsTableRow {
   final String col1;
   final String? col2;
-  final String? leftLabel;
-  StatsTableHeader(this.col1, {this.col2, this.leftLabel});
+  StatsTableHeader(this.col1, {this.col2});
 }
 
 /// Data row for a stats table.
@@ -52,11 +49,16 @@ class StatsTableWidget extends StatelessWidget {
   /// single-column layout.
   final double valueColumnWidth;
 
-  /// Text colour of the second (BEST) value column: `secondary` in dark;
-  /// `onSurfaceVariant` in light, where `secondary` is only ~2.2:1 on the
-  /// light surfaces (WCAG 1.4.3 asks for 4.5:1).
-  static Color bestColumnColor(ColorScheme cs) =>
-      cs.brightness == Brightness.dark ? cs.secondary : cs.onSurfaceVariant;
+  /// Padding at both ends of a row.
+  static const double _edge = 12;
+
+  static const double _rowHeight = 42;
+
+  /// A label with a definition is a button: its row is a full touch target.
+  static const double _glossaryRowHeight = 48;
+
+  /// Text colour of the second (BEST) value column.
+  static Color bestColumnColor(ColorScheme cs) => cs.onSurfaceVariant;
 
   @override
   Widget build(BuildContext context) {
@@ -64,22 +66,16 @@ class StatsTableWidget extends StatelessWidget {
     final cs = theme.colorScheme;
     final labelStyle = theme.textTheme.labelSmall?.copyWith(
       color: cs.onSurfaceVariant,
-      letterSpacing: 0.8,
     );
 
-    int dataRowIndex = 0;
     final children = <Widget>[];
 
     for (final row in rows) {
       switch (row) {
         case StatsTableHeader r:
-          children.add(_buildHeader(theme, cs, labelStyle, r));
+          children.add(_buildHeader(labelStyle, r));
         case StatsTableDataRow r:
-          final bg = dataRowIndex.isEven
-              ? cs.surface
-              : theme.scaffoldBackgroundColor;
-          dataRowIndex++;
-          children.add(_buildDataRow(theme, cs, r, bg));
+          children.add(_buildDataRow(theme, cs, r));
       }
     }
 
@@ -87,27 +83,14 @@ class StatsTableWidget extends StatelessWidget {
   }
 
   Widget _buildHeader(
-    ThemeData theme,
-    ColorScheme cs,
     TextStyle? labelStyle,
     StatsTableHeader row,
   ) {
-    return Container(
-      color: theme.scaffoldBackgroundColor,
-      // `vertical: 6` is off-grid (AppSpacing is 4-pt); keeping as a
-      // literal until the header sizing is revisited.
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.space4,
-        vertical: 6,
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: _edge, vertical: 6),
       child: Row(
         children: [
-          if (row.leftLabel != null)
-            Expanded(
-              child: Text(row.leftLabel!, style: labelStyle),
-            )
-          else
-            const Expanded(child: SizedBox.shrink()),
+          const Spacer(),
           SizedBox(
             width: valueColumnWidth,
             child: _ValueCell(row.col1, style: labelStyle),
@@ -126,25 +109,34 @@ class StatsTableWidget extends StatelessWidget {
     ThemeData theme,
     ColorScheme cs,
     StatsTableDataRow row,
-    Color bg,
   ) {
+    final valueStyle = theme.textTheme.titleMedium;
     return Container(
-      color: bg,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.space4,
-        vertical: AppSpacing.space3,
+      constraints: BoxConstraints(
+        minHeight: row.term != null ? _glossaryRowHeight : _rowHeight,
+      ),
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(color: cs.outline, width: AppTheme.dividerWidth),
+        ),
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: _edge,
+        vertical: row.term != null ? 0 : AppSpacing.space2,
       ),
       child: Row(
         children: [
           Expanded(
             child: Builder(builder: (_) {
-              final labelStyle =
-                  theme.textTheme.bodyMedium?.copyWith(color: cs.onSurface);
+              final labelStyle = theme.textTheme.labelMedium?.copyWith(
+                color: cs.onSurfaceVariant,
+              );
               if (row.term != null) {
                 return GlossaryTermLabel(
                   label: row.label,
                   term: row.term!,
                   style: labelStyle,
+                  minTapHeight: _glossaryRowHeight,
                 );
               }
               return Text(row.label, style: labelStyle);
@@ -154,7 +146,7 @@ class StatsTableWidget extends StatelessWidget {
             width: valueColumnWidth,
             child: _ValueCell(
               row.col1,
-              style: theme.textTheme.bodyMedium?.copyWith(color: cs.primary),
+              style: valueStyle?.copyWith(color: cs.onSurface),
             ),
           ),
           if (row.col2 != null)
@@ -164,7 +156,7 @@ class StatsTableWidget extends StatelessWidget {
                   ? null
                   : _ValueCell(
                       row.col2!,
-                      style: theme.textTheme.bodyMedium?.copyWith(
+                      style: valueStyle?.copyWith(
                         color: bestColumnColor(cs),
                       ),
                     ),

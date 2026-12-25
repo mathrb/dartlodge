@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
+
+import '../../../../core/utils/app_spacing.dart';
 import '../../../../core/utils/checkout_target.dart';
 import '../../../../core/utils/stat_formatter.dart';
 import '../../../../core/widgets/post_game_hero_card_widget.dart';
@@ -11,18 +13,24 @@ import '../../../game/domain/models/game_result.dart';
 /// Catch 40, Bob's 27, 170 Checkout — switching per variant. Solo drills
 /// render only the per-variant hero card (no forced common stats /
 /// breakdown table; see #230). Around the Clock allows multiple
-/// competitors (`maxPlayers == null`) — it renders the winner up top and
+/// competitors — it renders the winner up top and
 /// a per-player breakdown below so non-winners aren't hidden (#279).
 class PracticeSummaryWidget extends StatelessWidget {
-  const PracticeSummaryWidget({super.key, required this.result});
+  const PracticeSummaryWidget({super.key, required this.result, this.caption});
 
   final GameResult result;
+
+  /// Names the game in place of the card's own line.
+  final Widget? caption;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return switch (result) {
-      AroundTheClockResult() => _AtcSummary(result: result as AroundTheClockResult),
+      AroundTheClockResult() => _AtcSummary(
+        result: result as AroundTheClockResult,
+        caption: caption,
+      ),
       Catch40Result(
         :final competitorName,
         :final score,
@@ -32,18 +40,15 @@ class PracticeSummaryWidget extends StatelessWidget {
         PostGameHeroCard(
           // A drill closed from the menu is not a result: badge it and mute
           // the card instead of celebrating a partial score.
-          badge: endedEarly ? l10n.summaryEndedEarly.toUpperCase() : null,
+          badge: endedEarly ? l10n.summaryEndedEarly : null,
           headline: competitorName,
-          subline: 'Catch 40',
+          caption: caption,
+          subline: caption == null ? 'Catch 40' : null,
           muted: endedEarly,
-          sideStats: [
+          stats: [
+            PostGameHeroStat(label: l10n.summaryScore, value: '$score / 120'),
             PostGameHeroStat(
-              label: l10n.summaryScore.toUpperCase(),
-              value: '$score / 120',
-              emphasize: !endedEarly,
-            ),
-            PostGameHeroStat(
-              label: l10n.summaryTargets.toUpperCase(),
+              label: l10n.summaryTargets,
               value: '$targetsCleared / 40',
             ),
           ],
@@ -57,28 +62,26 @@ class PracticeSummaryWidget extends StatelessWidget {
       ) =>
         PostGameHeroCard(
           badge: bustedToZero
-              ? l10n.bobs27BustedBadge.toUpperCase()
-              : (endedEarly ? l10n.summaryEndedEarly.toUpperCase() : null),
+              ? l10n.bobs27BustedBadge
+              : (endedEarly ? l10n.summaryEndedEarly : null),
           headline: competitorName,
-          subline: bustedToZero ? l10n.bobs27BustedSubline : "Bob's 27",
-          // Ended from the menu: the score is wherever the drill stopped,
-          // not a final result, so it is not green-celebrated.
-          muted: bustedToZero || endedEarly,
-          sideStats: [
+          caption: caption,
+          subline: bustedToZero
+              ? l10n.bobs27BustedSubline
+              : (caption == null ? "Bob's 27" : null),
+          // Nothing to celebrate in a score below zero (#339), or in one that
+          // is only where the drill stopped.
+          muted: bustedToZero || endedEarly || finalScore < 0,
+          stats: [
             PostGameHeroStat(
-              label: l10n.summaryFinalScore.toUpperCase(),
-              value: '$finalScore',
-              emphasize: !bustedToZero && !endedEarly,
-              // Negative finals (drill ended on a missed double in the
-              // late rounds) flagged in error colour to match the
-              // in-game red treatment instead of green-celebrating
-              // a negative score (#339).
-              danger: finalScore < 0,
+              label: l10n.summaryFinalScore,
+              value: StatFormatter.fmtScore(finalScore),
             ),
             PostGameHeroStat(
-                label: l10n.summaryRound.toUpperCase(),
-                // 21 rounds incl. the Double-Bull finale (#588).
-                value: '$roundReached / 21'),
+              label: l10n.summaryRound,
+              // 21 rounds incl. the Double-Bull finale (#588).
+              value: '$roundReached / 21',
+            ),
           ],
         ),
       CheckoutPracticeResult(
@@ -155,7 +158,7 @@ class PracticeSummaryWidget extends StatelessWidget {
     } else {
       headline = l10n.summaryCheckoutCount(successes);
     }
-    final badge = quotaMet ? 'CHECKED OUT' : null;
+    final badge = quotaMet ? l10n.summaryGoalReached : null;
     final rate = attempts == 0
         ? null
         : StatFormatter.fmtPct(successes / attempts, decimals: 0);
@@ -177,29 +180,21 @@ class PracticeSummaryWidget extends StatelessWidget {
     return PostGameHeroCard(
       badge: badge,
       headline: headline,
+      caption: caption,
       subline: competitorName,
       muted: !anySuccess,
-      sideStats: [
+      stats: [
         PostGameHeroStat(
-          label: l10n.summaryDarts.toUpperCase(),
-          value: '$dartsThrown',
-          emphasize: anySuccess,
+          label: l10n.summaryDarts,
+          value: StatFormatter.fmtInt(dartsThrown),
         ),
-        PostGameHeroStat(
-          label: l10n.summaryFrom.toUpperCase(),
-          value: fromLabel,
-        ),
+        PostGameHeroStat(label: l10n.summaryFrom, value: fromLabel),
         if (!isSingleAttempt)
-          PostGameHeroStat(
-            label: l10n.summarySuccessRate.toUpperCase(),
-            value: rate ?? '—',
-            emphasize: anySuccess,
-          ),
+          PostGameHeroStat(label: l10n.summarySuccessRate, value: rate ?? '—'),
         if (anySuccess)
           PostGameHeroStat(
-            label: l10n.summaryDartsPerCheckout.toUpperCase(),
+            label: l10n.summaryDartsPerCheckout,
             value: StatFormatter.fmtDouble(dartsThrown / successes),
-            emphasize: true,
           ),
       ],
     );
@@ -207,9 +202,10 @@ class PracticeSummaryWidget extends StatelessWidget {
 }
 
 class _AtcSummary extends StatelessWidget {
-  const _AtcSummary({required this.result});
+  const _AtcSummary({required this.result, this.caption});
 
   final AroundTheClockResult result;
+  final Widget? caption;
 
   @override
   Widget build(BuildContext context) {
@@ -218,9 +214,7 @@ class _AtcSummary extends StatelessWidget {
     final winnerId = result.winnerCompetitorId;
     final winner = winnerId == null
         ? null
-        : competitors
-            .where((c) => c.competitorId == winnerId)
-            .firstOrNull;
+        : competitors.where((c) => c.competitorId == winnerId).firstOrNull;
     // Solo drills keep the original hero-only chrome so single-player ATC
     // looks the same as before #279. A completed solo drill has
     // `winnerCompetitorId` set to that lone competitor's id, so checking
@@ -239,29 +233,38 @@ class _AtcSummary extends StatelessWidget {
     // Nobody to headline: every competitor in a multi-player drill, or a solo
     // drill with no darts. The breakdown below (multi-player path) still
     // surfaces each player's progress.
-    final totalDartsAllCompetitors =
-        competitors.fold<int>(0, (sum, c) => sum + c.totalDarts);
+    final totalDartsAllCompetitors = competitors.fold<int>(
+      0,
+      (sum, c) => sum + c.totalDarts,
+    );
     final noHeadliner =
         endedEarly && (!isSolo || totalDartsAllCompetitors == 0);
 
+    const drill = 'Around the Clock';
+    final variant = result.doublesOnly
+        ? '$drill (${l10n.summaryDoublesOnly})'
+        : drill;
     final hero = PostGameHeroCard(
       badge: endedEarly
-          ? l10n.summaryEndedEarly.toUpperCase()
-          : (result.doublesOnly ? l10n.summaryDoublesOnly.toUpperCase() : null),
-      headline: noHeadliner ? l10n.summaryNoWinner : lead.competitorName,
-      subline: 'Around the Clock',
+          ? l10n.summaryEndedEarly
+          : (isSolo ? null : l10n.summaryWinner),
+      headline: noHeadliner && !isSolo
+          ? l10n.summaryNoWinner
+          : lead.competitorName,
+      caption: caption,
+      subline: caption == null ? variant : null,
       muted: endedEarly,
-      sideStats: noHeadliner
+      stats: noHeadliner
           ? const <PostGameHeroStat>[]
           : [
               PostGameHeroStat(
-                label: l10n.summaryTurns.toUpperCase(),
-                value: '${lead.turnsCompleted}',
-                emphasize: !endedEarly,
+                label: l10n.summaryTurns,
+                value: StatFormatter.fmtInt(lead.turnsCompleted),
               ),
               PostGameHeroStat(
-                  label: l10n.summaryDarts.toUpperCase(),
-                  value: '${lead.totalDarts}'),
+                label: l10n.summaryDarts,
+                value: StatFormatter.fmtInt(lead.totalDarts),
+              ),
             ],
     );
 
@@ -271,24 +274,24 @@ class _AtcSummary extends StatelessWidget {
       for (final c in competitors)
         PostGameBreakdownColumn(
           name: c.competitorName,
-          subtitle:
-              c.competitorId == winnerId ? l10n.summaryWinner.toUpperCase() : null,
           emphasize: c.competitorId == winnerId,
         ),
     ];
-    PostGameBreakdownRow row(String category, String Function(AtcCompetitorResult) cell) {
+    PostGameBreakdownRow row(
+      String category,
+      String Function(AtcCompetitorResult) cell,
+    ) {
       return PostGameBreakdownRow(
         category: category,
         values: [for (final c in competitors) cell(c)],
-        highlights: [for (final c in competitors) c.competitorId == winnerId],
       );
     }
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         hero,
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.space6),
         PostGameStatsBreakdown(
           columns: columns,
           rows: [

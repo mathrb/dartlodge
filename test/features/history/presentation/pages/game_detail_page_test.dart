@@ -25,6 +25,8 @@ import 'package:dart_lodge/features/statistics/domain/entities/game_stats.dart';
 import 'package:dart_lodge/features/statistics/presentation/widgets/practice_summary_widget.dart';
 import 'package:dart_lodge/features/statistics/presentation/widgets/shanghai_summary_widget.dart';
 
+import '../../../../helpers/app_font.dart';
+
 class _StubGameDetailNotifier extends GameDetailNotifier {
   _StubGameDetailNotifier(this._state);
   final GameDetailState? _state;
@@ -121,7 +123,7 @@ void main() {
       expect(find.byType(ShanghaiSummaryWidget), findsNothing);
       // Positive control for the practice "no LEG BREAKDOWN" checks below:
       // with no finished leg, X01 still shows the section label.
-      expect(find.text('LEG BREAKDOWN', skipOffstage: false), findsOneWidget);
+      expect(find.text('Leg breakdown', skipOffstage: false), findsOneWidget);
     });
 
     testWidgets('Cricket renders GameSummarySectionWidget', (tester) async {
@@ -168,8 +170,8 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.byType(ErrorWidget), findsNothing);
       expect(find.byType(GameSummarySectionWidget), findsOneWidget);
-      expect(find.text('ALICE'), findsOneWidget);
-      expect(find.text('BOB'), findsOneWidget);
+      expect(find.text('Alice'), findsWidgets);
+      expect(find.text('Bob'), findsWidgets);
     });
 
     testWidgets(
@@ -221,7 +223,7 @@ void main() {
 
       expect(find.byType(PracticeSummaryWidget), findsOneWidget);
       expect(find.byType(GameSummarySectionWidget), findsNothing);
-      expect(find.text('TURNS'), findsOneWidget);
+      expect(find.text('Turns'), findsOneWidget);
     });
 
     testWidgets("Bob's 27 renders PracticeSummaryWidget", (tester) async {
@@ -238,7 +240,7 @@ void main() {
 
       expect(find.byType(PracticeSummaryWidget), findsOneWidget);
       expect(find.byType(GameSummarySectionWidget), findsNothing);
-      expect(find.text('FINAL SCORE'), findsOneWidget);
+      expect(find.text('Final score'), findsOneWidget);
     });
 
     testWidgets('Catch 40 renders PracticeSummaryWidget', (tester) async {
@@ -254,11 +256,11 @@ void main() {
 
       expect(find.byType(PracticeSummaryWidget), findsOneWidget);
       expect(find.byType(GameSummarySectionWidget), findsNothing);
-      expect(find.text('SCORE'), findsOneWidget);
-      expect(find.text('TARGETS'), findsOneWidget);
+      expect(find.text('Score'), findsOneWidget);
+      expect(find.text('Targets'), findsOneWidget);
       // Practice drills don't play in legs — the "Leg Breakdown / No legs
       // completed" section must be hidden (#294).
-      expect(find.text('LEG BREAKDOWN', skipOffstage: false), findsNothing);
+      expect(find.text('Leg breakdown', skipOffstage: false), findsNothing);
     });
 
     testWidgets(
@@ -324,7 +326,7 @@ void main() {
         await tester.pumpWidget(_pump(type: type, gameResult: result));
         await tester.pumpAndSettle();
 
-        expect(find.text('LEG BREAKDOWN', skipOffstage: false), findsNothing,
+        expect(find.text('Leg breakdown', skipOffstage: false), findsNothing,
             reason: '$type should not show Leg Breakdown section');
       }
     });
@@ -354,9 +356,9 @@ void main() {
   group('GameDetailPage — date header', () {
     // _makeGame ends the game on 1 January 2024 at 12:00.
     for (final (locale, expected) in const [
-      (Locale('en'), '1 Jan 2024, 12:00'),
+      (Locale('en'), 'Jan 1, 2024, 12:00'),
       (Locale('fr'), '1 janv. 2024, 12:00'),
-      (Locale('de'), '1 Jan. 2024, 12:00'),
+      (Locale('de'), '1. Jan. 2024, 12:00'),
     ]) {
       testWidgets('formats the month in ${locale.languageCode}',
           (tester) async {
@@ -366,5 +368,113 @@ void main() {
         expect(find.text(expected), findsOneWidget);
       });
     }
+  });
+
+  group('GameDetailPage — result header', () {
+    CompetitorStats stats(String id, String name, {int legs = 0, int? score}) =>
+        CompetitorStats(
+          competitorId: id,
+          competitorName: name,
+          byPlayer: const [],
+          threeDartAverage: 60,
+          legsWon: legs,
+          totalDartsThrown: 24,
+          finalScore: score,
+        );
+
+    Future<void> pump(
+      WidgetTester tester, {
+      required GameType type,
+      required List<CompetitorStats> players,
+      String? winner,
+      bool endedEarly = false,
+    }) async {
+      tester.view.physicalSize = const Size(412, 915);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final detail = GameDetailState(
+        game: _makeGame(type).copyWith(winnerCompetitorId: winner),
+        competitors: [
+          for (final p in players)
+            _competitor().copyWith(
+              competitorId: p.competitorId,
+              name: p.competitorName,
+            ),
+        ],
+        gameStats: GameStats(
+          gameId: 'game-1',
+          gameType: type.name,
+          winnerCompetitorId: winner,
+          endedEarly: endedEarly,
+          byCompetitor: players,
+        ),
+      );
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          gameDetailProvider('game-1')
+              .overrideWith(() => _StubGameDetailNotifier(detail)),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: kSupportedLocales,
+          home: const GameDetailPage(gameId: 'game-1'),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+
+    setUpAll(loadAppFont);
+
+    testWidgets('two players: the winner is on the left, in the table too',
+        (tester) async {
+      await pump(tester,
+          type: GameType.x01,
+          winner: 'b',
+          players: [stats('a', 'Ann', legs: 1), stats('b', 'Bob', legs: 2)]);
+
+      expect(find.text('X01, 501'), findsOneWidget);
+      expect(find.text('2 – 1'), findsOneWidget);
+      expect(find.text('Winner'), findsOneWidget);
+      expect(find.text('Opponent'), findsOneWidget);
+      for (var i = 0; i < 2; i++) {
+        expect(tester.getRect(find.text('Bob').at(i)).left,
+            lessThan(tester.getRect(find.text('Ann').at(i)).left));
+      }
+    });
+
+    testWidgets('a game ended early names no winner', (tester) async {
+      await pump(tester,
+          type: GameType.x01,
+          endedEarly: true,
+          players: [stats('a', 'Ann', legs: 1), stats('b', 'Bob')]);
+
+      expect(find.text('1 – 0'), findsOneWidget);
+      expect(find.text('Ended early'), findsOneWidget);
+      expect(find.text('Winner'), findsNothing);
+      expect(find.text('Opponent'), findsNothing);
+    });
+
+    testWidgets('a Count-Up tie says so', (tester) async {
+      await pump(tester, type: GameType.countUp, players: [
+        stats('a', 'Ann', score: 412),
+        stats('b', 'Bob', score: 412),
+      ]);
+
+      expect(find.text('412 – 412'), findsOneWidget);
+      expect(find.text('Tie'), findsOneWidget);
+    });
+
+    testWidgets('names too long for the duel get one line each',
+        (tester) async {
+      await pump(tester, type: GameType.x01, winner: 'a', players: [
+        stats('a', 'Bartholomew', legs: 2),
+        stats('b', 'Maximiliana', legs: 1),
+      ]);
+
+      expect(find.text('2 – 1'), findsNothing);
+      expect(find.byIcon(Icons.emoji_events_outlined), findsOneWidget);
+    });
   });
 }

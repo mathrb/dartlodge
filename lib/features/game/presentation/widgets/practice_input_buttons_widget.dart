@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
+
 import '../../../../core/utils/app_text_styles.dart';
+import '../../../../core/utils/app_theme.dart';
 import '../../../../core/utils/constants.dart';
+import '../../../../core/widgets/app_header.dart';
+import 'dot_row_widget.dart';
+import 'game_key_widget.dart';
 import 'manual_scoring_input.dart';
 
 class PracticeInputButtonsWidget extends StatelessWidget {
@@ -44,159 +49,86 @@ class PracticeInputButtonsWidget extends StatelessWidget {
   /// [ManualScoringInput].
   final bool fullBoard;
 
+  /// Whether the input is the full keypad, which fills the height it gets,
+  /// rather than the bar of the current target.
+  static bool usesKeypad(GameType gameType, {bool fullBoard = false}) =>
+      fullBoard ||
+      gameType == GameType.catch40 ||
+      gameType == GameType.checkoutPractice;
+
   @override
   Widget build(BuildContext context) {
-    if (fullBoard ||
-        gameType == GameType.catch40 ||
-        gameType == GameType.checkoutPractice) {
+    if (usesKeypad(gameType, fullBoard: fullBoard)) {
       return ManualScoringInput(
         onSegmentTapped: onDartThrown,
         enabled: enabled,
       );
     }
 
-    if (gameType == GameType.bobs27) {
-      return _Bobs27InputBar(
-        n: currentTarget,
-        enabled: enabled,
-        onDartThrown: onDartThrown,
-      );
-    }
-
-    if (gameType == GameType.aroundTheClock || gameType == GameType.shanghai) {
-      return _AroundTheClockInputBar(
-        n: currentTarget,
-        doublesOnly: doublesOnly,
-        enabled: enabled,
-        onDartThrown: onDartThrown,
-      );
-    }
-
-    // Generic 3-button row for other practice types
-    final colorScheme = Theme.of(context).colorScheme;
-    final n = currentTarget;
-
-    final buttons = [
-      const _ButtonSpec(label: 'MISS', segment: 'MISS', dimmed: false),
-      _ButtonSpec(
-        label: n != null ? 'S-$n' : 'S',
-        segment: n != null ? '$n' : 'S',
-        dimmed: false,
+    final l10n = AppLocalizations.of(context);
+    final n = currentTarget ?? 1;
+    final cells = [
+      _TargetKey(
+        label: l10n.gameSegmentMiss,
+        segment: 'MISS',
+        semanticLabel: l10n.gameSegmentMiss,
       ),
-      _ButtonSpec(
-        label: n != null ? 'D-$n' : 'D',
-        segment: n != null ? 'D$n' : 'D',
-        dimmed: false,
-      ),
-      _ButtonSpec(
-        label: n != null ? 'T-$n' : 'T',
-        segment: n != null ? 'T$n' : 'T',
-        dimmed: false,
-      ),
+      if (gameType == GameType.bobs27) ...[
+        // Round 21 is the Double Bull finale (#588).
+        if (n == 25)
+          _TargetKey(
+            label: l10n.gameSegmentDoubleBull,
+            segment: 'DB',
+            semanticLabel: l10n.gameSegmentDoubleBull,
+            dots: 2,
+          )
+        else
+          _TargetKey(
+            label: l10n.gameSegmentDouble(n),
+            segment: 'D$n',
+            semanticLabel: l10n.gameSegmentDouble(n),
+            dots: 2,
+          ),
+      ] else ...[
+        _TargetKey(
+          label: '$n',
+          segment: '$n',
+          semanticLabel: l10n.gameSegmentSingle(n),
+          outOfPlay: doublesOnly,
+        ),
+        _TargetKey(
+          label: 'D$n',
+          segment: 'D$n',
+          semanticLabel: l10n.gameSegmentDouble(n),
+          dots: 2,
+        ),
+        _TargetKey(
+          label: 'T$n',
+          segment: 'T$n',
+          semanticLabel: l10n.gameSegmentTriple(n),
+          dots: 3,
+          outOfPlay: doublesOnly,
+        ),
+      ],
     ];
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Row(
-        children: [
-          for (int i = 0; i < buttons.length; i++) ...[
-            if (i > 0) const SizedBox(width: 8),
-            Expanded(
-              child: ElevatedButton(
-                onPressed: enabled ? () => onDartThrown(buttons[i].segment) : null,
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                ),
-                child: Text(
-                  buttons[i].label,
-                  style: buttons[i].dimmed
-                      ? TextStyle(color: colorScheme.onSurface.withValues(alpha: 0.4))
+      // The keys carry the other 3 dp of each gap and margin.
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+      child: SizedBox(
+        height: AppHeader.compactOf(context) ? 62 : 78,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final cell in cells)
+              Expanded(
+                child: _TargetKeyWidget(
+                  cell: cell,
+                  onTap: enabled && !cell.outOfPlay
+                      ? () => onDartThrown(cell.segment)
                       : null,
                 ),
               ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _AroundTheClockInputBar extends StatelessWidget {
-  const _AroundTheClockInputBar({
-    required this.n,
-    required this.doublesOnly,
-    required this.enabled,
-    required this.onDartThrown,
-  });
-
-  final int? n;
-  final bool doublesOnly;
-  final bool enabled;
-  final void Function(String segment) onDartThrown;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final num = n ?? 1;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: colorScheme.outline, width: 1),
-        ),
-      ),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: _AtcInputCell(
-                label: 'MISS',
-                bgColor: colorScheme.surface,
-                fgColor: colorScheme.onSurface,
-                dotCount: 0,
-                dimForeground: false,
-                enabled: enabled,
-                onTap: () => onDartThrown('MISS'),
-              ),
-            ),
-            VerticalDivider(width: 1, color: colorScheme.outline),
-            Expanded(
-              child: _AtcInputCell(
-                label: 'S-$num',
-                bgColor: colorScheme.surface,
-                fgColor: colorScheme.onSurface,
-                dotCount: 0,
-                dimForeground: doublesOnly,
-                enabled: enabled,
-                onTap: () => onDartThrown('$num'),
-              ),
-            ),
-            VerticalDivider(width: 1, color: colorScheme.outline),
-            Expanded(
-              child: _AtcInputCell(
-                label: 'D-$num',
-                bgColor: colorScheme.primaryContainer,
-                fgColor: colorScheme.onPrimaryContainer,
-                dotCount: 2,
-                dimForeground: false,
-                enabled: enabled,
-                onTap: () => onDartThrown('D$num'),
-              ),
-            ),
-            VerticalDivider(width: 1, color: colorScheme.outline),
-            Expanded(
-              child: _AtcInputCell(
-                label: 'T-$num',
-                bgColor: colorScheme.primary,
-                fgColor: colorScheme.onPrimary,
-                dotCount: 3,
-                dimForeground: doublesOnly,
-                enabled: enabled,
-                onTap: () => onDartThrown('T$num'),
-              ),
-            ),
           ],
         ),
       ),
@@ -204,154 +136,88 @@ class _AroundTheClockInputBar extends StatelessWidget {
   }
 }
 
-class _Bobs27InputBar extends StatelessWidget {
-  const _Bobs27InputBar({
-    required this.n,
-    required this.enabled,
-    required this.onDartThrown,
-  });
-
-  final int? n;
-  final bool enabled;
-  final void Function(String segment) onDartThrown;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final num = n ?? 1;
-    final l10n = AppLocalizations.of(context);
-    final label =
-        num == 25 ? l10n.gameSegmentDoubleBull : l10n.gameSegmentDouble(num);
-    final segment = num == 25 ? 'DB' : 'D$num';
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: colorScheme.outline, width: 1),
-        ),
-      ),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: _AtcInputCell(
-                label: 'MISS',
-                bgColor: colorScheme.surface,
-                fgColor: colorScheme.onSurface,
-                dotCount: 0,
-                dimForeground: false,
-                enabled: enabled,
-                onTap: () => onDartThrown('MISS'),
-              ),
-            ),
-            VerticalDivider(width: 1, color: colorScheme.outline),
-            Expanded(
-              child: _AtcInputCell(
-                label: label,
-                bgColor: colorScheme.primaryContainer,
-                fgColor: colorScheme.onPrimaryContainer,
-                dotCount: 2,
-                dimForeground: false,
-                enabled: enabled,
-                onTap: () => onDartThrown(segment),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AtcInputCell extends StatelessWidget {
-  const _AtcInputCell({
+/// One key of the target bar.
+class _TargetKey {
+  const _TargetKey({
     required this.label,
-    required this.bgColor,
-    required this.fgColor,
-    required this.dotCount,
-    required this.dimForeground,
-    required this.enabled,
-    required this.onTap,
+    required this.segment,
+    required this.semanticLabel,
+    this.dots = 0,
+    this.outOfPlay = false,
   });
 
   final String label;
-  final Color bgColor;
-  final Color fgColor;
-  final int dotCount;
+  final String segment;
+  final String semanticLabel;
 
-  /// When true the cell renders at 0.38 opacity AND rejects taps. ATC's
-  /// Doubles Only variant uses this for the S and T cells: they're visually
-  /// dimmed to signal "wrong throw type" and tap-disabled so a misclick
-  /// doesn't silently waste a dart (#322).
-  final bool dimForeground;
-  final bool enabled;
-  final VoidCallback onTap;
+  /// Multiplier shown as dots under the label; 0 leaves their place empty.
+  final int dots;
+
+  /// Around the Clock's Doubles Only: the single and the triple are dimmed and
+  /// reject taps, so that a misclick doesn't silently waste a dart (#322).
+  final bool outOfPlay;
+}
+
+class _TargetKeyWidget extends StatelessWidget {
+  const _TargetKeyWidget({required this.cell, required this.onTap});
+
+  final _TargetKey cell;
+  final VoidCallback? onTap;
+
+  static const double _dotSize = 5;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: bgColor,
-      child: InkWell(
-        onTap: (enabled && !dimForeground) ? onTap : null,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
+    final cs = Theme.of(context).colorScheme;
+    final miss = cell.segment == 'MISS';
+    return Semantics(
+      label: cell.semanticLabel,
+      button: true,
+      enabled: onTap != null,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Opacity(
+        opacity: cell.outOfPlay ? 0.38 : 1,
+        child: GameKeyWidget(
+          onTap: onTap,
+          fill: miss ? null : cs.surfaceContainer,
+          outlineWidth: miss ? AppTheme.outlineWidth : null,
+          inset: 3,
+          radius: AppTheme.radiusMedium,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Opacity(
-                  opacity: dimForeground ? 0.38 : 1.0,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        label,
-                        style: AppTextStyles.segmentButton.copyWith(
-                          color: fgColor,
-                        ),
-                      ),
-                      if (dotCount > 0) ...[
-                        const SizedBox(height: 4),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            for (int i = 0; i < dotCount; i++) ...[
-                              if (i > 0) const SizedBox(width: 4),
-                              Container(
-                                width: 4,
-                                height: 4,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: fgColor,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ],
-                    ],
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    cell.label,
+                    maxLines: 1,
+                    style: AppTextStyles.segmentButton.copyWith(
+                      fontSize: miss ? 22 : 24,
+                      fontWeight: FontWeight.w700,
+                      color: miss ? cs.error : cs.onSurface,
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 4),
+                  SizedBox(
+                    height: _dotSize,
+                    child: cell.dots == 0
+                        ? null
+                        : DotRow(
+                            count: cell.dots,
+                            color: cs.onSurfaceVariant,
+                            size: _dotSize,
+                            gap: 3,
+                          ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
-}
-
-class _ButtonSpec {
-  const _ButtonSpec({
-    required this.label,
-    required this.segment,
-    required this.dimmed,
-  });
-
-  final String label;
-  final String segment;
-  final bool dimmed;
 }

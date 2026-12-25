@@ -53,13 +53,13 @@ Future<GameConfig?> _openPanel(
   await tester.pumpAndSettle();
 
   // Wait for the panel to fully build.
-  expect(find.text('GAME CONFIG'), findsOneWidget);
-  // Return-from-future is set when the user taps APPLY; the caller drives that.
+  expect(find.text('Configuration'), findsOneWidget);
+  // Return-from-future is set when the user taps Apply; the caller drives that.
   return returned;
 }
 
-/// Opens the sheet on [initial], runs [interact], taps APPLY and returns the
-/// config the sheet popped (null if APPLY stayed disabled).
+/// Opens the sheet on [initial], runs [interact], taps Apply and returns the
+/// config the sheet popped (null if Apply stayed disabled).
 Future<GameConfig?> _applyFromPanel(
   WidgetTester tester, {
   required GameConfig initial,
@@ -93,7 +93,7 @@ Future<GameConfig?> _applyFromPanel(
   await tester.tap(find.text('Open'));
   await tester.pumpAndSettle();
   await interact();
-  await tester.tap(find.text('APPLY'));
+  await tester.tap(find.text('Apply'));
   await tester.pumpAndSettle();
   return applied;
 }
@@ -113,10 +113,10 @@ bool _isSegmentSelected(WidgetTester tester, String label) {
         .first,
   );
   final context = tester.element(find.text(label));
-  return material.color == Theme.of(context).colorScheme.primaryFixed;
+  return material.color == Theme.of(context).colorScheme.onSurface;
 }
 
-/// The +/- icon of the SET starting score stepper.
+/// The +/- icon of the Custom starting score stepper.
 Finder _scoreStepper(String semanticLabel) => find.byWidgetPredicate(
       (w) => w is Icon && w.semanticLabel == semanticLabel,
     );
@@ -126,10 +126,10 @@ const _decreaseScore = 'Decrease starting score';
 
 /// Whether the stepper button holding [icon] can be tapped.
 bool _stepperEnabled(WidgetTester tester, Finder icon) => tester
-    .widget<OutlinedButton>(
-      find.ancestor(of: icon, matching: find.byType(OutlinedButton)),
+    .widget<IconButton>(
+      find.ancestor(of: icon, matching: find.byType(IconButton)),
     )
-    .enabled;
+    .onPressed != null;
 
 /// Asserts that CreateGameUseCase starts a solo game from [config].
 Future<void> _expectStartsAGame(WidgetTester tester, GameConfig config) async {
@@ -169,14 +169,14 @@ Future<void> _expectStartsAGame(WidgetTester tester, GameConfig config) async {
 
 void main() {
   group('X01 starting score', () {
-    testWidgets('offers the presets then SET, with the stepper hidden',
+    testWidgets('offers the presets then Custom, with the stepper hidden',
         (tester) async {
       await _openPanel(tester, initial: _x01(501));
 
       final labels = [
         for (final score in GameConfigurationConstants.x01StartingScores)
           '$score',
-        'SET',
+        'Custom',
       ];
       for (final label in labels) {
         expect(find.text(label), findsOneWidget);
@@ -195,15 +195,15 @@ void main() {
       await _openPanel(tester, initial: _x01(901));
 
       expect(_isSegmentSelected(tester, '901'), isTrue);
-      expect(_isSegmentSelected(tester, 'SET'), isFalse);
+      expect(_isSegmentSelected(tester, 'Custom'), isFalse);
       expect(_scoreStepper(_increaseScore), findsNothing);
     });
 
-    testWidgets('a 1101 config opens with SET selected and 1101 shown',
+    testWidgets('a 1101 config opens with Custom selected and 1101 shown',
         (tester) async {
       await _openPanel(tester, initial: _x01(1101));
 
-      expect(_isSegmentSelected(tester, 'SET'), isTrue);
+      expect(_isSegmentSelected(tester, 'Custom'), isTrue);
       expect(find.text('1101'), findsOneWidget);
       expect(_scoreStepper(_increaseScore), findsOneWidget);
     });
@@ -214,7 +214,7 @@ void main() {
         tester,
         initial: _x01(1450),
         interact: () async {
-          expect(_isSegmentSelected(tester, 'SET'), isTrue);
+          expect(_isSegmentSelected(tester, 'Custom'), isTrue);
           expect(find.text('1401'), findsOneWidget);
         },
       );
@@ -225,12 +225,12 @@ void main() {
       await _expectStartsAGame(tester, applied);
     });
 
-    testWidgets('SET starts at 1001 and steps by 100', (tester) async {
+    testWidgets('Custom starts at 1001 and steps by 100', (tester) async {
       final applied = await _applyFromPanel(
         tester,
         initial: _x01(501),
         interact: () async {
-          await tester.tap(find.text('SET'));
+          await tester.tap(find.text('Custom'));
           await tester.pumpAndSettle();
           expect(find.text('1001'), findsOneWidget);
           await tester.tap(_scoreStepper(_increaseScore));
@@ -255,17 +255,17 @@ void main() {
       expect(_stepperEnabled(tester, _scoreStepper(_decreaseScore)), isTrue);
     });
 
-    testWidgets('stepping SET onto a preset keeps SET and the stepper',
+    testWidgets('stepping Custom onto a preset keeps Custom and the stepper',
         (tester) async {
       await _openPanel(tester, initial: _x01(501));
-      await tester.tap(find.text('SET'));
+      await tester.tap(find.text('Custom'));
       await tester.pumpAndSettle();
 
-      // 1001 -> 901 -> 701: both are presets, SET must not collapse.
+      // 1001 -> 901 -> 701: both are presets, Custom must not collapse.
       for (final expected in [901, 801, 701]) {
         await tester.tap(_scoreStepper(_decreaseScore));
         await tester.pumpAndSettle();
-        expect(_isSegmentSelected(tester, 'SET'), isTrue);
+        expect(_isSegmentSelected(tester, 'Custom'), isTrue);
         expect(_scoreStepper(_decreaseScore), findsOneWidget);
         expect(
           find.descendant(
@@ -277,10 +277,10 @@ void main() {
       }
     });
 
-    testWidgets('re-selecting SET restores the last custom score',
+    testWidgets('re-selecting Custom restores the last custom score',
         (tester) async {
       await _openPanel(tester, initial: _x01(501));
-      await tester.tap(find.text('SET'));
+      await tester.tap(find.text('Custom'));
       await tester.pumpAndSettle();
       await tester.tap(_scoreStepper(_increaseScore));
       await tester.pumpAndSettle();
@@ -288,7 +288,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(_scoreStepper(_increaseScore), findsNothing);
 
-      await tester.tap(find.text('SET'));
+      await tester.tap(find.text('Custom'));
       await tester.pumpAndSettle();
       expect(find.text('1101'), findsOneWidget);
     });
@@ -299,9 +299,9 @@ void main() {
       final preset =
           GameConfigurationConstants.x01StartingScores.contains(score);
       testWidgets(
-          '$score is reachable${preset ? '' : ' through SET'} and starts a '
+          '$score is reachable${preset ? '' : ' through Custom'} and starts a '
           'game', (tester) async {
-        // Open from another score so the choice is a change and APPLY
+        // Open from another score so the choice is a change and Apply
         // is enabled.
         final initial = _x01(score == 501 ? 301 : 501);
         final applied = await _applyFromPanel(
@@ -313,7 +313,7 @@ void main() {
               await tester.pumpAndSettle();
               return;
             }
-            await tester.tap(find.text('SET'));
+            await tester.tap(find.text('Custom'));
             await tester.pumpAndSettle();
             var current = 1001;
             while (current != score) {
@@ -393,17 +393,17 @@ void main() {
   });
 
   group('Around the Clock variant selector (#257)', () {
-    testWidgets('renders STANDARD / REVERSE / DOUBLES ONLY options',
+    testWidgets('renders the three options',
         (tester) async {
       await _openPanel(tester, initial: const GameConfig.aroundTheClock());
 
-      expect(find.text('VARIANT'), findsOneWidget);
-      expect(find.text('STANDARD'), findsOneWidget);
-      expect(find.text('REVERSE'), findsOneWidget);
-      expect(find.text('DOUBLES ONLY'), findsOneWidget);
+      expect(find.text('Variant'), findsOneWidget);
+      expect(find.text('Standard'), findsOneWidget);
+      expect(find.text('Reverse'), findsOneWidget);
+      expect(find.text('Doubles only'), findsOneWidget);
     });
 
-    testWidgets('selecting REVERSE flips config.variant and enables APPLY',
+    testWidgets('selecting Reverse flips config.variant and enables Apply',
         (tester) async {
       GameConfig? applied;
       await tester.binding.setSurfaceSize(const Size(800, 1200));
@@ -435,9 +435,9 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('REVERSE'));
+      await tester.tap(find.text('Reverse'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('APPLY'));
+      await tester.tap(find.text('Apply'));
       await tester.pumpAndSettle();
 
       expect(applied, isNotNull);
@@ -455,8 +455,8 @@ void main() {
       // re-select 7 after editing.
       await _openPanel(tester, initial: const GameConfig.shanghai());
 
-      expect(find.text('ROUNDS'), findsOneWidget);
-      // Open the dropdown. `_RoundsDropdown` wraps `DropdownButton<int?>`.
+      expect(find.text('Rounds'), findsOneWidget);
+      // Open the dropdown. `_NumberField` wraps `DropdownButton<int?>`.
       await tester.tap(find.byType(DropdownButton<int?>));
       await tester.pumpAndSettle();
 
@@ -502,7 +502,7 @@ void main() {
       expect(find.text('25'), findsNothing);
     });
 
-    testWidgets('DOUBLES ONLY selection persists', (tester) async {
+    testWidgets('Doubles only selection persists', (tester) async {
       GameConfig? applied;
       await tester.binding.setSurfaceSize(const Size(800, 1200));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -533,9 +533,9 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('DOUBLES ONLY'));
+      await tester.tap(find.text('Doubles only'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('APPLY'));
+      await tester.tap(find.text('Apply'));
       await tester.pumpAndSettle();
 
       applied!.maybeMap(
@@ -545,7 +545,7 @@ void main() {
     });
   });
 
-  group('LEGS TO WIN stepper accessible names (#666)', () {
+  group('Legs to win stepper accessible names (#666)', () {
     testWidgets('X01 +/- buttons expose increment/decrement semantic labels',
         (tester) async {
       await _openPanel(
@@ -557,7 +557,7 @@ void main() {
         ),
       );
 
-      expect(find.text('LEGS TO WIN'), findsOneWidget);
+      expect(find.text('Legs to win'), findsOneWidget);
       expect(find.bySemanticsLabel('Increase legs to win'), findsOneWidget);
       expect(find.bySemanticsLabel('Decrease legs to win'), findsOneWidget);
     });
@@ -566,7 +566,7 @@ void main() {
         (tester) async {
       await _openPanel(tester, initial: const GameConfig.cricket());
 
-      expect(find.text('LEGS TO WIN'), findsOneWidget);
+      expect(find.text('Legs to win'), findsOneWidget);
       expect(find.bySemanticsLabel('Increase legs to win'), findsOneWidget);
       expect(find.bySemanticsLabel('Decrease legs to win'), findsOneWidget);
     });
@@ -619,13 +619,72 @@ void main() {
     });
   });
 
+  // ── Every sheet on a small phone ──────────────────────────────────────────
+
+  group('on a 360 x 640 phone', () {
+    const configs = {
+      'X01': GameConfig.x01(
+        startingScore: 601,
+        inStrategy: 'straight',
+        outStrategy: 'double',
+      ),
+      'Cricket': GameConfig.cricket(
+        scoring: 'cut-throat',
+        targetMode: 'random',
+        numbers: GameConfigurationConstants.cricketNumbers,
+      ),
+      'Around the Clock': GameConfig.aroundTheClock(variant: 'doublesOnly'),
+      'Shanghai': GameConfig.shanghai(),
+      'Checkout fixed': GameConfig.checkoutPractice(),
+      'Checkout progressive':
+          GameConfig.checkoutPractice(targetMode: 'progressive'),
+    };
+    for (final MapEntry(key: name, value: config) in configs.entries) {
+      testWidgets('$name fits and scrolls in every language', (tester) async {
+        tester.view.physicalSize = const Size(360, 640);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+        for (final locale in kSupportedLocales) {
+          for (final scale in [1.0, 1.4]) {
+            await tester.pumpWidget(MaterialApp(
+              key: ValueKey('$locale $scale'),
+              locale: locale,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: kSupportedLocales,
+              theme: AppTheme.light(),
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: TextScaler.linear(scale)),
+                child: child!,
+              ),
+              home: Scaffold(
+                body: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: GameConfigPanel(initialConfig: config),
+                ),
+              ),
+            ));
+            await tester.pumpAndSettle();
+
+            expect(tester.takeException(), isNull, reason: '$locale $scale');
+            final apply = find.widgetWithText(
+              FilledButton,
+              lookupAppLocalizations(locale).setupApply,
+            );
+            expect(tester.getRect(apply).bottom, lessThanOrEqualTo(640));
+          }
+        }
+      });
+    }
+  });
+
   // ── Large text (DESIGN_SYSTEM §13) ────────────────────────────────────────
 
   group('Sheet title at large text', () {
     const titles = {
-      'fr': 'CONFIGURATION',
-      'de': 'KONFIGURATION',
-      'it': 'CONFIGURAZIONE',
+      'fr': 'Configuration',
+      'de': 'Konfiguration',
+      'it': 'Configurazione',
     };
     for (final entry in titles.entries) {
       testWidgets('${entry.key} title "${entry.value}" stays on one line at '

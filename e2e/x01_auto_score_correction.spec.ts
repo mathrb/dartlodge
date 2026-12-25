@@ -71,7 +71,7 @@ async function startSolo501(browser: Browser, player: string): Promise<Page> {
 
   await page.getByRole('button', { name: /X01/i }).click();
   await page.getByRole('button', { name: /Select 501/i }).click();
-  await page.getByRole('button', { name: /NEW PLAYER/ }).click();
+  await page.getByRole('button', { name: 'New player', exact: true }).click();
   await page.getByRole('textbox', { name: /Player name/i }).fill(player);
   await page.getByRole('button', { name: /CREATE PLAYER/i }).click(); // auto-selects
   await page.getByRole('button', { name: /START GAME/i }).click();
@@ -103,7 +103,7 @@ async function startSolo301(browser: Browser, player: string): Promise<Page> {
   await sim(page, 'enableAutoScoring()');
   await page.getByRole('button', { name: /X01/i }).click();
   await page.getByRole('button', { name: /Select 301/i }).click();
-  await page.getByRole('button', { name: /NEW PLAYER/ }).click();
+  await page.getByRole('button', { name: 'New player', exact: true }).click();
   await page.getByRole('textbox', { name: /Player name/i }).fill(player);
   await page.getByRole('button', { name: /CREATE PLAYER/i }).click();
   await page.getByRole('button', { name: /START GAME/i }).click();
@@ -117,7 +117,7 @@ async function startSolo301(browser: Browser, player: string): Promise<Page> {
  * Tap a dart slot in the prominent dart band, then pick a segment from the
  * correction bottom sheet. [segmentName] is the grid button's FULL accessible
  * name — the semantic label plus the visible label, e.g. 'Single 7 7',
- * 'Triple 20 20', 'Miss MISS' (see the input grid's Semantics wrapping).
+ * 'Triple 20 20', 'Miss' (see the input grid's Semantics wrapping).
  */
 async function correctDart(
   page: Page,
@@ -169,7 +169,7 @@ test.describe('X01 auto-scorer dart correction (Pixel 6a, sim bridge)', { tag: [
     await expect(page.getByText('321')).toBeVisible({ timeout: 10000 });
 
     // The 3rd "dart" actually missed the board. Fix dart #3 → MISS.
-    await correctDart(page, 'T20', 2, 3, 'Miss MISS');
+    await correctDart(page, 'T20', 2, 3, 'Miss');
 
     // 501 - 60 - 60 - 0 = 381.
     await expect(page.getByText('381')).toBeVisible({ timeout: 10000 });
@@ -263,7 +263,7 @@ test.describe('X01 auto-scorer dart correction (Pixel 6a, sim bridge)', { tag: [
 
     await expect(page.getByRole('button', { name: /DONE/i }))
       .toBeVisible({ timeout: 15000 });
-    await expect(page.getByText('STATISTICS BREAKDOWN')).toBeVisible();
+    await expect(page.getByText('Statistics breakdown')).toBeVisible();
 
     await page.context().close();
   });

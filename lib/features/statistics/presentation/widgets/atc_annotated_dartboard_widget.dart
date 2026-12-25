@@ -1,8 +1,13 @@
-import 'dart:math';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
-import '../../../game/presentation/widgets/dartboard_highlight_widget.dart';
+import '../../../../core/utils/app_text_styles.dart';
+import '../../../../core/utils/stat_formatter.dart';
+import '../../../../core/widgets/dartboard_face_painter.dart';
 
+/// Hit rate of each number in Around the Clock, written around a line-drawn
+/// board, in percent without the sign.
 class AtcAnnotatedDartboardWidget extends StatelessWidget {
   const AtcAnnotatedDartboardWidget({
     super.key,
@@ -13,86 +18,125 @@ class AtcAnnotatedDartboardWidget extends StatelessWidget {
   final Map<int, int> hits;
   final Map<int, int> attempts;
 
+  String _rate(int number) {
+    final attempted = attempts[number] ?? 0;
+    if (attempted == 0) return StatFormatter.fmtInt(null);
+    return StatFormatter.fmtDouble(
+      (hits[number] ?? 0) / attempted * 100,
+      decimals: 0,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    // Outer padding creates room for labels beyond board boundary
-    return Padding(
-      padding: const EdgeInsets.all(22),
+    final rates = [for (final n in kBoardFaceClockOrder) _rate(n)];
+    return Semantics(
+      label: [
+        for (final (i, n) in kBoardFaceClockOrder.indexed) '$n: ${rates[i]}',
+      ].join(', '),
       child: AspectRatio(
         aspectRatio: 1,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            DartboardHighlightWidget(
-              currentTarget: null,
-              doublesOnly: false,
-              noHighlight: true,
-            ),
-            Positioned.fill(
-              child: CustomPaint(
-                painter: _AtcLabelPainter(
-                  hits: hits,
-                  attempts: attempts,
-                  colorScheme: colorScheme,
-                ),
-              ),
-            ),
-          ],
+        child: CustomPaint(
+          painter: _AtcBoardPainter(
+            rates: rates,
+            colorScheme: Theme.of(context).colorScheme,
+          ),
         ),
       ),
     );
   }
 }
 
-class _AtcLabelPainter extends CustomPainter {
-  _AtcLabelPainter({
-    required this.hits,
-    required this.attempts,
+class _AtcBoardPainter extends CustomPainter {
+  _AtcBoardPainter({
+    required this.rates,
     required this.colorScheme,
-  });
+    // The numbers are painted text: draw again once the bundled font loads.
+  }) : super(repaint: PaintingBinding.instance.systemFonts);
 
-  final Map<int, int> hits;
-  final Map<int, int> attempts;
+  /// In the order of [kBoardFaceClockOrder].
+  final List<String> rates;
   final ColorScheme colorScheme;
+
+  // The drawing uses a half-width of 157 units, scaled to the size at hand.
+  static const double _halfWidth = 157;
+  static const double _bull = 12;
+  static const double _board = 120;
+  static const double _numberRadius = 100;
+  static const double _rateRadius = 139;
+  static const double _minFontSize = 14;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2;
-    final labelRadius = radius * 1.07;
+    final center = size.center(Offset.zero);
+    final unit = size.shortestSide / 2 / _halfWidth;
+    final stroke = Paint()
+      ..color = colorScheme.outline
+      ..style = PaintingStyle.stroke;
 
-    final textStyle = TextStyle(
-      color: colorScheme.onSurface,
-      fontSize: 11,
-      fontWeight: FontWeight.w500,
-    );
+    for (var i = 0; i < rates.length; i++) {
+      final start = boardSegmentStartAngle(i) + kBoardDisplayRotation;
+      final wedge = Path()
+        ..arcTo(
+          Rect.fromCircle(center: center, radius: _board * unit),
+          start,
+          kBoardSegmentSweep,
+          true,
+        )
+        ..arcTo(
+          Rect.fromCircle(center: center, radius: _bull * unit),
+          start + kBoardSegmentSweep,
+          -kBoardSegmentSweep,
+          false,
+        )
+        ..close();
+      canvas
+        ..drawPath(
+          wedge,
+          Paint()
+            ..color = i.isEven
+                ? colorScheme.surface
+                : colorScheme.surfaceContainer,
+        )
+        ..drawPath(wedge, stroke);
 
-    for (int i = 0; i < 20; i++) {
-      final number = kDartboardClockOrder[i];
-      // Centre of the wedge for segment [i] — must track the board's geometry
-      // (#700) so the % labels stay over their segments.
-      final midAngle = dartboardSegmentStartAngle(i) + pi / 20;
-      final x = center.dx + labelRadius * cos(midAngle);
-      final y = center.dy + labelRadius * sin(midAngle);
+      final angle = start + kBoardSegmentSweep / 2;
+      void write(String text, double radius, double fontSize, Color color) {
+        final painter = TextPainter(
+          text: TextSpan(
+            text: text,
+            style: AppTextStyles.labelMedium.copyWith(
+              fontSize: math.max(_minFontSize, fontSize * unit),
+              fontWeight: color == colorScheme.onSurface
+                  ? FontWeight.w700
+                  : FontWeight.w600,
+              height: 1,
+              color: color,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        painter
+          ..paint(
+            canvas,
+            center +
+                Offset.fromDirection(angle, radius * unit) -
+                painter.size.center(Offset.zero),
+          )
+          ..dispose();
+      }
 
-      final att = attempts[number] ?? 0;
-      final hit = hits[number] ?? 0;
-      final label = att > 0 ? '${(hit / att * 100).round()}%' : '—';
-
-      final tp = TextPainter(
-        text: TextSpan(text: label, style: textStyle),
-        textDirection: TextDirection.ltr,
-        textAlign: TextAlign.center,
+      write(
+        '${kBoardFaceClockOrder[i]}',
+        _numberRadius,
+        17,
+        colorScheme.onSurfaceVariant,
       );
-      tp.layout();
-      tp.paint(canvas, Offset(x - tp.width / 2, y - tp.height / 2));
+      write(rates[i], _rateRadius, 16, colorScheme.onSurface);
     }
   }
 
   @override
-  bool shouldRepaint(_AtcLabelPainter old) =>
-      old.hits != hits ||
-      old.attempts != attempts ||
-      old.colorScheme != colorScheme;
+  bool shouldRepaint(_AtcBoardPainter old) =>
+      old.rates != rates || old.colorScheme != colorScheme;
 }

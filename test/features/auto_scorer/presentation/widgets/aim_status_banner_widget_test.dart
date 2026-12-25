@@ -23,8 +23,12 @@ Future<BoxDecoration> _pump(
   WidgetTester tester,
   RecognitionState state, {
   String message = 'Ready to score.',
+  ThemeData? theme,
 }) async {
   await tester.pumpWidget(MaterialApp(
+    // No animated change between two themes or two grades.
+    key: UniqueKey(),
+    theme: theme,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: kSupportedLocales,
     home: Scaffold(
@@ -51,14 +55,31 @@ void main() {
     }
   });
 
-  testWidgets('its colour carries the state, so no border has to',
-      (tester) async {
-    final colors = <Color>[
-      for (final grade in RecognitionGrade.values)
-        (await _pump(tester, _state(grade))).color!,
-    ];
-    expect(colors.toSet().length, RecognitionGrade.values.length);
-  });
+  for (final (name, theme) in [
+    ('Encre', AppTheme.light()),
+    ('Ardoise', AppTheme.dark()),
+  ]) {
+    testWidgets('$name: the frame carries the state, the text stays on the '
+        'plain background', (tester) async {
+      final cs = theme.colorScheme;
+      final frames = <Color>[];
+      for (final grade in RecognitionGrade.values) {
+        final decoration = await _pump(tester, _state(grade), theme: theme);
+        expect(decoration.color, cs.surface);
+        frames.add((decoration.border! as Border).top.color);
+      }
+      // Neutral until the board is recognised: a board that is not framed yet
+      // is not a fault.
+      for (final grade in RecognitionGrade.values) {
+        expect(
+          frames[grade.index] == cs.outline,
+          grade != RecognitionGrade.ready,
+        );
+      }
+      // The accent says whose turn it is, never what the camera sees.
+      expect(frames, isNot(contains(cs.primary)));
+    });
+  }
 
   testWidgets('it shows the message and the board diagram together',
       (tester) async {
@@ -90,6 +111,7 @@ void main() {
       MarkerRecognition.missing,
       MarkerRecognition.found,
     ]);
+    expect(find.text('2 / 4 markers'), findsOneWidget);
     expect(find.bySemanticsLabel('2 of 4 board markers recognised'),
         findsOneWidget);
   });
@@ -102,12 +124,10 @@ void main() {
   });
 
   test('the theme tokens behind the grades stay distinct', () {
-    // Guards the premise of the colour test above: red / amber / green come
-    // from three different tokens, not from one with opacity.
     expect(AppTheme.award, isNot(AppTheme.success));
   });
 
-  testWidgets('without a message it is the board alone (#743 coexistence)',
+  testWidgets('without a message it is the board and the count (#743 coexistence)',
       (tester) async {
     // While the escalation panel carries the words, the banner keeps showing
     // the live board above it: that is exactly when the player is nudging the
@@ -125,7 +145,8 @@ void main() {
     ));
 
     expect(find.byType(CalibrationMarkerDiagram), findsOneWidget);
-    expect(find.byType(Text), findsNothing);
+    expect(find.text('Reframe so all four markers show.'), findsNothing);
+    expect(find.textContaining('/ 4 markers'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

@@ -34,7 +34,6 @@ dependencies:
   intl: ^0.20.2
   
   # UI components
-  google_fonts: ^6.2.0
   fl_chart: ">=0.69.0 <2.0.0"
 
   # Error monitoring
@@ -120,11 +119,15 @@ flutter_launcher_icons:
   android: true
   ios: false
   image_path: "app_icon.png"
+  # Sources and drawing rules: docs/design/icon/README.md.
+  adaptive_icon_background: "#22302E"
+  adaptive_icon_foreground: "app_icon_foreground.png"
+  adaptive_icon_monochrome: "app_icon_monochrome.png"
   web:
     generate: true
     image_path: "app_icon.png"
-    background_color: "#0D0D0D"
-    theme_color: "#0D0D0D"
+    background_color: "#22302E"
+    theme_color: "#22302E"
   remove_alpha_ios: true
 
 flutter:
@@ -136,16 +139,24 @@ flutter:
   # Assets configuration
   assets:
     - assets/images/
-    # App typefaces bundled as assets (Space Grotesk 500/600/700, Inter
-    # 400/500/600 — exactly the variants AppTextStyles uses). google_fonts
-    # prefers a matching bundled asset over the network, so nothing is
-    # fetched from fonts.gstatic.com at runtime (Sentry MY-DARTS-N). The
-    # OFL licence files ship alongside, as SIL OFL 1.1 requires.
-    - assets/fonts/google_fonts/
+    # Licence of the bundled typeface, shipped with it as SIL OFL 1.1 requires.
+    - assets/fonts/barlow_semi_condensed/OFL.txt
     # Sound effects (#516): dartHit / dartMiss / bust, played via SoundService.
     - assets/sounds/
     # On-device auto-scorer model (#377/#378). Produced from the trained .pt by
     # deep-darts-probe's dart-train/export_mobile.py — see
     # docs/AUTO_SCORER_ENABLEMENT.md. ~11 MB; loaded via kAutoScorerModelAsset.
     - assets/models/dart_auto_scorer.tflite
+
+  # App typeface (DESIGN_SYSTEM.md §3.1). Bundled, never fetched. Only these
+  # weights exist: another one is drawn with the nearest of them.
+  fonts:
+    - family: BarlowSemiCondensed
+      fonts:
+        - asset: assets/fonts/barlow_semi_condensed/BarlowSemiCondensed-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/barlow_semi_condensed/BarlowSemiCondensed-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/barlow_semi_condensed/BarlowSemiCondensed-Bold.ttf
+          weight: 700
 

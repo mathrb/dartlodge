@@ -32,14 +32,14 @@ void main() {
     expect(neutral, Theme.of(context).colorScheme.outlineVariant);
   });
 
-  testWidgets('the graded colours are unchanged', (tester) async {
+  testWidgets('error, neutral, success: the accent is not a grade', (tester) async {
     final none = await haloBorderColor(tester, RecognitionGrade.none);
     final partial = await haloBorderColor(tester, RecognitionGrade.partial);
     final ready = await haloBorderColor(tester, RecognitionGrade.ready);
     final context = tester.element(find.byType(RecognitionHalo));
 
     expect(none, Theme.of(context).colorScheme.error);
-    expect(partial, AppTheme.award(context));
+    expect(partial, Theme.of(context).colorScheme.onSurfaceVariant);
     expect(ready, AppTheme.success(context));
   });
 }

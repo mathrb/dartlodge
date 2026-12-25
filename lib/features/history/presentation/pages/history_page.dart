@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dart_lodge/core/widgets/empty_state_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dart_lodge/app/app_router.dart';
@@ -55,117 +56,82 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go(GameRoutes.home);
-            }
-          },
+          onPressed: () => popOrGo(context, GameRoutes.home),
         ),
         title: Text(l10n.historyTitle),
       ),
-      body: asyncState.when(
-        loading: () => const LoadingSpinnerWidget(),
-        error: (e, _) => ErrorRetryWidget(
-          message: l10n.historyLoadFailed,
-          onRetry: () => ref.invalidate(gameHistoryProvider),
-        ),
-        data: (historyState) => Column(
-          children: [
-            HistoryFilterBarWidget(
-              selectedGameType: historyState.filterGameType,
-              selectedDateFrom: historyState.filterDateFrom,
-              selectedDateTo: historyState.filterDateTo,
-              onGameTypeChanged: (type) => ref
-                  .read(gameHistoryProvider.notifier)
-                  .setGameTypeFilter(type),
-              onDateRangeChanged: (from, to) => ref
-                  .read(gameHistoryProvider.notifier)
-                  .setDateRange(from, to),
-              onClearFilters: () =>
-                  ref.read(gameHistoryProvider.notifier).clearFilters(),
-            ),
-            Expanded(
-              child: historyState.games.isEmpty
-                  // Scrollable so the empty state never overflows a short
-                  // (landscape) viewport at large text scales.
-                  ? LayoutBuilder(
-                      builder: (context, constraints) =>
-                          SingleChildScrollView(
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight: constraints.maxHeight,
-                          ),
-                          child: Center(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.history,
-                                  size: 64,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant,
+      body: SafeArea(
+        child: asyncState.when(
+          loading: () => const LoadingSpinnerWidget(),
+          error: (e, _) => ErrorRetryWidget(
+            title: l10n.historyLoadFailed,
+            onRetry: () => ref.invalidate(gameHistoryProvider),
+          ),
+          data: (historyState) => Column(
+            children: [
+              HistoryFilterBarWidget(
+                selectedGameType: historyState.filterGameType,
+                selectedDateFrom: historyState.filterDateFrom,
+                selectedDateTo: historyState.filterDateTo,
+                onGameTypeChanged: (type) => ref
+                    .read(gameHistoryProvider.notifier)
+                    .setGameTypeFilter(type),
+                onDateRangeChanged: (from, to) =>
+                    ref.read(gameHistoryProvider.notifier).setDateRange(from, to),
+              ),
+              Expanded(
+                child: historyState.games.isEmpty
+                    ? EmptyStateWidget(
+                        icon: Icons.schedule,
+                        title: _hasActiveFilter(historyState)
+                            ? l10n.historyNoMatches
+                            : l10n.historyEmpty,
+                        action: _hasActiveFilter(historyState)
+                            ? OutlinedButton(
+                                onPressed: () => ref
+                                    .read(gameHistoryProvider.notifier)
+                                    .clearFilters(),
+                                child: Text(l10n.historyFilterClear),
+                              )
+                            : null,
+                      )
+                    : RefreshIndicator(
+                        onRefresh: () =>
+                            ref.read(gameHistoryProvider.notifier).refresh(),
+                        child: ListView.builder(
+                          controller: _scrollController,
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                          itemCount:
+                              historyState.games.length +
+                              (historyState.isLoadingMore ? 1 : 0),
+                          itemBuilder: (context, index) {
+                            if (index == historyState.games.length) {
+                              return const Center(
+                                child: Padding(
+                                  padding: EdgeInsets.all(16),
+                                  child: LoadingSpinnerWidget(),
                                 ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  _hasActiveFilter(historyState)
-                                      ? l10n.historyNoMatches
-                                      : l10n.historyEmpty,
-                                  textAlign: TextAlign.center,
-                                ),
-                                if (_hasActiveFilter(historyState)) ...[
-                                  const SizedBox(height: 8),
-                                  TextButton.icon(
-                                    icon: const Icon(Icons.clear),
-                                    label: Text(l10n.historyFilterClear),
-                                    onPressed: () => ref
-                                        .read(gameHistoryProvider.notifier)
-                                        .clearFilters(),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    )
-                  : RefreshIndicator(
-                      onRefresh: () =>
-                          ref.read(gameHistoryProvider.notifier).refresh(),
-                      child: ListView.builder(
-                        controller: _scrollController,
-                        padding: const EdgeInsets.all(8),
-                        itemCount: historyState.games.length +
-                            (historyState.isLoadingMore ? 1 : 0),
-                        itemBuilder: (context, index) {
-                          if (index == historyState.games.length) {
-                            return const Center(
-                              child: Padding(
-                                padding: EdgeInsets.all(16),
-                                child: CircularProgressIndicator(),
+                              );
+                            }
+                            final game = historyState.games[index];
+                            final competitors =
+                                historyState.competitorsByGameId[game.gameId] ??
+                                [];
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: GameSummaryCardWidget(
+                                game: game,
+                                competitors: competitors,
+                                onTap: () =>
+                                    context.push('/game/history/${game.gameId}'),
                               ),
                             );
-                          }
-                          final game = historyState.games[index];
-                          final competitors =
-                              historyState.competitorsByGameId[game.gameId] ??
-                                  [];
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: GameSummaryCardWidget(
-                              game: game,
-                              competitors: competitors,
-                              onTap: () => context
-                                  .push('/game/history/${game.gameId}'),
-                            ),
-                          );
-                        },
+                          },
+                        ),
                       ),
-                    ),
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     );

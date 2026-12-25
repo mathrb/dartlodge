@@ -51,7 +51,7 @@ void main() {
 
     expect(find.text('No completed games yet'), findsOneWidget);
     expect(find.text('No games match these filters'), findsNothing);
-    expect(find.widgetWithText(TextButton, 'Clear filters'), findsNothing);
+    expect(find.widgetWithText(OutlinedButton, 'Clear filters'), findsNothing);
   });
 
   testWidgets(
@@ -65,7 +65,7 @@ void main() {
     expect(find.text('No games match these filters'), findsOneWidget);
     expect(find.text('No completed games yet'), findsNothing);
 
-    await tester.tap(find.widgetWithText(TextButton, 'Clear filters'));
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Clear filters'));
     await tester.pumpAndSettle();
 
     expect(fake.clearCalls, 1);
@@ -91,7 +91,7 @@ void main() {
 
   testWidgets(
       'the no-match empty state does not overflow in landscape at 3.0x '
-      'with a range chip', (tester) async {
+      'with a range', (tester) async {
     tester.view.physicalSize = const Size(915, 412);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);

@@ -24,7 +24,7 @@ const Duration kContributionPulseDuration = Duration(milliseconds: 600);
 /// increments.
 ///
 /// It is the running total, and it is the recap the band's own flash (#762)
-/// points back to, so it reads as a thing at rest — a bordered pill — instead
+/// points back to, so it reads as a thing at rest — a bordered badge — instead
 /// of a stray number in the chrome.
 ///
 /// Pure UI — the caller owns the count (the session counts its own successful
@@ -97,7 +97,7 @@ class _ContributionCounterState extends State<ContributionCounter>
               // counter the same size as the pale one it replaces.
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
                 // A resting fill and border so the number is a countable thing
                 // rather than loose chrome (#762); the pulse rides on top of it.
                 color: Color.lerp(scheme.surfaceContainerHighest,

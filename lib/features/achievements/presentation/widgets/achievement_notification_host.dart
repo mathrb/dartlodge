@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:dart_lodge/core/sound/sound_cue.dart';
 import 'package:dart_lodge/core/sound/sound_port_provider.dart';
+import 'package:dart_lodge/core/utils/app_spacing.dart';
 import 'package:dart_lodge/core/utils/stat_formatter.dart';
 import 'package:dart_lodge/features/achievements/domain/unlocked_achievement.dart';
 import 'package:dart_lodge/features/achievements/presentation/achievement_l10n.dart';
@@ -16,7 +17,7 @@ typedef ViewAchievementsCallback = void Function(String playerId);
 
 /// Global, always-mounted notification host (#521/#527): listens to the
 /// [achievementWatcherProvider] and, per game completion, plays the unlock sound
-/// once and shows one self-dismissing "🏆 …" snackbar per player who unlocked
+/// once and shows one self-dismissing snackbar per player who unlocked
 /// something, naming the player and every achievement they unlocked, with a
 /// "View" action that opens that player's achievements page.
 /// `ScaffoldMessenger` queues the snackbars natively (one at a time, no
@@ -71,7 +72,16 @@ class AchievementNotificationHost extends ConsumerWidget {
         messenger.showSnackBar(SnackBar(
           duration: toastDuration,
           persist: false,
-          content: Text(toastText(l10n, list)),
+          content: Row(
+            children: [
+              Icon(
+                Icons.emoji_events_outlined,
+                color: Theme.of(messenger.context).colorScheme.surface,
+              ),
+              const SizedBox(width: AppSpacing.space3),
+              Expanded(child: Text(toastText(l10n, list))),
+            ],
+          ),
           action: onView == null
               ? null
               : SnackBarAction(

@@ -51,13 +51,13 @@ test.describe('Shanghai undo preserves round and score (#656)', { tag: ['@shangh
 
     await page.getByRole('button', { name: /Casual/i }).click();
     await page.getByRole('button', { name: /Select Shanghai/i }).click();
-    await page.getByRole('button', { name: /NEW PLAYER/ }).click();
+    await page.getByRole('button', { name: 'New player', exact: true }).click();
     await page.getByRole('textbox', { name: /Player name/i }).fill('Undo656S');
     await page.getByRole('button', { name: /CREATE PLAYER/i }).click();
     await page.getByRole('button', { name: /START GAME/i }).click();
     await page.waitForTimeout(2000);
 
-    await expect(page.getByText(/ROUND 1 \//)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(/Round 1 \//)).toBeVisible({ timeout: 10000 });
 
     // Round 1 (target 1): one triple-1 then two misses, advance.
     await sim(page, "emit('T1')");
@@ -69,14 +69,14 @@ test.describe('Shanghai undo preserves round and score (#656)', { tag: ['@shangh
     await sim(page, 'advance()');
     await page.waitForTimeout(400);
 
-    await expect(page.getByText(/ROUND 2 \//)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(/Round 2 \//)).toBeVisible({ timeout: 10000 });
 
     // Round 2 (target 2): two double-2s.
     await sim(page, "emit('D2')");
     await page.waitForTimeout(150);
     await sim(page, "emit('D2')");
     await page.waitForTimeout(300);
-    await expect(page.getByText(/ROUND 2 \//)).toBeVisible();
+    await expect(page.getByText(/Round 2 \//)).toBeVisible();
 
     // The practice board's undo button is a bare Icon(Icons.undo) with no
     // semanticLabel, so it has no accessible name — click it by position
@@ -87,8 +87,8 @@ test.describe('Shanghai undo preserves round and score (#656)', { tag: ['@shangh
     // Correct behaviour: removing one dart keeps us in ROUND 2.
     // (Under bug #656 the round collapses to ROUND 1, so this assertion fails
     // today — which is exactly what the expected-to-fail annotation captures.)
-    await expect(page.getByText(/ROUND 2 \//)).toBeVisible({ timeout: 10000 });
-    await expect(page.getByText(/ROUND 1 \//)).toHaveCount(0);
+    await expect(page.getByText(/Round 2 \//)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(/Round 1 \//)).toHaveCount(0);
 
     await context.close();
   });

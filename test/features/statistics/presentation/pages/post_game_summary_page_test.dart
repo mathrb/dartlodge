@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:dart_lodge/core/widgets/page_footer_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
 import 'package:go_router/go_router.dart';
@@ -145,8 +146,8 @@ void main() {
       await tester.pumpWidget(_buildApp(gameStats: _statsForGameType(GameType.x01)));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('PLAY AGAIN'));
-      await tester.tap(find.text('PLAY AGAIN'));
+      await tester.ensureVisible(find.text('Play again'));
+      await tester.tap(find.text('Play again'));
       await tester.pumpAndSettle();
 
       expect(find.text('variant-selection:x01'), findsOneWidget);
@@ -157,8 +158,8 @@ void main() {
       await tester.pumpWidget(_buildApp(gameStats: _statsForGameType(GameType.cricket)));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('PLAY AGAIN'));
-      await tester.tap(find.text('PLAY AGAIN'));
+      await tester.ensureVisible(find.text('Play again'));
+      await tester.tap(find.text('Play again'));
       await tester.pumpAndSettle();
 
       expect(find.text('variant-selection:cricket'), findsOneWidget);
@@ -169,8 +170,8 @@ void main() {
       await tester.pumpWidget(_buildApp(gameStats: _statsForGameType(GameType.checkoutPractice)));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('PLAY AGAIN'));
-      await tester.tap(find.text('PLAY AGAIN'));
+      await tester.ensureVisible(find.text('Play again'));
+      await tester.tap(find.text('Play again'));
       await tester.pumpAndSettle();
 
       expect(find.text('variant-selection:practice'), findsOneWidget);
@@ -181,8 +182,8 @@ void main() {
       await tester.pumpWidget(_buildApp(gameStats: _statsForGameType(GameType.shanghai)));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('PLAY AGAIN'));
-      await tester.tap(find.text('PLAY AGAIN'));
+      await tester.ensureVisible(find.text('Play again'));
+      await tester.tap(find.text('Play again'));
       await tester.pumpAndSettle();
 
       expect(find.text('variant-selection:casual'), findsOneWidget);
@@ -192,8 +193,8 @@ void main() {
       await tester.pumpWidget(_buildApp(gameStats: _statsForGameType(GameType.x01)));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('DONE'));
-      await tester.tap(find.text('DONE'));
+      await tester.ensureVisible(find.text('Done'));
+      await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
 
       expect(find.text('home'), findsOneWidget);
@@ -256,8 +257,8 @@ void main() {
       expect(tester.takeException(), isNull);
       final footer = find
           .ancestor(
-            of: find.text('PLAY AGAIN'),
-            matching: find.byType(BackdropFilter),
+            of: find.text('Play again'),
+            matching: find.byType(PageFooterWidget),
           )
           .first;
       expect(tester.getBottomLeft(footer).dy, 915);
@@ -270,8 +271,8 @@ void main() {
       expect(find.byType(PracticeSummaryWidget), findsOneWidget);
       final footer = find
           .ancestor(
-            of: find.text('PLAY AGAIN'),
-            matching: find.byType(BackdropFilter),
+            of: find.text('Play again'),
+            matching: find.byType(PageFooterWidget),
           )
           .first;
       expect(tester.getBottomLeft(footer).dy, 915);
@@ -287,7 +288,7 @@ void main() {
       await pumpCatch40(tester, locale: const Locale('de'), textScale: 2.0);
 
       expect(tester.takeException(), isNull);
-      final label = find.text('NOCHMAL SPIELEN');
+      final label = find.text('Nochmal spielen');
       expect(label, findsOneWidget);
       final button = find
           .ancestor(of: label, matching: find.byType(InkWell))

@@ -112,6 +112,9 @@ RecognitionState recognitionStateOf({
 /// first sign the board is about to be recognised — the one thing worth
 /// showing a player whose setup is not supported yet.
 ///
+/// With the turn full the camera reads nothing more until the next player, so a
+/// green frame would promise something that is not happening: it goes neutral.
+///
 /// Once the session HAS been calibrated, red means the board was lost, which
 /// is a real problem and keeps alarming.
 ///
@@ -121,5 +124,9 @@ RecognitionState recognitionStateOf({
 RecognitionGrade? haloGradeOf({
   required RecognitionGrade grade,
   required bool everCalibrated,
+  bool turnFull = false,
 }) =>
-    !everCalibrated && grade == RecognitionGrade.none ? null : grade;
+    (!everCalibrated && grade == RecognitionGrade.none) ||
+            (turnFull && grade == RecognitionGrade.ready)
+        ? null
+        : grade;

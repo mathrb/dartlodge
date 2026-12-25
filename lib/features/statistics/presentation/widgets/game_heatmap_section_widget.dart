@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:dart_lodge/core/utils/app_spacing.dart';
 import 'package:dart_lodge/core/utils/app_text_styles.dart';
 import 'package:dart_lodge/core/widgets/heatmap_dartboard_widget.dart';
 import 'package:dart_lodge/core/widgets/heatmap_density.dart' show HeatPoint;
+import 'package:dart_lodge/core/widgets/loading_spinner_widget.dart';
+import 'package:dart_lodge/core/widgets/player_selector_widget.dart';
+import 'package:dart_lodge/core/widgets/post_game_stats_breakdown_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
 import '../../domain/entities/dart_position.dart';
@@ -72,7 +76,6 @@ class _GameHeatmapSectionWidgetState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final cs = Theme.of(context).colorScheme;
     final competitors = _competitors();
 
     if (competitors.isEmpty) return const SizedBox.shrink();
@@ -105,63 +108,24 @@ class _GameHeatmapSectionWidgetState
     final selectedPositions = positionsByCompetitor[selectedIndex];
 
     return Padding(
-      padding: const EdgeInsets.only(top: 24),
+      padding: const EdgeInsets.only(top: AppSpacing.space6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.statsHeatmapTitle.toUpperCase(),
-            style: AppTextStyles.labelSmall.copyWith(
-              color: cs.onSurfaceVariant,
-              letterSpacing: 1.2,
-            ),
-          ),
-          const SizedBox(height: 12),
+          PostGameSectionLabel(l10n.statsHeatmapTitle),
+          const SizedBox(height: AppSpacing.space3),
           if (competitors.length > 1)
-            _PlayerSelector(
+            PlayerSelectorWidget(
               names: [for (final c in competitors) c.name],
               selectedIndex: selectedIndex,
               onSelected: (i) => setState(() => _selectedIndex = i),
             ),
-          if (competitors.length > 1) const SizedBox(height: 12),
+          if (competitors.length > 1) const SizedBox(height: AppSpacing.space3),
           _HeatmapBody(
             positions: selectedPositions,
             totalDartsThrown: selected.totalDartsThrown,
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Segmented control over the game's competitors. Matches the house style of
-/// [TimeRangeSelectorWidget].
-class _PlayerSelector extends StatelessWidget {
-  const _PlayerSelector({
-    required this.names,
-    required this.selectedIndex,
-    required this.onSelected,
-  });
-
-  final List<String> names;
-  final int selectedIndex;
-  final ValueChanged<int> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: SegmentedButton<int>(
-          segments: [
-            for (var i = 0; i < names.length; i++)
-              ButtonSegment(value: i, label: Text(names[i])),
-          ],
-          selected: {selectedIndex},
-          showSelectedIcon: false,
-          onSelectionChanged: (s) => onSelected(s.first),
-        ),
       ),
     );
   }
@@ -184,10 +148,7 @@ class _HeatmapBody extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
 
     return positions.when(
-      loading: () => const Padding(
-        padding: EdgeInsets.symmetric(vertical: 48),
-        child: Center(child: CircularProgressIndicator()),
-      ),
+      loading: () => const LoadingSpinnerWidget(height: 140),
       error: (err, _) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 24),
         child: Text(
@@ -222,7 +183,7 @@ class _HeatmapBody extends StatelessWidget {
               ),
             ),
             if (unlocated > 0) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.space2),
               Text(
                 l10n.statsHeatmapUnlocated(unlocated),
                 style: AppTextStyles.bodySmall

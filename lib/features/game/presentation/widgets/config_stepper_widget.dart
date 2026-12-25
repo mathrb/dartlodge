@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_theme.dart';
 
+/// A number between minus and plus, in one outlined box that takes the width
+/// it is given (DESIGN_SYSTEM.md §7.2).
 class ConfigStepperWidget extends StatelessWidget {
   const ConfigStepperWidget({
     super.key,
@@ -28,43 +31,69 @@ class ConfigStepperWidget extends StatelessWidget {
   /// accessible name (legacy behaviour).
   final String? decrementSemanticLabel;
 
+  static const double height = 52;
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
 
-    ButtonStyle buttonStyle(bool enabled) {
-      return OutlinedButton.styleFrom(
-        minimumSize: const Size(40, 40),
-        padding: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      ).copyWith(
-        side: WidgetStateProperty.all(
-          BorderSide(color: enabled ? cs.primary : cs.outlineVariant),
-        ),
-        foregroundColor: WidgetStateProperty.all(
-          enabled ? cs.primary : cs.onSurface.withValues(alpha: AppTheme.opacityDisabled),
-        ),
-      );
-    }
+    Widget button(IconData icon, String? semanticLabel, VoidCallback? onTap) =>
+        SizedBox(
+          width: height,
+          child: IconButton(
+            onPressed: onTap,
+            icon: Icon(icon, semanticLabel: semanticLabel),
+            color: cs.onSurface,
+            disabledColor: cs.onSurface.withValues(
+              alpha: AppTheme.opacityDisabled,
+            ),
+            style: const ButtonStyle(
+              shape: WidgetStatePropertyAll(RoundedRectangleBorder()),
+            ),
+          ),
+        );
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        OutlinedButton(
-          onPressed: value > min ? onDecrement : null,
-          style: buttonStyle(value > min),
-          child: Icon(Icons.remove, semanticLabel: decrementSemanticLabel),
+    return Material(
+      color: Colors.transparent,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
+        side: BorderSide(color: cs.outline, width: AppTheme.outlineWidth),
+      ),
+      child: SizedBox(
+        height: height,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            button(
+              Icons.remove,
+              decrementSemanticLabel,
+              value > min ? onDecrement : null,
+            ),
+            Expanded(
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '$value',
+                    maxLines: 1,
+                    // Already large text in a fixed box.
+                    textScaler: AppTheme.scoreNumeralTextScaler(context),
+                    style: AppTextStyles.scoreCompact.copyWith(
+                      color: cs.onSurface,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            button(
+              Icons.add,
+              incrementSemanticLabel,
+              value < max ? onIncrement : null,
+            ),
+          ],
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Text('$value', style: Theme.of(context).textTheme.titleLarge),
-        ),
-        OutlinedButton(
-          onPressed: value < max ? onIncrement : null,
-          style: buttonStyle(value < max),
-          child: Icon(Icons.add, semanticLabel: incrementSemanticLabel),
-        ),
-      ],
+      ),
     );
   }
 }

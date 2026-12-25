@@ -92,7 +92,8 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('🏆 Sam unlocked First 180'), findsOneWidget);
+    expect(find.byIcon(Icons.emoji_events_outlined), findsOneWidget);
+    expect(find.text('Sam unlocked First 180'), findsOneWidget);
   });
 
   testWidgets('several unlocks for one player share one toast',
@@ -107,7 +108,7 @@ void main() {
     await tester.pump();
 
     expect(
-      find.text('🏆 Sam unlocked 3 achievements: '
+      find.text('Sam unlocked 3 achievements: '
           'First 180, First Win, Nine-Darter'),
       findsOneWidget,
     );
@@ -130,7 +131,7 @@ void main() {
     await tester.pump();
 
     // ScaffoldMessenger shows one at a time; the first player's is visible.
-    expect(find.text('🏆 Sam unlocked 2 achievements: First 180, First Win'),
+    expect(find.text('Sam unlocked 2 achievements: First 180, First Win'),
         findsOneWidget);
     expect(find.textContaining('Alex'), findsNothing);
     expect(sound.cues, [SoundCue.achievementUnlock]);
@@ -138,7 +139,7 @@ void main() {
     // Dismiss the first → the queued second animates in (deterministic).
     messengerKey.currentState!.hideCurrentSnackBar();
     await tester.pumpAndSettle();
-    expect(find.text('🏆 Alex unlocked Big Fish'), findsOneWidget);
+    expect(find.text('Alex unlocked Big Fish'), findsOneWidget);
     expect(sound.cues, [SoundCue.achievementUnlock]); // still once
 
     // Clear the second before the test ends (drain its auto-dismiss timer).
@@ -181,7 +182,7 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('🏆 Sam unlocked First 180'), findsOneWidget);
+    expect(find.text('Sam unlocked First 180'), findsOneWidget);
     expect(find.byType(SnackBarAction), findsNothing);
     messengerKey.currentState!.hideCurrentSnackBar();
     await tester.pumpAndSettle();
@@ -193,7 +194,7 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('🏆 Sam hat 2 Erfolge freigeschaltet: '
+    expect(find.text('Sam hat 2 Erfolge freigeschaltet: '
         'Erste 180, Erster Sieg'), findsOneWidget);
     expect(find.widgetWithText(SnackBarAction, 'Ansehen'), findsOneWidget);
     messengerKey.currentState!.hideCurrentSnackBar();

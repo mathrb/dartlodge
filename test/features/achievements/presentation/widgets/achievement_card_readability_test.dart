@@ -5,8 +5,8 @@
 // (#B58A00), 2.79:1 on the light card, below WCAG 1.4.3 for 11 px text. The
 // counter footer printed "1078 / 10000" without thousands separators.
 //
-// Cards are now full-width rows sized to their content, the date uses
-// `awardForeground`, and progress numbers are grouped per locale.
+// Cards are now full-width rows sized to their content, the date uses the
+// secondary text colour, and progress numbers are grouped per locale.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -148,49 +148,21 @@ void main() {
           ?.color;
     }
 
-    testWidgets('light: awardForeground, AA on the card surface',
+    testWidgets('light: secondary text, AA on the card surface',
         (tester) async {
       final c = await dateColor(tester, dark: false);
-      expect(c, AppColors.awardForeground);
+      expect(c, AppColors.onSurfaceVariant);
       expect(_contrast(c!, AppColors.surfaceContainer),
           greaterThanOrEqualTo(4.5));
     });
 
-    testWidgets('dark: the gold award colour, AA on the card surface',
+    testWidgets('dark: secondary text, AA on the card surface',
         (tester) async {
       final c = await dateColor(tester, dark: true);
-      expect(c, AppColorsDark.awardForeground);
+      expect(c, AppColorsDark.onSurfaceVariant);
       expect(_contrast(c!, AppColorsDark.surfaceContainer),
           greaterThanOrEqualTo(4.5));
     });
-  });
-
-  test('awardForeground is AA (4.5:1) on every plain surface', () {
-    const light = [
-      AppColors.surface,
-      AppColors.surfaceContainerLowest,
-      AppColors.surfaceContainerLow,
-      AppColors.surfaceContainer,
-      AppColors.surfaceContainerHigh,
-      AppColors.surfaceContainerHighest,
-    ];
-    const dark = [
-      AppColorsDark.surface,
-      AppColorsDark.surfaceContainerLow,
-      AppColorsDark.surfaceContainer,
-      AppColorsDark.surfaceContainerHigh,
-      AppColorsDark.surfaceContainerHighest,
-    ];
-    for (final bg in light) {
-      expect(_contrast(AppColors.awardForeground, bg),
-          greaterThanOrEqualTo(4.5),
-          reason: 'light on $bg');
-    }
-    for (final bg in dark) {
-      expect(_contrast(AppColorsDark.awardForeground, bg),
-          greaterThanOrEqualTo(4.5),
-          reason: 'dark on $bg');
-    }
   });
 
   testWidgets('de: counter progress uses the locale thousands separator',

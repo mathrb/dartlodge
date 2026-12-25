@@ -1,5 +1,6 @@
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:dart_lodge/core/widgets/app_dialog_widget.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 /// Whether the in-app "Report a Bug" flow can actually deliver feedback.
@@ -58,27 +59,26 @@ class _ReportBugDialogState extends State<_ReportBugDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(l10n.settingsReportBug),
-      content: TextField(
+    return AppDialogWidget(
+      title: l10n.settingsReportBug,
+      actions: [
+        DialogAction(
+          label: l10n.commonCancel,
+          onPressed: () => Navigator.pop(context),
+          autoClose: false,
+        ),
+        DialogAction(
+          label: l10n.commonSend,
+          onPressed: () => Navigator.pop(context, _controller.text.trim()),
+          autoClose: false,
+        ),
+      ],
+      child: TextField(
         controller: _controller,
         maxLines: 4,
         textCapitalization: TextCapitalization.sentences,
-        decoration: InputDecoration(
-          hintText: l10n.settingsReportBugHint,
-          border: const OutlineInputBorder(),
-        ),
+        decoration: InputDecoration(hintText: l10n.settingsReportBugHint),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.commonCancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, _controller.text.trim()),
-          child: Text(l10n.commonSend),
-        ),
-      ],
     );
   }
 }

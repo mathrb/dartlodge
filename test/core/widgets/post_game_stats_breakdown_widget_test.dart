@@ -1,76 +1,167 @@
+import 'package:dart_lodge/core/utils/app_colors.dart';
+import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/widgets/post_game_stats_breakdown_widget.dart';
+import 'package:dart_lodge/core/widgets/segmented_choice_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// The breakdown fills the width when its columns fit, and only falls back to a
-// horizontal scroll when the table would be too wide (#693, keeping #334/#309
-// behaviour for genuinely wide tables).
+// One column per player while the columns fit; otherwise the first two stats
+// with one line per player, and the others for one player at a time.
 void main() {
-  PostGameStatsBreakdown breakdown(int players) => PostGameStatsBreakdown(
-        categoryHeader: 'CATEGORY',
-        columns: [
-          for (var i = 0; i < players; i++)
-            PostGameBreakdownColumn(name: 'P${i + 1}'),
-        ],
-        rows: [
-          PostGameBreakdownRow(
-            category: 'AVG',
-            values: [for (var i = 0; i < players; i++) '10'],
-            highlights: [for (var i = 0; i < players; i++) false],
-          ),
-        ],
-      );
+  const names = ['Luke', 'Fallon', 'Charlotte', 'Dimitri', 'Nora', 'Hugo'];
 
-  Future<void> pumpAt(WidgetTester tester, double width, int players) async {
-    await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: kSupportedLocales,
-      home: Scaffold(
-        body: Center(
-          child: SizedBox(width: width, child: breakdown(players)),
+  Future<void> pump(
+    WidgetTester tester, {
+    required int players,
+    int? winner,
+    double width = 380,
+    double textScale = 1,
+    int stats = 4,
+    List<String> playerNames = names,
+  }) async {
+    tester.view.physicalSize = const Size(1000, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: kSupportedLocales,
+        theme: AppTheme.light(),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: width,
+              child: PostGameStatsBreakdown(
+                columns: [
+                  for (var i = 0; i < players; i++)
+                    PostGameBreakdownColumn(
+                      name: playerNames[i],
+                      emphasize: i == winner,
+                    ),
+                ],
+                rows: [
+                  // Player 2, stat 3 reads "23".
+                  for (var s = 0; s < stats; s++)
+                    PostGameBreakdownRow(
+                      category: 'Stat $s',
+                      values: [for (var i = 0; i < players; i++) '${i + 1}$s'],
+                    ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   }
 
-  Finder horizontalScroll() => find.byWidgetPredicate(
-      (w) => w is SingleChildScrollView && w.scrollDirection == Axis.horizontal);
+  Color? colorOf(WidgetTester tester, String text) =>
+      tester.widget<Text>(find.text(text)).style?.color;
 
-  testWidgets('fills the width (no horizontal scroll) on a phone with few '
-      'players', (tester) async {
-    await pumpAt(tester, 380, 1); // (1+1)*92 = 184 <= 380 → fill
-    expect(horizontalScroll(), findsNothing);
+  testWidgets('three players on a phone: one column each, figures aligned '
+      'on the right', (tester) async {
+    await pump(tester, players: 3, winner: 0);
+
+    expect(find.byType(Table), findsOneWidget);
+    expect(tester.getSize(find.byType(Table)).width, 380);
+    for (final (i, name) in names.take(3).indexed) {
+      final right = tester.getTopRight(find.text(name)).dx;
+      for (var s = 0; s < 4; s++) {
+        expect(tester.getTopRight(find.text('${i + 1}$s')).dx, right);
+      }
+    }
   });
 
-  testWidgets('still fills for 3 players when they fit', (tester) async {
-    await pumpAt(tester, 380, 3); // (3+1)*92 = 368 <= 380 → fill
-    expect(horizontalScroll(), findsNothing);
+  testWidgets('the winner stands out by weight and colour', (tester) async {
+    await pump(tester, players: 2, winner: 1);
+
+    expect(colorOf(tester, 'Fallon'), AppColors.onSurface);
+    expect(colorOf(tester, '20'), AppColors.onSurface);
+    expect(colorOf(tester, 'Luke'), AppColors.onSurfaceVariant);
+    expect(colorOf(tester, '10'), AppColors.onSurfaceVariant);
+    expect(
+      tester.widget<Text>(find.text('Fallon')).style?.fontWeight,
+      FontWeight.w700,
+    );
   });
 
-  testWidgets('falls back to horizontal scroll when too wide (many players)',
-      (tester) async {
-    await pumpAt(tester, 380, 6); // (6+1)*92 = 644 > 380 → scroll
-    expect(horizontalScroll(), findsOneWidget);
+  testWidgets('without a winner nobody steps back', (tester) async {
+    await pump(tester, players: 2);
+
+    expect(colorOf(tester, '10'), AppColors.onSurface);
+    expect(colorOf(tester, '20'), AppColors.onSurface);
   });
 
-  testWidgets('fills on a wide (desktop) viewport regardless of column count',
-      (tester) async {
-    await pumpAt(tester, 800, 6); // maxWidth >= 600 → fill
-    expect(horizontalScroll(), findsNothing);
+  testWidgets('six players on a phone: every player on a line, then one '
+      'player at a time', (tester) async {
+    await pump(tester, players: 6, winner: 1, width: 328);
+
+    // The first two stats are visible for everybody.
+    for (var i = 1; i <= 6; i++) {
+      expect(find.text('${i}0'), findsOneWidget);
+      expect(find.text('${i}1'), findsOneWidget);
+    }
+    expect(
+      tester.getTopLeft(find.text('60')).dy,
+      greaterThan(tester.getTopLeft(find.text('50')).dy),
+    );
+    // The others are the winner's until another player is picked.
+    expect(find.text('22'), findsOneWidget);
+    expect(find.text('23'), findsOneWidget);
+    expect(find.text('62'), findsNothing);
+
+    await tester.tap(find.text('Hugo').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('62'), findsOneWidget);
+    expect(find.text('63'), findsOneWidget);
+    expect(find.text('22'), findsNothing);
   });
 
-  testWidgets(
-      'category header stays on one line in a narrow flex cell '
-      '(3 players on a phone)', (tester) async {
-    await pumpAt(tester, 380, 3); // 4 flex columns of 95 px each
+  testWidgets('the selected player falls back to the first when the winner '
+      'is unknown', (tester) async {
+    await pump(tester, players: 6, width: 328);
+    expect(find.text('12'), findsOneWidget);
+  });
 
-    final header = tester.getSize(find.text('CATEGORY'));
-    final rowLabel = tester.getSize(find.text('AVG'));
-    // Same font size as the row labels, so a single line has the same
-    // height; a wrap ("CATEGOR" / "Y") would double it.
-    expect(header.height, rowLabel.height);
+  testWidgets('no player selector when the lines hold every stat', (
+    tester,
+  ) async {
+    await pump(tester, players: 6, stats: 2, width: 328);
+    expect(find.text('Luke'), findsOneWidget);
+  });
+
+  testWidgets('six players on a wide window keep one column each', (
+    tester,
+  ) async {
+    await pump(tester, players: 6, width: 800);
+    expect(find.text('Luke'), findsOneWidget);
+    expect(find.text('63'), findsOneWidget);
+  });
+
+  testWidgets('a selector that cannot hold the names uses chips', (
+    tester,
+  ) async {
+    await pump(tester, players: 6, width: 328);
+    expect(find.byType(ChoiceChip), findsNWidgets(6));
+    expect(find.byType(SegmentedChoiceWidget<int>), findsNothing);
+  });
+
+  testWidgets('large text on a small phone: nothing overflows', (
+    tester,
+  ) async {
+    for (final scale in [1.4, 2.0, 3.0]) {
+      await pump(tester, players: 6, width: 328, textScale: scale);
+    }
   });
 }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:dart_lodge/core/utils/app_text_styles.dart';
+import 'package:dart_lodge/core/utils/app_theme.dart';
+import 'package:dart_lodge/core/widgets/bottom_sheet_frame_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
 import 'game_rules.dart';
@@ -9,13 +11,8 @@ Future<void> showRules(BuildContext context, String slug) {
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
-    showDragHandle: true,
     constraints: BoxConstraints(
       maxHeight: MediaQuery.sizeOf(context).height * 0.85,
-    ),
-    backgroundColor: Theme.of(context).colorScheme.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
     builder: (_) => RulesBottomSheet(slug: slug),
   );
@@ -34,7 +31,7 @@ class RulesBottomSheet extends StatelessWidget {
 
     if (rules == null) {
       return Padding(
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
         child: Text(
           l10n.rulesUnavailable,
           style: AppTextStyles.bodyLarge.copyWith(color: cs.onSurface),
@@ -42,28 +39,24 @@ class RulesBottomSheet extends StatelessWidget {
       );
     }
 
-    return SafeArea(
-      top: false,
+    return BottomSheetFrameWidget(
+      title: rules.title,
+      childPadding: EdgeInsets.zero,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              rules.title,
-              style: AppTextStyles.headlineLarge.copyWith(color: cs.onSurface),
-            ),
-            const SizedBox(height: 6),
-            Text(
               rules.tagline,
-              style: AppTextStyles.bodyMedium.copyWith(
+              style: AppTextStyles.bodyLarge.copyWith(
                 color: cs.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
             for (final section in rules.sections) ...[
               _SectionBlock(section: section),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
             ],
             if (rules.relatedVariants.isNotEmpty) _VariantsBlock(
               variants: rules.relatedVariants,
@@ -86,13 +79,14 @@ class _SectionBlock extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          section.heading,
-          style: AppTextStyles.labelMedium.copyWith(
-            color: cs.primary,
+        Semantics(
+          header: true,
+          child: Text(
+            section.heading,
+            style: AppTextStyles.titleMedium.copyWith(color: cs.onSurface),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         if (section.body.isNotEmpty)
           Text(
             section.body,
@@ -102,15 +96,15 @@ class _SectionBlock extends StatelessWidget {
           const SizedBox(height: 8),
         for (final bullet in section.bullets)
           Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.only(bottom: 8),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
-                  padding: const EdgeInsets.only(top: 9, right: 10),
+                  padding: const EdgeInsets.only(top: 8, right: 10),
                   child: Container(
-                    width: 4,
-                    height: 4,
+                    width: 6,
+                    height: 6,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: cs.onSurfaceVariant,
@@ -143,21 +137,24 @@ class _VariantsBlock extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: cs.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            AppLocalizations.of(context).rulesRelatedVariants,
-            style: AppTextStyles.labelMedium.copyWith(color: cs.primary),
+          Semantics(
+            header: true,
+            child: Text(
+              AppLocalizations.of(context).rulesRelatedVariants,
+              style: AppTextStyles.titleMedium.copyWith(color: cs.onSurface),
+            ),
           ),
           const SizedBox(height: 12),
           for (var i = 0; i < variants.length; i++) ...[
             if (i > 0) const SizedBox(height: 12),
             Text(
               variants[i].name,
-              style: AppTextStyles.titleMedium.copyWith(color: cs.onSurface),
+              style: AppTextStyles.titleSmall.copyWith(color: cs.onSurface),
             ),
             const SizedBox(height: 2),
             Text(

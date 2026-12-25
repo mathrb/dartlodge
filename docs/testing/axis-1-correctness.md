@@ -38,7 +38,7 @@ Two dart-input mechanisms, both to be tested:
 
 ### Manual rail (default user path)
 - Click the **real segment buttons** of the grid (semantic labels such as
-  "Triple 20 20", "Miss MISS").
+  "Triple 20 20", "Miss").
 - Gotchas (see `reference_e2e_playwright_runner` / `feedback_playwright_flutter_web`):
   click the `<flt-semantics-placeholder>` first to expose the widget tree; for
   animated buttons, use `el.click()` via `browser_evaluate`; **viewport-only** (no `isMobile`,

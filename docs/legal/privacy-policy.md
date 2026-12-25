@@ -38,9 +38,9 @@ mobile/desktop, IndexedDB on web):
   only if you turn recording on. These are files in the app's private storage.
 
 This data is never transmitted to us or any third party. Uninstalling the app
-removes all of it. **Erase All Data** (Settings) removes your players, games,
+removes all of it. **Erase all data** (Settings) removes your players, games,
 statistics, achievements and camera recordings, but keeps your settings.
-**Delete recordings** (Settings → Camera auto-scoring) removes only the camera
+**Delete recordings** (Settings → Camera auto-scoring (beta)) removes only the camera
 recordings.
 
 ## Crash and error diagnostics (Sentry)
@@ -61,12 +61,12 @@ images. We do not use them for advertising or profiling.
 by default; once you disable it the change takes effect the next time you open
 the app, after which no crash or error diagnostics are sent.
 
-DartLodge also includes an optional **"Report a Bug"** feature in Settings. If
+DartLodge also includes an optional **"Report a bug"** feature in Settings. If
 you choose to use it, the description you type is sent to Sentry so we can
 investigate the problem. Please avoid including personal information in that
 text.
 
-**Data retention.** Crash and error diagnostics (including any "Report a Bug"
+**Data retention.** Crash and error diagnostics (including any "Report a bug"
 text) are retained by Sentry for **up to 90 days**, after which they are
 automatically and permanently deleted. We keep them only this long because their
 sole purpose is to diagnose and fix recent crashes: once an issue is understood

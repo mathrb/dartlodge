@@ -1,14 +1,14 @@
 /**
  * End-to-End: X01 match structure — multi-leg progression and multiplayer.
  *
- *   - Multi-leg (auto-scoring): bump LEGS TO WIN to 2 in the config sheet, then
+ *   - Multi-leg (auto-scoring): bump Legs to win to 2 in the config sheet, then
  *     win two legs. The "Next Leg" modal after leg 1 (it only appears when
  *     legsToWin > 1) proves the leg reset; reaching the post-game summary after
  *     leg 2 proves GameCompleted fires on the final leg.
  *   - Multiplayer (manual entry): two players, turn rotation via NEXT PLAYER,
  *     player 1 checks out while player 2 misses → player 1 wins.
  *
- * The LEGS TO WIN stepper's +/- buttons carry accessible names (#666), so we
+ * The Legs to win stepper's +/- buttons carry accessible names (#666), so we
  * target the "+" by its English name (the context pins `locale: 'en-US'`).
  *
  * Serve sim-enabled web on :6780 (see docs/E2E_REGRESSION.md).
@@ -40,7 +40,7 @@ async function boot(browser: Browser): Promise<Page> {
   return page;
 }
 
-/** Click the LEGS TO WIN "+" — targeted by its accessible name (#666). */
+/** Click the Legs to win "+" — targeted by its accessible name (#666). */
 async function incrementLegs(page: Page): Promise<void> {
   await page
     .getByRole('button', { name: 'Increase legs to win' })
@@ -69,14 +69,14 @@ test.describe('X01 match structure', { tag: ['@x01'] }, () => {
     await page.getByRole('button', { name: /X01/i }).click();
     await page.getByRole('button', { name: /Select 301/i }).click();
 
-    // Config sheet → LEGS TO WIN 1 → 2 → APPLY.
+    // Config sheet → Legs to win 1 → 2 → Apply.
     await page.getByText(/Double Out/i).first().click({ force: true });
-    await expect(page.getByText('LEGS TO WIN', { exact: true })).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('Legs to win', { exact: true })).toBeVisible({ timeout: 10000 });
     await incrementLegs(page);
     await expect(page.getByText('2', { exact: true }).first()).toBeVisible();
-    await page.getByRole('button', { name: /APPLY/i }).click({ force: true });
+    await page.getByRole('button', { name: /Apply/i }).click({ force: true });
 
-    await page.getByRole('button', { name: /NEW PLAYER/ }).click();
+    await page.getByRole('button', { name: 'New player', exact: true }).click();
     await page.getByRole('textbox', { name: /Player name/i }).fill('Lena');
     await page.getByRole('button', { name: /CREATE PLAYER/i }).click();
     await page.getByRole('button', { name: /START GAME/i }).click();
@@ -97,7 +97,7 @@ test.describe('X01 match structure', { tag: ['@x01'] }, () => {
     await autoCheckout301(page);
     await expect(page.getByRole('button', { name: /DONE/i }))
       .toBeVisible({ timeout: 15000 });
-    await expect(page.getByText('STATISTICS BREAKDOWN')).toBeVisible();
+    await expect(page.getByText('Statistics breakdown')).toBeVisible();
 
     await page.context().close();
   });
@@ -111,10 +111,10 @@ test.describe('X01 match structure', { tag: ['@x01'] }, () => {
     await page.getByRole('button', { name: /Select 301/i }).click();
 
     // Create two players (each CREATE PLAYER auto-selects into the lineup).
-    await page.getByRole('button', { name: /NEW PLAYER/ }).click();
+    await page.getByRole('button', { name: 'New player', exact: true }).click();
     await page.getByRole('textbox', { name: /Player name/i }).fill('Pia');
     await page.getByRole('button', { name: /CREATE PLAYER/i }).click();
-    await page.getByRole('button', { name: /NEW PLAYER/ }).click();
+    await page.getByRole('button', { name: 'New player', exact: true }).click();
     await page.getByRole('textbox', { name: /Player name/i }).fill('Quinn');
     await page.getByRole('button', { name: /CREATE PLAYER/i }).click();
     await page.getByRole('button', { name: /START GAME/i }).click();
@@ -131,7 +131,7 @@ test.describe('X01 match structure', { tag: ['@x01'] }, () => {
 
     // P2 (Quinn) visit 1: three misses, then NEXT PLAYER.
     for (let i = 0; i < 3; i++) {
-      await page.getByRole('button', { name: 'Miss MISS', exact: true }).click();
+      await page.getByRole('button', { name: 'Miss', exact: true }).click();
     }
     await page.getByRole('button', { name: /NEXT PLAYER/i }).click({ force: true });
 

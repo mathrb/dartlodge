@@ -7,6 +7,8 @@ import 'package:dart_lodge/features/history/presentation/widgets/turn_breakdown_
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
 
+import '../../../../helpers/app_font.dart';
+
 Widget _wrap(Widget child) => MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: kSupportedLocales,
@@ -45,7 +47,7 @@ LegTurnBreakdown _x01TwoPlayer() => const LegTurnBreakdown(turns: [
     ]);
 
 /// The X01 301 game from the History detail report: a long and a medium name,
-/// three-chip turns and a CHECKOUT flag.
+/// turns of three darts and a checkout.
 LegTurnBreakdown _x01LongNames() => const LegTurnBreakdown(turns: [
       TurnRow(
         round: 1,
@@ -130,7 +132,7 @@ Future<void> _pumpPhone(
 
 /// Every visible text in the table except player names (which may ellipsize
 /// in the table layout) is laid out at its full single-line width: no header
-/// breaks mid-word, no chip or CHECKOUT flag is clipped, so no column has
+/// breaks mid-word, no value is clipped, so no column has
 /// collapsed. Also checks every text stays inside the table horizontally.
 void _expectNoTextSqueezed(WidgetTester tester, {Set<String> names = const {}}) {
   final tableRect = tester.getRect(find.byType(TurnBreakdownTableWidget));
@@ -143,10 +145,14 @@ void _expectNoTextSqueezed(WidgetTester tester, {Set<String> names = const {}}) 
     final rp = element.renderObject! as RenderParagraph;
     final text = rp.text.toPlainText();
     if (names.contains(text)) continue;
-    final needed = rp.getMaxIntrinsicWidth(double.infinity);
+    // The darts of a turn may take two lines, after the second dart.
+    final isDarts = _darts.hasMatch(text);
+    final needed = isDarts
+        ? rp.getMinIntrinsicWidth(double.infinity)
+        : rp.getMaxIntrinsicWidth(double.infinity);
     expect(rp.size.width, greaterThanOrEqualTo(needed - 0.5),
         reason: '"$text" is squeezed to ${rp.size.width} px, '
-            'needs $needed px on one line');
+            'needs $needed px');
     final rect = rp.localToGlobal(Offset.zero) & rp.size;
     expect(rect.left, greaterThanOrEqualTo(tableRect.left - 0.5),
         reason: '"$text" paints left of the table');
@@ -154,6 +160,8 @@ void _expectNoTextSqueezed(WidgetTester tester, {Set<String> names = const {}}) 
         reason: '"$text" paints right of the table');
   }
 }
+
+final _darts = RegExp(r'^\w+\u00A0\w+ \w+$');
 
 const _longNames = {'Alexandra', 'Bartholomew'};
 
@@ -179,22 +187,22 @@ void main() {
     );
   });
 
-  testWidgets('X01 turn cell shows the CHECKOUT flag', (tester) async {
+  testWidgets('the players of a round share its number', (tester) async {
     await tester.pumpWidget(_wrap(TurnBreakdownTableWidget(
       gameType: GameType.x01,
       breakdown: _x01TwoPlayer(),
     )));
-    // Player column shown for multi-competitor; checkout flag rendered.
     expect(find.text('Pia'), findsNWidgets(2));
     expect(find.text('Quinn'), findsOneWidget);
-    expect(find.text('CHECKOUT'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
   });
 
   group('phone width (412 px)', () {
     for (final locale in const [Locale('en'), Locale('fr'), Locale('de')]) {
       for (final scale in const [1.0, 1.4]) {
         testWidgets(
-            'X01 ${locale.languageCode} at ${scale}x: no header, chip or flag '
+            'X01 ${locale.languageCode} at ${scale}x: no header, value '
             'is squeezed', (tester) async {
           await _pumpPhone(tester,
               gameType: GameType.x01,
@@ -202,9 +210,9 @@ void main() {
               locale: locale,
               scale: scale);
           _expectNoTextSqueezed(tester, names: _longNames);
-          expect(find.text('T20'), findsNWidgets(4));
-          expect(find.text('20'), findsNWidgets(3));
-          expect(find.text('CHECKOUT'), findsOneWidget);
+          expect(find.text('T20\u00A0T20 T20'), findsOneWidget);
+          expect(find.text('20\u00A020 20'), findsOneWidget);
+          expect(find.text('T20\u00A0T19 D2'), findsOneWidget);
         });
       }
     }
@@ -216,7 +224,7 @@ void main() {
       await _pumpPhone(tester,
           gameType: GameType.x01, breakdown: _x01TwoPlayer(), width: 600);
       expect(find.byType(Table), findsOneWidget);
-      expect(find.text('DARTS'), findsOneWidget);
+      expect(find.text('Darts'), findsOneWidget);
       _expectNoTextSqueezed(tester);
     });
 
@@ -227,25 +235,42 @@ void main() {
           gameType: GameType.x01, breakdown: _x01LongNames(), scale: 2.0);
       expect(find.byType(Table), findsNothing);
       // Each turn labels its own values.
-      expect(find.text('DARTS'), findsNWidgets(3));
-      expect(find.text('LEFT'), findsNWidgets(3));
+      expect(find.text('Darts'), findsNWidgets(3));
+      expect(find.text('Left'), findsNWidgets(3));
       expect(find.text('Bartholomew'), findsOneWidget);
       expect(find.text('Alexandra'), findsNWidgets(2));
-      expect(find.text('T20'), findsNWidgets(4));
-      expect(find.text('CHECKOUT'), findsOneWidget);
+      expect(find.text('T20\u00A0T20 T20'), findsOneWidget);
       _expectNoTextSqueezed(tester);
     });
 
-    testWidgets('Cricket at 2.0x stacks without a turn-score column',
+    testWidgets('Cricket at 2.0x keeps every value whole',
         (tester) async {
       await _pumpPhone(tester,
           gameType: GameType.cricket,
           breakdown: _cricketTwoPlayer(),
           scale: 2.0);
-      expect(find.byType(Table), findsNothing);
-      expect(find.text('MARKS'), findsNWidgets(2));
-      expect(find.text('MISS'), findsOneWidget);
-      _expectNoTextSqueezed(tester);
+      expect(find.text('Marks'), findsWidgets);
+      expect(find.text('T20\u00A0Miss D19'), findsOneWidget);
+      _expectNoTextSqueezed(tester, names: _longNames);
+    });
+
+    testWidgets('a visit never takes more than two lines on a small phone',
+        (tester) async {
+      await loadAppFont();
+      for (final locale in kSupportedLocales) {
+        await _pumpPhone(tester,
+            gameType: GameType.x01,
+            breakdown: _x01LongNames(),
+            locale: locale,
+            width: 360);
+        final darts = tester.renderObject<RenderParagraph>(find.descendant(
+          of: find.text('T20\u00A0T20 T20'),
+          matching: find.byType(RichText),
+        ));
+        // 17 px text on 1.2 lines: between two lines and three.
+        expect(darts.size.height, lessThan(2.5 * 17 * 1.2),
+            reason: '$locale');
+      }
     });
   });
 }

@@ -10,6 +10,9 @@ Widget _wrap(Widget child) => MaterialApp(
       home: Scaffold(body: child),
     );
 
+/// The filled Retry button (`FilledButton.icon` builds a private subclass).
+final _retryButton = find.byWidgetPredicate((w) => w is FilledButton);
+
 void main() {
   group('ErrorRetryWidget — compact (no title)', () {
     testWidgets('renders message and Retry TextButton', (tester) async {
@@ -19,7 +22,7 @@ void main() {
       expect(find.text('Something went wrong'), findsOneWidget);
       expect(find.text('Retry'), findsOneWidget);
       expect(find.byType(TextButton), findsOneWidget);
-      expect(find.byType(ElevatedButton), findsNothing);
+      expect(_retryButton, findsNothing);
     });
 
     testWidgets('onRetry fires when Retry is tapped', (tester) async {
@@ -34,17 +37,17 @@ void main() {
       expect(called, isTrue);
     });
 
-    testWidgets('does not render icon or ElevatedButton', (tester) async {
+    testWidgets('does not render icon or filled button', (tester) async {
       await tester.pumpWidget(_wrap(
         ErrorRetryWidget(message: 'err', onRetry: () {}),
       ));
-      expect(find.byIcon(Icons.error_outline), findsNothing);
-      expect(find.byType(ElevatedButton), findsNothing);
+      expect(find.byIcon(Icons.warning_amber_rounded), findsNothing);
+      expect(_retryButton, findsNothing);
     });
   });
 
   group('ErrorRetryWidget — prominent (with title)', () {
-    testWidgets('renders icon, title, message and ElevatedButton', (tester) async {
+    testWidgets('renders icon, title, message and filled button', (tester) async {
       await tester.pumpWidget(_wrap(
         ErrorRetryWidget(
           title: 'Failed to load',
@@ -52,14 +55,14 @@ void main() {
           onRetry: () {},
         ),
       ));
-      expect(find.byIcon(Icons.error_outline), findsOneWidget);
+      expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
       expect(find.text('Failed to load'), findsOneWidget);
       expect(find.text('Network error'), findsOneWidget);
-      expect(find.byType(ElevatedButton), findsOneWidget);
+      expect(_retryButton, findsOneWidget);
       expect(find.byType(TextButton), findsNothing);
     });
 
-    testWidgets('onRetry fires when Retry ElevatedButton is tapped', (tester) async {
+    testWidgets('onRetry fires when Retry filled button is tapped', (tester) async {
       var called = false;
       await tester.pumpWidget(_wrap(
         ErrorRetryWidget(

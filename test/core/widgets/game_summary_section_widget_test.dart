@@ -65,7 +65,7 @@ GameStats _statsForCricket() => GameStats(
 
 void main() {
   group('GameSummarySectionWidget — extracted-chrome regression', () {
-    testWidgets('x01 multi-competitor renders hero, opponents, breakdown',
+    testWidgets('x01 multi-competitor renders the hero and the breakdown',
         (tester) async {
       await tester.pumpWidget(_wrap(GameSummarySectionWidget(
         gameStats: _statsForX01(),
@@ -73,21 +73,21 @@ void main() {
 
       // Hero card (winner)
       expect(find.byType(PostGameHeroCard), findsOneWidget);
-      expect(find.text('WINNER'), findsWidgets);
-      expect(find.text('ALICE'), findsWidgets);
-      // "AVG PPR" / "DARTS" appear in the hero card, opponent card, and
+      expect(find.text('Winner'), findsWidgets);
+      expect(find.text('Alice'), findsWidgets);
+      // "Avg PPR" / "Darts" appear in the hero card and
       // breakdown table — just assert presence.
-      expect(find.text('AVG PPR'), findsWidgets);
-      expect(find.text('DARTS'), findsWidgets);
+      expect(find.text('Avg PPR'), findsWidgets);
+      expect(find.text('Darts'), findsWidgets);
 
       // Breakdown table
       expect(find.byType(PostGameStatsBreakdown), findsOneWidget);
-      expect(find.text('STATISTICS BREAKDOWN'), findsOneWidget);
+      expect(find.text('Statistics breakdown'), findsOneWidget);
       // X01 rows present
-      expect(find.text('AVG PPR'), findsWidgets);
-      expect(find.text('CHECKOUT'), findsOneWidget);
-      expect(find.text('BEST OUT'), findsOneWidget);
-      expect(find.text('180S'), findsOneWidget);
+      expect(find.text('Avg PPR'), findsWidgets);
+      expect(find.text('Checkout'), findsOneWidget);
+      expect(find.text('Best out'), findsOneWidget);
+      expect(find.text('180s'), findsOneWidget);
     });
 
     testWidgets('cricket hero uses AVG MPR label', (tester) async {
@@ -95,12 +95,12 @@ void main() {
         gameStats: _statsForCricket(),
       )));
 
-      expect(find.text('AVG MPR'), findsWidgets);
-      expect(find.text('AVG PPR'), findsNothing);
+      expect(find.text('Avg MPR'), findsWidgets);
+      expect(find.text('Avg PPR'), findsNothing);
       // Cricket-specific breakdown rows
-      expect(find.text('FIRST 9 MPR'), findsOneWidget);
-      expect(find.text('5 MARKS'), findsOneWidget);
-      expect(find.text('9 MARKS'), findsOneWidget);
+      expect(find.text('First 9 MPR'), findsOneWidget);
+      expect(find.text('5 Marks'), findsOneWidget);
+      expect(find.text('9 Marks'), findsOneWidget);
     });
 
     testWidgets('count-up omits LEGS WON subline on winner card',
@@ -122,8 +122,8 @@ void main() {
         ),
       )));
 
-      expect(find.text('1 LEG WON'), findsNothing);
-      expect(find.text('ALICE'), findsWidgets);
+      expect(find.text('1 leg won'), findsNothing);
+      expect(find.text('Alice'), findsWidgets);
     });
 
     testWidgets('no winner (no legs won) hides the hero card',
@@ -154,7 +154,7 @@ void main() {
       )));
 
       expect(find.byType(PostGameHeroCard), findsNothing);
-      expect(find.text('WINNER'), findsNothing);
+      expect(find.text('Winner'), findsNothing);
       // Breakdown still rendered.
       expect(find.byType(PostGameStatsBreakdown), findsOneWidget);
     });
@@ -163,7 +163,7 @@ void main() {
     // "OPPONENT" with no rank distinction. They're now sorted by PPR
     // descending (proxy for total score, since count-up always plays the
     // same dart count per competitor) and labelled 2ND / 3RD.
-    testWidgets('count-up ranks runner-ups 2ND / 3RD instead of OPPONENT',
+    testWidgets('count-up ranks runner-ups #2 / #3',
         (tester) async {
       await tester.pumpWidget(_wrap(GameSummarySectionWidget(
         gameStats: GameStats(
@@ -201,21 +201,18 @@ void main() {
         ),
       )));
 
-      // Both the opponent card AND the breakdown column subtitle use
-      // ordinal labels — expect at least one of each, none of "OPPONENT".
       expect(find.text('#2'), findsWidgets);
       expect(find.text('#3'), findsWidgets);
-      expect(find.text('OPPONENT'), findsNothing);
       // Bob (75 PPR) and Cara (50 PPR) both render on the page. Ordering
       // is implied by the ordinal labels above — explicit positional
       // assertions are brittle against table-layout changes.
-      expect(find.text('BOB'), findsOneWidget);
-      expect(find.text('CARA'), findsOneWidget);
+      expect(find.text('Bob'), findsOneWidget);
+      expect(find.text('Cara'), findsOneWidget);
     });
 
     // With handicaps, PPR and final score disagree: Bob (+200) scored the
     // fewest points per visit but finished 2nd. The ranking follows the
-    // final score, and the score itself is shown on every card and in
+    // final score, and the score itself is shown in
     // the breakdown.
     testWidgets('count-up ranks runner-ups by final score, not PPR',
         (tester) async {
@@ -255,46 +252,28 @@ void main() {
         ),
       )));
 
-      // Opponent cards: Bob is #2 and comes before Cy (#3).
-      final bobCard = find.ancestor(
-        of: find.text('BOB'),
-        matching: find.byType(Container),
-      );
-      expect(
-        find.descendant(of: bobCard.first, matching: find.text('#2')),
-        findsOneWidget,
-      );
-      final cyCard = find.ancestor(
-        of: find.text('CY'),
-        matching: find.byType(Container),
-      );
-      expect(
-        find.descendant(of: cyCard.first, matching: find.text('#3')),
-        findsOneWidget,
-      );
-      expect(tester.getTopLeft(find.text('BOB')).dy,
-          lessThan(tester.getTopLeft(find.text('CY')).dy));
-
-      // Breakdown columns follow the same order: Ann, Bob, Cy.
-      final ann = tester.getTopLeft(find.text('Ann')).dx;
+      final ann = tester.getTopLeft(find.text('Ann').last).dx;
       final bob = tester.getTopLeft(find.text('Bob')).dx;
       final cy = tester.getTopLeft(find.text('Cy')).dx;
       expect(ann, lessThan(bob));
       expect(bob, lessThan(cy));
 
-      // Each final score shows on its card and in the Score row.
+      double x(String text) => tester.getTopRight(find.text(text)).dx;
+      expect(x('#2'), x('Bob'));
+      expect(x('#3'), x('Cy'));
+      expect(x('600'), x('Bob'));
+      expect(x('560'), x('Cy'));
+
+      // The winner's score is also on the result card.
       expect(find.text('640'), findsNWidgets(2));
-      expect(find.text('600'), findsNWidgets(2));
-      expect(find.text('560'), findsNWidgets(2));
-      // Hero + 2 opponent cards + the breakdown row label.
-      expect(find.text('SCORE'), findsNWidgets(4));
+      expect(find.text('Score'), findsNWidgets(2));
     });
 
-    // A Count-Up tie has no winner, so the opponents list is every
+    // A Count-Up tie has no winner, so the ranked list is every
     // competitor. Sorting it used to mutate the unmodifiable
     // `byCompetitor` list and threw during build (grey error box on the
     // post-game summary and on History game detail). Without final scores
-    // (older games) there is nothing to detect a tie from, so the cards
+    // (older games) there is nothing to detect a tie from, so the columns
     // keep their position ordinals.
     testWidgets(
         'count-up with no winner and no final scores ranks every competitor '
@@ -326,15 +305,13 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.byType(PostGameHeroCard), findsNothing);
-      expect(find.text('WINNER'), findsNothing);
-      expect(find.text('ALICE'), findsOneWidget);
-      expect(find.text('BOB'), findsOneWidget);
-      // No winner card, so the cards number from #1 like the breakdown
-      // columns do: one card + one column each.
-      expect(find.text('#1'), findsNWidgets(2));
-      expect(find.text('#2'), findsNWidgets(2));
+      expect(find.text('Winner'), findsNothing);
+      expect(find.text('Alice'), findsOneWidget);
+      expect(find.text('Bob'), findsOneWidget);
+      expect(find.text('#1'), findsOneWidget);
+      expect(find.text('#2'), findsOneWidget);
       expect(find.text('#3'), findsNothing);
-      expect(find.text('TIE'), findsNothing);
+      expect(find.text('Tie'), findsNothing);
     });
 
     CompetitorStats countUp(String id, String name,
@@ -348,6 +325,29 @@ void main() {
           totalDartsThrown: 24,
           finalScore: score,
         );
+
+    testWidgets('count-up without the result keeps the order of the players '
+        'given by the page', (tester) async {
+      await tester.pumpWidget(_wrap(GameSummarySectionWidget(
+        showResult: false,
+        gameStats: GameStats(
+          gameId: 'g1',
+          gameType: GameType.countUp.name,
+          byCompetitor: List.unmodifiable([
+            countUp('c2', 'Ben', score: 817, ppr: 95.9),
+            countUp('c1', 'Ana', score: 817, ppr: 102.1),
+            countUp('c3', 'Cy', score: 797, ppr: 87.4),
+          ]),
+        ),
+      )));
+      final lefts = [
+        for (final name in ['Ben', 'Ana', 'Cy'])
+          tester.getTopLeft(find.text(name)).dx,
+      ];
+      expect(lefts, [...lefts]..sort());
+      expect(find.text('#1'), findsNWidgets(2));
+      expect(find.text('#3'), findsOneWidget);
+    });
 
     // Handicaps 0 / +50 / +100: Ana and Ben both finish on 817, so the game
     // records a tie with no winner. Ana's higher PPR orders her first, but
@@ -371,35 +371,30 @@ void main() {
       expect(hero, findsOneWidget);
       final heroCard = tester.widget<PostGameHeroCard>(hero);
       expect(heroCard.muted, isTrue);
-      expect(find.descendant(of: hero, matching: find.text('TIE')),
+      expect(find.descendant(of: hero, matching: find.text('Tie')),
           findsOneWidget);
-      expect(find.descendant(of: hero, matching: find.text('NO WINNER')),
+      expect(find.descendant(of: hero, matching: find.text('No winner')),
           findsOneWidget);
       expect(find.descendant(of: hero, matching: find.text('817')),
           findsOneWidget);
-      expect(find.text('WINNER'), findsNothing);
-      // 2 cards + 2 breakdown columns share #1; Cy is #3, nobody is #2.
-      expect(find.text('#1'), findsNWidgets(4));
+      expect(find.text('Winner'), findsNothing);
+      expect(find.descendant(of: hero, matching: find.text('Ana, Ben')),
+          findsOneWidget);
+      // Two columns share #1; Cy is #3, nobody is #2.
+      expect(find.text('#1'), findsNWidgets(2));
       expect(find.text('#2'), findsNothing);
-      expect(find.text('#3'), findsNWidgets(2));
-      // PPR orders the tied players: Ana's card comes before Ben's, and the
-      // columns read Ana, Ben, Cy.
-      expect(tester.getTopLeft(find.text('ANA')).dy,
-          lessThan(tester.getTopLeft(find.text('BEN')).dy));
+      expect(find.text('#3'), findsOneWidget);
+      // PPR orders the tied players: the columns read Ana, Ben, Cy.
       final ana = tester.getTopLeft(find.text('Ana')).dx;
       final ben = tester.getTopLeft(find.text('Ben')).dx;
       final cy = tester.getTopLeft(find.text('Cy')).dx;
       expect(ana, lessThan(ben));
       expect(ben, lessThan(cy));
-      // Nobody won, so no column is emphasized.
+      // The tied leaders stand out, Cy does not.
       final breakdown = tester.widget<PostGameStatsBreakdown>(
           find.byType(PostGameStatsBreakdown));
-      expect(breakdown.columns.any((c) => c.emphasize), isFalse);
-      // The Score row highlights both tied leaders, the PPR row nobody.
-      final scoreRow = breakdown.rows.firstWhere((r) => r.category == 'Score');
-      expect(scoreRow.highlights, [true, true, false]);
-      final pprRow = breakdown.rows.firstWhere((r) => r.category == 'Avg PPR');
-      expect(pprRow.highlights, [false, false, false]);
+      expect([for (final c in breakdown.columns) c.emphasize],
+          [true, true, false]);
     });
 
     testWidgets('count-up runners-up on the same score share an ordinal',
@@ -417,10 +412,10 @@ void main() {
         ),
       )));
 
-      expect(find.text('TIE'), findsNothing);
-      // Hero badge + the winner's column.
-      expect(find.text('WINNER'), findsNWidgets(2));
-      expect(find.text('#2'), findsNWidgets(4));
+      expect(find.text('Tie'), findsNothing);
+      expect(find.text('Winner'), findsOneWidget);
+      expect(find.text('#1'), findsOneWidget);
+      expect(find.text('#2'), findsNWidgets(2));
       expect(find.text('#3'), findsNothing);
     });
 
@@ -439,10 +434,9 @@ void main() {
         ),
       )));
 
-      expect(find.text('TIE'), findsNothing);
-      expect(find.text('#1'), findsNothing);
-      // Bob's card + column.
-      expect(find.text('#2'), findsNWidgets(2));
+      expect(find.text('Tie'), findsNothing);
+      expect(find.text('#1'), findsOneWidget);
+      expect(find.text('#2'), findsOneWidget);
     });
 
     testWidgets('a recorded winner missing from the list never shows a TIE',
@@ -459,7 +453,7 @@ void main() {
         ),
       )));
 
-      expect(find.text('TIE'), findsNothing);
+      expect(find.text('Tie'), findsNothing);
       expect(find.byType(PostGameHeroCard), findsNothing);
     });
 
@@ -478,8 +472,8 @@ void main() {
       )));
 
       expect(find.byType(PostGameHeroCard), findsOneWidget);
-      expect(find.text('ENDED EARLY'), findsOneWidget);
-      expect(find.text('TIE'), findsNothing);
+      expect(find.text('Ended early'), findsOneWidget);
+      expect(find.text('Tie'), findsNothing);
       expect(find.text('#1'), findsNothing);
       expect(find.text('#2'), findsNothing);
     });
@@ -513,17 +507,16 @@ void main() {
         ),
       )));
 
-      expect(find.text('WINNER'), findsNothing);
-      expect(find.text('OPPONENT'), findsNothing);
-      expect(find.text('ENDED EARLY'), findsOneWidget);
-      expect(find.text('NO WINNER'), findsOneWidget);
+      expect(find.text('Winner'), findsNothing);
+      expect(find.text('Ended early'), findsOneWidget);
+      expect(find.text('No winner'), findsOneWidget);
       final hero =
           tester.widget<PostGameHeroCard>(find.byType(PostGameHeroCard));
       expect(hero.muted, isTrue);
-      // The 1-0 stays visible on the leader's card and column.
-      expect(find.text('1 LEG WON'), findsWidgets);
-      expect(find.text('CHLOE'), findsOneWidget);
-      expect(find.text('ANN'), findsOneWidget);
+      // The 1-0 stays visible in the leader's column.
+      expect(find.text('1 leg won'), findsWidgets);
+      expect(find.text('Chloe'), findsOneWidget);
+      expect(find.text('Ann'), findsOneWidget);
     });
 
     testWidgets('3-player Cricket ended early labels nobody OPPONENT',
@@ -541,15 +534,14 @@ void main() {
         ),
       )));
 
-      expect(find.text('OPPONENT'), findsNothing);
-      expect(find.text('WINNER'), findsNothing);
-      expect(find.text('ENDED EARLY'), findsOneWidget);
-      expect(find.text('CHLOE'), findsOneWidget);
-      expect(find.text('BART'), findsOneWidget);
-      expect(find.text('ANN'), findsOneWidget);
+      expect(find.text('Winner'), findsNothing);
+      expect(find.text('Ended early'), findsOneWidget);
+      expect(find.text('Chloe'), findsOneWidget);
+      expect(find.text('Bart'), findsOneWidget);
+      expect(find.text('Ann'), findsOneWidget);
     });
 
-    testWidgets('a competitor with no dart keeps a card with a dash PPR',
+    testWidgets('a competitor with no dart keeps a column with a dash PPR',
         (tester) async {
       await tester.pumpWidget(_wrap(GameSummarySectionWidget(
         gameStats: GameStats(
@@ -563,8 +555,8 @@ void main() {
         ),
       )));
 
-      expect(find.text('ANN'), findsOneWidget);
-      expect(find.text('0'), findsWidgets); // DARTS 0 on Ann's card
+      expect(find.text('Ann'), findsOneWidget);
+      expect(find.text('0'), findsWidgets); // Ann's darts
       expect(find.text('—'), findsWidgets);
       expect(find.text('60'), findsWidgets);
     });
@@ -587,8 +579,7 @@ void main() {
           tester.widget<PostGameHeroCard>(find.byType(PostGameHeroCard));
       expect(hero.headline, 'Ann');
       expect(hero.muted, isFalse);
-      expect(find.text('ENDED EARLY'), findsNothing);
-      expect(find.text('OPPONENT'), findsWidgets);
+      expect(find.text('Ended early'), findsNothing);
     });
 
     testWidgets('a recorded winner missing from the list falls back to '
@@ -610,7 +601,7 @@ void main() {
       expect(hero.headline, 'Chloe');
     });
 
-    testWidgets('a natural win still shows WINNER and OPPONENT',
+    testWidgets('a natural win still shows WINNER',
         (tester) async {
       await tester.pumpWidget(_wrap(GameSummarySectionWidget(
         gameStats: GameStats(
@@ -624,9 +615,8 @@ void main() {
         ),
       )));
 
-      expect(find.text('WINNER'), findsWidgets);
-      expect(find.text('OPPONENT'), findsWidgets);
-      expect(find.text('ENDED EARLY'), findsNothing);
+      expect(find.text('Winner'), findsWidgets);
+      expect(find.text('Ended early'), findsNothing);
     });
   });
 
@@ -644,15 +634,12 @@ void main() {
                 final l10n = AppLocalizations.of(context);
                 return PostGameHeroCard(
                   badge: l10n.summaryWinner.toUpperCase(),
-                  badgeIcon: Icons.stars,
-                  backgroundIcon: Icons.emoji_events,
                   headline: 'Alexandra',
                   subline: l10n.summaryLegsWon(1).toUpperCase(),
-                  sideStats: [
+                  stats: [
                     PostGameHeroStat(
                       label: l10n.statAvgPpr.toUpperCase(),
                       value: '75.5',
-                      emphasize: true,
                     ),
                     PostGameHeroStat(
                       label: l10n.summaryDarts.toUpperCase(),
@@ -677,18 +664,40 @@ void main() {
         tester,
         scale: 1.4,
         child: const PostGameHeroCard(
-          badge: 'ENDED EARLY',
+          badge: 'Ended early',
           headline: 'Not checked out',
           subline: 'Alexandra',
           muted: true,
-          sideStats: [
-            PostGameHeroStat(label: 'DARTS', value: '27', emphasize: true),
-            PostGameHeroStat(label: 'FROM', value: '170'),
+          stats: [
+            PostGameHeroStat(label: 'Darts', value: '27'),
+            PostGameHeroStat(label: 'From', value: '170'),
           ],
         ),
       );
       expect(tester.takeException(), isNull);
       _expectHeroTextIntact(tester);
+    });
+
+    testWidgets('more than two figures go below the header, two per row',
+        (tester) async {
+      await _pumpScaled(
+        tester,
+        child: const PostGameHeroCard(
+          headline: 'Luke',
+          stats: [
+            PostGameHeroStat(label: 'Darts', value: '38'),
+            PostGameHeroStat(label: 'From', value: '61–120'),
+            PostGameHeroStat(label: 'Success rate', value: '38%'),
+          ],
+        ),
+      );
+      final darts = tester.getRect(find.text('38'));
+      final from = tester.getRect(find.text('61–120'));
+      final rate = tester.getRect(find.text('38%'));
+      expect(darts.top, greaterThan(tester.getRect(find.text('Luke')).bottom));
+      expect(from.top, darts.top);
+      expect(from.left, greaterThan(darts.right));
+      expect(rate.top, greaterThan(darts.bottom));
     });
 
     testWidgets('a hero without side stats still spans the full width',
@@ -706,12 +715,14 @@ void main() {
     testWidgets('keeps the side-by-side layout when it fits', (tester) async {
       await _pumpScaled(
         tester,
-        gameStats: _statsForX01Named('Alexandra', 'Bartholomew'),
-        width: 900,
+        gameStats: _statsForX01Named('Luke', 'Fallon'),
       );
       _expectHeroTextIntact(tester);
       final card = tester.getRect(find.byType(PostGameHeroCard));
-      final name = tester.getRect(find.text('ALEXANDRA'));
+      final name = tester.getRect(find.descendant(
+        of: find.byType(PostGameHeroCard),
+        matching: find.text('Luke'),
+      ));
       final avg = tester.getRect(
         find
             .descendant(
@@ -740,7 +751,7 @@ void main() {
         gameStats: _statsForX01Named('Alexandra', 'Bartholomew'),
         scale: 2.0,
       );
-      final subline = tester.getRect(find.text('1 LEG WON'));
+      final subline = tester.getRect(find.text('1 leg won'));
       final avg = tester.getRect(
         find
             .descendant(
@@ -787,43 +798,25 @@ void main() {
         width: 900,
       );
       _expectTextIntact(tester, find.byType(PostGameStatsBreakdown));
-      // The table's CATEGORY header and one value cell per player and row.
-      expect(find.text('CATEGORY'), findsOneWidget);
       expect(find.byType(Table), findsOneWidget);
     });
 
-    testWidgets('stacks one block per category when the columns cannot fit',
+    testWidgets('shows one player at a time when the columns cannot fit',
         (tester) async {
       await _pumpScaled(
         tester,
         gameStats: _statsForX01Named('Alexandra', 'Bartholomew'),
         scale: 2.0,
       );
-      final breakdown = find.byType(PostGameStatsBreakdown);
-      expect(
-        find.descendant(of: breakdown, matching: find.byType(Table)),
-        findsNothing,
-      );
-      expect(find.text('CATEGORY'), findsNothing);
-      // Each category block names both players next to their values.
-      final rowCount = tester
-          .widget<PostGameStatsBreakdown>(breakdown)
-          .rows
-          .length;
-      expect(
-        find.descendant(of: breakdown, matching: find.text('Alexandra')),
-        findsNWidgets(rowCount),
-      );
-      final label = tester.getRect(
-        find.descendant(of: breakdown, matching: find.text('AVG PPR')),
-      );
-      final value = tester.getRect(
-        find.descendant(of: breakdown, matching: find.text('75.5')),
-      );
-      expect(value.top, greaterThanOrEqualTo(label.bottom));
+      // The winner's best checkout, then the other player's.
+      expect(find.text('64'), findsOneWidget);
+      await tester.ensureVisible(find.text('Bartholomew').last);
+      await tester.tap(find.text('Bartholomew').last);
+      await tester.pumpAndSettle();
+      expect(find.text('64'), findsNothing);
     });
 
-    testWidgets('the DARTLODGE wordmark stays on one line at 2.0x',
+    testWidgets('the DartLodge wordmark stays on one line at 2.0x',
         (tester) async {
       await _pumpScaled(
         tester,

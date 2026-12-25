@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/utils/app_spacing.dart';
-import '../../../../core/utils/app_theme.dart';
-import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/constants.dart';
 import '../../../../core/widgets/heatmap_dartboard_widget.dart';
 import '../../../../core/widgets/heatmap_density.dart';
+import '../../../../core/widgets/post_game_stats_breakdown_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import '../providers/dart_heatmap_provider.dart';
 
@@ -67,23 +66,12 @@ class StatsHeatmapSectionWidget extends ConsumerWidget {
         final l10n = AppLocalizations.of(context);
 
         return Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.space4,
-            AppSpacing.space4,
-            AppSpacing.space4,
-            0,
-          ),
+          padding: const EdgeInsets.only(top: AppSpacing.space6),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                l10n.statsHeatmapTitle.toUpperCase(),
-                style: AppTextStyles.labelSmall.copyWith(
-                  color: AppTheme.accentForeground(context),
-                  letterSpacing: 1.2,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.space2),
+              PostGameSectionLabel(l10n.statsHeatmapTitle),
+              const SizedBox(height: AppSpacing.space3),
               Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 320),
