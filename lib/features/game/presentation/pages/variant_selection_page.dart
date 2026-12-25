@@ -14,6 +14,7 @@ import 'package:dart_lodge/features/game/domain/models/match_format.dart';
 import 'package:dart_lodge/features/game/presentation/providers/game_setup_provider.dart';
 import 'package:dart_lodge/features/game/presentation/rules/rules_bottom_sheet.dart';
 import 'package:dart_lodge/features/game/presentation/state/game_setup_state.dart';
+import 'package:dart_lodge/features/game/presentation/utils/config_labels.dart';
 
 class VariantSelectionPage extends ConsumerWidget {
   const VariantSelectionPage({super.key, required this.category});
@@ -374,8 +375,8 @@ class _MetadataRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final chips = config.maybeMap(
       x01: (c) => [
-        _MetaChip(label: l10n.setupChipIn, value: _strategyLabel(c.inStrategy)),
-        _MetaChip(label: l10n.setupChipOut, value: _strategyLabel(c.outStrategy)),
+        _MetaChip(label: l10n.setupChipIn, value: x01StrategyLabel(l10n, c.inStrategy)),
+        _MetaChip(label: l10n.setupChipOut, value: x01StrategyLabel(l10n, c.outStrategy)),
         _MetaChip(
           label: l10n.setupChipLegs,
           value: c.legsToWin == 1 ? '1' : 'Bo${bestOfLegs(c.legsToWin)}',
@@ -397,12 +398,6 @@ class _MetadataRow extends StatelessWidget {
     );
     return Wrap(spacing: 28, runSpacing: 8, children: chips);
   }
-
-  static String _strategyLabel(String strategy) => switch (strategy) {
-        'double' => 'Double',
-        'master' => 'Master',
-        _ => 'Straight',
-      };
 }
 
 class _MetaChip extends StatelessWidget {

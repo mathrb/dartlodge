@@ -130,7 +130,7 @@ heuristics, no fixed steps.
 - Always startable or explained: START GAME enabled OR a visible reason (tooltip/empty lineup) — no silent dead end.
 - CRUD truth: the chosen variant/players/order/handicap/config arrive intact on the board.
 - Edges: empty roster, exactly `maxPlayers`, over the limit, name 0/24 chars, SET 0/negative/huge, ∞ vs finite rounds, legs 1↔9.
-- Sheet draft: APPLY inert without a change; swipe/barrier ≠ APPLY; reopening starts from the current config.
+- Sheet draft: Apply inert without a change; swipe/barrier ≠ Apply; reopening starts from the current config.
 - "Last played" (X01/Cricket) restores exactly the last config and short-circuits to the players.
 - Label asymmetries for scoring×targetMode / In·Out between chip / "Last played" / in-game header / history.
 

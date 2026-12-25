@@ -164,16 +164,16 @@ for (const theme of ['light', 'dark'] as const) {
       await page.getByRole('button', { name: /X01/i }).click();
       await page.getByRole('button', { name: /Select 301/i }).click();
 
-      // Config sheet → LEGS TO WIN 1 → 2 → APPLY (2 legs = 12 positioned darts).
+      // Config sheet → Legs to win 1 → 2 → Apply (2 legs = 12 positioned darts).
       await page.getByText(/Double Out/i).first().click({ force: true });
-      await expect(page.getByText('LEGS TO WIN', { exact: true })).toBeVisible({ timeout: 10000 });
+      await expect(page.getByText('Legs to win', { exact: true })).toBeVisible({ timeout: 10000 });
       await page.getByRole('button', { name: 'Increase legs to win' }).click({ force: true });
-      // Wait for the stepper to reach 2 before APPLY: a tap that lands while the
+      // Wait for the stepper to reach 2 before Apply: a tap that lands while the
       // sheet is still rebuilding is lost and leaves the sheet open. Decrement is
       // enabled only once legs to win > 1.
       await expect(page.getByRole('button', { name: 'Decrease legs to win' }))
         .toBeEnabled();
-      await page.getByRole('button', { name: /APPLY/i }).click({ force: true });
+      await page.getByRole('button', { name: /Apply/i }).click({ force: true });
 
       await page.getByRole('button', { name: 'New player', exact: true }).click();
       await page.getByRole('textbox', { name: /Player name/i }).fill('Luke');

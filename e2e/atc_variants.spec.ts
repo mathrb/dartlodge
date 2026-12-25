@@ -43,11 +43,11 @@ async function startAtcVariant(
   await sim(page, 'enableAutoScoring()');
   await page.getByRole('button', { name: /Practice/i }).click();
   await page.getByRole('button', { name: /Select Around the Clock/i }).click();
-  // Config summary chip → bottom sheet → pick the variant → APPLY.
+  // Config summary chip → bottom sheet → pick the variant → Apply.
   await page.getByText(/Around the Clock/).first().click({ force: true });
-  await expect(page.getByText('VARIANT')).toBeVisible({ timeout: 10000 });
+  await expect(page.getByText('Variant', { exact: true })).toBeVisible({ timeout: 10000 });
   await page.getByRole('button', { name: variantLabel }).click({ force: true });
-  await page.getByRole('button', { name: /APPLY/i }).click({ force: true });
+  await page.getByRole('button', { name: /Apply/i }).click({ force: true });
   await page.getByRole('button', { name: 'New player', exact: true }).click();
   await page.getByRole('textbox', { name: /Player name/i }).fill(player);
   await page.getByRole('button', { name: /CREATE PLAYER/i }).click();

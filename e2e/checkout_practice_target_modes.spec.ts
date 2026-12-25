@@ -45,9 +45,9 @@ async function startCheckoutMode(
   await page.getByRole('button', { name: /Practice/i }).click();
   await page.getByRole('button', { name: /Select Checkout/i }).click();
   await page.getByText(/Checkout/).first().click({ force: true }); // config chip
-  await expect(page.getByText('TARGET MODE')).toBeVisible({ timeout: 10000 });
+  await expect(page.getByText('Target mode', { exact: true })).toBeVisible({ timeout: 10000 });
   await page.getByRole('button', { name: mode }).click({ force: true });
-  await page.getByRole('button', { name: /APPLY/i }).click({ force: true });
+  await page.getByRole('button', { name: /Apply/i }).click({ force: true });
   await page.getByRole('button', { name: 'New player', exact: true }).click();
   await page.getByRole('textbox', { name: /Player name/i }).fill(player);
   await page.getByRole('button', { name: /CREATE PLAYER/i }).click();
