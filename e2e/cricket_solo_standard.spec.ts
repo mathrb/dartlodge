@@ -65,17 +65,27 @@ test.describe('Cricket solo standard playthrough (#661)', { tag: ['@cricket', '@
       .toBeVisible({ timeout: 15000 });
     await expect(page.getByText(/Crispin/i).first()).toBeVisible({ timeout: 10000 });
 
+    // The board clear is ignored while the last dart is not recorded yet, and a
+    // dart is ignored while the turn is still full: wait for both.
+    const clearBoard = async (lastDart: string, nextRound: number) => {
+      await expect(page.getByRole('button', { name: lastDart, exact: true }))
+        .toBeVisible({ timeout: 10000 });
+      await sim(page, 'advance()');
+      await expect(page.getByText(new RegExp(`Round ${nextRound}\\b`)).first())
+        .toBeVisible({ timeout: 10000 });
+    };
+
     // Turn 1: close 20, 19, 18 with triples (3 marks each).
     await sim(page, "emit('T20')");
     await sim(page, "emit('T19')");
     await sim(page, "emit('T18')");
-    await sim(page, 'advance()');
+    await clearBoard('T18', 2);
 
     // Turn 2: close 17, 16, 15.
     await sim(page, "emit('T17')");
     await sim(page, "emit('T16')");
     await sim(page, "emit('T15')");
-    await sim(page, 'advance()');
+    await clearBoard('T15', 3);
 
     // Turn 3: close the Bull — DB (2 marks) + DB (clamped to 3). Closing the
     // final target wins the leg → solo game completes immediately.
