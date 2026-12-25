@@ -589,6 +589,7 @@
   "autoScorerStatusBoardCleared": "Bersaglio libero",
   "autoScorerAimHint": "Inquadra il bersaglio con la fotocamera.",
   "autoScorerMarkersFoundA11y": "{found, plural, =0{Nessun marcatore del bersaglio riconosciuto} one{1 marcatore del bersaglio su 4 riconosciuto} other{{found} marcatori del bersaglio su 4 riconosciuti}}",
+  "autoScorerMarkersCount": "{found} / 4 marcatori",
   "autoScorerMarkersReframe": "Re-inquadra per mostrare tutti e quattro i marcatori. Qualsiasi rotazione del bersaglio va bene.",
   "autoScorerReadyZoomHint": "Pronto. Riempi di più l'inquadratura per maggiore precisione.",
   "autoScorerReadyDone": "Pronto per il punteggio.",

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/widgets/dartboard_face_painter.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/framing/recognition_state.dart';
 import 'package:flutter/material.dart';
@@ -59,12 +60,12 @@ double calibrationMarkerAngle(int index) {
 /// Square by construction; give it a width and it takes the matching height.
 class CalibrationMarkerDiagram extends StatelessWidget {
   const CalibrationMarkerDiagram({super.key, required this.semanticsLabel})
-      : markers = null,
-        foreground = null;
+      : markers = null;
 
   /// The same four points, drawn live while aiming (#759): no labels, no leader
-  /// lines — at the size this runs at they would crowd out the board — and each
-  /// dot coloured by whether the camera has that marker.
+  /// lines, and two plain rings instead of the board face — at the size this
+  /// runs at they would crowd out the dots — and each dot filled by whether the
+  /// camera has that marker.
   ///
   /// This is deliberately the board's own frame and never the camera image's:
   /// placing a dot where the model saw something would mean mapping detection
@@ -75,7 +76,6 @@ class CalibrationMarkerDiagram extends StatelessWidget {
     super.key,
     required this.semanticsLabel,
     required List<MarkerRecognition> this.markers,
-    required Color this.foreground,
   });
 
   /// Spoken description of the diagram — the drawing carries no text a screen
@@ -85,10 +85,6 @@ class CalibrationMarkerDiagram extends StatelessWidget {
   /// Per-marker state, in the detector's cal order. Null for the static
   /// diagram of the setup tips, which is about where the points ARE.
   final List<MarkerRecognition>? markers;
-
-  /// Colour the live dots are drawn in — the caller's own foreground, so the
-  /// diagram reads on whatever it is laid over.
-  final Color? foreground;
 
   @override
   Widget build(BuildContext context) {
@@ -100,7 +96,10 @@ class CalibrationMarkerDiagram extends StatelessWidget {
         aspectRatio: 1,
         child: CustomPaint(
           painter: _CalibrationMarkerDiagramPainter(
-            markerColor: foreground ?? theme.colorScheme.primary,
+            markerColor: markers == null
+                ? theme.colorScheme.primary
+                : AppTheme.success(context),
+            missingColor: theme.colorScheme.onSurface,
             markerOutlineColor: theme.colorScheme.surface,
             leaderColor: theme.colorScheme.outline,
             markers: markers,
@@ -120,6 +119,7 @@ class CalibrationMarkerDiagram extends StatelessWidget {
 class _CalibrationMarkerDiagramPainter extends CustomPainter {
   _CalibrationMarkerDiagramPainter({
     required this.markerColor,
+    required this.missingColor,
     required this.markerOutlineColor,
     required this.leaderColor,
     required this.markers,
@@ -136,6 +136,9 @@ class _CalibrationMarkerDiagramPainter extends CustomPainter {
   /// app chrome laid over the board, not part of it.
   final Color markerColor;
 
+  /// Outline of a live dot the camera does not have yet.
+  final Color missingColor;
+
   /// Ring drawn around each dot so it reads over both the black and the cream
   /// segments underneath.
   final Color markerOutlineColor;
@@ -148,9 +151,9 @@ class _CalibrationMarkerDiagramPainter extends CustomPainter {
   /// always a visible gutter around the rim.
   static const double _maxBoardFraction = 0.74;
 
-  /// Board radius as a fraction of half the canvas when drawing live. Larger
-  /// than [_maxBoardFraction] because nothing has to fit around it.
-  static const double _liveBoardFraction = 0.94;
+  /// Radius of the live rim as a fraction of half the canvas: the dots sit on
+  /// it, and must stay inside.
+  static const double _liveRimFraction = 0.75;
 
   /// Where the leader line ends, as a fraction of the board radius.
   static const double _leaderEnd = 1.06;
@@ -166,14 +169,15 @@ class _CalibrationMarkerDiagramPainter extends CustomPainter {
 
     // Lay the labels out first: the board is then sized to whatever room they
     // leave, so a long label or a large text scale shrinks the board instead of
-    // running off the canvas. Live, there are no labels to make room for and
-    // the board takes almost the whole canvas — it is drawn small enough that
-    // every pixel counts.
-    final labels = _live
-        ? const <TextPainter>[]
-        : [for (var i = 0; i < kCalibrationMarkerWires.length; i++) _label(i)];
-    final radius =
-        _live ? half * _liveBoardFraction : _boardRadius(half, labels);
+    // running off the canvas.
+    if (_live) {
+      _paintLive(canvas, center, half);
+      return;
+    }
+    final labels = [
+      for (var i = 0; i < kCalibrationMarkerWires.length; i++) _label(i),
+    ];
+    final radius = _boardRadius(half, labels);
 
     // The face is drawn in the canonical frame, so rotate the canvas to get a
     // standard "20 at the top" board. Markers and labels are placed in
@@ -187,7 +191,43 @@ class _CalibrationMarkerDiagramPainter extends CustomPainter {
     canvas.restore();
 
     for (var i = 0; i < kCalibrationMarkerWires.length; i++) {
-      _paintMarker(canvas, center, radius, i, _live ? null : labels[i]);
+      _paintMarker(canvas, center, radius, i, labels[i]);
+    }
+  }
+
+  void _paintLive(Canvas canvas, Offset center, double half) {
+    final rim = half * _liveRimFraction;
+    final ring = Paint()
+      ..color = leaderColor
+      ..style = PaintingStyle.stroke;
+    canvas.drawCircle(center, rim, ring..strokeWidth = half / 16);
+    canvas.drawCircle(center, rim * 0.55, ring..strokeWidth = half / 24);
+    canvas.drawCircle(center, half / 12, Paint()..color = leaderColor);
+
+    final dotRadius = half / 6;
+    for (var i = 0; i < kCalibrationMarkerWires.length; i++) {
+      final dot = center + _direction(i) * rim;
+      final state = i < markers!.length
+          ? markers![i]
+          : MarkerRecognition.missing;
+      if (state == MarkerRecognition.found) {
+        canvas.drawCircle(dot, dotRadius * 1.15, Paint()..color = markerColor);
+        continue;
+      }
+      // Hollow when the marker does not count, with a small core when the model
+      // sees it below the threshold: the state survives without colour.
+      canvas.drawCircle(dot, dotRadius, Paint()..color = markerOutlineColor);
+      canvas.drawCircle(
+        dot,
+        dotRadius,
+        Paint()
+          ..color = missingColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = half / 19,
+      );
+      if (state == MarkerRecognition.weak) {
+        canvas.drawCircle(dot, dotRadius * 0.45, Paint()..color = missingColor);
+      }
     }
   }
 
@@ -240,7 +280,7 @@ class _CalibrationMarkerDiagramPainter extends CustomPainter {
     Offset center,
     double radius,
     int index,
-    TextPainter? label,
+    TextPainter label,
   ) {
     final dir = _direction(index);
 
@@ -249,62 +289,27 @@ class _CalibrationMarkerDiagramPainter extends CustomPainter {
     final dot = center + dir * (radius * kBoardRDoubleOuter);
     final leaderEnd = center + dir * (radius * _leaderEnd);
 
-    if (!_live) {
-      canvas.drawLine(
-        dot,
-        leaderEnd,
-        Paint()
-          ..color = leaderColor
-          ..strokeWidth = math.max(1.5, radius * 0.02),
-      );
-    }
+    canvas.drawLine(
+      dot,
+      leaderEnd,
+      Paint()
+        ..color = leaderColor
+        ..strokeWidth = math.max(1.5, radius * 0.02),
+    );
 
     // Sized to read at a glance on a phone: the dot is the whole point of the
     // diagram, and the ring keeps it visible over both the black and the cream
     // segments it can land on.
-    final dotRadius = radius * (_live ? 0.115 : 0.075);
+    final dotRadius = radius * 0.075;
     canvas.drawCircle(
       dot,
       dotRadius + math.max(1.5, radius * 0.022),
       Paint()..color = markerOutlineColor,
     );
-    if (_live) {
-      // Filled when the marker counts, hollow when it does not, half-strength
-      // in between — the same shape language the pips used, so the state
-      // survives for a colour-blind player and at this size.
-      final state = index < markers!.length
-          ? markers![index]
-          : MarkerRecognition.missing;
-      switch (state) {
-        case MarkerRecognition.found:
-          canvas.drawCircle(dot, dotRadius, Paint()..color = markerColor);
-        case MarkerRecognition.weak:
-          canvas.drawCircle(dot, dotRadius,
-              Paint()..color = markerColor.withValues(alpha: 0.45));
-          canvas.drawCircle(
-            dot,
-            dotRadius,
-            Paint()
-              ..color = markerColor
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = math.max(1.0, dotRadius * 0.35),
-          );
-        case MarkerRecognition.missing:
-          canvas.drawCircle(
-            dot,
-            dotRadius,
-            Paint()
-              ..color = markerColor
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = math.max(1.0, dotRadius * 0.35),
-          );
-      }
-      return;
-    }
     canvas.drawCircle(dot, dotRadius, Paint()..color = markerColor);
 
     final offset =
-        dir.dx.abs() * label!.width / 2 +
+        dir.dx.abs() * label.width / 2 +
         dir.dy.abs() * label.height / 2 +
         _labelGap;
     final labelCenter = leaderEnd + dir * offset;
@@ -317,6 +322,7 @@ class _CalibrationMarkerDiagramPainter extends CustomPainter {
   @override
   bool shouldRepaint(_CalibrationMarkerDiagramPainter old) =>
       old.markerColor != markerColor ||
+      old.missingColor != missingColor ||
       old.markerOutlineColor != markerOutlineColor ||
       old.leaderColor != leaderColor ||
       old.labelStyle != labelStyle ||

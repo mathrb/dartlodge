@@ -68,7 +68,14 @@ void main() {
         expect(decoration.color, cs.surface);
         frames.add((decoration.border! as Border).top.color);
       }
-      expect(frames.toSet(), hasLength(RecognitionGrade.values.length));
+      // Neutral until the board is recognised: a board that is not framed yet
+      // is not a fault.
+      for (final grade in RecognitionGrade.values) {
+        expect(
+          frames[grade.index] == cs.outline,
+          grade != RecognitionGrade.ready,
+        );
+      }
       // The accent says whose turn it is, never what the camera sees.
       expect(frames, isNot(contains(cs.primary)));
     });
@@ -104,6 +111,7 @@ void main() {
       MarkerRecognition.missing,
       MarkerRecognition.found,
     ]);
+    expect(find.text('2 / 4 markers'), findsOneWidget);
     expect(find.bySemanticsLabel('2 of 4 board markers recognised'),
         findsOneWidget);
   });
@@ -116,12 +124,10 @@ void main() {
   });
 
   test('the theme tokens behind the grades stay distinct', () {
-    // Guards the premise of the colour test above: red / amber / green come
-    // from three different tokens, not from one with opacity.
     expect(AppTheme.award, isNot(AppTheme.success));
   });
 
-  testWidgets('without a message it is the board alone (#743 coexistence)',
+  testWidgets('without a message it is the board and the count (#743 coexistence)',
       (tester) async {
     // While the escalation panel carries the words, the banner keeps showing
     // the live board above it: that is exactly when the player is nudging the
@@ -139,7 +145,8 @@ void main() {
     ));
 
     expect(find.byType(CalibrationMarkerDiagram), findsOneWidget);
-    expect(find.byType(Text), findsNothing);
+    expect(find.text('Reframe so all four markers show.'), findsNothing);
+    expect(find.textContaining('/ 4 markers'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

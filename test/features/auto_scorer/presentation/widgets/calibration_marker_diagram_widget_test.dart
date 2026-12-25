@@ -106,7 +106,6 @@ void main() {
     final diagram = tester
         .widget<CalibrationMarkerDiagram>(find.byType(CalibrationMarkerDiagram));
     expect(diagram.markers, isNull);
-    expect(diagram.foreground, isNull);
     expect(tester.takeException(), isNull);
   });
 
@@ -125,7 +124,6 @@ void main() {
               MarkerRecognition.missing,
               MarkerRecognition.found,
             ],
-            foreground: Colors.white,
           ),
         ),
       ),

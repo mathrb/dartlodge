@@ -589,6 +589,7 @@
   "autoScorerStatusBoardCleared": "Cible dégagée",
   "autoScorerAimHint": "Visez la cible avec la caméra.",
   "autoScorerMarkersFoundA11y": "{found, plural, =0{Aucun repère de la cible reconnu} one{1 repère de la cible sur 4 reconnu} other{{found} repères de la cible sur 4 reconnus}}",
+  "autoScorerMarkersCount": "{found} / 4 repères",
   "autoScorerMarkersReframe": "Recadrez pour voir les quatre repères. Toute orientation de la cible convient.",
   "autoScorerReadyZoomHint": "Prêt. Remplissez davantage le cadre pour plus de précision.",
   "autoScorerReadyDone": "Prêt à marquer.",

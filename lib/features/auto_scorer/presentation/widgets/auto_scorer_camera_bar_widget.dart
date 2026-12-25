@@ -1,3 +1,4 @@
+import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/framing/calibration_alert.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/tracking/tracker_status.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/auto_scorer_status_chip.dart';
@@ -38,9 +39,15 @@ class AutoScorerCameraBar extends StatelessWidget {
   final VoidCallback onRemoveDarts;
   final VoidCallback onStop;
 
+  static const double _itemHeight = 52;
+
+  /// Three items and the padding of the menu.
+  static const double _menuHeight = 3 * _itemHeight + 16;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
     final lost =
         calibrationAlertOf(
           phase: status.phase,
@@ -93,6 +100,9 @@ class AutoScorerCameraBar extends StatelessWidget {
             PopupMenuButton<CameraBarAction>(
               tooltip: l10n.autoScorerCameraActions,
               icon: const Icon(Icons.more_vert),
+              // Above the row, so the line that says what the camera sees stays
+              // readable.
+              offset: const Offset(0, -_menuHeight),
               onSelected: (action) {
                 switch (action) {
                   case CameraBarAction.reAim:
@@ -106,17 +116,17 @@ class AutoScorerCameraBar extends StatelessWidget {
               itemBuilder: (_) => [
                 _item(
                   CameraBarAction.reAim,
-                  Icons.center_focus_strong,
+                  const Icon(Icons.gps_not_fixed),
                   l10n.autoScorerReAim,
                 ),
                 _item(
                   CameraBarAction.removeDarts,
-                  Icons.cleaning_services,
+                  const _PulledDartIcon(),
                   l10n.autoScorerRemoveDarts,
                 ),
                 _item(
                   CameraBarAction.stop,
-                  Icons.stop_circle_outlined,
+                  const Icon(Icons.stop_circle_outlined),
                   l10n.autoScorerStop,
                 ),
               ],
@@ -135,11 +145,19 @@ class AutoScorerCameraBar extends StatelessWidget {
         // unlabelled icon would have fitted, and would have put back exactly
         // the mute button this issue exists to remove.
         if (lost)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
+          Padding(
+            padding: const EdgeInsets.only(top: 4, bottom: 6),
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+                backgroundColor: scheme.surface,
+                side: BorderSide(
+                  color: scheme.error,
+                  width: AppTheme.outlineWidth,
+                ),
+              ),
               onPressed: onReAim,
-              icon: const Icon(Icons.center_focus_strong, size: 18),
+              icon: const Icon(Icons.gps_not_fixed),
               label: Text(l10n.autoScorerReAim),
             ),
           ),
@@ -149,14 +167,45 @@ class AutoScorerCameraBar extends StatelessWidget {
 
   PopupMenuItem<CameraBarAction> _item(
     CameraBarAction value,
-    IconData icon,
+    Widget icon,
     String label,
   ) => PopupMenuItem(
     value: value,
-    child: ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: Icon(icon),
-      title: Text(label),
+    height: _itemHeight,
+    child: Row(
+      children: [icon, const SizedBox(width: 14), Flexible(child: Text(label))],
     ),
   );
+}
+
+/// A dart held by its flight: no Material icon says "take the darts out".
+class _PulledDartIcon extends StatelessWidget {
+  const _PulledDartIcon();
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: const Size.square(24),
+    painter: _PulledDartPainter(Theme.of(context).colorScheme.onSurface),
+  );
+}
+
+class _PulledDartPainter extends CustomPainter {
+  const _PulledDartPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = Paint()
+      ..color = color
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    canvas
+      ..drawLine(const Offset(5, 20), const Offset(15, 10), stroke)
+      ..drawLine(const Offset(13, 4), const Offset(20, 11), stroke)
+      ..drawLine(const Offset(11, 9), const Offset(15, 13), stroke);
+  }
+
+  @override
+  bool shouldRepaint(_PulledDartPainter old) => old.color != color;
 }

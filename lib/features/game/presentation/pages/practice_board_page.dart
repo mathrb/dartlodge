@@ -486,6 +486,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
                             index,
                             effectiveTarget,
                             doublesOnly,
+                            currentTurnDarts,
                           ),
                     showDarts: !cameraFirst,
                     // Checkout Practice: a busted turn scored 0 — don't show the
@@ -531,6 +532,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
                                     index,
                                     effectiveTarget,
                                     doublesOnly,
+                                    currentTurnDarts,
                                   ),
                             tapEmptySlots: !gs.isComplete && gs.turnActive,
                           ),
@@ -617,6 +619,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
     int index,
     int? effectiveTarget,
     bool doublesOnly,
+    List<String> darts,
   ) async {
     final notifier = ref.read(activePracticeProvider(widget.gameId).notifier);
     final l10n = AppLocalizations.of(context);
@@ -631,6 +634,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
         await _showSegmentSheet(
           context,
           title: l10n.gameCorrectDart(index + 1),
+          current: darts.elementAtOrNull(index),
           gameType: gs.gameType,
           currentTarget: effectiveTarget,
           doublesOnly: doublesOnly,
@@ -677,6 +681,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
     int index,
     int? effectiveTarget,
     bool doublesOnly,
+    List<String> darts,
   ) async {
     if (index >= gs.dartsThrownInTurn || _correctionSheetBusy) return;
     _correctionSheetBusy = true;
@@ -694,6 +699,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
       await _showSegmentSheet(
         context,
         title: l10n.gameCorrectDart(index + 1),
+          current: darts.elementAtOrNull(index),
         gameType: gs.gameType,
         currentTarget: target,
         doublesOnly: doublesOnly,
@@ -719,6 +725,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
   Future<void> _showSegmentSheet(
     BuildContext context, {
     required String title,
+    String? current,
     required GameType gameType,
     required int? currentTarget,
     required bool doublesOnly,
@@ -732,6 +739,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
       builder: (sheetContext) => BottomSheetFrameWidget(
         title: title,
         titleStyle: AppTextStyles.titleLarge,
+        titleTrailing: current,
         childPadding: EdgeInsets.zero,
         child: SizedBox(
           // The keypad fills a given height; the bar of a target has its own.

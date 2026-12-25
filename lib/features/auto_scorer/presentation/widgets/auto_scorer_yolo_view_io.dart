@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:dart_lodge/core/feedback/community_link.dart';
 import 'package:dart_lodge/core/game/capture_correction_sink.dart';
 import 'package:dart_lodge/core/providers/auto_scorer_providers.dart';
-import 'package:dart_lodge/core/utils/stat_formatter.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/detection/dart_detector.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/detection/detection_mapping.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/detection/raw_detection.dart';
@@ -21,6 +20,8 @@ import 'package:dart_lodge/features/auto_scorer/domain/framing/aim_escalation.da
 import 'package:dart_lodge/features/auto_scorer/domain/framing/aim_outcome.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/providers/session_recording_provider.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/providers/uncalibrated_notice_provider.dart';
+import 'package:dart_lodge/features/auto_scorer/presentation/widgets/aim_blocks_layout_widget.dart';
+import 'package:dart_lodge/features/auto_scorer/presentation/widgets/aim_controls_widget.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/aim_explanation_panel.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/aim_status_banner_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
@@ -382,8 +383,8 @@ class _AutoScorerYoloAimViewState extends ConsumerState<AutoScorerYoloAimView> {
     final calibrated = _latest?.hasCalibration ?? false;
     final fill = _latest == null ? 0.0 : frameFillRatio(_latest!.calBestPoints);
     final ready = _stability.isReady;
-    // One derived state, two renderings (#739): the halo around the preview and
-    // the live board in the status banner. Advisory — it drives colour and copy only;
+    // The state behind the live board, the count and the frame of the status
+    // banner. Advisory — it drives colour and copy only;
     // `calibrated`/`ready` above still gate the button.
     final recognition = recognitionStateOf(
       calBestPoints: _latest?.calBestPoints ?? const [null, null, null, null],
@@ -391,8 +392,8 @@ class _AutoScorerYoloAimViewState extends ConsumerState<AutoScorerYoloAimView> {
       calMinConfidence: widget.calConfidence,
       isStable: ready,
     );
-    // After a sustained failure to recognise the board, the one-line nudge
-    // gives way to an explanation (#743). Time-based and presentational: the
+    // After a sustained failure to recognise the board, an explanation joins
+    // the one-line nudge (#743). Time-based and presentational: the
     // confirm button below keeps working exactly as before, panel or not.
     final since = _unrecognisedSince;
     final explain = shouldExplainAim(
@@ -401,7 +402,7 @@ class _AutoScorerYoloAimViewState extends ConsumerState<AutoScorerYoloAimView> {
       recognisedNow: calibrated,
       keepAimingChosen: _keepAiming,
     );
-    final hint = _latest == null
+    final hint = _latest == null || recognition.grade == RecognitionGrade.none
         ? l10n.autoScorerAimHint
         : !calibrated
             ? l10n.autoScorerMarkersReframe
@@ -434,145 +435,58 @@ class _AutoScorerYoloAimViewState extends ConsumerState<AutoScorerYoloAimView> {
             onResult: _onResults,
             onModelError: _onModelError,
           ),
-          Align(
-            alignment: Alignment.topCenter,
-            child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // One status object (#759): the board and the line about
-                    // what to do, together. When recognition has failed long
-                    // enough for the explanation panel to take over the words
-                    // (#743), the board STAYS above it — that is precisely when
-                    // the player is nudging the camera and wants to watch the
-                    // markers arrive.
-                    if (explain) ...[
-                      AimStatusBanner(
-                        recognition: recognition,
-                        message: null,
-                        diagramSemanticsLabel: l10n
-                            .autoScorerMarkersFoundA11y(recognition.foundCount),
-                      ),
-                      const SizedBox(height: 8),
-                      AimExplanationPanel(
-                        // The photo opt-in specifically, NOT the settings
-                        // page's `collect || sessions` OR (#686): the panel
-                        // talks about the photos that go with a hand-entered
-                        // score, and only this opt-in decides whether any are
-                        // kept. Turning it on from here still flips both, like
-                        // that single switch does.
-                        recordingOn:
-                            ref.watch(dataCollectionEnabledProvider).value ??
-                                false,
-                        onPlayAnyway: _playAnyway,
-                        onKeepAiming: () =>
-                            setState(() => _keepAiming = true),
-                        onEnableRecording: _enableRecording,
-                        onOpenCommunity: () => openCommunityPage(context),
-                      ),
-                    ] else
-                      AimStatusBanner(
-                        recognition: recognition,
-                        message: hint,
-                        diagramSemanticsLabel: l10n
-                            .autoScorerMarkersFoundA11y(recognition.foundCount),
-                      ),
-                  ],
-                ),
-              ),
+          AimBlocksLayout(
+            // One status object (#759): the board, the count and the line about
+            // what to do. When recognition has failed long enough for the
+            // explanation panel (#743), the board STAYS above it — that is
+            // precisely when the player is nudging the camera and wants to
+            // watch the markers arrive. A short screen then drops the line.
+            banner: AimStatusBanner(
+              recognition: recognition,
+              message: explain && MediaQuery.sizeOf(context).height < 700
+                  ? null
+                  : hint,
+              diagramSemanticsLabel:
+                  l10n.autoScorerMarkersFoundA11y(recognition.foundCount),
             ),
-          ),
-          SafeArea(
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _zoomSlider(),
-                    OutlinedButton.icon(
-                      style: _overCameraStyle(context),
-                      onPressed: _capturing ? null : _capture,
-                      icon: _capturing
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child:
-                                  CircularProgressIndicator(strokeWidth: 2))
-                          : const Icon(Icons.add_a_photo_outlined),
-                      label: Text(_capturing
-                          ? l10n.autoScorerCaptureFocusing
-                          : l10n.autoScorerCapturePhoto),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        OutlinedButton(
-                            style: _overCameraStyle(context),
-                            onPressed: () => _finish(AimOutcome.cancelled),
-                            child: Text(l10n.commonCancel)),
-                        // Always clickable so an unsupported setup (markers
-                        // never resolve) can still proceed and contribute
-                        // frames. Calibrated → normal "Done aiming"; otherwise
-                        // proceed uncalibrated (manual scoring) after a one-time
-                        // note. Discriminate on `calibrated` (4 cals present),
-                        // not `ready` (stable 3 frames): the running preview
-                        // re-derives the transform live (#687), so the stability
-                        // wait is only the advisory "Hold steady…" hint now.
-                        FilledButton.icon(
-                          onPressed: calibrated
-                              ? () => _finish(AimOutcome.calibrated)
-                              : _confirmContinueWithoutCals,
-                          icon: Icon(calibrated
-                              ? Icons.check
-                              : Icons.videocam_off_outlined),
-                          label: Text(calibrated
-                              ? l10n.autoScorerDoneAiming
-                              : l10n.autoScorerContinueWithoutAutoScoring),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+            panel: !explain
+                ? null
+                : AimExplanationPanel(
+                    // The photo opt-in specifically, NOT the settings page's
+                    // `collect || sessions` OR (#686): the panel talks about
+                    // the photos that go with a hand-entered score, and only
+                    // this opt-in decides whether any are kept. Turning it on
+                    // from here still flips both, like that single switch does.
+                    recordingOn:
+                        ref.watch(dataCollectionEnabledProvider).value ?? false,
+                    onPlayAnyway: _playAnyway,
+                    onKeepAiming: () => setState(() => _keepAiming = true),
+                    onEnableRecording: _enableRecording,
+                    onOpenCommunity: () => openCommunityPage(context),
+                  ),
+            // Always clickable so an unsupported setup (markers never resolve)
+            // can still proceed and contribute frames. Discriminate on
+            // `calibrated` (4 cals present), not `ready` (stable 3 frames): the
+            // running preview re-derives the transform live (#687), so the
+            // stability wait is only the advisory "Hold steady…" hint now.
+            controls: AimControlsWidget(
+              zoom: _zoom,
+              zoomMin: _zoomMin,
+              zoomMax: _zoomMax,
+              onZoomChanged: _setZoom,
+              onZoomChangeEnd: widget.onZoomChanged,
+              capturing: _capturing,
+              onCapture: _capture,
+              onCancel: () => _finish(AimOutcome.cancelled),
+              calibrated: calibrated,
+              onDone: () => _finish(AimOutcome.calibrated),
+              onContinueWithout: _confirmContinueWithoutCals,
             ),
           ),
         ],
       ),
     );
   }
-
-  /// Secondary buttons sit on the camera image, so they need the background
-  /// fill that an outlined button does not have.
-  static ButtonStyle _overCameraStyle(BuildContext context) =>
-      OutlinedButton.styleFrom(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-      );
-
-  // White like the icon and the value beside it: this row lies on a black page
-  // and the camera image in both themes.
-  Widget _zoomSlider() => Row(
-        children: [
-          const Icon(Icons.zoom_out, color: Colors.white),
-          Expanded(
-            child: Slider(
-              activeColor: Colors.white,
-              inactiveColor: Colors.white38,
-              value: _zoom.clamp(_zoomMin, _zoomMax),
-              min: _zoomMin,
-              max: _zoomMax,
-              onChanged: _setZoom,
-              onChangeEnd: widget.onZoomChanged,
-            ),
-          ),
-          Text('${StatFormatter.fmtDouble(_zoom, decimals: 1)}×',
-              style: const TextStyle(color: Colors.white)),
-        ],
-      );
 }
 
 /// Always-on small in-game preview (~140px) backed by `YOLOView`. Each
@@ -846,6 +760,7 @@ class _AutoScorerYoloPreviewState extends ConsumerState<AutoScorerYoloPreview>
           isStable: frame.hasCalibration,
         ).grade,
         everCalibrated: widget.everCalibrated(),
+        turnFull: result.status.phase == TrackerPhase.turnFull,
       );
     }
   }

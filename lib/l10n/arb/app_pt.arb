@@ -589,6 +589,7 @@
   "autoScorerStatusBoardCleared": "Alvo limpo",
   "autoScorerAimHint": "Aponte a câmera para o alvo.",
   "autoScorerMarkersFoundA11y": "{found, plural, =0{Nenhum marcador do alvo reconhecido} one{1 de 4 marcadores do alvo reconhecido} other{{found} de 4 marcadores do alvo reconhecidos}}",
+  "autoScorerMarkersCount": "{found} / 4 marcadores",
   "autoScorerMarkersReframe": "Reenquadre para mostrar os quatro marcadores. Qualquer rotação do alvo serve.",
   "autoScorerReadyZoomHint": "Preencha mais o enquadramento para maior precisão.",
   "autoScorerReadyDone": "Pronto para pontuar.",

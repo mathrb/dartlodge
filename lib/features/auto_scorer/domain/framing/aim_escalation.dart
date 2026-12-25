@@ -6,8 +6,7 @@
 /// simply cannot read does not leave the player re-framing forever.
 const Duration kAimExplainAfter = Duration(seconds: 10);
 
-/// Whether the aim view should replace its one-line hint with the explanation
-/// panel.
+/// Whether the aim view should open the explanation panel.
 ///
 /// Purely presentational and time-based: it changes what is on screen, never
 /// what the detector does or which actions are available. The confirm button

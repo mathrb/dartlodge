@@ -26,6 +26,7 @@ import 'package:dart_lodge/features/auto_scorer/presentation/providers/technical
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/auto_scorer_setup_tips_view.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/auto_scorer_camera_bar_widget.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/auto_scorer_yolo_view.dart';
+import 'package:dart_lodge/features/auto_scorer/presentation/widgets/camera_idle_view_widget.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/camera_preview_frame_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -496,10 +497,9 @@ class _AutoScorerBoardOverlayState
             child: Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: CameraPreviewFrame(child: preview))),
-      // In idle/aim there is no preview yet; centre the Start action in the
-      // open space instead of pinning it to the top.
+      // In idle/aim there is no preview yet: the Start action takes the space.
       if (preview == null)
-        Expanded(child: Center(child: _barRow()))
+        Expanded(child: _barRow())
       else
         _barRow(),
       if (hint != null) hint,
@@ -516,7 +516,6 @@ class _AutoScorerBoardOverlayState
   }
 
   Widget _barRow() {
-    final l10n = AppLocalizations.of(context);
     if (_mode == _Mode.running) {
       final recording = ref.watch(dataCollectionEnabledProvider).value ?? false;
       // The whole row listens, not just the chip: the calibration alert decides
@@ -540,34 +539,10 @@ class _AutoScorerBoardOverlayState
     }
     // idle / aim: a single Start action (plus the last error, if any). While the
     // aim modal is up, show a spinner behind it rather than re-exposing "Start".
-    final scheme = Theme.of(context).colorScheme;
-    final busy = _starting || _mode == _Mode.aim;
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            _error ?? l10n.autoScorerReady,
-            style: AppTextStyles.bodyMedium.copyWith(
-                color: _error != null ? scheme.error : scheme.onSurfaceVariant),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        if (busy)
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12),
-            child: SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2)),
-          )
-        else
-          OutlinedButton.icon(
-            onPressed: _start,
-            icon: const Icon(Icons.videocam_outlined, size: 18),
-            label: Text(l10n.autoScorerStartCamera),
-          ),
-      ],
+    return CameraIdleView(
+      error: _error,
+      busy: _starting || _mode == _Mode.aim,
+      onStart: _start,
     );
   }
 }
