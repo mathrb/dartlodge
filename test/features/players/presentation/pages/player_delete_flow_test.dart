@@ -150,7 +150,7 @@ void main() {
       expect(find.text('Delete player?'), findsOneWidget);
       expect(find.text('Delete Ann? This cannot be undone.'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
       await tester.pumpAndSettle();
 
       expect(repo.deleteCalls, ['p1']);
@@ -169,10 +169,10 @@ void main() {
       expect(find.text("Can't delete Bo"), findsOneWidget);
       expect(find.textContaining('Bo has played games.'), findsOneWidget);
       expect(find.text('Delete player?'), findsNothing);
-      expect(find.widgetWithText(TextButton, 'Delete'), findsNothing);
-      expect(find.widgetWithText(TextButton, 'Rename'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Delete'), findsNothing);
+      expect(find.widgetWithText(OutlinedButton, 'Rename'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(TextButton, 'OK'));
+      await tester.tap(find.widgetWithText(FilledButton, 'OK'));
       await tester.pumpAndSettle();
 
       expect(find.byType(AlertDialog), findsNothing);
@@ -187,7 +187,7 @@ void main() {
       await _pumpApp(tester, repo);
 
       await _openMenuDelete(tester, 'Bo');
-      await tester.tap(find.widgetWithText(TextButton, 'Rename'));
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Rename'));
       await tester.pumpAndSettle();
 
       expect(find.byType(EditPlayerPage), findsOneWidget);
@@ -204,7 +204,7 @@ void main() {
       await _openMenuDelete(tester, 'Ann');
 
       expect(find.text('Delete player?'), findsOneWidget);
-      await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
       await tester.pumpAndSettle();
       expect(repo.deleteCalls, ['p1']);
     });
@@ -217,7 +217,7 @@ void main() {
       await _pumpApp(tester, repo);
 
       await _openMenuDelete(tester, 'Ann');
-      await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
       await tester.pumpAndSettle();
 
       expect(find.text('Cannot delete a player with game history'),
@@ -262,7 +262,7 @@ void main() {
 
       await tester.tap(_deleteButton());
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
       await tester.pumpAndSettle();
 
       expect(repo.deleteCalls, ['p1']);

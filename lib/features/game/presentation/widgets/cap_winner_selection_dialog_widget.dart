@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:dart_lodge/core/widgets/app_dialog_widget.dart';
 
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
-import '../../../../core/utils/app_text_styles.dart';
-import '../../../../core/utils/app_theme.dart';
 import '../../domain/models/game_state.dart';
 
 /// Mandatory dialog for ambiguous round-cap leg termination — user must pick
@@ -28,53 +27,32 @@ class _CapWinnerSelectionDialogWidgetState
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
     return PopScope(
       canPop: false,
-      child: AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        ),
-        title: Text(l10n.gameRoundLimitReached),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.gameNoAutoWinner,
-              style: AppTextStyles.bodyMedium.copyWith(
-                color: cs.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: widget.competitors.map((c) {
-                final selected = _selectedId == c.competitorId;
-                return ChoiceChip(
-                  label: Text(c.name),
-                  selected: selected,
-                  onSelected: (_) =>
-                      setState(() => _selectedId = c.competitorId),
-                );
-              }).toList(),
-            ),
-          ],
-        ),
+      child: AppDialogWidget(
+        title: l10n.gameRoundLimitReached,
+        content: l10n.gameNoAutoWinner,
         actions: [
-          FilledButton(
+          DialogAction(
+            label: l10n.gameSetWinner,
             onPressed: _selectedId == null
                 ? null
-                : () {
-                    final id = _selectedId!;
-                    Navigator.of(context).pop();
-                    widget.onSelect(id);
-                  },
-            child: Text(l10n.gameSetWinner),
+                : () => widget.onSelect(_selectedId!),
           ),
         ],
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: widget.competitors.map((c) {
+            final selected = _selectedId == c.competitorId;
+            return ChoiceChip(
+              label: Text(c.name),
+              selected: selected,
+              onSelected: (_) => setState(() => _selectedId = c.competitorId),
+            );
+          }).toList(),
+        ),
       ),
     );
   }

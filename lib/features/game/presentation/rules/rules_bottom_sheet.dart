@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:dart_lodge/core/utils/app_text_styles.dart';
+import 'package:dart_lodge/core/widgets/bottom_sheet_frame_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
 import 'game_rules.dart';
@@ -9,13 +10,8 @@ Future<void> showRules(BuildContext context, String slug) {
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
-    showDragHandle: true,
     constraints: BoxConstraints(
       maxHeight: MediaQuery.sizeOf(context).height * 0.85,
-    ),
-    backgroundColor: Theme.of(context).colorScheme.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
     builder: (_) => RulesBottomSheet(slug: slug),
   );
@@ -34,7 +30,7 @@ class RulesBottomSheet extends StatelessWidget {
 
     if (rules == null) {
       return Padding(
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
         child: Text(
           l10n.rulesUnavailable,
           style: AppTextStyles.bodyLarge.copyWith(color: cs.onSurface),
@@ -42,18 +38,14 @@ class RulesBottomSheet extends StatelessWidget {
       );
     }
 
-    return SafeArea(
-      top: false,
+    return BottomSheetFrameWidget(
+      title: rules.title,
+      childPadding: EdgeInsets.zero,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              rules.title,
-              style: AppTextStyles.headlineMedium.copyWith(color: cs.onSurface),
-            ),
-            const SizedBox(height: 6),
             Text(
               rules.tagline,
               style: AppTextStyles.bodyMedium.copyWith(

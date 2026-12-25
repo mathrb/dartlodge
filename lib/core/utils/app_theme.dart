@@ -496,6 +496,14 @@ abstract final class AppTheme {
     border: Border.all(color: cs.outline, width: outlineWidth),
   );
 
+  /// Filled button that confirms a deletion. Only in a confirmation dialog
+  /// (DESIGN_SYSTEM.md §7.2).
+  static ButtonStyle dangerButtonStyle(ColorScheme cs) =>
+      FilledButton.styleFrom(
+        backgroundColor: cs.error,
+        foregroundColor: cs.onError,
+      );
+
   // Every role is set, so that a Material default never brings another font.
   static TextTheme _textTheme() => TextTheme(
     displayLarge: AppTextStyles.scoreInactive,

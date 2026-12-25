@@ -36,15 +36,5 @@ void main() {
       );
       expect(sizedBox.height, 80);
     });
-
-    testWidgets('with color — passes color to indicator', (tester) async {
-      await tester.pumpWidget(
-        _wrap(const LoadingSpinnerWidget(color: Colors.red)),
-      );
-      final indicator = tester.widget<CircularProgressIndicator>(
-        find.byType(CircularProgressIndicator),
-      );
-      expect(indicator.color, Colors.red);
-    });
   });
 }

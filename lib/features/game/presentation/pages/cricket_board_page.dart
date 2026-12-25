@@ -13,6 +13,7 @@ import '../../../../core/utils/app_theme.dart';
 import '../../../../core/utils/cricket_segment_utils.dart';
 import '../../../../core/utils/screen_wakelock.dart';
 import '../../../../core/widgets/app_header.dart';
+import '../../../../core/widgets/bottom_sheet_frame_widget.dart';
 import '../../domain/models/cricket_variant_label.dart';
 import '../../domain/models/game_state.dart';
 import '../../domain/models/match_format.dart';
@@ -469,18 +470,11 @@ class _CricketBoardPageState extends ConsumerState<CricketBoardPage> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Text(
-                AppLocalizations.of(context).gameCorrectDart(dartIndex + 1),
-                style: AppTextStyles.titleMedium,
-              ),
-            ),
-            SizedBox(
+      builder: (sheetContext) => BottomSheetFrameWidget(
+        title: AppLocalizations.of(context).gameCorrectDart(dartIndex + 1),
+        titleStyle: AppTextStyles.titleLarge,
+        childPadding: EdgeInsets.zero,
+        child: SizedBox(
               height: MediaQuery.of(sheetContext).size.height * 0.6,
               child: CricketUnifiedTableWidget(
                 gameState: gameState,
@@ -498,8 +492,6 @@ class _CricketBoardPageState extends ConsumerState<CricketBoardPage> {
                 },
               ),
             ),
-          ],
-        ),
       ),
     );
   }
@@ -527,18 +519,11 @@ class _CricketBoardPageState extends ConsumerState<CricketBoardPage> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Text(
-                AppLocalizations.of(context).gameEnterDart,
-                style: AppTextStyles.titleMedium,
-              ),
-            ),
-            SizedBox(
+      builder: (sheetContext) => BottomSheetFrameWidget(
+        title: AppLocalizations.of(context).gameEnterDart,
+        titleStyle: AppTextStyles.titleLarge,
+        childPadding: EdgeInsets.zero,
+        child: SizedBox(
               height: MediaQuery.of(sheetContext).size.height * 0.6,
               child: Consumer(
                 builder: (ctx, ref, _) {
@@ -574,8 +559,6 @@ class _CricketBoardPageState extends ConsumerState<CricketBoardPage> {
                 },
               ),
             ),
-          ],
-        ),
       ),
     );
   }

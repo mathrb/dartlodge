@@ -298,11 +298,11 @@ One series: 2.5 dp line in the text colour, round points of 4 dp with a ring in 
 
 ### 7.4 Overlays & Modals
 
-- **Dialog** — background colour, 1.5 dp outline, radius 10 dp, padding 22 dp, 24 dp side margins. Title `headlineMedium`, text in `bodyLarge` secondary, then the buttons.
-- **Bottom sheet** — background colour, outline on top, radius 12 dp, handle 48 × 5 dp.
+- **Dialog** — background colour, 1.5 dp outline, radius 10 dp, padding 22 dp, 24 dp side margins. Title `headlineMedium`, text in `bodyLarge` secondary, then the buttons: side by side while both labels fit (§7.2), stacked otherwise with the main one on top. A dialog that only informs has one outlined button. Always `AppDialogWidget`.
+- **Bottom sheet** — background colour, outline on top, radius 12 dp, handle 48 × 5 dp. Always `BottomSheetFrameWidget`.
 - **Menu** — background colour, outline, 48 dp rows with an icon.
 - **Snack bar** — text-colour fill, background-colour text, radius 6 dp, above the footer.
-- **Empty state** — icon in secondary text, one sentence in `titleMedium`, and the action that fills the page when there is one. **Error** — same, with a retry button. **Loading** — centred spinner, text colour on a tone track.
+- **Empty state** — icon in secondary text, one sentence in `titleMedium`, and the action that fills the page when there is one. **Error** — same, with a filled retry button. **Loading** — centred spinner, 44 dp, 5 dp stroke, text colour on a tone track.
 - Entry: slide up 200 ms `easeOut`; dismiss: 200 ms `easeIn`.
 
 ### 7.5 Camera-First / At-Distance Readability
@@ -435,5 +435,5 @@ Material `Icons.*`, outlined variants, 24 dp, text colour (secondary text for an
 | `lib/core/utils/app_text_styles.dart` | `AppTextStyles`: the scale of §3.2 |
 | `lib/core/utils/app_theme.dart` | `AppTheme.light()` / `AppTheme.dark()`, component themes, radii, helpers of §2.6 |
 | `lib/core/utils/app_spacing.dart` | Spacing constants |
-| `lib/core/widgets/` | Shared components of §7 |
+| `lib/core/widgets/` | Shared components of §7: `AppHeader`, `AppDialogWidget`, `BottomSheetFrameWidget`, `SegmentedChoiceWidget`, `LabeledFieldWidget`, `DropdownFieldWidget`, `FilterChipRowWidget`, `StatsTableWidget`, `EmptyStateWidget`, `ErrorRetryWidget`, `LoadingSpinnerWidget` |
 | `lib/app/app.dart` | `themeMode` read from `settingsProvider`; falls back to `ThemeMode.system` if it fails |

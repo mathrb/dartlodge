@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dart_lodge/core/widgets/empty_state_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dart_lodge/app/app_router.dart';
@@ -61,26 +62,12 @@ class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.people_outline,
-            size: 64,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            l10n.playersNoPlayersYet,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 8),
-          ElevatedButton(
-            onPressed: () => context.push('/players/add'),
-            child: Text(l10n.playersAddFirstPlayer),
-          ),
-        ],
+    return EmptyStateWidget(
+      icon: Icons.people_outline,
+      title: l10n.playersNoPlayersYet,
+      action: FilledButton(
+        onPressed: () => context.push('/players/add'),
+        child: Text(l10n.playersAddFirstPlayer),
       ),
     );
   }

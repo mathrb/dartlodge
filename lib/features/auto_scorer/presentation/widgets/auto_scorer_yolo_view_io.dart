@@ -25,6 +25,7 @@ import 'package:dart_lodge/features/auto_scorer/presentation/widgets/aim_explana
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/aim_status_banner_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:dart_lodge/core/widgets/app_dialog_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ultralytics_yolo/ultralytics_yolo.dart';
 import 'package:ultralytics_yolo/widgets/yolo_controller.dart';
@@ -330,16 +331,18 @@ class _AutoScorerYoloAimViewState extends ConsumerState<AutoScorerYoloAimView> {
     final l10n = AppLocalizations.of(context);
     final proceed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        content: Text(l10n.autoScorerUncalibratedNotice),
+      builder: (ctx) => AppDialogWidget(
+        content: l10n.autoScorerUncalibratedNotice,
         actions: [
-          TextButton(
+          DialogAction(
+            label: l10n.commonCancel,
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.commonCancel),
+            autoClose: false,
           ),
-          FilledButton(
+          DialogAction(
+            label: l10n.autoScorerContinueWithoutAutoScoring,
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.autoScorerContinueWithoutAutoScoring),
+            autoClose: false,
           ),
         ],
       ),

@@ -21,6 +21,7 @@ import 'package:dart_lodge/features/auto_scorer/presentation/widgets/auto_scorer
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/auto_scorer_setup_tips_view.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:dart_lodge/core/widgets/app_dialog_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Web-guarded share helpers (no-op stubs on web).
@@ -575,16 +576,20 @@ class _AutoScorerSettingsPageState
     if (!context.mounted) return;
     final clear = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.autoScorerClearTitle),
-        content: Text(l10n.autoScorerClearBody(frameCount, sessionCount)),
+      builder: (dialogContext) => AppDialogWidget(
+        title: l10n.autoScorerClearTitle,
+        content: l10n.autoScorerClearBody(frameCount, sessionCount),
         actions: [
-          TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(l10n.autoScorerClearKeep)),
-          FilledButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(l10n.autoScorerClearConfirm)),
+          DialogAction(
+            label: l10n.autoScorerClearKeep,
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            autoClose: false,
+          ),
+          DialogAction(
+            label: l10n.autoScorerClearConfirm,
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            autoClose: false,
+          ),
         ],
       ),
     );
@@ -637,21 +642,24 @@ class _AutoScorerSettingsPageState
     if (!context.mounted) return;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.autoScorerDeleteRecordingsDialogTitle),
-        content: Text(
-            l10n.autoScorerDeleteRecordingsDialogBody(frameCount, sessionCount)),
+      builder: (dialogContext) => AppDialogWidget(
+        title: l10n.autoScorerDeleteRecordingsDialogTitle,
+        content: l10n.autoScorerDeleteRecordingsDialogBody(
+          frameCount,
+          sessionCount,
+        ),
         actions: [
-          TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(l10n.commonCancel)),
-          FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: Theme.of(dialogContext).colorScheme.error,
-                foregroundColor: Theme.of(dialogContext).colorScheme.onError,
-              ),
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(l10n.autoScorerDeleteRecordingsConfirm)),
+          DialogAction(
+            label: l10n.commonCancel,
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            autoClose: false,
+          ),
+          DialogAction(
+            label: l10n.autoScorerDeleteRecordingsConfirm,
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            isDestructive: true,
+            autoClose: false,
+          ),
         ],
       ),
     );

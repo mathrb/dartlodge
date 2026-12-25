@@ -823,7 +823,7 @@ void main() {
       expect(value.top, greaterThanOrEqualTo(label.bottom));
     });
 
-    testWidgets('the DARTLODGE wordmark stays on one line at 2.0x',
+    testWidgets('the DartLodge wordmark stays on one line at 2.0x',
         (tester) async {
       await _pumpScaled(
         tester,

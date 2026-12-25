@@ -26,8 +26,8 @@ void main() {
 
     // Styled surface: the shared widget, an error icon, and a Retry button.
     expect(find.byType(ErrorRetryWidget), findsOneWidget);
-    expect(find.byIcon(Icons.error_outline), findsOneWidget);
-    expect(find.widgetWithText(ElevatedButton, 'Retry'), findsOneWidget);
+    expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
 
     // Localized friendly message — and the raw exception is NOT exposed.
     expect(find.textContaining("couldn't open its data"), findsOneWidget);

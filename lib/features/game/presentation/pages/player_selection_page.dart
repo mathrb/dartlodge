@@ -462,10 +462,6 @@ class _PlayerSelectionPageState extends ConsumerState<PlayerSelectionPage> {
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(context).height * 0.75,
       ),
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (ctx) => GameConfigPanel(
         initialConfig: config,
       ),

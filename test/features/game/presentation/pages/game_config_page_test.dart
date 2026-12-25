@@ -113,7 +113,7 @@ bool _isSegmentSelected(WidgetTester tester, String label) {
         .first,
   );
   final context = tester.element(find.text(label));
-  return material.color == Theme.of(context).colorScheme.primaryFixed;
+  return material.color == Theme.of(context).colorScheme.onSurface;
 }
 
 /// The +/- icon of the SET starting score stepper.
@@ -126,10 +126,10 @@ const _decreaseScore = 'Decrease starting score';
 
 /// Whether the stepper button holding [icon] can be tapped.
 bool _stepperEnabled(WidgetTester tester, Finder icon) => tester
-    .widget<OutlinedButton>(
-      find.ancestor(of: icon, matching: find.byType(OutlinedButton)),
+    .widget<IconButton>(
+      find.ancestor(of: icon, matching: find.byType(IconButton)),
     )
-    .enabled;
+    .onPressed != null;
 
 /// Asserts that CreateGameUseCase starts a solo game from [config].
 Future<void> _expectStartsAGame(WidgetTester tester, GameConfig config) async {

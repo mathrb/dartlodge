@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:dart_lodge/core/widgets/bottom_sheet_frame_widget.dart';
+import 'package:dart_lodge/core/widgets/dropdown_field_widget.dart';
+import 'package:dart_lodge/core/widgets/labeled_field_widget.dart';
+import 'package:dart_lodge/core/widgets/segmented_choice_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/core/utils/app_spacing.dart';
-import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/features/game/domain/models/game_config.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/config_stepper_widget.dart';
@@ -85,79 +88,19 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
 
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+    return BottomSheetFrameWidget(
+      title: l10n.setupGameConfig,
+      footer: FilledButton(
+        onPressed: _hasChanges ? _apply : null,
+        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+        child: Text(l10n.setupApply),
+      ),
+      child: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Drag handle
-            Center(
-              child: SizedBox(
-                width: 48,
-                height: 48,
-                child: Center(
-                  child: Container(
-                    width: 48,
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: cs.outlineVariant.withValues(alpha: 0.4),
-                      borderRadius:
-                          BorderRadius.circular(AppTheme.radiusFull),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            // Scales down on one line rather than breaking mid-word at
-            // large text sizes (DESIGN_SYSTEM §13).
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: Text(
-                l10n.setupGameConfig,
-                maxLines: 1,
-                softWrap: false,
-                style: tt.headlineMedium?.copyWith(
-                  color: cs.onSurface,
-                  letterSpacing: -0.5,
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.space4),
-            Flexible(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ..._buildConfigFields(l10n),
-                    const SizedBox(height: AppSpacing.space6),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.space4),
-            FilledButton(
-              onPressed: _hasChanges ? _apply : null,
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
-                backgroundColor: cs.primaryFixed,
-                foregroundColor: cs.onPrimaryFixed,
-                disabledBackgroundColor: cs.surfaceContainerLow,
-                disabledForegroundColor:
-                    cs.onSurfaceVariant.withValues(alpha: AppTheme.opacityDisabled),
-                shape: RoundedRectangleBorder(
-                  borderRadius:
-                      BorderRadius.circular(AppTheme.radiusXLarge),
-                ),
-              ),
-              child: Text(l10n.setupApply),
-            ),
-          ],
+          children: _buildConfigFields(l10n),
         ),
       ),
     );
@@ -178,14 +121,14 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
 
   List<Widget> _buildX01Fields(AppLocalizations l10n, X01GameConfig c) {
     return [
-      _FieldSection(
+      LabeledFieldWidget(
         label: l10n.setupSectionType,
         // Presets plus SET. SET steps over the same range CreateGameUseCase
         // validates, so every value this sheet can return starts a game.
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _SegmentedOptionGroup<int>(
+            SegmentedChoiceWidget<int>(
               values: const [
                 ...GameConfigurationConstants.x01StartingScores,
                 _setSegment,
@@ -205,8 +148,7 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
             ),
             if (_customSelected) ...[
               const SizedBox(height: AppSpacing.space2),
-              _StepperContainer(
-                child: ConfigStepperWidget(
+              ConfigStepperWidget(
                   value: c.startingScore,
                   min: GameConfigurationConstants.x01MinStartingScore,
                   max: GameConfigurationConstants.x01MaxStartingScore,
@@ -223,15 +165,14 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
                         GameConfigurationConstants.x01StartingScoreStep,
                   ),
                 ),
-              ),
             ],
           ],
         ),
       ),
       const SizedBox(height: AppSpacing.space4),
-      _FieldSection(
+      LabeledFieldWidget(
         label: l10n.setupSectionInStrategy,
-        child: _SegmentedOptionGroup<String>(
+        child: SegmentedChoiceWidget<String>(
           values: const ['straight', 'double', 'master'],
           labels: const ['STRAIGHT', 'DOUBLE', 'MASTER'],
           selected: c.inStrategy,
@@ -240,9 +181,9 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
         ),
       ),
       const SizedBox(height: AppSpacing.space4),
-      _FieldSection(
+      LabeledFieldWidget(
         label: l10n.setupSectionOutStrategy,
-        child: _SegmentedOptionGroup<String>(
+        child: SegmentedChoiceWidget<String>(
           values: const ['straight', 'double', 'master'],
           labels: const ['STRAIGHT', 'DOUBLE', 'MASTER'],
           selected: c.outStrategy,
@@ -252,10 +193,11 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
       ),
       const SizedBox(height: AppSpacing.space4),
       Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        // The boxes stay level when one label takes two lines.
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Expanded(
-            child: _FieldSection(
+            child: LabeledFieldWidget(
               label: l10n.setupSectionRounds,
               child: _RoundsDropdown(
                 fieldLabel: l10n.setupSectionRounds,
@@ -268,10 +210,9 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
           ),
           const SizedBox(width: AppSpacing.space4),
           Expanded(
-            child: _FieldSection(
+            child: LabeledFieldWidget(
               label: l10n.setupSectionLegsToWin,
-              child: _StepperContainer(
-                child: ConfigStepperWidget(
+              child: ConfigStepperWidget(
                   value: c.legsToWin,
                   min: 1,
                   max: 9,
@@ -286,7 +227,6 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
                         _draftConfig = c.copyWith(legsToWin: c.legsToWin + 1),
                   ),
                 ),
-              ),
             ),
           ),
         ],
@@ -296,9 +236,9 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
 
   List<Widget> _buildCricketFields(AppLocalizations l10n, CricketGameConfig c) {
     return [
-      _FieldSection(
+      LabeledFieldWidget(
         label: l10n.setupSectionScoring,
-        child: _SegmentedOptionGroup<String>(
+        child: SegmentedChoiceWidget<String>(
           values: const ['standard', 'cut-throat', 'no-score'],
           labels: const ['STANDARD', 'CUT-THROAT', 'NO SCORE'],
           selected: c.scoring,
@@ -307,9 +247,9 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
         ),
       ),
       const SizedBox(height: AppSpacing.space4),
-      _FieldSection(
+      LabeledFieldWidget(
         label: l10n.setupSectionTargets,
-        child: _SegmentedOptionGroup<String>(
+        child: SegmentedChoiceWidget<String>(
           values: const ['fixed', 'random', 'crazy'],
           labels: const ['FIXED', 'RANDOM', 'CRAZY'],
           selected: c.targetMode,
@@ -319,10 +259,11 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
       ),
       const SizedBox(height: AppSpacing.space4),
       Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        // The boxes stay level when one label takes two lines.
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Expanded(
-            child: _FieldSection(
+            child: LabeledFieldWidget(
               label: l10n.setupSectionRounds,
               child: _RoundsDropdown(
                 fieldLabel: l10n.setupSectionRounds,
@@ -335,10 +276,9 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
           ),
           const SizedBox(width: AppSpacing.space4),
           Expanded(
-            child: _FieldSection(
+            child: LabeledFieldWidget(
               label: l10n.setupSectionLegsToWin,
-              child: _StepperContainer(
-                child: ConfigStepperWidget(
+              child: ConfigStepperWidget(
                   value: c.legsToWin,
                   min: 1,
                   max: 9,
@@ -353,7 +293,6 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
                         c.copyWith(legsToWin: c.legsToWin + 1),
                   ),
                 ),
-              ),
             ),
           ),
         ],
@@ -364,9 +303,9 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
   List<Widget> _buildAroundTheClockFields(
       AppLocalizations l10n, AroundTheClockGameConfig c) {
     return [
-      _FieldSection(
+      LabeledFieldWidget(
         label: l10n.setupSectionVariant,
-        child: _SegmentedOptionGroup<String>(
+        child: SegmentedChoiceWidget<String>(
           values: const ['standard', 'reverse', 'doublesOnly'],
           labels: const ['STANDARD', 'REVERSE', 'DOUBLES ONLY'],
           selected: c.variant,
@@ -381,9 +320,9 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
       AppLocalizations l10n, CheckoutPracticeGameConfig c) {
     return [
       // Target mode (#636): fixed value / random range / progressive pyramid.
-      _FieldSection(
+      LabeledFieldWidget(
         label: l10n.setupSectionCheckoutMode,
-        child: _SegmentedOptionGroup<String>(
+        child: SegmentedChoiceWidget<String>(
           values: const ['fixed', 'random', 'progressive'],
           labels: [
             l10n.checkoutModeFixed,
@@ -395,8 +334,9 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
               setState(() => _draftConfig = c.copyWith(targetMode: v)),
         ),
       ),
+      const SizedBox(height: AppSpacing.space4),
       if (c.targetMode == 'fixed')
-        _FieldSection(
+        LabeledFieldWidget(
           label: l10n.setupSectionCheckout,
           child: _RoundsDropdown(
             fieldLabel: l10n.setupSectionCheckout,
@@ -412,7 +352,7 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
         Row(
           children: [
             Expanded(
-              child: _FieldSection(
+              child: LabeledFieldWidget(
                 label: l10n.setupSectionFrom,
                 child: _RoundsDropdown(
                   fieldLabel: l10n.setupSectionFrom,
@@ -425,9 +365,9 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.space2),
+            const SizedBox(width: AppSpacing.space4),
             Expanded(
-              child: _FieldSection(
+              child: LabeledFieldWidget(
                 label: l10n.setupSectionTo,
                 child: _RoundsDropdown(
                   fieldLabel: l10n.setupSectionTo,
@@ -442,8 +382,9 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
             ),
           ],
         ),
-        if (c.targetMode == 'progressive')
-          _FieldSection(
+        if (c.targetMode == 'progressive') ...[
+          const SizedBox(height: AppSpacing.space4),
+          LabeledFieldWidget(
             label: l10n.setupSectionStep,
             child: _RoundsDropdown(
               fieldLabel: l10n.setupSectionStep,
@@ -455,8 +396,10 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
               },
             ),
           ),
+        ],
       ],
-      _FieldSection(
+      const SizedBox(height: AppSpacing.space4),
+      LabeledFieldWidget(
         label: l10n.setupSectionTargetSuccesses,
         child: _RoundsDropdown(
           fieldLabel: l10n.setupSectionTargetSuccesses,
@@ -472,7 +415,7 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
 
   List<Widget> _buildShanghaiFields(AppLocalizations l10n, ShanghaiGameConfig c) {
     return [
-      _FieldSection(
+      LabeledFieldWidget(
         label: l10n.setupSectionRounds,
         child: _RoundsDropdown(
           fieldLabel: l10n.setupSectionRounds,
@@ -500,7 +443,7 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
 
   List<Widget> _buildCountUpFields(AppLocalizations l10n, CountUpGameConfig c) {
     return [
-      _FieldSection(
+      LabeledFieldWidget(
         label: l10n.setupSectionRounds,
         child: _RoundsDropdown(
           fieldLabel: l10n.setupSectionRounds,
@@ -518,127 +461,7 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
 
 // ── Private helpers ───────────────────────────────────────────────────────────
 
-class _FieldSection extends StatelessWidget {
-  const _FieldSection({required this.label, required this.child});
-
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          label,
-          style: tt.labelSmall?.copyWith(
-            color: cs.onSurfaceVariant,
-            letterSpacing: 0.2,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.space2),
-        child,
-      ],
-    );
-  }
-}
-
-class _SegmentedOptionGroup<T> extends StatelessWidget {
-  const _SegmentedOptionGroup({
-    super.key,
-    required this.values,
-    required this.labels,
-    required this.selected,
-    required this.onSelected,
-  });
-
-  final List<T> values;
-  final List<String> labels;
-  final T selected;
-  final ValueChanged<T> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-
-    return Container(
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppTheme.radiusXLarge),
-      ),
-      child: Row(
-        children: [
-          for (int i = 0; i < values.length; i++)
-            Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
-                child: Material(
-                  color: values[i] == selected
-                      ? cs.primaryFixed
-                      : Colors.transparent,
-                  child: InkWell(
-                    onTap: () => onSelected(values[i]),
-                    splashColor: cs.primaryFixed.withValues(alpha: AppTheme.opacityKineticIconBackground),
-                    highlightColor: cs.primaryFixed.withValues(alpha: 0.08),
-                    child: SizedBox(
-                      height: 48,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: Center(
-                          // Scales down rather than clipping when many
-                          // segments share the row at large text sizes.
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              labels[i],
-                              style: tt.labelMedium?.copyWith(
-                                color: values[i] == selected
-                                    ? cs.onPrimaryFixed
-                                    : cs.onSurfaceVariant,
-                              ),
-                              maxLines: 1,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StepperContainer extends StatelessWidget {
-  const _StepperContainer({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Container(
-      height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space3),
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppTheme.radiusXLarge),
-        border: Border.all(
-          color: cs.outlineVariant.withValues(alpha: AppTheme.opacityGhostBorderLight),
-        ),
-      ),
-      child: Center(child: child),
-    );
-  }
-}
-
+/// Dropdown for a number, or for "no limit" when the value is null.
 class _RoundsDropdown extends StatelessWidget {
   const _RoundsDropdown({
     required this.fieldLabel,
@@ -647,59 +470,30 @@ class _RoundsDropdown extends StatelessWidget {
     required this.onChanged,
   });
 
-  /// The label of the [_FieldSection] this dropdown sits in (ROUNDS,
-  /// CHECKOUT, FROM, ...). Names the expander for screen readers, so each
-  /// dropdown announces its own field rather than "rounds" for all of them.
+  /// The label above this dropdown (ROUNDS, CHECKOUT, FROM, ...). Names the
+  /// expander for screen readers, so each dropdown announces its own field
+  /// rather than "rounds" for all of them.
   final String fieldLabel;
   final int? value;
   final List<int?> items;
   final ValueChanged<int?> onChanged;
 
-  /// The section captions are all caps (ROUNDS, TO); screen readers may spell
-  /// short all-caps words letter by letter, so speak them in sentence case.
+  /// The labels are all caps (ROUNDS, TO); screen readers may spell short
+  /// all-caps words letter by letter, so speak them in sentence case.
   static String _sentenceCase(String label) => label.isEmpty
       ? label
       : label[0].toUpperCase() + label.substring(1).toLowerCase();
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
-    return Container(
-      height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space3),
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppTheme.radiusXLarge),
-        border: Border.all(
-          color: cs.outlineVariant.withValues(alpha: AppTheme.opacityGhostBorderLight),
-        ),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<int?>(
-          value: value,
-          isExpanded: true,
-          icon: Icon(
-            Icons.expand_more,
-            color: cs.primaryFixed,
-            semanticLabel: l10n.setupExpandField(_sentenceCase(fieldLabel)),
-          ),
-          dropdownColor: cs.surfaceContainerLow,
-          style: tt.bodyLarge?.copyWith(color: cs.onSurface),
-          items: items
-              .map(
-                (item) => DropdownMenuItem<int?>(
-                  value: item,
-                  child: item == null
-                      ? Text('∞', semanticsLabel: l10n.setupNoLimit)
-                      : Text('$item'),
-                ),
-              )
-              .toList(),
-          onChanged: onChanged,
-        ),
-      ),
+    return DropdownFieldWidget<int?>(
+      value: value,
+      items: items,
+      labelOf: (item) => item == null ? '∞' : '$item',
+      semanticLabelOf: (item) => item == null ? l10n.setupNoLimit : null,
+      expandSemanticLabel: l10n.setupExpandField(_sentenceCase(fieldLabel)),
+      onChanged: onChanged,
     );
   }
 }

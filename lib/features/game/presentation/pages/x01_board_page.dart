@@ -13,6 +13,7 @@ import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_theme.dart';
 import '../../../../core/utils/screen_wakelock.dart';
 import '../../../../core/widgets/app_header.dart';
+import '../../../../core/widgets/bottom_sheet_frame_widget.dart';
 import '../../../../core/widgets/error_retry_widget.dart';
 import '../../../../core/widgets/loading_spinner_widget.dart';
 import '../../domain/models/match_format.dart';
@@ -241,7 +242,7 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
     final cameraPreview = ref.watch(boardCameraPreviewBuilderProvider);
 
     return asyncState.when(
-      loading: () => Scaffold(body: LoadingSpinnerWidget(color: cs.primary)),
+      loading: () => const Scaffold(body: LoadingSpinnerWidget()),
       error: (err, _) => Scaffold(
         body: ErrorRetryWidget(
           title: l10n.commonError,
@@ -582,18 +583,11 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Text(
-                AppLocalizations.of(context).gameCorrectDart(dartIndex + 1),
-                style: AppTextStyles.titleMedium,
-              ),
-            ),
-            SizedBox(
+      builder: (sheetContext) => BottomSheetFrameWidget(
+        title: AppLocalizations.of(context).gameCorrectDart(dartIndex + 1),
+        titleStyle: AppTextStyles.titleLarge,
+        childPadding: EdgeInsets.zero,
+        child: SizedBox(
               height: MediaQuery.of(sheetContext).size.height * 0.55,
               child: ManualScoringInput(
                 onSegmentTapped: (segment) {
@@ -604,8 +598,6 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
                 },
               ),
             ),
-          ],
-        ),
       ),
     );
   }
@@ -627,18 +619,11 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Text(
-                AppLocalizations.of(context).gameEnterDart,
-                style: AppTextStyles.titleMedium,
-              ),
-            ),
-            SizedBox(
+      builder: (sheetContext) => BottomSheetFrameWidget(
+        title: AppLocalizations.of(context).gameEnterDart,
+        titleStyle: AppTextStyles.titleLarge,
+        childPadding: EdgeInsets.zero,
+        child: SizedBox(
               height: MediaQuery.of(sheetContext).size.height * 0.55,
               // Watch the live turn so the grid disables if the turn ends while
               // the sheet is open (e.g. the camera fills the 3rd dart) — guards
@@ -667,8 +652,6 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
                 },
               ),
             ),
-          ],
-        ),
       ),
     );
   }

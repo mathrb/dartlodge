@@ -20,22 +20,23 @@ class FilterChipRowWidget<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-
     Widget chip({
       required String label,
       required bool isSelected,
       required VoidCallback onTap,
     }) =>
         FilterChip(
-          label: Text(label),
-          selected: isSelected,
-          selectedColor: cs.primaryContainer,
-          checkmarkColor: cs.onPrimaryContainer,
-          backgroundColor: cs.surfaceContainerHighest,
-          labelStyle: TextStyle(
-            color: isSelected ? cs.onPrimaryContainer : cs.onSurfaceVariant,
+          // Colours come from the chip theme. The fill and the weight say
+          // which one is selected; without a check mark, no chip changes
+          // width and moves its neighbours.
+          label: Text(
+            label,
+            style: isSelected
+                ? const TextStyle(fontWeight: FontWeight.w700)
+                : null,
           ),
+          showCheckmark: false,
+          selected: isSelected,
           onSelected: (_) => onTap(),
         );
 
