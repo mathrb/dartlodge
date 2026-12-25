@@ -298,7 +298,7 @@ class _PageHeader extends StatelessWidget {
             maxLines: 1,
             softWrap: false,
             style: AppTextStyles.scoreLarge.copyWith(
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
               letterSpacing: -2.0,
               color: cs.onSurface,
             ),
@@ -347,8 +347,6 @@ class _LastPlayedCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        splashColor: AppTheme.kineticSplashColor,
-        highlightColor: AppTheme.kineticSplashColor,
         child: Container(
           decoration: _cardDecoration(cs),
           padding: const EdgeInsets.all(20),
@@ -498,21 +496,19 @@ class _VariantRow extends StatelessWidget {
       button: true,
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
+        borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          splashColor: AppTheme.kineticSplashColor,
-          highlightColor: AppTheme.kineticSplashColor,
           child: Container(
             constraints: const BoxConstraints(minHeight: 64),
             decoration: isSelected
-                ? AppTheme.kineticCardDecoration(cs).copyWith(
+                ? AppTheme.outlinedCardDecoration(cs).copyWith(
                     border: Border(
                       left: BorderSide(color: cs.primaryFixed, width: 4),
                     ),
                   )
-                : AppTheme.kineticCardDecoration(cs),
+                : AppTheme.outlinedCardDecoration(cs),
             padding: const EdgeInsets.fromLTRB(32, 20, 16, 20),
             child: Row(
               children: [
@@ -520,7 +516,7 @@ class _VariantRow extends StatelessWidget {
                   child: Text(
                     title.toUpperCase(),
                     style: AppTextStyles.scoreMedium.copyWith(
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                       letterSpacing: -2.4,
                       color: isSelected
                           ? AppTheme.accentForeground(context)

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
-import 'package:dart_lodge/core/utils/app_colors.dart';
 import 'package:dart_lodge/core/utils/app_spacing.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
@@ -147,7 +146,7 @@ class _GameConfigPanelState extends State<GameConfigPanel> {
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(52),
                 backgroundColor: cs.primaryFixed,
-                foregroundColor: AppColors.onPrimaryFixed,
+                foregroundColor: cs.onPrimaryFixed,
                 disabledBackgroundColor: cs.surfaceContainerLow,
                 disabledForegroundColor:
                     cs.onSurfaceVariant.withValues(alpha: AppTheme.opacityDisabled),
@@ -598,7 +597,7 @@ class _SegmentedOptionGroup<T> extends StatelessWidget {
                               labels[i],
                               style: tt.labelMedium?.copyWith(
                                 color: values[i] == selected
-                                    ? AppColors.onPrimaryFixed
+                                    ? cs.onPrimaryFixed
                                     : cs.onSurfaceVariant,
                               ),
                               maxLines: 1,

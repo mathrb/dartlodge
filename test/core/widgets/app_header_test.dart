@@ -20,7 +20,7 @@ void main() {
     expect(find.text('DARTLODGE'), findsNothing);
   });
 
-  testWidgets('untitled wordmark is two-tone: DART neon + LODGE on-surface '
+  testWidgets('untitled wordmark is two-tone: DART accent + LODGE on-surface '
       '(#692)', (tester) async {
     await tester.pumpWidget(wrap(const AppHeader()));
     final cs = Theme.of(tester.element(find.byType(AppHeader))).colorScheme;
@@ -33,7 +33,7 @@ void main() {
     final spans = root.children!.cast<TextSpan>();
 
     expect(spans.map((s) => s.text).toList(), ['DART', 'LODGE']);
-    expect(spans[0].style!.color, cs.primaryFixed); // DART = brand neon
+    expect(spans[0].style!.color, cs.primaryFixed); // DART = accent
     expect(spans[1].style!.color, cs.onSurface); // LODGE = neutral on-surface
     expect(spans[0].style!.color, isNot(spans[1].style!.color));
   });

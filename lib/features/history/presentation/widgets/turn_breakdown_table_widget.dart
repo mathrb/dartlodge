@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 import 'package:flutter/material.dart';
+
+import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:flutter/rendering.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/core/utils/name_formatter.dart';
@@ -160,7 +162,7 @@ class _TurnTable extends StatelessWidget {
             softWrap: false,
             style: theme.textTheme.labelSmall?.copyWith(
               color: color,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
               letterSpacing: 0.2,
             ),
           ),
@@ -208,7 +210,9 @@ class _TurnTable extends StatelessWidget {
                 ? Icons.check_circle
                 : Icons.cancel,
             size: 18,
-            color: row.targetCompleted == true ? cs.primary : cs.outline,
+            color: row.targetCompleted == true
+                ? cs.primary
+                : cs.onSurfaceVariant,
             semanticLabel: row.targetCompleted == true
                 ? l10n.historyCompleted
                 : l10n.historyNotCompleted,
@@ -225,7 +229,7 @@ class _TurnTable extends StatelessWidget {
                   softWrap: false,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: cs.primary,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: 1.2,
                   ),
                 )
@@ -308,7 +312,7 @@ class _TurnTable extends StatelessWidget {
     const cellPadding = EdgeInsets.symmetric(horizontal: 8, vertical: 8);
     final headingStyle = theme.textTheme.labelSmall?.copyWith(
       color: cs.onSurfaceVariant,
-      fontWeight: FontWeight.w900,
+      fontWeight: FontWeight.w700,
       letterSpacing: 1.1,
     );
     Widget heading(String h) => Text(
@@ -559,7 +563,7 @@ class _AtcSegmentTable extends StatelessWidget {
     const cellPadding = EdgeInsets.symmetric(horizontal: 12, vertical: 8);
     final headingStyle = theme.textTheme.labelSmall?.copyWith(
       color: cs.onSurfaceVariant,
-      fontWeight: FontWeight.w900,
+      fontWeight: FontWeight.w700,
       letterSpacing: 1.1,
     );
     Widget headCell(String s) =>
@@ -622,21 +626,11 @@ class _DartChip extends StatelessWidget {
 
   final String canonical;
 
-  Color _bg(ColorScheme cs) {
-    if (canonical == 'MISS') return cs.surfaceContainerHigh;
-    if (canonical.startsWith('T')) return cs.tertiaryContainer;
-    if (canonical.startsWith('D')) return cs.secondaryContainer;
-    if (canonical == 'SB' || canonical == 'DB') return cs.primaryContainer;
-    return cs.surfaceContainerHighest;
-  }
-
-  Color _fg(ColorScheme cs) {
-    if (canonical == 'MISS') return cs.onSurfaceVariant;
-    if (canonical.startsWith('T')) return cs.onTertiaryContainer;
-    if (canonical.startsWith('D')) return cs.onSecondaryContainer;
-    if (canonical == 'SB' || canonical == 'DB') return cs.onPrimaryContainer;
-    return cs.onSurface;
-  }
+  /// Doubles and triples are outlined, singles are not: the same code as the
+  /// keys of the boards (DESIGN_SYSTEM.md §7.1).
+  bool get _isMultiple =>
+      canonical != 'DB' &&
+      (canonical.startsWith('D') || canonical.startsWith('T'));
 
   @override
   Widget build(BuildContext context) {
@@ -644,8 +638,12 @@ class _DartChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: _bg(cs),
-        borderRadius: BorderRadius.circular(6),
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
+        border: Border.all(
+          color: _isMultiple ? cs.outline : Colors.transparent,
+          width: AppTheme.outlineWidth,
+        ),
       ),
       child: Text(
         canonical,
@@ -656,7 +654,9 @@ class _DartChip extends StatelessWidget {
         softWrap: false,
         overflow: TextOverflow.visible,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: _fg(cs),
+              color: canonical == 'MISS'
+                  ? cs.onSurfaceVariant
+                  : cs.onSurface,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.5,
             ),

@@ -4,19 +4,18 @@
 // score token that fits its width, and the row wraps when even the
 // smallest token does not fit.
 
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'package:dart_lodge/core/utils/app_text_styles.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/features/game/domain/models/game_state.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/player_score_section_widget.dart';
+
 
 const _names = ['Alice', 'Bob', 'Charlotte', 'Dmitri', 'Eve', 'Farid'];
 const _scores = [467, 501, 501, 501, 481, 501];
@@ -106,18 +105,6 @@ void _expectNotClipped(RenderParagraph p, String label) {
 double _fontSize(RenderParagraph p) => (p.text as TextSpan).style!.fontSize!;
 
 void main() {
-  setUpAll(() async {
-    // Measure with the real Space Grotesk instead of the test font, so the
-    // tokens chosen here are the ones a phone gets.
-    GoogleFonts.config.allowRuntimeFetching = false;
-    final family = AppTextStyles.scoreMedium.fontFamily!;
-    final bytes = File('assets/fonts/google_fonts/SpaceGrotesk-Bold.ttf')
-        .readAsBytesSync();
-    await (FontLoader(
-      family,
-    )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
-  });
-
   for (final width in [412.0, 360.0]) {
     for (var players = 1; players <= 6; players++) {
       testWidgets('$players players at $width dp: no remaining is clipped', (
@@ -135,7 +122,7 @@ void main() {
     }
   }
 
-  // "4" is Space Grotesk's widest digit, so a 444 is the tightest 3-digit
+  // "4" is the widest digit of the typeface, so a 444 is the tightest 3-digit
   // case: a token picked within the card border's 2 px of the limit clips
   // it. Scan phone widths for every player count.
   testWidgets('444 for every player fits at every width from 300 to 480 dp', (

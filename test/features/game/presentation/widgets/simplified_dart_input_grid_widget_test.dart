@@ -263,7 +263,7 @@ void main() {
       expect(thrown, isEmpty);
     });
   });
-  // The dots and the Bull "25" sub-label used the brand neon `primaryFixed`
+  // The dots and the Bull "25" sub-label used the former brand neon `primaryFixed`
   // at 70% in both themes (~1.1:1 on the light keys). They now go through
   // `AppTheme.boardAccent`, like the full keypad.
   group('accent colour', () {
@@ -272,7 +272,7 @@ void main() {
         .map((d) => d.color)
         .toList();
 
-    testWidgets('light theme: dots are primary, never the neon',
+    testWidgets('light theme: dots take the accent',
         (tester) async {
       await tester.pumpWidget(
           _wrap(SimplifiedDartInputGridWidget(onSegmentTapped: (_) {})));
@@ -282,13 +282,13 @@ void main() {
       expect(colours, everyElement(AppColors.primary));
     });
 
-    testWidgets('dark theme: dots keep the neon at 70%', (tester) async {
+    testWidgets('dark theme: dots take the accent', (tester) async {
       await tester.pumpWidget(_wrap(
           SimplifiedDartInputGridWidget(onSegmentTapped: (_) {}),
           dark: true));
 
       expect(dotColours(tester),
-          everyElement(AppColorsDark.primaryFixed.withValues(alpha: 0.7)));
+          everyElement(AppColorsDark.primary));
     });
   });
 }

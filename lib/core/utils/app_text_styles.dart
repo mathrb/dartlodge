@@ -1,79 +1,187 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
-/// Design token text styles (DESIGN_SYSTEM.md §3).
+/// Design token text styles (DESIGN_SYSTEM.md §3.2).
 ///
-/// Space Grotesk: display, headlines, labels, score numerals.
-/// Inter: body text, titles, game-specific button labels.
+/// One family, Barlow Semi Condensed, in weights 500, 600 and 700. Another
+/// weight needs its `.ttf` declared in `pubspec.yaml` first.
+///
+/// `letterSpacing: 0` is explicit: left out, it is inherited from Material's
+/// default text style, and a numeral is then wider than it was measured.
 abstract final class AppTextStyles {
-  // ── Score display (Space Grotesk Bold) ──────────────────────────────────
-  static TextStyle get scoreActive =>
-      GoogleFonts.spaceGrotesk(fontSize: 80, fontWeight: FontWeight.w700, height: 1.0);
+  /// Family name declared in `pubspec.yaml`.
+  static const String fontFamily = 'BarlowSemiCondensed';
 
-  static TextStyle get scoreLarge =>
-      GoogleFonts.spaceGrotesk(fontSize: 64, fontWeight: FontWeight.w700, height: 1.0);
+  // Scores (weight 600, line height 1.0)
+  static const TextStyle scoreActive = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 96,
+    fontWeight: FontWeight.w600,
+    height: 1.0,
+    letterSpacing: 0,
+  );
 
-  static TextStyle get scoreInactive =>
-      GoogleFonts.spaceGrotesk(fontSize: 56, fontWeight: FontWeight.w700, height: 1.0);
+  static const TextStyle scoreLarge = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 72,
+    fontWeight: FontWeight.w600,
+    height: 1.0,
+    letterSpacing: 0,
+  );
 
-  static TextStyle get scoreMedium =>
-      GoogleFonts.spaceGrotesk(fontSize: 48, fontWeight: FontWeight.w700, height: 52 / 48);
+  static const TextStyle scoreInactive = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 60,
+    fontWeight: FontWeight.w600,
+    height: 1.0,
+    letterSpacing: 0,
+  );
 
-  static TextStyle get scoreSmall =>
-      GoogleFonts.spaceGrotesk(fontSize: 36, fontWeight: FontWeight.w700, height: 40 / 36);
+  static const TextStyle scoreSlot = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 54,
+    fontWeight: FontWeight.w600,
+    height: 1.0,
+    letterSpacing: 0,
+  );
 
-  /// Floor of the game-board score ladder: used only when a card is too
-  /// narrow for `scoreSmall` (DESIGN_SYSTEM.md §3.2).
-  static TextStyle get scoreCompact =>
-      GoogleFonts.spaceGrotesk(fontSize: 28, fontWeight: FontWeight.w700, height: 32 / 28);
+  static const TextStyle scoreMedium = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 52,
+    fontWeight: FontWeight.w600,
+    height: 1.0,
+    letterSpacing: 0,
+  );
 
-  /// Floor of the X01 opponent chips: used only when a chip is too narrow
-  /// for `scoreCompact` (DESIGN_SYSTEM.md §3.2).
-  static TextStyle get scoreChip =>
-      GoogleFonts.spaceGrotesk(fontSize: 24, fontWeight: FontWeight.w700, height: 28 / 24);
+  static const TextStyle scoreSmall = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 40,
+    fontWeight: FontWeight.w600,
+    height: 1.0,
+    letterSpacing: 0,
+  );
 
-  // ── Headlines / Display (Space Grotesk) ─────────────────────────────────
-  static TextStyle get displayLarge =>
-      GoogleFonts.spaceGrotesk(fontSize: 56, fontWeight: FontWeight.w500, height: 1.1, letterSpacing: -1.12);
+  /// Opponent chips with 2 or more opponents; floor of the Count-Up cards.
+  static const TextStyle scoreCompact = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 28,
+    fontWeight: FontWeight.w600,
+    height: 1.0,
+    letterSpacing: 0,
+  );
 
-  static TextStyle get headlineLarge =>
-      GoogleFonts.spaceGrotesk(fontSize: 24, fontWeight: FontWeight.w700, height: 32 / 24);
+  /// Floor of the X01 opponent chips and of the Cricket header.
+  static const TextStyle scoreChip = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 24,
+    fontWeight: FontWeight.w600,
+    height: 1.0,
+    letterSpacing: 0,
+  );
 
-  static TextStyle get headlineMedium =>
-      GoogleFonts.spaceGrotesk(fontSize: 28, fontWeight: FontWeight.w700, height: 1.2);
+  static const TextStyle segmentButton = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 20,
+    fontWeight: FontWeight.w600,
+    height: 1.0,
+    letterSpacing: 0,
+  );
 
-  static TextStyle get headlineSmall =>
-      GoogleFonts.spaceGrotesk(fontSize: 20, fontWeight: FontWeight.w600, height: 28 / 20);
+  // Headlines and titles
+  static const TextStyle headlineLarge = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 40,
+    fontWeight: FontWeight.w600,
+    height: 1.0,
+    letterSpacing: 0,
+  );
 
-  // ── Labels (Space Grotesk) ───────────────────────────────────────────────
-  static TextStyle get labelLarge =>
-      GoogleFonts.spaceGrotesk(fontSize: 14, fontWeight: FontWeight.w500, height: 20 / 14, letterSpacing: 0.7);
+  static const TextStyle headlineMedium = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 30,
+    fontWeight: FontWeight.w600,
+    height: 1.1,
+    letterSpacing: 0,
+  );
 
-  static TextStyle get labelMedium =>
-      GoogleFonts.spaceGrotesk(fontSize: 12, fontWeight: FontWeight.w700, height: 1.3, letterSpacing: 0.6);
+  static const TextStyle headlineSmall = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 28,
+    fontWeight: FontWeight.w600,
+    height: 1.1,
+    letterSpacing: 0,
+  );
 
-  static TextStyle get labelSmall =>
-      GoogleFonts.spaceGrotesk(fontSize: 11, fontWeight: FontWeight.w700, height: 1.45, letterSpacing: 0.55);
+  static const TextStyle titleLarge = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 24,
+    fontWeight: FontWeight.w600,
+    height: 1.2,
+    letterSpacing: 0,
+  );
 
-  // ── Titles / Body / Game buttons (Inter) ────────────────────────────────
-  static TextStyle get titleMedium =>
-      GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.w600, height: 1.4);
+  static const TextStyle titleMedium = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 20,
+    fontWeight: FontWeight.w600,
+    height: 1.2,
+    letterSpacing: 0,
+  );
 
-  static TextStyle get bodyLarge =>
-      GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w400, height: 24 / 16);
+  static const TextStyle titleSmall = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 19,
+    fontWeight: FontWeight.w600,
+    height: 1.2,
+    letterSpacing: 0,
+  );
 
-  static TextStyle get bodyMedium =>
-      GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w400, height: 1.5);
+  // Body
+  static const TextStyle bodyLarge = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 17,
+    fontWeight: FontWeight.w500,
+    height: 1.35,
+    letterSpacing: 0,
+  );
 
-  static TextStyle get bodySmall =>
-      GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w400, height: 16 / 12);
+  static const TextStyle bodyMedium = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16,
+    fontWeight: FontWeight.w500,
+    height: 1.35,
+    letterSpacing: 0,
+  );
 
-  static TextStyle get playerName =>
-      GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600, height: 20 / 16);
+  static const TextStyle bodySmall = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 15,
+    fontWeight: FontWeight.w500,
+    height: 1.3,
+    letterSpacing: 0,
+  );
 
-  static TextStyle get segmentButton =>
-      GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.w600, height: 1.0);
+  // Labels
+  static const TextStyle labelLarge = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 19,
+    fontWeight: FontWeight.w700,
+    height: 1.0,
+    letterSpacing: 0,
+  );
 
-  static TextStyle get multiplierLabel =>
-      GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w500, height: 14 / 11);
+  static const TextStyle labelMedium = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 17,
+    fontWeight: FontWeight.w600,
+    height: 1.0,
+    letterSpacing: 0,
+  );
+
+  static const TextStyle labelSmall = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    height: 1.2,
+    letterSpacing: 0,
+  );
 }

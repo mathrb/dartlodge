@@ -659,8 +659,6 @@ class _BottomActionBar extends StatelessWidget {
               child: InkWell(
                 onTap: canUndo ? onUndo : null,
                 borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
-                splashColor: AppTheme.kineticSplashColor,
-                highlightColor: AppTheme.kineticSplashColor,
                 child: Container(
                   width: 56,
                   height: 56,
@@ -682,7 +680,7 @@ class _BottomActionBar extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            // Next player / round — primary neon button
+            // Next player / round — main action
             Expanded(
               child: PulsingNextButtonWidget(
                 label: isMultiplayer ? l10n.gameNextPlayer : l10n.gameNextRound,

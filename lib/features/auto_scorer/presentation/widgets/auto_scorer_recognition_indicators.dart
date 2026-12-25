@@ -17,15 +17,15 @@ import 'package:flutter/material.dart';
 const double kRecognitionHaloWidth = 3.0;
 
 /// Colour of a recognition grade — the in-game halo, and the aim view's status
-/// banner. Red (nothing) → amber (getting there) →
-/// green (good). Design tokens only: `error` from the scheme, `award` and
-/// `success` from [AppTheme], so both themes stay accessible.
+/// banner (DESIGN_SYSTEM.md §7.5): `error` (nothing seen), neutral (getting
+/// there), `success` (board recognised). The accent is not a state colour, and
+/// in the light theme it is a green close to `success`.
 Color recognitionColor(BuildContext context, RecognitionGrade grade) {
   switch (grade) {
     case RecognitionGrade.none:
       return Theme.of(context).colorScheme.error;
     case RecognitionGrade.partial:
-      return AppTheme.award(context);
+      return Theme.of(context).colorScheme.onSurfaceVariant;
     case RecognitionGrade.ready:
       return AppTheme.success(context);
   }

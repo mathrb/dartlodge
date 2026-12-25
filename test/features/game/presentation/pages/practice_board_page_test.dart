@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:dart_lodge/core/utils/app_text_styles.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
 import 'package:go_router/go_router.dart';
@@ -727,9 +728,9 @@ void main() {
     expect(dartboardFinder, findsWidgets);
   });
 
-  // ── 8. Target label uses scoreMedium / Space Grotesk + primary color ──────
+  // ── 8. Target label uses the app font + primary color ──────
 
-  testWidgets('8. Target label uses Oswald font and primary color',
+  testWidgets('8. Target label uses the app font and primary color',
       (tester) async {
     final gs = _practiceState(
       competitor: _practiceCompetitor(currentTarget: 17, practiceRound: 17),
@@ -749,7 +750,7 @@ void main() {
 
     final text = tester.widget<Text>(targetWidget);
     expect(text.style?.color, colorScheme.primary);
-    expect(text.style?.fontFamily?.toLowerCase().contains('spacegrotesk'), isTrue);
+    expect(text.style?.fontFamily, AppTextStyles.fontFamily);
   });
 
   // ── 11. Undo disabled when dartsThrownInTurn=0 and no dart throws ─────────
@@ -2204,7 +2205,7 @@ void main() {
         expect(tester.takeException(), isNull);
         final scoreText = tester.widget<Text>(find.text('Score: 27'));
         final theme = Theme.of(tester.element(find.text('Score: 27')));
-        expect(scoreText.style?.fontSize, 28);
+        expect(scoreText.style?.fontSize, AppTextStyles.headlineMedium.fontSize);
         expect(scoreText.style?.color, theme.colorScheme.onSurface);
 
         // The score and both inputs sit fully inside the viewport.

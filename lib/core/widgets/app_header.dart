@@ -59,7 +59,7 @@ class AppHeader extends StatelessWidget {
                     ),
                   )
                 // Two-tone brand wordmark matching the marketing landing page
-                // (#692): DART in brand neon, LODGE in the neutral on-surface
+                // (#692): DART in the accent, LODGE in the neutral on-surface
                 // colour (theme-adaptive — light text on dark, dark on light).
                 // One line, scaled down when the slot is too narrow: at large
                 // system text the word otherwise broke ("DARTLODG" / "E").

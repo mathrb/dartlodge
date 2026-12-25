@@ -62,7 +62,7 @@ class AchievementCard extends StatelessWidget {
               children: [
                 Text(
                   achievementTitle(l10n, a),
-                  style: tt.labelLarge?.copyWith(color: titleColor),
+                  style: tt.titleSmall?.copyWith(color: titleColor),
                 ),
                 const SizedBox(height: AppSpacing.space1),
                 Text(

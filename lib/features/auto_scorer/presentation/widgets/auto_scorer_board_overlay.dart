@@ -558,7 +558,7 @@ class _AutoScorerBoardOverlayState
                 child: CircularProgressIndicator(strokeWidth: 2)),
           )
         else
-          FilledButton.tonalIcon(
+          OutlinedButton.icon(
             onPressed: _start,
             icon: const Icon(Icons.videocam_outlined, size: 18),
             label: Text(l10n.autoScorerStartCamera),

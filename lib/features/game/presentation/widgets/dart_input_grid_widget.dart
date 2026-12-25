@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
-import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_theme.dart';
 import 'dot_row_widget.dart';
@@ -66,7 +65,7 @@ class DartInputGridWidget extends StatelessWidget {
                     dots: 2,
                     bgColor: cs.surfaceContainerLow,
                     textColor: cs.onSurfaceVariant,
-                    dotColor: AppTheme.boardAccent(context, darkAlpha: 0.7),
+                    dotColor: AppTheme.boardAccent(context),
                     onTap: onSegmentTapped,
                     enabled: enabled,
                   ),
@@ -80,7 +79,7 @@ class DartInputGridWidget extends StatelessWidget {
                     dots: 2,
                     bgColor: cs.surfaceContainerLow,
                     textColor: cs.onSurfaceVariant,
-                    dotColor: AppTheme.boardAccent(context, darkAlpha: 0.7),
+                    dotColor: AppTheme.boardAccent(context),
                     onTap: onSegmentTapped,
                     enabled: enabled,
                   ),
@@ -94,7 +93,7 @@ class DartInputGridWidget extends StatelessWidget {
                     dots: 3,
                     bgColor: cs.surfaceContainer,
                     textColor: cs.onSurfaceVariant,
-                    dotColor: AppTheme.boardAccent(context, darkAlpha: 0.7),
+                    dotColor: AppTheme.boardAccent(context),
                     onTap: onSegmentTapped,
                     enabled: enabled,
                   ),
@@ -108,7 +107,7 @@ class DartInputGridWidget extends StatelessWidget {
                     dots: 3,
                     bgColor: cs.surfaceContainer,
                     textColor: cs.onSurfaceVariant,
-                    dotColor: AppTheme.boardAccent(context, darkAlpha: 0.7),
+                    dotColor: AppTheme.boardAccent(context),
                     onTap: onSegmentTapped,
                     enabled: enabled,
                   ),
@@ -131,8 +130,6 @@ class DartInputGridWidget extends StatelessWidget {
                     child: InkWell(
                       onTap: enabled ? () => onSegmentTapped('MISS') : null,
                       borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-                      splashColor: AppTheme.kineticSplashColor,
-                      highlightColor: AppTheme.kineticSplashColor,
                       child: Container(
                         decoration: BoxDecoration(
                           color: cs.surfaceContainerLowest,
@@ -158,8 +155,6 @@ class DartInputGridWidget extends StatelessWidget {
                     child: InkWell(
                       onTap: enabled ? () => onSegmentTapped('SB') : null,
                       borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-                      splashColor: AppTheme.kineticSplashColor,
-                      highlightColor: AppTheme.kineticSplashColor,
                       child: Container(
                         decoration: BoxDecoration(
                           color: cs.surfaceContainerHighest,
@@ -182,9 +177,8 @@ class DartInputGridWidget extends StatelessWidget {
                               ),
                               Text(
                                 'BULL',
-                                style: AppTextStyles.multiplierLabel.copyWith(
-                                  color: AppTheme.boardAccent(context,
-                                      darkAlpha: 0.7),
+                                style: AppTextStyles.labelSmall.copyWith(
+                                  color: AppTheme.boardAccent(context),
                                 ),
                               ),
                             ],
@@ -203,8 +197,6 @@ class DartInputGridWidget extends StatelessWidget {
                     child: InkWell(
                       onTap: enabled ? () => onSegmentTapped('DB') : null,
                       borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-                      splashColor: AppTheme.kineticSplashColor,
-                      highlightColor: AppTheme.kineticSplashColor,
                       child: Container(
                         decoration: BoxDecoration(
                           color: cs.primaryFixed,
@@ -223,12 +215,12 @@ class DartInputGridWidget extends StatelessWidget {
                               Text(
                                 '50',
                                 style: AppTextStyles.segmentButton
-                                    .copyWith(color: AppColors.onPrimaryFixed),
+                                    .copyWith(color: cs.onPrimaryFixed),
                               ),
                               Text(
                                 'BULL',
-                                style: AppTextStyles.multiplierLabel.copyWith(
-                                  color: AppColors.onPrimaryFixed,
+                                style: AppTextStyles.labelSmall.copyWith(
+                                  color: cs.onPrimaryFixed,
                                 ),
                               ),
                             ],
@@ -336,8 +328,6 @@ class _GridCell extends StatelessWidget {
       child: InkWell(
         onTap: enabled ? () => onTap(segment) : null,
         borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-        splashColor: AppTheme.kineticSplashColor,
-        highlightColor: AppTheme.kineticSplashColor,
         child: Container(
           decoration: BoxDecoration(
             color: bgColor,
@@ -366,7 +356,7 @@ class _GridCell extends StatelessWidget {
                       ExcludeSemantics(
                         child: Text(
                           prefix,
-                          style: AppTextStyles.multiplierLabel.copyWith(
+                          style: AppTextStyles.labelSmall.copyWith(
                             color: dotColor,
                             fontWeight: FontWeight.w700,
                           ),

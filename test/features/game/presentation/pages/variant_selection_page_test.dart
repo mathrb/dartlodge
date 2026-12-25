@@ -300,7 +300,7 @@ void main() {
     });
   });
   // The "LATEST PLAYED" over-line and the selected variant title used the
-  // brand neon `primaryFixed` in both themes (~1.2:1 on the light cards).
+  // former brand neon `primaryFixed` in both themes (~1.2:1 on the light cards).
   // They are accent TEXT, so they go through `AppTheme.accentForeground`.
   group('VariantSelectionPage — accent text colour', () {
     const config501 = GameConfig.x01(
@@ -335,7 +335,7 @@ void main() {
       expect(colourOf(tester, '501'), AppColors.primary);
     });
 
-    testWidgets('dark theme: both keep the neon', (tester) async {
+    testWidgets('dark theme: both keep the accent', (tester) async {
       await tester.pumpWidget(_buildApp('x01',
           setupState: selected, lastConfig: config301, dark: true));
       await tester.pumpAndSettle();

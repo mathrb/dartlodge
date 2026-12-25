@@ -1,4 +1,4 @@
-/// Design token spacing constants (DESIGN_SYSTEM.md §5).
+/// Design token spacing constants (DESIGN_SYSTEM.md §4).
 /// All values are in logical pixels on a 4-point grid.
 abstract final class AppSpacing {
   static const double space1  = 4;

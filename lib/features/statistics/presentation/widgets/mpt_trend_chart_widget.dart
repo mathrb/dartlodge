@@ -65,6 +65,7 @@ class MptTrendChartWidget extends ConsumerWidget {
         minY: 0,
         lineTouchData: LineTouchData(
           touchTooltipData: LineTouchTooltipData(
+            getTooltipColor: (_) => theme.colorScheme.onSurface,
             getTooltipItems: (touchedSpots) {
               return touchedSpots.map((spot) {
                 final idx = spot.x.toInt();
@@ -77,7 +78,7 @@ class MptTrendChartWidget extends ConsumerWidget {
                 return LineTooltipItem(
                   '$mptStr MPT\n$dateStr',
                   TextStyle(
-                    color: theme.colorScheme.onPrimaryContainer,
+                    color: theme.colorScheme.surface,
                     fontSize: 12,
                   ),
                 );

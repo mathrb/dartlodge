@@ -38,8 +38,6 @@ class GlossaryTermLabel extends StatelessWidget {
       child: InkWell(
         onTap: () => showStatGlossaryDialog(context, term),
         borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-        splashColor: AppTheme.kineticSplashColor,
-        highlightColor: AppTheme.kineticSplashColor,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

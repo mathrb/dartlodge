@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:dart_lodge/core/utils/app_text_styles.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
 import 'package:go_router/go_router.dart';
@@ -575,9 +576,9 @@ void main() {
     expect(find.text('CAROL'), findsWidgets);
   });
 
-  // ── 5. Active player card has neon accent bar ────────────────────────────────
+  // ── 5. Active player card has accent bar ────────────────────────────────
 
-  testWidgets('5. Active column has 4dp neon accent bar; inactive has none',
+  testWidgets('5. Active column has 4dp accent bar; inactive has none',
       (tester) async {
     _setPhoneViewport(tester);
     final gs = _gameState(
@@ -591,7 +592,7 @@ void main() {
     await tester.pumpWidget(_buildApp(notifier));
     await tester.pumpAndSettle();
 
-    // The active player card has a neon accent bar: a Container with
+    // The active player card has a accent bar: a Container with
     // BoxDecoration color == cs.primaryFixed (== AppColors.primaryFixed) and width == 4.
     final containers = tester.widgetList<Container>(find.byType(Container));
     final accentBars = containers.where((c) {
@@ -802,11 +803,11 @@ void main() {
   });
 
   // ── 13d. Checkout band readable in the light theme ────────────────────────
-  // The route used the brand neon `primaryFixed` in both themes (1.16:1 on
+  // The route used the former brand neon `primaryFixed` in both themes (1.16:1 on
   // the light grey band) and the idle label/placeholder were at alpha
   // 0.35/0.25 (1.56:1 / 1.36:1).
 
-  testWidgets('13d. Light theme: checkout route uses primary, not the neon',
+  testWidgets('13d. Light theme: checkout route uses the accent',
       (tester) async {
     _setPhoneViewport(tester);
     final gs = _gameState(competitors: [_competitor(score: 141)]);
@@ -821,7 +822,7 @@ void main() {
         greaterThanOrEqualTo(4.5));
   });
 
-  testWidgets('13e. Dark theme: checkout route keeps the neon',
+  testWidgets('13e. Dark theme: checkout route keeps the accent',
       (tester) async {
     _setPhoneViewport(tester);
     final gs = _gameState(competitors: [_competitor(score: 141)]);
@@ -1422,7 +1423,7 @@ void main() {
 
     final placeholder = tester
         .widget<Text>(find.text('Suggestions appear in checkout range'));
-    expect(placeholder.style?.fontSize, 14); // labelLarge, not headlineMedium
+    expect(placeholder.style?.fontSize, AppTextStyles.labelSmall.fontSize);
   });
 
   testWidgets(
@@ -1439,7 +1440,7 @@ void main() {
 
     expect(find.text('Suggestions appear in checkout range'), findsNothing);
     final suggestion = tester.widget<Text>(find.text('D20'));
-    expect(suggestion.style?.fontSize, 28); // headlineMedium
+    expect(suggestion.style?.fontSize, AppTextStyles.headlineMedium.fontSize);
   });
 
   // ── 40. Manual entry captures the frame as labelled training data (#537) ─────

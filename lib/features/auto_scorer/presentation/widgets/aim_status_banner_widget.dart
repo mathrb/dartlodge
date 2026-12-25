@@ -1,3 +1,4 @@
+import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/framing/recognition_state.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/auto_scorer_recognition_indicators.dart';
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/calibration_marker_diagram_widget.dart';
@@ -16,10 +17,12 @@ const double kAimBannerDiagramSize = 44;
 /// of white text laid straight on the camera image, whose legibility depended
 /// on whatever the player happened to have behind their board.
 ///
-/// The fill carries the state — the outline only sharpens the block against the
-/// camera image, and says nothing on its own. Opaque, so the text does not
-/// depend on the picture underneath. And the four dots sit where they sit on a
-/// real board, which is the part a row of identical pips could never say.
+/// The frame carries the state, with the colours and the thickness of the
+/// in-game camera frame, and the message and the board diagram say it again
+/// without colour. The fill is the plain background: a tint of the state colour
+/// took the text below 4.5:1. Opaque, so the text does not depend on the
+/// picture underneath. And the four dots sit where they sit on a real board,
+/// which is the part a row of identical pips could never say.
 class AimStatusBanner extends StatelessWidget {
   const AimStatusBanner({
     super.key,
@@ -43,25 +46,15 @@ class AimStatusBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    // Tinted, not saturated: blended over a surface so the block is fully
-    // opaque and the text keeps a surface contrast pair, while the tint still
-    // reads as red / amber / green at a glance. A flat fill of the grade colour
-    // would fight the board drawing sitting on it.
-    //
-    // The 0.55 is measured, not guessed: rendered to an image and looked at
-    // over a camera-coloured background, a third of the way felt like the same
-    // brown as the room behind it and left the border doing all the work.
-    final tint = Color.alphaBlend(
-      recognitionColor(context, recognition.grade).withValues(alpha: 0.55),
-      scheme.surfaceContainerHighest,
-    );
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: tint,
-        borderRadius: BorderRadius.circular(12),
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
         border: Border.all(
-            color: recognitionColor(context, recognition.grade), width: 2),
+          color: recognitionColor(context, recognition.grade),
+          width: kRecognitionHaloWidth,
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

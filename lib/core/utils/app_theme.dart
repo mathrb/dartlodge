@@ -2,21 +2,29 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_text_styles.dart';
 
-/// App theme factories (DESIGN_SYSTEM.md §6, §11).
+/// App theme factories (DESIGN_SYSTEM.md §6, §14).
 /// Build exact-token ColorSchemes — never use ColorScheme.fromSeed.
 abstract final class AppTheme {
-  // Shape tokens — use radiusNone (0) in Match Boards only.
-  // Use radiusLarge / radiusXLarge / radiusFull for all Admin/Nav components.
-  static const double radiusNone    = 0.0;
-  static const double radiusSmall   = 8.0;
-  static const double radiusMedium  = 12.0;
-  static const double radiusLarge   = 16.0;
-  static const double radiusXLarge  = 24.0;
-  static const double radiusFull    = 9999.0;
+  // Shape tokens (DESIGN_SYSTEM.md §6). No other value.
+  static const double radiusNone = 0; // full-width bars
+  static const double radiusSmall = 4; // keys, badges, small tags
+  static const double radiusMedium = 6; // buttons, cards, fields, chips
+  static const double radiusLarge = 10; // dialog, menu
+  static const double radiusXLarge = 12; // bottom sheet, top corners only
+  static const double radiusFull = 9999; // switch, slider thumb, sheet handle
+
+  // Outline widths (DESIGN_SYSTEM.md §2.5).
+  static const double outlineWidth = 1.5; // structural
+  static const double outlineWidthStrong = 2; // active player, focus
+  static const double dividerWidth = 1;
 
   // Opacity tokens — use with .withValues(alpha: AppTheme.opacityXxx).
-  // Names map to DESIGN_SYSTEM.md semantic roles; values may coincide but
-  // represent independent design decisions that can diverge.
+  // Opacity is not a way to make a new colour (DESIGN_SYSTEM.md §5). Apart
+  // from the disabled state and the ripple, these tokens belong to layouts
+  // that have not moved to the new design yet, and go away with them.
+
+  /// Ripple of every tappable surface, in the text colour (§10.1).
+  static const double opacityRipple = 0.08;
 
   // Disabled state — WCAG AA / Material Design default (DESIGN_SYSTEM §10.3).
   // `opacityDisabled` (0.38) is the foreground/text alpha; the matching
@@ -57,194 +65,453 @@ abstract final class AppTheme {
   static ThemeData dark()  => _build(Brightness.dark);
 
   static ThemeData _build(Brightness brightness) {
-    final isDark = brightness == Brightness.dark;
-    final cs = isDark ? _darkScheme() : _lightScheme();
+    final cs = brightness == Brightness.dark ? _darkScheme() : _lightScheme();
     final tt = _textTheme();
+    final ripple = cs.onSurface.withValues(alpha: opacityRipple);
+    final disabled = cs.onSurface.withValues(alpha: opacityDisabled);
+    final outline = BorderSide(color: cs.outline, width: outlineWidth);
+    const controlShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(radiusMedium)),
+    );
+    final floatingShape = RoundedRectangleBorder(
+      borderRadius: const BorderRadius.all(Radius.circular(radiusLarge)),
+      side: outline,
+    );
+
+    // Selected option: solid text colour, never the accent (§1, P4).
+    final selectedFill = WidgetStateProperty.resolveWith<Color?>(
+      (states) => !states.contains(WidgetState.selected)
+          ? null
+          : states.contains(WidgetState.disabled)
+          ? disabled
+          : cs.onSurface,
+    );
+
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
       colorScheme: cs,
+      fontFamily: AppTextStyles.fontFamily,
       textTheme: tt,
-      scaffoldBackgroundColor:
-          isDark ? AppColorsDark.background : AppColors.background,
+      scaffoldBackgroundColor: cs.surface,
+      canvasColor: cs.surface,
+      splashFactory: InkRipple.splashFactory,
+      splashColor: ripple,
+      highlightColor: ripple,
       appBarTheme: AppBarTheme(
-        backgroundColor:
-            isDark ? AppColorsDark.background : AppColors.background,
-        foregroundColor:
-            isDark ? AppColorsDark.onBackground : AppColors.onBackground,
+        backgroundColor: cs.surface,
+        foregroundColor: cs.onSurface,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: AppTextStyles.headlineMedium.copyWith(
-          color: isDark ? AppColorsDark.onBackground : AppColors.onBackground,
+        titleTextStyle: tt.headlineMedium?.copyWith(color: cs.onSurface),
+      ),
+      cardTheme: CardThemeData(
+        color: cs.surfaceContainer,
+        surfaceTintColor: Colors.transparent,
+        shadowColor: Colors.transparent,
+        elevation: 0,
+        shape: controlShape,
+      ),
+      dividerTheme: DividerThemeData(
+        color: cs.outline,
+        thickness: dividerWidth,
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: ButtonStyle(
+          textStyle: WidgetStatePropertyAll(tt.labelLarge),
+          shape: const WidgetStatePropertyAll(controlShape),
+          minimumSize: const WidgetStatePropertyAll(Size(64, 48)),
+          elevation: const WidgetStatePropertyAll(0),
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.disabled)
+                ? cs.surfaceContainer
+                : cs.primary,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.disabled)
+                ? cs.onSurfaceVariant
+                : cs.onPrimary,
+          ),
         ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ButtonStyle(
+          textStyle: WidgetStatePropertyAll(tt.labelLarge),
+          shape: const WidgetStatePropertyAll(controlShape),
+          minimumSize: const WidgetStatePropertyAll(Size(64, 48)),
+          elevation: const WidgetStatePropertyAll(0),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: ButtonStyle(
+          textStyle: WidgetStatePropertyAll(tt.labelMedium),
+          shape: const WidgetStatePropertyAll(controlShape),
+          side: WidgetStatePropertyAll(outline),
+          minimumSize: const WidgetStatePropertyAll(Size(64, 48)),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.disabled)
+                ? disabled
+                : cs.onSurface,
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: ButtonStyle(
+          textStyle: WidgetStatePropertyAll(tt.labelMedium),
+          shape: const WidgetStatePropertyAll(controlShape),
+          minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.disabled)
+                ? disabled
+                : cs.onSurface,
+          ),
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          textStyle: WidgetStatePropertyAll(tt.labelMedium),
+          shape: const WidgetStatePropertyAll(controlShape),
+          side: WidgetStatePropertyAll(outline),
+          backgroundColor: selectedFill,
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? cs.surface
+                : states.contains(WidgetState.disabled)
+                ? disabled
+                : cs.onSurface,
+          ),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        color: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? cs.onSurface
+              : cs.surfaceContainer,
+        ),
+        checkmarkColor: cs.surface,
+        labelStyle: tt.labelMedium?.copyWith(
+          color: WidgetStateColor.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? cs.surface
+                : cs.onSurface,
+          ),
+        ),
+        side: BorderSide.none,
+        shape: controlShape,
+        elevation: 0,
+        pressElevation: 0,
+      ),
+      inputDecorationTheme: InputDecorationThemeData(
+        labelStyle: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
+        // A single state-aware border, so that a field asking for
+        // `InputBorder.none` still gets none.
+        border: WidgetStateInputBorder.resolveWith((states) {
+          final focused = states.contains(WidgetState.focused);
+          final color = states.contains(WidgetState.error)
+              ? cs.error
+              : states.contains(WidgetState.disabled)
+              ? disabled
+              : focused
+              ? cs.onSurface
+              : cs.outline;
+          return OutlineInputBorder(
+            borderRadius: const BorderRadius.all(
+              Radius.circular(radiusMedium),
+            ),
+            borderSide: BorderSide(
+              color: color,
+              width: focused ? outlineWidthStrong : outlineWidth,
+            ),
+          );
+        }),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: cs.surface,
+        surfaceTintColor: Colors.transparent,
+        shadowColor: Colors.transparent,
+        elevation: 0,
+        shape: floatingShape,
+        barrierColor: cs.scrim,
+        titleTextStyle: tt.headlineMedium?.copyWith(color: cs.onSurface),
+        contentTextStyle: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: cs.surface,
+        modalBackgroundColor: cs.surface,
+        surfaceTintColor: Colors.transparent,
+        shadowColor: Colors.transparent,
+        elevation: 0,
+        modalElevation: 0,
+        modalBarrierColor: cs.scrim,
+        dragHandleColor: cs.outline,
+        dragHandleSize: const Size(48, 5),
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(radiusXLarge),
+          ),
+          side: outline,
+        ),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: cs.surface,
+        surfaceTintColor: Colors.transparent,
+        shadowColor: Colors.transparent,
+        elevation: 0,
+        shape: floatingShape,
+        // Material 3 menus read `labelTextStyle` only, not `textStyle`.
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => tt.bodyLarge?.copyWith(
+            color: states.contains(WidgetState.disabled)
+                ? disabled
+                : cs.onSurface,
+          ),
+        ),
+      ),
+      menuTheme: MenuThemeData(
+        style: MenuStyle(
+          backgroundColor: WidgetStatePropertyAll(cs.surface),
+          surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+          shadowColor: const WidgetStatePropertyAll(Colors.transparent),
+          elevation: const WidgetStatePropertyAll(0),
+          shape: WidgetStatePropertyAll(floatingShape),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: cs.onSurface,
+        contentTextStyle: tt.bodyLarge?.copyWith(color: cs.surface),
+        actionTextColor: cs.surface,
+        closeIconColor: cs.surface,
+        elevation: 0,
+        behavior: SnackBarBehavior.floating,
+        shape: controlShape,
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? cs.surface
+              : states.contains(WidgetState.disabled)
+              ? disabled
+              : cs.onSurfaceVariant,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => !states.contains(WidgetState.selected)
+              ? Colors.transparent
+              : states.contains(WidgetState.disabled)
+              ? disabled
+              : cs.onSurface,
+        ),
+        trackOutlineColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? Colors.transparent
+              : cs.outline,
+        ),
+        trackOutlineWidth: const WidgetStatePropertyAll(outlineWidth),
+      ),
+      sliderTheme: SliderThemeData(
+        activeTrackColor: cs.onSurface,
+        thumbColor: cs.onSurface,
+        inactiveTrackColor: cs.outline,
+        overlayColor: ripple,
+        valueIndicatorColor: cs.onSurface,
+        valueIndicatorTextStyle: tt.labelMedium?.copyWith(color: cs.surface),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        fillColor: selectedFill,
+        checkColor: WidgetStatePropertyAll(cs.surface),
+        side: BorderSide(color: cs.onSurfaceVariant, width: outlineWidth),
+      ),
+      radioTheme: RadioThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.disabled)
+              ? disabled
+              : states.contains(WidgetState.selected)
+              ? cs.onSurface
+              : cs.onSurfaceVariant,
+        ),
+      ),
+      tabBarTheme: TabBarThemeData(
+        labelColor: cs.onSurface,
+        unselectedLabelColor: cs.onSurfaceVariant,
+        indicatorColor: cs.onSurface,
+        dividerColor: cs.outline,
+        labelStyle: tt.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+        unselectedLabelStyle: tt.labelMedium,
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: cs.onSurface,
+        linearTrackColor: cs.surfaceContainer,
+        circularTrackColor: cs.surfaceContainer,
+      ),
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+          color: cs.onSurface,
+          borderRadius: const BorderRadius.all(Radius.circular(radiusSmall)),
+        ),
+        textStyle: tt.bodySmall?.copyWith(color: cs.surface),
       ),
     );
   }
 
   static ColorScheme _lightScheme() => const ColorScheme(
     brightness: Brightness.light,
-    primaryFixed:             AppColors.primaryFixed,
-    primaryFixedDim:          AppColors.primaryFixedDim,
-    onPrimaryFixed:           AppColors.onPrimaryFixed,
-    primary:                  AppColors.primary,
-    onPrimary:                AppColors.onPrimary,
-    primaryContainer:         AppColors.primaryContainer,
-    onPrimaryContainer:       AppColors.onPrimaryContainer,
-    secondary:                AppColors.secondary,
-    onSecondary:              AppColors.onSecondary,
-    secondaryContainer:       AppColors.secondaryContainer,
-    onSecondaryContainer:     AppColors.onSecondaryContainer,
-    error:                    AppColors.error,
-    onError:                  AppColors.onError,
-    errorContainer:           AppColors.errorContainer,
-    onErrorContainer:         AppColors.onErrorContainer,
-    surface:                  AppColors.surface,
-    onSurface:                AppColors.onSurface,
-    surfaceContainerLowest:   AppColors.surfaceContainerLowest,
-    surfaceContainerLow:      AppColors.surfaceContainerLow,
-    surfaceContainer:         AppColors.surfaceContainer,
-    surfaceContainerHigh:     AppColors.surfaceContainerHigh,
-    surfaceContainerHighest:  AppColors.surfaceContainerHighest,
-    surfaceBright:            AppColors.surfaceBright,
-    onSurfaceVariant:         AppColors.onSurfaceVariant,
-    outline:                  AppColors.outline,
-    outlineVariant:           AppColors.outlineVariant,
-    scrim:                    AppColors.scrim,
+    primary: AppColors.primary,
+    onPrimary: AppColors.onPrimary,
+    primaryContainer: AppColors.primaryContainer,
+    onPrimaryContainer: AppColors.onPrimaryContainer,
+    primaryFixed: AppColors.primaryFixed,
+    primaryFixedDim: AppColors.primaryFixedDim,
+    onPrimaryFixed: AppColors.onPrimaryFixed,
+    secondary: AppColors.secondary,
+    onSecondary: AppColors.onSecondary,
+    secondaryContainer: AppColors.secondaryContainer,
+    onSecondaryContainer: AppColors.onSecondaryContainer,
+    onPrimaryFixedVariant: AppColors.onPrimary,
+    tertiary: AppColors.secondary,
+    onTertiary: AppColors.onSecondary,
+    tertiaryContainer: AppColors.secondaryContainer,
+    onTertiaryContainer: AppColors.onSecondaryContainer,
+    error: AppColors.error,
+    onError: AppColors.onError,
+    errorContainer: AppColors.errorContainer,
+    onErrorContainer: AppColors.onErrorContainer,
+    surface: AppColors.surface,
+    onSurface: AppColors.onSurface,
+    onSurfaceVariant: AppColors.onSurfaceVariant,
+    surfaceContainerLowest: AppColors.surfaceContainerLowest,
+    surfaceContainerLow: AppColors.surfaceContainerLow,
+    surfaceContainer: AppColors.surfaceContainer,
+    surfaceContainerHigh: AppColors.surfaceContainerHigh,
+    surfaceContainerHighest: AppColors.surfaceContainerHighest,
+    surfaceBright: AppColors.surface,
+    surfaceDim: AppColors.surface,
+    surfaceTint: Colors.transparent,
+    inverseSurface: AppColors.onSurface,
+    onInverseSurface: AppColors.surface,
+    inversePrimary: AppColors.surface,
+    outline: AppColors.outline,
+    outlineVariant: AppColors.outlineVariant,
+    scrim: AppColors.scrim,
+    shadow: Colors.transparent,
   );
 
   static ColorScheme _darkScheme() => const ColorScheme(
     brightness: Brightness.dark,
-    primaryFixed:             AppColorsDark.primaryFixed,
-    onPrimaryFixed:           AppColors.onPrimaryFixed,
-    primary:                  AppColorsDark.primary,
-    onPrimary:                AppColorsDark.onPrimary,
-    primaryContainer:         AppColorsDark.primaryContainer,
-    onPrimaryContainer:       AppColorsDark.onPrimaryContainer,
-    secondary:                AppColorsDark.secondary,
-    onSecondary:              AppColorsDark.onSecondary,
-    secondaryContainer:       AppColorsDark.secondaryContainer,
-    onSecondaryContainer:     AppColorsDark.onSecondaryContainer,
-    error:                    AppColorsDark.error,
-    onError:                  AppColorsDark.onError,
-    errorContainer:           AppColorsDark.errorContainer,
-    onErrorContainer:         AppColorsDark.onErrorContainer,
-    surface:                  AppColorsDark.surface,
-    onSurface:                AppColorsDark.onSurface,
-    surfaceContainerLowest:   AppColorsDark.surfaceContainerLowest,
-    surfaceContainerLow:      AppColorsDark.surfaceContainerLow,
-    surfaceContainer:         AppColorsDark.surfaceContainer,
-    surfaceContainerHigh:     AppColorsDark.surfaceContainerHigh,
-    surfaceContainerHighest:  AppColorsDark.surfaceContainerHighest,
-    onSurfaceVariant:         AppColorsDark.onSurfaceVariant,
-    outline:                  AppColorsDark.outline,
-    outlineVariant:           AppColorsDark.outlineVariant,
-    scrim:                    AppColorsDark.scrim,
+    primary: AppColorsDark.primary,
+    onPrimary: AppColorsDark.onPrimary,
+    primaryContainer: AppColorsDark.primaryContainer,
+    onPrimaryContainer: AppColorsDark.onPrimaryContainer,
+    primaryFixed: AppColorsDark.primaryFixed,
+    primaryFixedDim: AppColorsDark.primaryFixedDim,
+    onPrimaryFixed: AppColorsDark.onPrimaryFixed,
+    secondary: AppColorsDark.secondary,
+    onSecondary: AppColorsDark.onSecondary,
+    secondaryContainer: AppColorsDark.secondaryContainer,
+    onSecondaryContainer: AppColorsDark.onSecondaryContainer,
+    onPrimaryFixedVariant: AppColorsDark.onPrimary,
+    tertiary: AppColorsDark.secondary,
+    onTertiary: AppColorsDark.onSecondary,
+    tertiaryContainer: AppColorsDark.secondaryContainer,
+    onTertiaryContainer: AppColorsDark.onSecondaryContainer,
+    error: AppColorsDark.error,
+    onError: AppColorsDark.onError,
+    errorContainer: AppColorsDark.errorContainer,
+    onErrorContainer: AppColorsDark.onErrorContainer,
+    surface: AppColorsDark.surface,
+    onSurface: AppColorsDark.onSurface,
+    onSurfaceVariant: AppColorsDark.onSurfaceVariant,
+    surfaceContainerLowest: AppColorsDark.surfaceContainerLowest,
+    surfaceContainerLow: AppColorsDark.surfaceContainerLow,
+    surfaceContainer: AppColorsDark.surfaceContainer,
+    surfaceContainerHigh: AppColorsDark.surfaceContainerHigh,
+    surfaceContainerHighest: AppColorsDark.surfaceContainerHighest,
+    surfaceBright: AppColorsDark.surface,
+    surfaceDim: AppColorsDark.surface,
+    surfaceTint: Colors.transparent,
+    inverseSurface: AppColorsDark.onSurface,
+    onInverseSurface: AppColorsDark.surface,
+    inversePrimary: AppColorsDark.surface,
+    outline: AppColorsDark.outline,
+    outlineVariant: AppColorsDark.outlineVariant,
+    scrim: AppColorsDark.scrim,
+    shadow: Colors.transparent,
   );
 
-  /// Splash / highlight color for kinetic card InkWell surfaces.
-  static const Color kineticSplashColor = Color(0x0D00FFAB);
-
-  /// `award` — trophy / medal / 1st-place accent. Brightness-aware.
-  /// Resolves to a deep amber on light surfaces (AA) and a softer gold on
-  /// dark surfaces. See DESIGN_SYSTEM.md §2.6.
+  /// `award`: winner badge, trophies (§2.6).
   static Color award(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark
           ? AppColorsDark.award
           : AppColors.award;
 
-  /// `awardForeground` — award-coloured TEXT on plain surfaces (the
-  /// achievement unlock date). Light resolves to a darker amber (AA as small
-  /// text); dark is the same gold as [award]. Icons keep [award].
+  /// `awardForeground`: award text on plain surfaces (achievement date).
   static Color awardForeground(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark
           ? AppColorsDark.awardForeground
           : AppColors.awardForeground;
 
-  /// `onAward` — text/icon color on `award` fills.
+  /// `onAward`: text and icons on an `award` fill.
   static Color onAward(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark
           ? AppColorsDark.onAward
           : AppColors.onAward;
 
-  /// `success` — positive-outcome accent (e.g. "best segment" highlights).
-  /// Brightness-aware: AA on light, AA on dark.
+  /// `success`: detection OK, camera frame when the board is recognised.
   static Color success(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark
           ? AppColorsDark.success
           : AppColors.success;
 
-  /// `onSuccess` — text/icon color on `success` fills.
+  /// `onSuccess`: text and icons on a `success` fill.
   static Color onSuccess(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark
           ? AppColorsDark.onSuccess
           : AppColors.onSuccess;
 
-  /// `accentForeground` — accent colour for TEXT and icons drawn on the
-  /// plain surfaces (post-game hero and breakdown winner column, the stats
-  /// tab label, section titles). Brightness-aware (DESIGN_SYSTEM.md §2.6):
-  /// dark keeps the brand neon `primaryFixed` (optionally dimmed by
-  /// [darkAlpha]); light resolves to the adaptive `primary` at full opacity,
-  /// because the neon on the light greys is ~1.2:1. Neon FILLS (pills,
-  /// NEXT, the 50 BULL key, accent bars, tab indicators) keep
-  /// `primaryFixed` in both themes.
-  static Color accentForeground(
-    BuildContext context, {
-    double darkAlpha = 1.0,
-  }) {
-    final cs = Theme.of(context).colorScheme;
-    return cs.brightness == Brightness.dark
-        ? cs.primaryFixed.withValues(alpha: darkAlpha)
-        : cs.primary;
-  }
+  /// `cameraArea`: background behind the camera preview.
+  static Color cameraArea(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+          ? AppColorsDark.cameraArea
+          : AppColors.cameraArea;
 
-  /// `boardAccent` — [accentForeground] on game-board surfaces: the closed
-  /// Cricket mark, the keypad's double/triple dots, dart-badge text and the
-  /// active player's name.
-  static Color boardAccent(BuildContext context, {double darkAlpha = 1.0}) =>
-      accentForeground(context, darkAlpha: darkAlpha);
+  /// `accentForeground`: accent text and icons. The accent is readable on the
+  /// background and on the tone in both themes (§2.1, §2.2).
+  static Color accentForeground(BuildContext context) =>
+      Theme.of(context).colorScheme.primary;
+
+  /// `boardAccent`: [accentForeground] on game-board surfaces.
+  static Color boardAccent(BuildContext context) => accentForeground(context);
 
   /// `scoreNumeralTextScaler` — text scaler for game-board score numerals
   /// (`scoreActive` … `scoreSmall`, DESIGN_SYSTEM.md §13). They are already
-  /// large text (36–80 px) and sized to their column, so they ignore the
+  /// large text (24–96 px) and sized to their column, so they ignore the
   /// user's text scale instead of growing until they wrap ("376" → "37/6").
   /// Pair with `maxLines: 1, softWrap: false` so a numeral never breaks.
   static TextScaler scoreNumeralTextScaler(BuildContext context) =>
       MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.0);
 
-  /// Gradient card decoration for primary game cards (Kinetic Architect design).
-  /// Endpoints come from the active [ColorScheme] so the card's tonal depth
-  /// reads correctly in both light and dark mode (DESIGN_SYSTEM §2.4).
-  /// Use on [Container] with [clipBehavior: Clip.antiAlias].
-  static BoxDecoration kineticCardDecoration(ColorScheme cs) {
-    final isDark = cs.brightness == Brightness.dark;
-    return BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [cs.surfaceContainerHigh, cs.surfaceContainerLow],
-      ),
-      borderRadius: BorderRadius.circular(radiusLarge),
-      border: Border.all(
-        color: isDark
-            ? cs.outlineVariant.withValues(alpha: opacityGhostBorderLight)
-            : cs.scrim.withValues(alpha: opacityGhostBorderLight),
-        width: 1,
-      ),
-    );
-  }
+  /// Outlined card: a 1.5 dp outline, no fill (DESIGN_SYSTEM.md §2.5).
+  static BoxDecoration outlinedCardDecoration(ColorScheme cs) => BoxDecoration(
+    borderRadius: BorderRadius.circular(radiusMedium),
+    border: Border.all(color: cs.outline, width: outlineWidth),
+  );
 
+  // Every role is set, so that a Material default never brings another font.
   static TextTheme _textTheme() => TextTheme(
-    displayLarge:   AppTextStyles.displayLarge,
-    headlineLarge:  AppTextStyles.headlineLarge,
+    displayLarge: AppTextStyles.scoreInactive,
+    displayMedium: AppTextStyles.scoreMedium,
+    displaySmall: AppTextStyles.scoreSmall,
+    headlineLarge: AppTextStyles.headlineLarge,
     headlineMedium: AppTextStyles.headlineMedium,
-    headlineSmall:  AppTextStyles.headlineSmall,
-    titleLarge:     AppTextStyles.headlineLarge,
-    titleMedium:    AppTextStyles.titleMedium,
-    bodyLarge:      AppTextStyles.bodyLarge,
-    bodyMedium:     AppTextStyles.bodyMedium,
-    bodySmall:      AppTextStyles.bodySmall,
-    labelLarge:     AppTextStyles.labelLarge,
-    labelMedium:    AppTextStyles.labelMedium,
-    labelSmall:     AppTextStyles.labelSmall,
+    headlineSmall: AppTextStyles.headlineSmall,
+    titleLarge: AppTextStyles.titleLarge,
+    titleMedium: AppTextStyles.titleMedium,
+    titleSmall: AppTextStyles.titleSmall,
+    bodyLarge: AppTextStyles.bodyLarge,
+    bodyMedium: AppTextStyles.bodyMedium,
+    bodySmall: AppTextStyles.bodySmall,
+    labelLarge: AppTextStyles.labelLarge,
+    labelMedium: AppTextStyles.labelMedium,
+    labelSmall: AppTextStyles.labelSmall,
   );
 }
