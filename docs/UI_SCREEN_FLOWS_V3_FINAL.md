@@ -194,20 +194,24 @@ For full layout details, typography, and color usage see `docs/design/SCREEN_SPE
 
 ```
 ┌─────────────────────────────┐
-│  ──── drag handle           │
-│  "Game Settings"            │
-│                             │
-│  Starting Score: [501▾]     │
-│  In Strategy:   [Any ▾]     │
-│  Out Strategy:  [Double▾]   │
-│  Legs to Win:   [− 3 +]     │
-│                             │
-│  [APPLY SETTINGS]           │
+│          ▬▬▬                │
+│  Configuration              │
+│  Type                       │
+│  [301|501|701|901|Custom]   │
+│  [−        601          +]  │  ← Custom only
+│  In strategy                │
+│  [Straight|Double|Master]   │
+│  Out strategy               │
+│  [Straight|Double|Master]   │
+│  Rounds        Legs to win  │
+│  [∞      ▾]    [−   2   +]  │
+│  [         Apply         ]  │
 └─────────────────────────────┘
 ```
 
-- Rendered as a modal bottom sheet (`maxChildSize: 0.75`).
-- Changes are local until APPLY SETTINGS is tapped. Drag-dismiss cancels without saving.
+- `BottomSheetFrameWidget`: the fields scroll, the title and Apply stay in place.
+- Cricket: scoring, targets, rounds and legs. Around the Clock: variant. Shanghai and Count-Up: rounds. Checkout: target mode, then checkout and target successes (fixed), from, to and target successes (random), plus the step (progressive). Catch 40 and Bob's 27 have no sheet.
+- Changes are local until Apply is tapped; it is disabled while nothing has changed. Dismissing the sheet cancels.
 
 ---
 

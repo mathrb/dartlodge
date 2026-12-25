@@ -17,6 +17,7 @@ import 'package:dart_lodge/features/game/domain/models/match_format.dart';
 import 'package:dart_lodge/features/game/presentation/pages/game_config_page.dart';
 import 'package:dart_lodge/features/game/presentation/providers/game_setup_provider.dart';
 import 'package:dart_lodge/features/game/presentation/state/game_setup_state.dart';
+import 'package:dart_lodge/features/game/presentation/utils/config_labels.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/config_summary_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/create_player_sheet_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/lineup_card_widget.dart';
@@ -26,13 +27,6 @@ import 'package:dart_lodge/core/providers/statistics_providers.dart';
 import 'package:dart_lodge/features/players/domain/entities/player.dart';
 
 // ── Top-level pure helpers ────────────────────────────────────────────────────
-
-String _strategyLabel(String strategy) => switch (strategy) {
-  'straight' => 'Straight',
-  'double' => 'Double',
-  'master' => 'Master',
-  _ => strategy,
-};
 
 String _roundsLabel(AppLocalizations l10n, int? rounds) =>
     rounds == null ? l10n.setupRoundsInfinite : l10n.setupRoundsCount(rounds);
@@ -59,14 +53,13 @@ String _legsLabel(AppLocalizations l10n, int legsToWin, int playerCount) {
 ) {
   return config.maybeMap(
     // The in-strategy shows when it is not the straight default: Double-In and
-    // Master-In materially change the leg's opening (#329). In/Out and the
-    // strategy names stay fixed English (darts jargon); the rounds and legs
-    // labels are localized (#667).
+    // Master-In materially change the leg's opening (#329).
     x01: (c) => (
       '${c.startingScore}',
       [
-        if (c.inStrategy != 'straight') '${_strategyLabel(c.inStrategy)} In',
-        '${_strategyLabel(c.outStrategy)} Out',
+        if (c.inStrategy != 'straight')
+          l10n.setupStrategyIn(x01StrategyLabel(l10n, c.inStrategy)),
+        l10n.setupStrategyOut(x01StrategyLabel(l10n, c.outStrategy)),
         _roundsLabel(l10n, c.totalRounds),
         _legsLabel(l10n, c.legsToWin, playerCount),
       ],
@@ -80,12 +73,24 @@ String _legsLabel(AppLocalizations l10n, int legsToWin, int playerCount) {
         _legsLabel(l10n, c.legsToWin, playerCount),
       ],
     ),
-    aroundTheClock: (_) => ('Around the Clock', const []),
+    aroundTheClock: (c) => (
+      'Around the Clock',
+      [atcVariantLabel(l10n, c.variant)],
+    ),
     catch40: (_) => ('Catch 40', const []),
     bobs27: (_) => ("Bob's 27", const []),
     shanghai: (c) => ('Shanghai', [_roundsLabel(l10n, c.totalRounds)]),
     countUp: (c) => ('Count-Up', [_roundsLabel(l10n, c.totalRounds)]),
-    checkoutPractice: (_) => ('Checkout', const []),
+    checkoutPractice: (c) => (
+      'Checkout',
+      [
+        c.targetMode == 'fixed'
+            ? '${c.fixedTarget}'
+            : '${checkoutModeLabel(l10n, c.targetMode)} '
+                '${c.minTarget}–${c.maxTarget}',
+        if (c.targetSuccesses case final n?) l10n.setupSuccessesCount(n),
+      ],
+    ),
     orElse: () => ('Game', const []),
   );
 }
@@ -93,7 +98,7 @@ String _legsLabel(AppLocalizations l10n, int legsToWin, int playerCount) {
 /// True when [config]'s game type has user-editable fields in
 /// `GameConfigPanel`. Catch 40 and Bob's 27 currently expose nothing
 /// configurable, so their summary cannot be tapped: it would open a
-/// bottom sheet that's empty save for a disabled APPLY (#261). Keep
+/// bottom sheet that's empty save for a disabled Apply (#261). Keep
 /// this in sync with the `_buildConfigFields` switch in
 /// `lib/features/game/presentation/pages/game_config_page.dart`.
 bool _configHasEditableFields(GameConfig config) {

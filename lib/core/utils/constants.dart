@@ -66,7 +66,7 @@ class GameConfigurationConstants {
   /// config sheet. Every preset is also in [x01AllowedStartingScores].
   static const List<int> x01StartingScores = [301, 501, 701, 901];
 
-  /// Custom starting scores (SET) run from [x01MinStartingScore] to
+  /// Custom starting scores (Custom) run from [x01MinStartingScore] to
   /// [x01MaxStartingScore] in steps of [x01StartingScoreStep].
   static const int x01MinStartingScore = 201;
   static const int x01MaxStartingScore = 1501;

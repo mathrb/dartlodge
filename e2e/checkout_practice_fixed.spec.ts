@@ -9,7 +9,7 @@
  *
  * Driven via the sim bridge in the default ∞-quota mode. NOTE: quota-based
  * auto-completion → post-game summary is NOT covered here — setting a finite
- * `target_successes` needs the config TARGET SUCCESSES dropdown, and the Flutter
+ * `target_successes` needs the config Target successes dropdown, and the Flutter
  * dropdown menu (like the board "Show menu" overlay) resets the CanvasKit
  * semantics tree and isn't drivable by Playwright (same wall as cricket's
  * round-cap dropdown). The on-board score (0 vs reverted-170) is what cleanly

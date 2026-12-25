@@ -10,9 +10,9 @@
  *
  * The in-strategy is set through the config bottom sheet opened from the config
  * summary chip on the player-selection screen (the chip is the only path; there
- * is no Custom variant tile). The sheet lists IN STRATEGY then OUT
- * STRATEGY, each STRAIGHT/DOUBLE/MASTER — so the IN-strategy DOUBLE is the first
- * of the two "DOUBLE" buttons (nth(0)).
+ * is no Custom variant tile). The sheet lists In strategy then Out
+ * strategy, each Straight/Double/Master — so the in-strategy Double is the first
+ * of the two "Double" buttons (nth(0)).
  *
  * Serve sim-enabled web on :6780 (see docs/E2E_REGRESSION.md).
  */
@@ -49,14 +49,14 @@ async function pickX01_301(page: Page): Promise<void> {
   await page.getByRole('button', { name: /Select 301/i }).click();
 }
 
-/** Open the config chip, switch IN STRATEGY to DOUBLE, APPLY (back to setup). */
+/** Open the config chip, switch In strategy to Double, Apply (back to setup). */
 async function setDoubleIn(page: Page): Promise<void> {
   await page.getByText(/Double Out/i).first().click({ force: true }); // chip
-  await expect(page.getByText('IN STRATEGY')).toBeVisible({ timeout: 10000 });
-  // First of the two DOUBLE buttons = IN STRATEGY's (OUT's is already DOUBLE).
-  await page.getByRole('button', { name: 'DOUBLE', exact: true }).nth(0)
+  await expect(page.getByText('In strategy', { exact: true })).toBeVisible({ timeout: 10000 });
+  // First of the two Double buttons = In strategy's (OUT's is already Double).
+  await page.getByRole('button', { name: 'Double', exact: true }).nth(0)
     .click({ force: true });
-  await page.getByRole('button', { name: /APPLY/i }).click({ force: true });
+  await page.getByRole('button', { name: /Apply/i }).click({ force: true });
   // The chip now advertises Double-In.
   await expect(page.getByText(/Double In/i).first()).toBeVisible({ timeout: 10000 });
 }

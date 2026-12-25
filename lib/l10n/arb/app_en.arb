@@ -997,23 +997,23 @@
       }
     }
   },
-  "setupGameConfig": "GAME CONFIG",
+  "setupGameConfig": "Configuration",
   "@setupGameConfig": {
     "description": "Game config bottom-sheet header"
   },
-  "setupApply": "APPLY",
+  "setupApply": "Apply",
   "@setupApply": {
     "description": "Game config Apply button"
   },
-  "setupSectionType": "TYPE",
+  "setupSectionType": "Type",
   "@setupSectionType": {
     "description": "Config field label: X01 score type"
   },
-  "setupSectionInStrategy": "IN STRATEGY",
+  "setupSectionInStrategy": "In strategy",
   "@setupSectionInStrategy": {
     "description": "Config field label: X01 in (opening) strategy"
   },
-  "setupSectionOutStrategy": "OUT STRATEGY",
+  "setupSectionOutStrategy": "Out strategy",
   "@setupSectionOutStrategy": {
     "description": "Config field label: X01 out (checkout) strategy"
   },
@@ -1021,7 +1021,7 @@
   "@setupSectionRounds": {
     "description": "Config field label: rounds (also the metadata chip)"
   },
-  "setupSectionLegsToWin": "LEGS TO WIN",
+  "setupSectionLegsToWin": "Legs to win",
   "@setupSectionLegsToWin": {
     "description": "Config field label: legs to win"
   },
@@ -1033,7 +1033,58 @@
   "@setupLegsDecrement": {
     "description": "Accessible name for the legs-to-win stepper decrement (−) button"
   },
-  "setupCustomScore": "SET",
+  "setupStrategyStraight": "Straight",
+  "@setupStrategyStraight": {
+    "description": "X01 in/out strategy: any segment opens or finishes. Darts term, stays English like in the rules texts"
+  },
+  "setupStrategyDouble": "Double",
+  "@setupStrategyDouble": {
+    "description": "X01 in/out strategy: a double opens or finishes. Darts term, stays English like in the rules texts"
+  },
+  "setupStrategyMaster": "Master",
+  "@setupStrategyMaster": {
+    "description": "X01 in/out strategy: a double or a triple opens or finishes. Darts term, stays English like in the rules texts"
+  },
+  "setupStrategyIn": "{strategy} In",
+  "@setupStrategyIn": {
+    "description": "Configuration summary: the X01 in strategy, e.g. \"Double In\"",
+    "placeholders": {
+      "strategy": {
+        "type": "String"
+      }
+    }
+  },
+  "setupStrategyOut": "{strategy} Out",
+  "@setupStrategyOut": {
+    "description": "Configuration summary: the X01 out strategy, e.g. \"Double Out\"",
+    "placeholders": {
+      "strategy": {
+        "type": "String"
+      }
+    }
+  },
+  "setupAtcStandard": "Standard",
+  "@setupAtcStandard": {
+    "description": "Around the Clock variant: 1 to 20. Same word as in rulesAtcVariantsB1"
+  },
+  "setupAtcReverse": "Reverse",
+  "@setupAtcReverse": {
+    "description": "Around the Clock variant: 20 down to 1. Same word as in rulesAtcVariantsB2"
+  },
+  "setupAtcDoublesOnly": "Doubles only",
+  "@setupAtcDoublesOnly": {
+    "description": "Around the Clock variant: only doubles count. Keep it short: it takes a third of a row in the configuration sheet"
+  },
+  "setupSuccessesCount": "{count, plural, one{{count} success} other{{count} successes}}",
+  "@setupSuccessesCount": {
+    "description": "Configuration summary: checkouts to hit before a Checkout Practice drill ends",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "setupCustomScore": "Custom",
   "@setupCustomScore": {
     "description": "X01 config Type segment that picks a custom starting score with a stepper (201 to 1501). Keep it short: it shares one row with 301/501/701/901."
   },
@@ -1045,27 +1096,27 @@
   "@setupStartingScoreDecrement": {
     "description": "Accessible name for the custom starting score stepper decrement (−) button"
   },
-  "setupSectionScoring": "SCORING",
+  "setupSectionScoring": "Scoring",
   "@setupSectionScoring": {
     "description": "Config field label: cricket scoring"
   },
-  "setupSectionTargets": "TARGETS",
+  "setupSectionTargets": "Targets",
   "@setupSectionTargets": {
     "description": "Config field label: cricket target mode"
   },
-  "setupSectionVariant": "VARIANT",
+  "setupSectionVariant": "Variant",
   "@setupSectionVariant": {
     "description": "Config field label: Around the Clock variant"
   },
-  "setupSectionTargetSuccesses": "TARGET SUCCESSES",
-  "setupSectionCheckoutMode": "TARGET MODE",
-  "checkoutModeFixed": "FIXED",
-  "checkoutModeRandom": "RANDOM",
-  "checkoutModeProgressive": "PROGRESSIVE",
-  "setupSectionCheckout": "CHECKOUT",
-  "setupSectionFrom": "FROM",
-  "setupSectionTo": "TO",
-  "setupSectionStep": "STEP",
+  "setupSectionTargetSuccesses": "Target successes",
+  "setupSectionCheckoutMode": "Target mode",
+  "checkoutModeFixed": "Fixed",
+  "checkoutModeRandom": "Random",
+  "checkoutModeProgressive": "Progressive",
+  "setupSectionCheckout": "Checkout",
+  "setupSectionFrom": "From",
+  "setupSectionTo": "To",
+  "setupSectionStep": "Step",
   "@setupSectionTargetSuccesses": {
     "description": "Config field label: checkout-practice target successes"
   },

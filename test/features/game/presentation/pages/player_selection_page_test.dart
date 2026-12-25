@@ -445,7 +445,36 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('Around the Clock'), findsOneWidget);
+    expect(find.text('Around the Clock  Standard'), findsOneWidget);
+  });
+
+  testWidgets('3b. the summary of Checkout shows the target and the successes',
+      (tester) async {
+    final summaries = {
+      const GameConfig.checkoutPractice(): 'Checkout  170',
+      const GameConfig.checkoutPractice(targetSuccesses: 1):
+          'Checkout  170, 1 success',
+      const GameConfig.checkoutPractice(
+        targetMode: 'progressive',
+        minTarget: 60,
+        maxTarget: 120,
+        targetSuccesses: 3,
+      ): 'Checkout  Progressive 60–120, 3 successes',
+    };
+    for (final MapEntry(key: config, value: text) in summaries.entries) {
+      await tester.pumpWidget(KeyedSubtree(
+        key: ValueKey(text),
+        child: _buildApp(
+          setupState: _selectingPlayersState(
+            config: config,
+            gameType: GameType.checkoutPractice,
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.text(text), findsOneWidget);
+    }
   });
 
   // ── 4. Tapping chip opens edit icon (and GameConfigPanel builds) ──────────
@@ -467,8 +496,8 @@ void main() {
     await tester.tap(find.byIcon(Icons.edit_outlined));
     await tester.pumpAndSettle();
 
-    // GameConfigPanel shows "GAME CONFIG"
-    expect(find.text('GAME CONFIG'), findsOneWidget);
+    // GameConfigPanel shows "Configuration"
+    expect(find.text('Configuration'), findsOneWidget);
   });
 
   // ── 4b. Nothing to configure (#261) ──────────────────────────────────────
