@@ -8,354 +8,255 @@
   <meta property="og:title" content="DartLodge — darts scoring &amp; stats, free and offline" />
   <meta property="og:description" content="Score every classic game and practice mode, then dive into stats and impact heatmaps. Private by design: everything stays on your device." />
   <meta property="og:type" content="website" />
-  <link rel="icon" href="favicon.png" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon.png" type="image/png" />
+  <meta name="theme-color" content="#22302E" />
   <style>
-    /* Space Grotesk is self-hosted (variable woff2, latin subset) — NOT loaded
+    /* Barlow Semi Condensed is self-hosted (woff2, latin subset) — NOT loaded
        from the Google Fonts CDN. The page advertises "no tracking", and a CDN
        font request would leak the visitor's IP/User-Agent to a third party
        (and raise GDPR questions in the EU). Keep it local. */
     @font-face {
-      font-family: 'Space Grotesk';
-      font-style: normal;
-      font-weight: 400 700;
+      font-family: 'Barlow Semi Condensed';
+      font-weight: 500;
       font-display: swap;
-      src: url('fonts/space-grotesk.woff2') format('woff2');
+      src: url('fonts/barlow-semi-condensed-medium.woff2') format('woff2');
     }
+    @font-face {
+      font-family: 'Barlow Semi Condensed';
+      font-weight: 600;
+      font-display: swap;
+      src: url('fonts/barlow-semi-condensed-semibold.woff2') format('woff2');
+    }
+    /* The app's dark theme: docs/design/DESIGN_SYSTEM.md §2.1. */
     :root {
-      --bg: #0C0E10;
-      --bg-1: #111416;
-      --bg-2: #171A1C;
-      --line: rgba(255,255,255,0.07);
-      --neon: #00FFAB;
-      --neon-dim: #00F2A2;
-      --on-neon: #002112;
-      --text: #E7E5E5;
-      --muted: #ACABAA;
-      --secondary: #1FC46A;
-      --maxw: 1140px;
-      --font: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+      color-scheme: dark;
+      --surface: #22302E;
+      --tone: #2D3D3A;
+      --outline: #6F827E;
+      --accent: #FFDD6E;
+      --text: #F4F3EC;
+      --muted: #B6C2BE;
+      --font: 'Barlow Semi Condensed', ui-sans-serif, system-ui, sans-serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    html { overflow-x: clip; scroll-behavior: smooth; scroll-padding-top: 72px; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     body {
       font-family: var(--font);
-      background: var(--bg);
+      font-weight: 500;
+      font-size: 1.125rem;
+      line-height: 1.5;
+      background: var(--surface);
       color: var(--text);
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
-
-    /* Atmosphere: layered radial glows + faint grain */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      background:
-        radial-gradient(60% 40% at 78% -5%, rgba(0,255,171,0.16), transparent 60%),
-        radial-gradient(45% 35% at 5% 12%, rgba(31,196,106,0.10), transparent 60%),
-        radial-gradient(50% 50% at 50% 110%, rgba(0,255,171,0.07), transparent 60%);
-      pointer-events: none;
-    }
-    body::after {
-      content: '';
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      opacity: 0.035;
-      pointer-events: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    }
-    .wrap { position: relative; z-index: 1; max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    h1, h2, h3 { font-weight: 600; text-wrap: balance; }
+    h2 { font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.1; }
+    a { color: inherit; }
+    a:focus-visible, .gallery:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .muted { color: var(--muted); }
 
     /* ---- Header ---- */
-    header {
-      position: sticky; top: 0; z-index: 50;
-      backdrop-filter: blur(12px);
-      background: rgba(12,14,16,0.72);
-      border-bottom: 1px solid var(--line);
-    }
+    header { position: sticky; top: 0; z-index: 50; background: var(--surface); border-bottom: 1px solid var(--outline); }
     .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-    .brand { font-weight: 700; font-size: 1.35rem; letter-spacing: 0.06em; color: var(--neon); text-decoration: none; }
-    .brand span { color: var(--text); }
+    .brand { font-weight: 600; font-size: 1.6rem; text-decoration: none; }
     .nav-links { display: flex; align-items: center; gap: 28px; }
-    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: color .2s; }
-    .nav-links a:hover { color: var(--text); }
-    .nav-cta {
-      background: var(--neon); color: var(--on-neon) !important;
-      padding: 9px 18px; border-radius: 10px; font-weight: 700 !important;
-      transition: transform .15s, box-shadow .2s;
-    }
-    .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(0,255,171,0.35); }
-    @media (max-width: 720px) { .nav-links a:not(.nav-cta) { display: none; } }
+    .nav-links a { text-decoration: none; padding: 10px 0; }
+    .nav-links a:hover { text-decoration: underline; }
+    @media (max-width: 720px) { .nav-links a:not(:last-child) { display: none; } }
 
-    /* ---- Hero ---- */
-    .hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: center; padding: 90px 0 70px; }
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 8px;
-      font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase;
-      color: var(--neon); font-weight: 600; margin-bottom: 22px;
-      border: 1px solid rgba(0,255,171,0.3); padding: 6px 12px; border-radius: 999px;
-    }
-    .eyebrow::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--neon); box-shadow: 0 0 10px var(--neon); }
-    h1 { font-size: clamp(2.6rem, 6vw, 4.4rem); font-weight: 700; line-height: 1.02; letter-spacing: -0.02em; }
-    h1 .accent { color: var(--neon); }
-    .lede { color: var(--muted); font-size: 1.18rem; margin: 24px 0 34px; max-width: 30ch; }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 14px; }
-    .btn { display: inline-flex; align-items: center; gap: 9px; padding: 14px 24px; border-radius: 12px; font-weight: 700; font-size: 1rem; text-decoration: none; transition: transform .15s, box-shadow .2s, border-color .2s, background .2s; cursor: pointer; }
-    .btn-primary { background: var(--neon); color: var(--on-neon); }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 34px rgba(0,255,171,0.4); }
-    .btn-ghost { background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,0.16); }
-    .btn-ghost:hover { border-color: var(--neon); color: var(--neon); }
-    .btn-soft { background: var(--bg-2); color: var(--muted); border: 1px solid var(--line); cursor: default; }
-    .btn-soft .pill { font-size: 0.66rem; letter-spacing: 0.12em; background: rgba(0,255,171,0.14); color: var(--neon); padding: 2px 7px; border-radius: 6px; }
+    /* ---- Buttons ---- */
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 8px 24px; border-radius: 8px; border: 2px solid var(--outline); font-weight: 600; font-size: 1.2rem; text-decoration: none; }
+    .btn:hover { border-color: var(--text); }
+    .btn-main { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+    .btn-main:hover { background: var(--text); }
 
+    /* ---- Hero: the board of the app icon behind the scoreboard ---- */
+    .hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; padding: 72px 0 56px; }
+    h1 { font-size: clamp(2.9rem, 6.6vw, 5rem); line-height: 1; }
+    .lede { color: var(--muted); font-size: 1.35rem; line-height: 1.45; margin: 24px 0 32px; max-width: 36ch; }
+    .after-cta { margin-top: 20px; color: var(--muted); }
     .hero-phone { position: relative; justify-self: center; }
-    .phone {
-      width: 280px; border-radius: 34px; border: 1px solid rgba(255,255,255,0.12);
-      background: #000; box-shadow: 0 40px 120px rgba(0,0,0,0.6), 0 0 80px rgba(0,255,171,0.18);
-      overflow: hidden; display: block;
-    }
-    .phone img { width: 100%; display: block; }
-    .hero-phone::after {
-      content: ''; position: absolute; inset: -40px -20px; z-index: -1;
-      background: radial-gradient(closest-side, rgba(0,255,171,0.22), transparent 70%);
-      filter: blur(20px);
-    }
+    .hero-phone .board { position: absolute; width: 760px; max-width: none; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+    .phone { position: relative; display: block; width: 290px; height: auto; border-radius: 20px; border: 1px solid var(--outline); }
+    .facts-line { display: flex; flex-wrap: wrap; gap: 8px 32px; list-style: none; padding: 20px 0; border-top: 1px solid var(--outline); border-bottom: 1px solid var(--outline); position: relative; background: var(--surface); }
 
-    .trust { display: flex; flex-wrap: wrap; gap: 10px 28px; padding: 6px 0 40px; color: var(--muted); font-size: 0.95rem; font-weight: 500; }
-    .trust span { display: inline-flex; align-items: center; gap: 8px; }
-    .trust span::before { content: '✓'; color: var(--neon); font-weight: 700; }
+    /* ---- Sections ---- */
+    section { padding: 64px 0; }
+    .sec-head { max-width: 40rem; margin-bottom: 32px; }
+    .sec-head p { color: var(--muted); margin-top: 12px; }
 
-    /* ---- Section scaffolding ---- */
-    section { padding: 70px 0; position: relative; }
-    .sec-head { max-width: 640px; margin-bottom: 48px; }
-    .sec-tag { font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--neon); font-weight: 600; }
-    .sec-head h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 700; letter-spacing: -0.02em; margin: 12px 0 14px; }
-    .sec-head p { color: var(--muted); font-size: 1.08rem; }
+    .features { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; }
+    .features > div { border-top: 1px solid var(--outline); padding: 20px 0 32px; }
+    .features h3 { font-size: 1.5rem; line-height: 1.2; margin-bottom: 6px; }
+    .features p { color: var(--muted); max-width: 52ch; }
 
-    /* ---- Feature grid ---- */
-    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
-    .card {
-      background: linear-gradient(180deg, var(--bg-1), var(--bg)); border: 1px solid var(--line);
-      border-radius: 18px; padding: 26px; transition: transform .2s, border-color .2s, box-shadow .2s;
-    }
-    .card:hover { transform: translateY(-4px); border-color: rgba(0,255,171,0.4); box-shadow: 0 18px 50px rgba(0,0,0,0.4); }
-    .card .ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: rgba(0,255,171,0.12); color: var(--neon); margin-bottom: 18px; font-size: 1.4rem; }
-    .card h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
-    .card p { color: var(--muted); font-size: 0.98rem; }
-    .beta { font-size: 0.62rem; letter-spacing: 0.14em; font-weight: 700; color: var(--neon); border: 1px solid rgba(0,255,171,0.5); padding: 2px 7px; border-radius: 6px; text-transform: uppercase; }
-    @media (max-width: 600px) { .features { grid-template-columns: 1fr; } }
+    .gallery { display: flex; gap: 20px; overflow-x: auto; padding: 4px 4px 20px; scrollbar-color: var(--outline) transparent; }
+    .gallery figure { flex: 0 0 auto; }
+    .gallery img { width: 236px; height: auto; border-radius: 16px; border: 1px solid var(--outline); display: block; }
+    figcaption { color: var(--muted); font-size: 1.05rem; margin-top: 12px; }
 
-    /* ---- Spotlight: camera auto-scoring (beta) ---- */
-    .spotlight {
-      display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: center;
-      border: 1px solid rgba(0,255,171,0.22); border-radius: 28px; padding: 48px;
-      background: radial-gradient(80% 130% at 8% 0%, rgba(0,255,171,0.10), transparent 65%), var(--bg-1);
-    }
-    .spotlight .tag-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-    .spotlight .sec-tag { margin: 0; }
-    .spotlight h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); font-weight: 700; letter-spacing: -0.02em; }
-    .spotlight p { color: var(--muted); font-size: 1.06rem; margin-top: 14px; }
-    .spotlight .meta { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px 22px; color: var(--muted); font-size: 0.92rem; font-weight: 500; }
-    .spotlight .meta span::before { content: '•'; color: var(--neon); margin-right: 8px; }
-    .spotlight .shotwrap { justify-self: center; position: relative; }
-    .spotlight .shotwrap img { width: 250px; border-radius: 28px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 30px 80px rgba(0,0,0,0.55), 0 0 60px rgba(0,255,171,0.16); display: block; }
-    .spotlight .shotwrap figcaption { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 12px; }
-    @media (max-width: 820px) { .spotlight { grid-template-columns: 1fr; gap: 34px; padding: 34px; text-align: center; } .spotlight .tag-row, .spotlight .meta { justify-content: center; } }
+    /* ---- Camera assist (beta) ---- */
+    .spotlight { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; background: var(--tone); border-radius: 20px; padding: 48px; }
+    .title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+    .spotlight p { margin-top: 16px; max-width: 56ch; }
+    .spotlight ul { margin: 20px 0 0 1.1em; color: var(--muted); }
+    .spotlight figure { justify-self: center; }
+    .spotlight img { width: 250px; height: auto; border-radius: 16px; border: 1px solid var(--outline); display: block; }
+    .beta { font-size: 1rem; line-height: 1.3; font-weight: 600; color: var(--accent); border: 2px solid var(--accent); padding: 0 8px; border-radius: 6px; }
 
-    /* ---- Gallery ---- */
-    .gallery { display: flex; gap: 22px; overflow-x: auto; padding: 8px 4px 26px; scroll-snap-type: x mandatory; }
-    .gallery .shot { flex: 0 0 auto; scroll-snap-align: center; }
-    .gallery .shot img { width: 232px; border-radius: 26px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 24px 70px rgba(0,0,0,0.5); display: block; }
-    .gallery .shot figcaption { text-align: center; color: var(--muted); font-size: 0.86rem; margin-top: 14px; font-weight: 500; }
-    .gallery::-webkit-scrollbar { height: 8px; }
-    .gallery::-webkit-scrollbar-thumb { background: var(--bg-2); border-radius: 8px; }
+    /* ---- Games: one ruled line each, like names on a scoreboard ---- */
+    .games { list-style: none; columns: 2; column-gap: 48px; }
+    .games li { break-inside: avoid; border-top: 1px solid var(--outline); padding: 12px 0; font-size: 1.5rem; font-weight: 600; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 16px; }
+    .games span { font-size: 1.05rem; font-weight: 500; color: var(--muted); }
 
-    /* ---- Games strip ---- */
-    .games { display: flex; flex-wrap: wrap; gap: 12px; }
-    .chip { background: var(--bg-1); border: 1px solid var(--line); border-radius: 999px; padding: 11px 20px; font-weight: 600; font-size: 0.98rem; transition: border-color .2s, color .2s; }
-    .chip:hover { border-color: var(--neon); color: var(--neon); }
-
-    /* ---- CTA band ---- */
-    .cta-band { text-align: center; border: 1px solid rgba(0,255,171,0.25); border-radius: 28px; padding: 60px 30px; background: radial-gradient(70% 120% at 50% 0%, rgba(0,255,171,0.10), transparent 70%), var(--bg-1); }
-    .cta-band h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 700; letter-spacing: -0.02em; }
-    .cta-band p { color: var(--muted); margin: 14px auto 30px; max-width: 46ch; font-size: 1.08rem; }
-    .cta-band .cta-row { justify-content: center; }
-
-    /* ---- Footer ---- */
-    footer { border-top: 1px solid var(--line); padding: 46px 0; margin-top: 30px; }
-    .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; align-items: center; }
-    .foot-links { display: flex; flex-wrap: wrap; gap: 24px; }
-    .foot-links a { color: var(--muted); text-decoration: none; font-size: 0.95rem; transition: color .2s; }
-    .foot-links a:hover { color: var(--neon); }
-    .foot .fine { color: #6b6f6e; font-size: 0.85rem; }
-
-    /* ---- Load animation ---- */
-    @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
-    .rise { opacity: 0; animation: rise .7s cubic-bezier(.2,.7,.2,1) forwards; }
-    .d1 { animation-delay: .05s; } .d2 { animation-delay: .15s; } .d3 { animation-delay: .25s; }
-    .d4 { animation-delay: .35s; } .d5 { animation-delay: .45s; }
-    @media (prefers-reduced-motion: reduce) { .rise { animation: none; opacity: 1; } }
+    .closing p { color: var(--muted); margin: 12px 0 28px; max-width: 46ch; }
 
     @media (max-width: 860px) {
-      .hero { grid-template-columns: 1fr; gap: 40px; padding: 60px 0 40px; text-align: center; }
-      .eyebrow, .lede { margin-left: auto; margin-right: auto; }
-      .lede { max-width: 40ch; }
-      .cta-row, .trust { justify-content: center; }
+      .hero, .spotlight { grid-template-columns: 1fr; gap: 40px; }
+      .hero { padding: 40px 0; }
+      .spotlight { padding: 28px 24px; }
+      .features { grid-template-columns: 1fr; }
+      section { padding: 44px 0; }
     }
+    @media (max-width: 640px) { .games { columns: 1; } .hero .btn { width: 100%; } }
+
+    /* ---- Footer ---- */
+    footer { border-top: 1px solid var(--outline); padding: 40px 0; margin-top: 40px; }
+    .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; align-items: center; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+    .foot-links a { color: var(--muted); padding: 8px 0; }
+    .foot-links a:hover { color: var(--text); }
+    .fine { color: var(--muted); font-size: 1rem; margin-top: 4px; }
   </style>
 </head>
 <body>
   <header>
     <div class="wrap nav">
-      <a class="brand" href="#top">DART<span>LODGE</span></a>
+      <a class="brand" href="#top">DartLodge</a>
       <nav class="nav-links">
         <a href="#features">Features</a>
         <a href="#games">Games</a>
+        <a href="community.html">Community</a>
         <a href="https://github.com/mathrb/dartlodge" target="_blank" rel="noopener">Source</a>
-        <a class="nav-cta" href="app/">Play in browser</a>
+        <a href="app/">Play in browser</a>
       </nav>
     </div>
   </header>
 
-  <main id="top">
-    <div class="wrap">
-      <!-- HERO -->
-      <section class="hero" style="padding-top: 70px;">
-        <div>
-          <span class="eyebrow rise d1">Free &amp; open source</span>
-          <h1 class="rise d1">Darts scoring &amp;<br><span class="accent">stats</span>, on your terms.</h1>
-          <p class="lede rise d2">Score every classic game and practice mode, then dive into detailed statistics and impact heatmaps. No account, no ads, no tracking: everything stays on your device.</p>
-          <div class="cta-row rise d3">
-            <a class="btn btn-primary" href="app/">▶ Play in your browser</a>
-            <a class="btn btn-ghost" href="https://github.com/mathrb/dartlodge" target="_blank" rel="noopener">View on GitHub</a>
-          </div>
-          <div class="cta-row rise d4" style="margin-top:14px;">
-            <span class="btn btn-soft">Google Play <span class="pill">SOON</span></span>
-          </div>
+  <main id="top" class="wrap">
+    <div class="hero">
+      <div>
+        <h1>Darts scoring &amp; stats, on your terms.</h1>
+        <p class="lede">Score every classic game and practice mode, then dive into detailed statistics and impact heatmaps. No account, no ads, no tracking: everything stays on your device.</p>
+        <div class="cta-row">
+          <a class="btn btn-main" href="app/">Play in your browser</a>
+          <a class="btn" href="https://github.com/mathrb/dartlodge" target="_blank" rel="noopener">View on GitHub</a>
         </div>
-        <div class="hero-phone rise d3">
-          <div class="phone"><img src="shots/x01.png" alt="DartLodge X01 scoreboard" /></div>
-        </div>
-      </section>
-
-      <div class="trust rise d5">
-        <span>No account</span>
-        <span>No ads</span>
-        <span>No tracking</span>
-        <span>Works fully offline</span>
-        <span>7 languages</span>
+        <p class="after-cta">On Android, DartLodge is in a closed test on Google Play. <a href="community.html#testers">Become a tester</a></p>
       </div>
-
-      <!-- FEATURES -->
-      <section id="features">
-        <div class="sec-head">
-          <div class="sec-tag">Everything in one app</div>
-          <h2>Built for players who love the detail.</h2>
-          <p>From a quick 501 to a full statistical breakdown of your throwing. DartLodge keeps score and turns it into insight.</p>
-        </div>
-        <div class="features">
-          <div class="card">
-            <div class="ico">🎯</div>
-            <h3>Every game mode</h3>
-            <p>X01, Cricket (standard, cut-throat, no-score · fixed, random &amp; crazy targets), Around the Clock, Bob's 27, Catch 40, Shanghai, Count-Up and Checkout Practice.</p>
-          </div>
-          <div class="card">
-            <div class="ico">📊</div>
-            <h3>Deep statistics</h3>
-            <p>3-dart and first-nine averages, checkout %, highest checkout, cricket marks-per-round, score &amp; mark distributions. All updated automatically as you play.</p>
-          </div>
-          <div class="card">
-            <div class="ico">🔒</div>
-            <h3>Private by design</h3>
-            <p>No account, no sign-up, no cloud. Your players, games and stats are stored locally and never sold or shared.</p>
-          </div>
-          <div class="card">
-            <div class="ico">🏆</div>
-            <h3>Achievements &amp; history</h3>
-            <p>Unlock achievements, track multiple players, and browse a full game history with per-leg breakdowns.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- GALLERY -->
-      <section>
-        <div class="sec-head">
-          <div class="sec-tag">A closer look</div>
-          <h2>Designed to read at a glance.</h2>
-        </div>
-        <div class="gallery">
-          <figure class="shot"><img src="shots/x01.png" alt="X01 scoreboard" /><figcaption>X01: big, glanceable scoring</figcaption></figure>
-          <figure class="shot"><img src="shots/cricket.png" alt="Cricket board" /><figcaption>Cricket: marks &amp; MPR</figcaption></figure>
-          <figure class="shot"><img src="shots/stats.png" alt="Player statistics with trend chart" /><figcaption>Statistics &amp; trends</figcaption></figure>
-          <figure class="shot"><img src="shots/summary.png" alt="Post-game summary" /><figcaption>Post-game breakdown</figcaption></figure>
-          <figure class="shot"><img src="shots/home.png" alt="Home screen" /><figcaption>Pick a game &amp; go</figcaption></figure>
-        </div>
-      </section>
-
-      <!-- SPOTLIGHT: camera auto-scoring (beta) — below the gallery -->
-      <section>
-        <div class="spotlight">
-          <div>
-            <div class="tag-row">
-              <div class="sec-tag">Experimental</div>
-              <span class="beta">Beta</span>
-            </div>
-            <h2>Let your camera keep score.</h2>
-            <p>Point your phone at the board and DartLodge scores your darts automatically. It is an on-device feature that is still learning. Camera-scored throws also unlock <strong>impact heatmaps</strong>: a density map of exactly where your darts land, per game and across your whole history.</p>
-            <div class="meta">
-              <span>Off by default</span>
-              <span>Runs on your device</span>
-              <span>Nothing shared unless you choose to</span>
-            </div>
-          </div>
-          <figure class="shotwrap">
-            <img src="shots/heatmap.png" alt="Impact heatmap built from camera-scored throws" />
-            <figcaption>Impact heatmap: from camera-scored throws</figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <!-- GAMES -->
-      <section id="games">
-        <div class="sec-head">
-          <div class="sec-tag">Game modes</div>
-          <h2>Eight ways to play.</h2>
-        </div>
-        <div class="games">
-          <span class="chip">X01</span>
-          <span class="chip">Cricket</span>
-          <span class="chip">Around the Clock</span>
-          <span class="chip">Bob's 27</span>
-          <span class="chip">Catch 40</span>
-          <span class="chip">Shanghai</span>
-          <span class="chip">Count-Up</span>
-          <span class="chip">Checkout Practice</span>
-        </div>
-      </section>
-
-      <!-- CTA -->
-      <section>
-        <div class="cta-band">
-          <h2>Ready to throw?</h2>
-          <p>Play instantly in your browser, or grab the source. DartLodge is free and open source under the MIT license.</p>
-          <div class="cta-row">
-            <a class="btn btn-primary" href="app/">▶ Play in your browser</a>
-            <a class="btn btn-ghost" href="https://github.com/mathrb/dartlodge" target="_blank" rel="noopener">Star on GitHub</a>
-          </div>
-        </div>
-      </section>
+      <div class="hero-phone">
+        <img class="board" src="board.svg" alt="" width="760" height="760" />
+        <img class="phone" src="shots/x01.png" alt="DartLodge X01 scoreboard: 61 left, checkout T15 D8" width="824" height="1830" />
+      </div>
     </div>
+
+    <ul class="facts-line">
+      <li>Free and open source</li>
+      <li>No account</li>
+      <li>No ads</li>
+      <li>No tracking</li>
+      <li>Works fully offline</li>
+      <li>7 languages</li>
+    </ul>
+
+    <section id="features">
+      <div class="sec-head">
+        <h2>Built for players who love the detail.</h2>
+        <p>From a quick 501 to a full statistical breakdown of your throwing. DartLodge keeps score and turns it into insight.</p>
+      </div>
+      <div class="features">
+        <div>
+          <h3>Every game mode</h3>
+          <p>X01, Cricket (standard, cut-throat or no-score, with fixed, random or crazy targets), Around the Clock, Bob's 27, Catch 40, Shanghai, Count-Up and Checkout Practice.</p>
+        </div>
+        <div>
+          <h3>Deep statistics</h3>
+          <p>3-dart and first-nine averages, checkout %, highest checkout, cricket marks per round, score and mark distributions. All updated automatically as you play.</p>
+        </div>
+        <div>
+          <h3>Private by design</h3>
+          <p>No account, no sign-up, no cloud. Your players, games and stats are stored locally and never sold or shared.</p>
+        </div>
+        <div>
+          <h3>Achievements and history</h3>
+          <p>Unlock achievements, track multiple players, and browse a full game history with per-leg breakdowns.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head"><h2>Designed to read at a glance.</h2></div>
+      <div class="gallery" tabindex="0" role="group" aria-label="Screenshots">
+        <figure><img src="shots/home.png" alt="Home screen" width="824" height="1830" loading="lazy" /><figcaption>Pick a game and go</figcaption></figure>
+        <figure><img src="shots/x01.png" alt="X01 scoreboard" width="824" height="1830" loading="lazy" /><figcaption>X01: big, glanceable scoring</figcaption></figure>
+        <figure><img src="shots/cricket.png" alt="Cricket board" width="824" height="1830" loading="lazy" /><figcaption>Cricket: marks and MPR</figcaption></figure>
+        <figure><img src="shots/stats.png" alt="Player statistics with trend chart" width="824" height="1830" loading="lazy" /><figcaption>Statistics and trends</figcaption></figure>
+        <figure><img src="shots/detail.png" alt="Detail of a finished game" width="824" height="1830" loading="lazy" /><figcaption>Every finished game, in detail</figcaption></figure>
+      </div>
+    </section>
+
+    <section>
+      <div class="spotlight">
+        <div>
+          <div class="title-row"><h2>Let your camera keep score.</h2><span class="beta">Beta</span></div>
+          <p>Point your phone at the board and DartLodge scores your darts automatically. It is an experimental, on-device feature that is still learning. Camera-scored throws also unlock <strong>impact heatmaps</strong>: a density map of exactly where your darts land, per game and across your whole history.</p>
+          <ul>
+            <li>Off by default</li>
+            <li>Runs on your device</li>
+            <li>Nothing shared unless you choose to</li>
+          </ul>
+        </div>
+        <figure>
+          <img src="shots/heatmap.png" alt="Impact heatmap built from camera-scored throws" width="824" height="1830" loading="lazy" />
+          <figcaption>Impact heatmap from camera-scored throws</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="games">
+      <div class="sec-head"><h2>Eight ways to play.</h2></div>
+      <ul class="games">
+        <li>X01 <span>301, 501, 701</span></li>
+        <li>Cricket <span>Standard, cut-throat, no-score</span></li>
+        <li>Shanghai</li>
+        <li>Count-Up</li>
+        <li>Around the Clock <span>Practice</span></li>
+        <li>Bob's 27 <span>Practice</span></li>
+        <li>Catch 40 <span>Practice</span></li>
+        <li>Checkout Practice <span>Practice</span></li>
+      </ul>
+    </section>
+
+    <section class="closing">
+      <h2>Ready to throw?</h2>
+      <p>Play instantly in your browser, or grab the source. DartLodge is free and open source under the MIT license.</p>
+      <div class="cta-row">
+        <a class="btn btn-main" href="app/">Play in your browser</a>
+        <a class="btn" href="https://github.com/mathrb/dartlodge" target="_blank" rel="noopener">Star on GitHub</a>
+      </div>
+    </section>
   </main>
 
   <footer>
     <div class="wrap foot">
       <div>
-        <a class="brand" href="#top" style="font-size:1.15rem;">DART<span>LODGE</span></a>
-        <div class="fine" style="margin-top:8px;">Built with Flutter · MIT-licensed · "DartLodge", the logo and store assets are reserved (see TRADEMARK).</div>
+        <a class="brand" href="#top">DartLodge</a>
+        <p class="fine">Built with Flutter, MIT-licensed. "DartLodge", the logo and store assets are reserved (see Trademark).</p>
       </div>
       <div class="foot-links">
         <a href="app/">Play in browser</a>
