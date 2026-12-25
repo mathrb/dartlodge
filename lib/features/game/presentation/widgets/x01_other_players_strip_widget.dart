@@ -14,12 +14,20 @@ import 'x01_opponent_chips_widget.dart';
 /// `(name, score, ppr, legs)`
 /// for the players whose turn it is NOT, so the widget is testable in isolation.
 class X01OtherPlayersStripWidget extends StatelessWidget {
-  const X01OtherPlayersStripWidget({required this.players, super.key});
+  const X01OtherPlayersStripWidget({
+    required this.players,
+    this.sampleValues = const [],
+    super.key,
+  });
 
   /// The non-active competitors: display name, remaining score, the
   /// pre-formatted live PPR string (#696, e.g. `'58.4'` or `'—'`), and the
   /// legs-won readout (`'LEGS 1'`; null in a single-leg game, hidden).
   final List<({String name, int score, String ppr, String? legs})> players;
+
+  /// Values every chip numeral must fit (the starting scores), so that the
+  /// numerals keep one size for the whole game.
+  final Iterable<int> sampleValues;
 
   /// Up to this many opponents, their chips have room for the live PPR.
   static const int _maxWithPpr = 3;
@@ -36,6 +44,7 @@ class X01OtherPlayersStripWidget extends StatelessWidget {
           ? _SingleOpponent(player: players.single, compact: compact)
           : X01OpponentChipsWidget(
               compact: compact,
+              sampleValues: sampleValues,
               opponents: [
                 for (final p in players)
                   (
@@ -65,6 +74,10 @@ class _SingleOpponent extends StatelessWidget {
     final caption = AppTextStyles.labelSmall.copyWith(
       color: cs.onSurfaceVariant,
     );
+    // PPR and legs cannot shrink, so past this they would push the score out.
+    final captionScaler = MediaQuery.textScalerOf(
+      context,
+    ).clamp(maxScaleFactor: 1.3);
     return Container(
       constraints: BoxConstraints(minHeight: compact ? 44 : 54),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
@@ -98,10 +111,20 @@ class _SingleOpponent extends StatelessWidget {
                     .copyWith(color: cs.onSurfaceVariant),
           ),
           const SizedBox(width: 12),
-          Text('PPR ${player.ppr}', maxLines: 1, style: caption),
+          Text(
+            'PPR ${player.ppr}',
+            maxLines: 1,
+            style: caption,
+            textScaler: captionScaler,
+          ),
           if (player.legs != null) ...[
             const SizedBox(width: 12),
-            Text(player.legs!, maxLines: 1, style: caption),
+            Text(
+              player.legs!,
+              maxLines: 1,
+              style: caption,
+              textScaler: captionScaler,
+            ),
           ],
         ],
       ),

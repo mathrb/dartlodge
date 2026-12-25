@@ -68,23 +68,27 @@ class _CapWinnerSelectionDialogWidgetState
   Widget _option(CompetitorState competitor) {
     final cs = Theme.of(context).colorScheme;
     final selected = _selectedId == competitor.competitorId;
-    return Semantics(
-      inMutuallyExclusiveGroup: true,
-      selected: selected,
-      child: OutlinedButton(
-        // Selected: the text colour, never the accent (DESIGN_SYSTEM.md §7.2).
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size.fromHeight(56),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space2),
-          textStyle: AppTextStyles.titleMedium,
-          backgroundColor: selected ? cs.onSurface : null,
-          foregroundColor: selected ? cs.surface : cs.onSurface,
-        ),
-        onPressed: () => setState(() => _selectedId = competitor.competitorId),
-        child: Text(
-          competitor.name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+    // Merged, so that the button itself is announced as selected.
+    return MergeSemantics(
+      child: Semantics(
+        inMutuallyExclusiveGroup: true,
+        selected: selected,
+        child: OutlinedButton(
+          // Selected: the text colour, never the accent (DESIGN_SYSTEM.md §7.2).
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(56),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space2),
+            textStyle: AppTextStyles.titleMedium,
+            backgroundColor: selected ? cs.onSurface : null,
+            foregroundColor: selected ? cs.surface : cs.onSurface,
+          ),
+          onPressed: () =>
+              setState(() => _selectedId = competitor.competitorId),
+          child: Text(
+            competitor.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
       ),
     );

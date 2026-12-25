@@ -458,10 +458,16 @@ class _AutoScorerBoardOverlayState
                       phase: status.phase, everCalibrated: _everCalibrated) ==
                   CalibrationAlert.learningMode;
               if (!learning) return const SizedBox.shrink();
-              return Align(
+              // One line whatever the language and text size: on a short phone
+              // every line here is taken from the camera image.
+              return FittedBox(
+                fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
                 child: Text(
                   AppLocalizations.of(context).autoScorerLearningModeHint,
+                  maxLines: 1,
+                  textScaler: MediaQuery.textScalerOf(context)
+                      .clamp(maxScaleFactor: 1.3),
                   style: AppTextStyles.bodySmall
                       .copyWith(color: scheme.onSurfaceVariant),
                 ),

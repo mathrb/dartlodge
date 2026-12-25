@@ -49,6 +49,7 @@ class GameBottomBarWidget extends StatelessWidget {
                   fixedSize: const Size.square(_buttonSize),
                   minimumSize: const Size.square(_buttonSize),
                   padding: EdgeInsets.zero,
+                  iconSize: 24,
                 ),
                 onPressed: onUndo,
                 child: Icon(Icons.undo, semanticLabel: undoLabel),

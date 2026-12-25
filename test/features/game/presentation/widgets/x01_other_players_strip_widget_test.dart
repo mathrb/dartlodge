@@ -116,4 +116,53 @@ void main() {
     expect(tester.getRect(find.text('Legs 1')).right, lessThan(360));
     expect(find.text('501'), findsOneWidget);
   });
+
+  testWidgets('1001 with five opponents stays on one row and does not move '
+      'once the scores drop', (tester) async {
+    tester.view.physicalSize = const Size(360, 640) * 3;
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    const names = ['Bob', 'Charlotte', 'Dimitri', 'Nora', 'Maximilian'];
+    final sizes = <Size>{};
+    for (final score in [1001, 444]) {
+      await tester.pumpWidget(_wrap(X01OtherPlayersStripWidget(
+        sampleValues: const [1001],
+        players: [
+          for (final name in names)
+            (name: name, score: score, ppr: '58.4', legs: null),
+        ],
+      )));
+      expect(tester.takeException(), isNull);
+      expect({
+        for (final name in names) tester.getRect(find.text(name)).top,
+      }, hasLength(1));
+      sizes.add(tester.getSize(find.byType(X01OtherPlayersStripWidget)));
+    }
+    expect(sizes, hasLength(1));
+  });
+
+  testWidgets('a single opponent fits at 2x text in a match', (tester) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1;
+    for (final (size, compact) in [
+      (const Size(360, 640), false),
+      (const Size(360, 640), true),
+      (const Size(320, 568), true),
+    ]) {
+      tester.view.physicalSize = size;
+      await tester.pumpWidget(_wrap(MediaQuery(
+        data: MediaQueryData(
+          size: size,
+          textScaler: const TextScaler.linear(2),
+        ),
+        child: CameraFirstDensity(
+          compact: compact,
+          child: const X01OtherPlayersStripWidget(players: [
+            (name: 'Charlotte', score: 444, ppr: '158.4', legs: 'Leg vinti 1'),
+          ]),
+        ),
+      )));
+      expect(tester.takeException(), isNull, reason: '$size $compact');
+    }
+  });
 }

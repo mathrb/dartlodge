@@ -62,6 +62,10 @@ void main() {
         .widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Bob'))
         .style!;
     expect(style.backgroundColor!.resolve({}), AppColors.onSurface);
+    expect(
+      tester.getSemantics(find.widgetWithText(OutlinedButton, 'Bob')),
+      isSemantics(label: 'Bob', isButton: true, isSelected: true),
+    );
     await tester.tap(find.text('Set winner'));
     expect(picked, 'Bob');
   });

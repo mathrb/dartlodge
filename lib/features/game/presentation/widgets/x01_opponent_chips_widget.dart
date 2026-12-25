@@ -11,7 +11,8 @@ import 'score_numeral_fit.dart';
 ///
 /// The numeral prefers `scoreSmall` (36) with a single opponent and
 /// `scoreCompact` (28) otherwise, and steps down to the `scoreChip` (24)
-/// floor until it fits. Past the floor the chips wrap onto more rows instead
+/// floor until it fits; then the chips drop part of their side padding. Past
+/// that they wrap onto more rows instead
 /// of clipping a digit.
 ///
 /// Game-state-free: the board passes the pre-filtered opponents.
@@ -36,6 +37,7 @@ class X01OpponentChipsWidget extends StatelessWidget {
 
   static const double gap = 6;
   static const double _horizontalPadding = 6;
+  static const double _tightHorizontalPadding = 3;
   static const double _borderWidth = AppTheme.outlineWidth;
 
   static final List<TextStyle> _ladder = [
@@ -44,9 +46,9 @@ class X01OpponentChipsWidget extends StatelessWidget {
     AppTextStyles.scoreChip,
   ];
 
-  double _contentWidth(double rowWidth, int perRow) =>
+  double _contentWidth(double rowWidth, int perRow, double padding) =>
       (rowWidth - gap * (perRow - 1)) / perRow -
-      2 * (_horizontalPadding + _borderWidth);
+      2 * (padding + _borderWidth);
 
   @override
   Widget build(BuildContext context) {
@@ -71,15 +73,22 @@ class X01OpponentChipsWidget extends StatelessWidget {
     final floorWidth = scoreNumeralWidth(context, floor, sample);
 
     var perRow = count;
+    // Five opponents of 1001 at 360 dp only fit one row with less padding.
+    final padding =
+        rowWidth.isFinite &&
+            floorWidth > _contentWidth(rowWidth, count, _horizontalPadding)
+        ? _tightHorizontalPadding
+        : _horizontalPadding;
     if (rowWidth.isFinite) {
       var rows = 1;
-      while (perRow > 1 && floorWidth > _contentWidth(rowWidth, perRow)) {
+      while (perRow > 1 && 
+          floorWidth > _contentWidth(rowWidth, perRow, padding)) {
         rows++;
         perRow = (count / rows).ceil();
       }
     }
     final width = rowWidth.isFinite
-        ? _contentWidth(rowWidth, perRow)
+        ? _contentWidth(rowWidth, perRow, padding)
         : double.infinity;
     final preferred = compact
         ? AppTextStyles.scoreChip
@@ -97,7 +106,11 @@ class X01OpponentChipsWidget extends StatelessWidget {
           // A short last row keeps the chip width of the rows above.
           Expanded(
             child: start + slot < count
-                ? _Chip(opponent: opponents[start + slot], style: style)
+                ? _Chip(
+                    opponent: opponents[start + slot],
+                    style: style,
+                    padding: padding,
+                  )
                 : const SizedBox.shrink(),
           ),
         ],
@@ -118,19 +131,21 @@ class X01OpponentChipsWidget extends StatelessWidget {
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip({required this.opponent, required this.style});
+  const _Chip({
+    required this.opponent,
+    required this.style,
+    required this.padding,
+  });
 
   final ({String name, int score, String? ppr, String? legs}) opponent;
   final TextStyle style;
+  final double padding;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: X01OpponentChipsWidget._horizontalPadding,
-        vertical: 3,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: padding, vertical: 3),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
         border: Border.all(

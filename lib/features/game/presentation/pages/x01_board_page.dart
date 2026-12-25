@@ -408,6 +408,10 @@ class _X01BoardPageState extends ConsumerState<X01BoardPage>
                           ),
                           if (gameState.competitors.length > 1)
                             X01OtherPlayersStripWidget(
+                              sampleValues: [
+                                for (final c in gameState.competitors)
+                                  c.startingScore,
+                              ],
                               players: [
                                 for (
                                   int i = 0;
