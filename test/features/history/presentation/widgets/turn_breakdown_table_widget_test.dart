@@ -267,7 +267,8 @@ void main() {
           of: find.text('T20\u00A0T20 T20'),
           matching: find.byType(RichText),
         ));
-        expect(darts.size.height, lessThan(2.5 * 14 * 1.2),
+        // 17 px text on 1.2 lines: between two lines and three.
+        expect(darts.size.height, lessThan(2.5 * 17 * 1.2),
             reason: '$locale');
       }
     });
