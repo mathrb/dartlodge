@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/features/game/domain/entities/competitor.dart';
 import 'package:dart_lodge/features/game/domain/entities/game.dart';
 import 'package:dart_lodge/features/game/domain/models/game_config.dart';
+import 'package:dart_lodge/features/history/domain/game_scoreboard.dart';
+import 'package:dart_lodge/features/history/presentation/providers/game_scoreboard_provider.dart';
 import 'package:dart_lodge/features/history/presentation/widgets/game_summary_card_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
@@ -13,8 +16,13 @@ Widget _wrap(
   Widget child, {
   Locale locale = const Locale('en'),
   double textScale = 1.0,
+  GameScoreboard? scoreboard,
 }) =>
-    MaterialApp(
+    ProviderScope(
+      overrides: [
+        gameScoreboardProvider.overrideWith((ref, args) async => scoreboard),
+      ],
+      child: MaterialApp(
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: kSupportedLocales,
@@ -30,6 +38,7 @@ Widget _wrap(
             ),
           ),
         ),
+      ),
       ),
     );
 
@@ -68,8 +77,9 @@ void main() {
           onTap: () {},
         )));
 
-        expect(find.text(expected), findsOneWidget);
-        expect(find.text('doublesOnly'), findsNothing);
+        expect(find.text('Around the Clock $expected', findRichText: true), findsOneWidget);
+        expect(find.textContaining('doublesOnly', findRichText: true),
+            findsNothing);
       });
     }
   });
@@ -114,4 +124,77 @@ void main() {
       });
     }
   }
+
+  group('score', () {
+    const x01 = GameConfig.x01(
+      startingScore: 501,
+      inStrategy: 'straight',
+      outStrategy: 'double',
+    );
+
+    Future<void> pump(
+      WidgetTester tester, {
+      required Map<String, int> scores,
+      required List<String> names,
+      bool isLegs = true,
+      String? winner,
+    }) async {
+      await tester.pumpWidget(_wrap(
+        GameSummaryCardWidget(
+          game: _game(isLegs ? GameType.x01 : GameType.countUp,
+              isLegs ? x01 : const GameConfig.countUp(),
+              winner: winner),
+          competitors: [
+            for (final (i, name) in names.indexed) _competitor('c$i', name),
+          ],
+          onTap: () {},
+        ),
+        scoreboard: GameScoreboard(scores: scores, isLegs: isLegs),
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    double top(WidgetTester tester, String text) =>
+        tester.getRect(find.text(text)).top;
+
+    testWidgets('two players: the legs of the winner come first',
+        (tester) async {
+      await pump(tester,
+          names: ['Ann', 'Bob'], scores: {'c0': 1, 'c1': 2}, winner: 'c1');
+
+      expect(find.text('2 – 1'), findsOneWidget);
+      expect(top(tester, 'Bob'), lessThan(top(tester, 'Ann')));
+      expect(find.byIcon(Icons.emoji_events_outlined), findsOneWidget);
+    });
+
+    testWidgets('more players: one figure per line, best first',
+        (tester) async {
+      await pump(tester,
+          names: ['Ann', 'Bob', 'Cid'],
+          scores: {'c0': 0, 'c1': 1, 'c2': 2},
+          winner: 'c2');
+
+      expect(top(tester, 'Cid'), lessThan(top(tester, 'Bob')));
+      expect(top(tester, 'Bob'), lessThan(top(tester, 'Ann')));
+      for (final score in ['2', '1', '0']) {
+        expect(find.text(score), findsOneWidget);
+      }
+    });
+
+    testWidgets('points have one figure per line, and a tie has no trophy',
+        (tester) async {
+      await pump(tester,
+          names: ['Ann', 'Bob'], scores: {'c0': 412, 'c1': 412}, isLegs: false);
+
+      expect(find.text('412'), findsNWidgets(2));
+      expect(find.byIcon(Icons.emoji_events_outlined), findsNothing);
+    });
+
+    testWidgets('a game played alone does not show its legs', (tester) async {
+      await pump(tester, names: ['Ann'], scores: {'c0': 1}, winner: 'c0');
+
+      expect(find.text('Ann'), findsOneWidget);
+      expect(find.text('1'), findsNothing);
+    });
+  });
 }

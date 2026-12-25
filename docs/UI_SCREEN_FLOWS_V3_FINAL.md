@@ -462,19 +462,26 @@ The **Delete player** button runs the delete-player flow (Screen 8). For a playe
 
 ```
 ┌─────────────────────────────┐
-│  AppBar: "History"          │
+│ ← History                   │
 ├─────────────────────────────┤
-│  [All▾] [Date range▾] [✕]  │  ← filter bar
+│ [Game type ▾] [Date range ▦]│  ← filters
 ├─────────────────────────────┤
-│  X01 · 501                  │
-│  ALICE won · 3 legs         │
-│  Mar 8 · 43 darts           │
-│  …                          │
+│ X01 501              Today  │
+│ Luke 🏆                     │
+│ Fallon              2 – 1   │
+├─────────────────────────────┤
+│ Count-Up         Yesterday  │
+│ Nora 🏆                412  │
+│ Luke                   380  │
+│ Hugo                   305  │
 └─────────────────────────────┘
 ```
 
 - Reached from Home History card. Infinite scroll; `loadNextPage()` fires within 200px of bottom.
-- Initial load: 3 shimmer skeleton cards. Empty state: icon + "No completed games yet."
+- Each card shows the game, its variant in lower case, the day, and the players: the winner first with a trophy, then the best scores. X01 and Cricket show the legs won (one figure for two players, none for a game played alone), Count-Up and Shanghai the points. Drills show the player only.
+- Scores are read card by card as the list builds them (`gameScoreboardProvider`); the names are there at once.
+- **Filters:** a menu for the game type, the Material range picker for the dates. The cross in the date field clears the dates only. The two fields stack when a value does not fit.
+- Loading: centred spinner. Empty state: icon + "No completed games yet", or "No games match these filters" with a **Clear filters** button.
 
 ---
 
@@ -482,21 +489,25 @@ The **Delete player** button runs the delete-player flow (Screen 8). For a playe
 
 ```
 ┌─────────────────────────────┐
-│  AppBar: "X01 · 501"  [←]  │
+│ ← Game detail               │
 ├─────────────────────────────┤
-│  ALICE won · 43 darts       │
-│  Mar 8, 2026                │
+│ X01, 501       Today, 21:34 │
+│ Luke       2 – 1     Fallon │
+│ [Winner]           Opponent │
 ├─────────────────────────────┤
-│  Per-player stat cards      │
-│  [Avg] [High checkout]      │
-│  [Legs] [Darts thrown]      │
+│              Luke    Fallon │
+│ Avg PPR      72.3      61.2 │
+│ …                           │
 ├─────────────────────────────┤
-│  Leg breakdown table        │
-│  Leg 1: ALICE 25 darts      │
-│  Leg 2: BOB   31 darts      │
-│  …                          │
+│ Leg breakdown               │
+│ Leg 1  Luke    17 darts  ⌄  │
+│ Leg 2  Fallon  21 darts  ⌄  │
 └─────────────────────────────┘
 ```
+
+- X01, Cricket and Count-Up: the result, then the figures of the players in the same order. One line per player when they are more than two or when their names do not fit. A game without a winner has an "Ended early" or a "Tie" badge.
+- A tap on a leg opens its turns, then its figures. A game of one leg shows its turns directly, under "Turn breakdown".
+- Drills and Shanghai: the result card of the post-game summary, with the game and its date on its first line. Checkout Practice adds its rounds.
 
 ---
 

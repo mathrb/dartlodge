@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
+
 import '../../../../core/utils/app_spacing.dart';
 import '../../../../core/utils/checkout_target.dart';
 import '../../../../core/utils/stat_formatter.dart';
@@ -15,15 +16,21 @@ import '../../../game/domain/models/game_result.dart';
 /// competitors — it renders the winner up top and
 /// a per-player breakdown below so non-winners aren't hidden (#279).
 class PracticeSummaryWidget extends StatelessWidget {
-  const PracticeSummaryWidget({super.key, required this.result});
+  const PracticeSummaryWidget({super.key, required this.result, this.caption});
 
   final GameResult result;
+
+  /// Names the game in place of the card's own line.
+  final Widget? caption;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return switch (result) {
-      AroundTheClockResult() => _AtcSummary(result: result as AroundTheClockResult),
+      AroundTheClockResult() => _AtcSummary(
+        result: result as AroundTheClockResult,
+        caption: caption,
+      ),
       Catch40Result(
         :final competitorName,
         :final score,
@@ -35,7 +42,8 @@ class PracticeSummaryWidget extends StatelessWidget {
           // the card instead of celebrating a partial score.
           badge: endedEarly ? l10n.summaryEndedEarly : null,
           headline: competitorName,
-          subline: 'Catch 40',
+          caption: caption,
+          subline: caption == null ? 'Catch 40' : null,
           muted: endedEarly,
           stats: [
             PostGameHeroStat(label: l10n.summaryScore, value: '$score / 120'),
@@ -57,7 +65,10 @@ class PracticeSummaryWidget extends StatelessWidget {
               ? l10n.bobs27BustedBadge
               : (endedEarly ? l10n.summaryEndedEarly : null),
           headline: competitorName,
-          subline: bustedToZero ? l10n.bobs27BustedSubline : "Bob's 27",
+          caption: caption,
+          subline: bustedToZero
+              ? l10n.bobs27BustedSubline
+              : (caption == null ? "Bob's 27" : null),
           // Nothing to celebrate in a score below zero (#339), or in one that
           // is only where the drill stopped.
           muted: bustedToZero || endedEarly || finalScore < 0,
@@ -169,6 +180,7 @@ class PracticeSummaryWidget extends StatelessWidget {
     return PostGameHeroCard(
       badge: badge,
       headline: headline,
+      caption: caption,
       subline: competitorName,
       muted: !anySuccess,
       stats: [
@@ -178,10 +190,7 @@ class PracticeSummaryWidget extends StatelessWidget {
         ),
         PostGameHeroStat(label: l10n.summaryFrom, value: fromLabel),
         if (!isSingleAttempt)
-          PostGameHeroStat(
-            label: l10n.summarySuccessRate,
-            value: rate ?? '—',
-          ),
+          PostGameHeroStat(label: l10n.summarySuccessRate, value: rate ?? '—'),
         if (anySuccess)
           PostGameHeroStat(
             label: l10n.summaryDartsPerCheckout,
@@ -193,9 +202,10 @@ class PracticeSummaryWidget extends StatelessWidget {
 }
 
 class _AtcSummary extends StatelessWidget {
-  const _AtcSummary({required this.result});
+  const _AtcSummary({required this.result, this.caption});
 
   final AroundTheClockResult result;
+  final Widget? caption;
 
   @override
   Widget build(BuildContext context) {
@@ -204,9 +214,7 @@ class _AtcSummary extends StatelessWidget {
     final winnerId = result.winnerCompetitorId;
     final winner = winnerId == null
         ? null
-        : competitors
-            .where((c) => c.competitorId == winnerId)
-            .firstOrNull;
+        : competitors.where((c) => c.competitorId == winnerId).firstOrNull;
     // Solo drills keep the original hero-only chrome so single-player ATC
     // looks the same as before #279. A completed solo drill has
     // `winnerCompetitorId` set to that lone competitor's id, so checking
@@ -225,8 +233,10 @@ class _AtcSummary extends StatelessWidget {
     // Nobody to headline: every competitor in a multi-player drill, or a solo
     // drill with no darts. The breakdown below (multi-player path) still
     // surfaces each player's progress.
-    final totalDartsAllCompetitors =
-        competitors.fold<int>(0, (sum, c) => sum + c.totalDarts);
+    final totalDartsAllCompetitors = competitors.fold<int>(
+      0,
+      (sum, c) => sum + c.totalDarts,
+    );
     final noHeadliner =
         endedEarly && (!isSolo || totalDartsAllCompetitors == 0);
 
@@ -239,7 +249,8 @@ class _AtcSummary extends StatelessWidget {
           ? l10n.summaryEndedEarly
           : (isSolo ? null : l10n.summaryWinner),
       headline: noHeadliner ? l10n.summaryNoWinner : lead.competitorName,
-      subline: variant,
+      caption: caption,
+      subline: caption == null ? variant : null,
       muted: endedEarly,
       stats: noHeadliner
           ? const <PostGameHeroStat>[]
@@ -264,7 +275,10 @@ class _AtcSummary extends StatelessWidget {
           emphasize: c.competitorId == winnerId,
         ),
     ];
-    PostGameBreakdownRow row(String category, String Function(AtcCompetitorResult) cell) {
+    PostGameBreakdownRow row(
+      String category,
+      String Function(AtcCompetitorResult) cell,
+    ) {
       return PostGameBreakdownRow(
         category: category,
         values: [for (final c in competitors) cell(c)],

@@ -154,10 +154,10 @@ void main() {
     // Leg 1 won by Alice in 12 darts, leg 2 by Bob in 16: the column sits
     // next to the winner's name, so it carries the winner's count, not the
     // 23 / 31 sum over both players.
-    expect(find.text('12'), findsOneWidget);
-    expect(find.text('16'), findsOneWidget);
-    expect(find.text('23'), findsNothing);
-    expect(find.text('31'), findsNothing);
+    expect(find.text('12 darts'), findsOneWidget);
+    expect(find.text('16 darts'), findsOneWidget);
+    expect(find.text('23 darts'), findsNothing);
+    expect(find.text('31 darts'), findsNothing);
     expect(find.text('Alice'), findsOneWidget);
     expect(find.text('Bob'), findsOneWidget);
   });
@@ -176,12 +176,12 @@ void main() {
       game: _game(GameType.x01),
     )));
     expect(find.text('—'), findsNWidgets(2));
-    expect(find.text('23'), findsNothing);
+    expect(find.text('23 darts'), findsNothing);
   });
 
   group('best-of-1 game (the only leg is the whole game)', () {
     testWidgets(
-        'renders only the TURN BREAKDOWN: no leg row, no repeated stats '
+        'renders only the turn breakdown: no leg row, no repeated stats '
         'table', (tester) async {
       await tester.pumpWidget(_wrap(LegBreakdownTableWidget(
         legs: [
@@ -205,12 +205,10 @@ void main() {
       expect(find.text('Leg breakdown'), findsNothing);
       expect(find.byType(PostGameStatsBreakdown), findsNothing);
       expect(find.text('Avg PPR'), findsNothing);
-      // No "Leg | Winner | Darts" header or leg row.
-      expect(find.text('Leg'), findsNothing);
-      expect(find.text('Winner'), findsNothing);
+      // No leg row.
+      expect(find.text('Leg 1'), findsNothing);
       // The turn row itself is there.
-      expect(find.text('T20'), findsNWidgets(2));
-      expect(find.text('DB'), findsOneWidget);
+      expect(find.text('T20 T20 DB'), findsOneWidget);
     });
 
     testWidgets(

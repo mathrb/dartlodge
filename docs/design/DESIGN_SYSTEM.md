@@ -301,9 +301,15 @@ When a main and a secondary button share a row, the secondary comes first with i
 
 **Table** — header in `labelSmall`; rows 40 to 46 dp with dividers; row label in secondary text; the winner's or main column in the text colour, the others in secondary text.
 
-**Result card** (`PostGameHeroCard`) — outlined; badge, name in `headlineLarge` and a secondary line on the left; the figures on the right behind an outline, the first one in `scoreMedium`, the next in `scoreSmall`. With more than two figures, or when a word would break, they go below in two columns. Only the first figure takes the accent, and none does when there is nothing to celebrate (draw, stopped early, eliminated, score below 0).
+**Result card** (`PostGameHeroCard`) — outlined; badge, name in `headlineLarge` and a secondary line on the left; the figures on the right behind an outline, the first one in `scoreMedium`, the next in `scoreSmall`. With more than two figures, or when a word would break, they go below in two columns. In the history, a first line names the game and its date, and the figures are always below. Only the first figure takes the accent, and none does when there is nothing to celebrate (draw, stopped early, eliminated, score below 0).
 
 **Comparison table** (`PostGameStatsBreakdown`) — one column per player, figures aligned on the right, 42 dp rows (48 dp when the label opens a definition). When the columns do not fit, the first two stats become a table with one row per player, and a player selector (`PlayerSelectorWidget`: a segmented choice, or chips when the names do not fit) gives the others. No horizontal scroll.
+
+**Game card** (`GameSummaryCardWidget`) — outlined; game and day in `labelMedium`, winner in `titleLarge` with an outlined trophy in the text colour, the other players in `titleSmall` secondary. The score is `scoreSmall` between two players, otherwise one figure per line.
+
+**Turn table** (`TurnBreakdownTableWidget`) — no box, no fill. The players of a round are one block: its number on the first line, a divider above it. Darts in plain text, figures aligned on the right, the winner's lines in the text colour. When the columns do not fit, one block per turn with a label before each value.
+
+**Filter field** — outlined, 54 dp, the name in `labelSmall` secondary above the value in `labelMedium`, icon on the right.
 
 **Snack bar** — text-colour fill, background-colour text and icon, floating above the footer.
 

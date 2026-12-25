@@ -1,28 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:dart_lodge/core/utils/app_spacing.dart';
+import 'package:dart_lodge/core/utils/app_text_styles.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/features/game/domain/entities/competitor.dart';
 import 'package:dart_lodge/features/game/domain/entities/game.dart';
 import 'package:dart_lodge/features/game/domain/models/game_config.dart';
-import 'package:dart_lodge/features/statistics/domain/entities/game_stats.dart';
+import 'package:dart_lodge/features/history/domain/game_scoreboard.dart';
+import 'package:dart_lodge/features/history/presentation/providers/game_scoreboard_provider.dart';
+import 'package:dart_lodge/features/history/presentation/widgets/competitor_score_rows_widget.dart';
+import 'package:dart_lodge/features/history/presentation/widgets/match_result_header_widget.dart';
 import 'package:dart_lodge/l10n/relative_date.dart';
 
-class GameSummaryCardWidget extends StatelessWidget {
+/// One game of the history list: what was played and when, who won and the
+/// score.
+class GameSummaryCardWidget extends ConsumerWidget {
   final Game game;
   final List<Competitor> competitors;
   final VoidCallback onTap;
-  final GameStats? gameStats;
 
   const GameSummaryCardWidget({
     required this.game,
     required this.competitors,
     required this.onTap,
-    this.gameStats,
     super.key,
   });
 
-  String _formatDate(BuildContext context, DateTime? date) {
+  /// Relative for a week, then the date.
+  static String dayLabel(BuildContext context, DateTime? date) {
     if (date == null) return '—';
     // maxDays: 8 keeps the original behaviour of showing "7 days ago" at
     // exactly a week (the player card uses the default 7).
@@ -52,7 +59,8 @@ class GameSummaryCardWidget extends StatelessWidget {
     }
   }
 
-  String _variantLabel(GameConfig config) {
+  /// The variant in lower case, or an empty string for a game without one.
+  static String variantLabel(GameConfig config) {
     return config.maybeMap(
       x01: (c) => '${c.startingScore}',
       // Mirror the variant-picker / in-game header convention so the
@@ -71,129 +79,90 @@ class GameSummaryCardWidget extends StatelessWidget {
       // Same lowercase convention as Cricket; the stored value is a
       // camelCase slug (`doublesOnly`) that must never reach the UI.
       aroundTheClock: (c) => switch (c.variant) {
-            'doublesOnly' => 'doubles only',
-            final v => v,
-          },
+        'doublesOnly' => 'doubles only',
+        final v => v,
+      },
       orElse: () => '',
     );
   }
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cs = Theme.of(context).colorScheme;
     final winner = game.winnerCompetitorId;
-
-    final sorted = [...competitors]..sort((a, b) {
-        if (a.competitorId == winner) return -1;
-        if (b.competitorId == winner) return 1;
-        return 0;
-      });
-
-    final statsByComp = {
-      if (gameStats != null)
-        for (final cs in gameStats!.byCompetitor) cs.competitorId: cs,
-    };
-
-    final variant = _variantLabel(game.config);
+    // The names are enough while the scores load, and if they cannot be read.
+    final scoreboard = ref
+        .watch(gameScoreboardProvider(game.gameId, game.gameType))
+        .value;
+    final ranked = GameScoreboard.rank(
+      competitors,
+      winnerId: winner,
+      scoreboard: scoreboard,
+    );
+    final scores = scoreboard != null && scoreboard.isShownFor(ranked)
+        ? scoreboard.scores
+        : null;
+    // Legs between two players read as one score; points are too wide.
+    final isDuel = scores != null && scoreboard!.isLegs && ranked.length == 2;
+    final variant = variantLabel(game.config);
 
     return Card(
+      margin: EdgeInsets.zero,
+      color: Colors.transparent,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
+        side: BorderSide(color: cs.outline, width: AppTheme.outlineWidth),
+      ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.space4,
+            vertical: AppSpacing.space3,
+          ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Wrap, not Row: at large text scales the date moves to its own
-              // line instead of running off the card edge.
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
+              GameCaptionRow(
+                game: Text.rich(
+                  TextSpan(
                     children: [
-                      Flexible(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.primaryContainer,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(
-                            gameTypeName(game.gameType),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: theme.colorScheme.onPrimaryContainer,
-                            ),
-                          ),
-                        ),
+                      TextSpan(
+                        text: gameTypeName(game.gameType),
+                        style: TextStyle(color: cs.onSurface),
                       ),
-                      if (variant.isNotEmpty) ...[
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            variant,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        ),
-                      ],
+                      if (variant.isNotEmpty) TextSpan(text: ' $variant'),
                     ],
-                  ),
-                  Text(
-                    _formatDate(context, game.endTime),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              ...sorted.map((c) {
-                final isWinner = c.competitorId == winner;
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 2),
-                  child: Row(
-                    children: [
-                      if (isWinner)
-                        Icon(Icons.emoji_events,
-                            size: 16, color: AppTheme.award(context)),
-                      if (isWinner) const SizedBox(width: 4),
-                      Flexible(
-                        child: Text(
-                          c.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight: isWinner
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }),
-              if (gameStats != null && sorted.length >= 2) ...[
-                const SizedBox(height: 4),
-                Text(
-                  sorted.map((c) {
-                    final stats = statsByComp[c.competitorId];
-                    return stats?.legsWon.toString() ?? '0';
-                  }).join(' – '),
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
                   ),
                 ),
-              ],
+                date: dayLabel(context, game.endTime),
+              ),
+              const SizedBox(height: AppSpacing.space1),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: CompetitorScoreRowsWidget(
+                      competitors: ranked,
+                      winnerId: winner,
+                      scores: isDuel ? null : scores,
+                    ),
+                  ),
+                  if (isDuel) ...[
+                    const SizedBox(width: AppSpacing.space3),
+                    Text(
+                      ranked.map((c) => scores[c.competitorId]).join(' – '),
+                      textScaler: AppTheme.scoreNumeralTextScaler(context),
+                      maxLines: 1,
+                      softWrap: false,
+                      style: AppTextStyles.scoreSmall.copyWith(
+                        color: cs.onSurface,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ],
           ),
         ),

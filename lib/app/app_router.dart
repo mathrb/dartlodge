@@ -131,7 +131,7 @@ Widget _gameDetailPage(BuildContext _, GoRouterState s) =>
 Widget _autoScorerSettingsPage(BuildContext _, GoRouterState __) =>
     const AutoScorerSettingsPage();
 Widget _errorPage(BuildContext _, GoRouterState s) => Scaffold(
-    appBar: AppBar(title: const Text('Error')),
+    appBar: AppBar(titleSpacing: 16, title: const Text('Error')),
     body: Center(child: Text('Page not found: ${s.uri}')));
 
 // ── onExit handlers (browser-back / route-exit confirmation, #319) ───────────

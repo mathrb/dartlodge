@@ -1,204 +1,178 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/features/history/presentation/widgets/history_filter_bar_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
 
-Widget _wrap(Widget child, {Locale? locale}) => MaterialApp(
-      locale: locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: kSupportedLocales,
-      home: Scaffold(
-        body: child,
-      ),
-    );
+import '../../../../helpers/app_font.dart';
+
+Widget _bar({
+  GameType? type,
+  DateTime? from,
+  DateTime? to,
+  ValueChanged<GameType?>? onType,
+  void Function(DateTime?, DateTime?)? onRange,
+}) => HistoryFilterBarWidget(
+  selectedGameType: type,
+  selectedDateFrom: from,
+  selectedDateTo: to,
+  onGameTypeChanged: onType ?? (_) {},
+  onDateRangeChanged: onRange ?? (_, _) {},
+);
+
+Widget _wrap(Widget child, {Locale? locale, double scale = 1}) => MaterialApp(
+  locale: locale,
+  theme: AppTheme.dark(),
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: kSupportedLocales,
+  builder: (context, child) => MediaQuery(
+    data: MediaQuery.of(
+      context,
+    ).copyWith(textScaler: TextScaler.linear(scale)),
+    child: child!,
+  ),
+  home: Scaffold(body: child),
+);
 
 void main() {
-  testWidgets('renders the dropdown with the "All" sentinel selected',
-      (tester) async {
-    await tester.pumpWidget(_wrap(HistoryFilterBarWidget(
-      selectedGameType: null,
-      selectedDateFrom: null,
-      selectedDateTo: null,
-      onGameTypeChanged: (_) {},
-      onDateRangeChanged: (_, __) {},
-      onClearFilters: () {},
-    )));
+  testWidgets('without a filter both fields read "All"', (tester) async {
+    await tester.pumpWidget(_wrap(_bar()));
 
-    // The dropdown is built with DropdownMenuItem<GameType?> — assert that
-    // the field is present and that "All" appears in the visible label.
-    expect(find.byType(DropdownButtonFormField<GameType?>), findsOneWidget);
-    expect(find.text('All'), findsWidgets);
+    expect(find.text('Game type'), findsOneWidget);
+    expect(find.text('Date range'), findsOneWidget);
+    expect(find.text('All'), findsNWidgets(2));
+    expect(find.byIcon(Icons.close), findsNothing);
   });
 
-  testWidgets('preselected game type reflects in the field label',
-      (tester) async {
-    await tester.pumpWidget(_wrap(HistoryFilterBarWidget(
-      selectedGameType: GameType.bobs27,
-      selectedDateFrom: null,
-      selectedDateTo: null,
-      onGameTypeChanged: (_) {},
-      onDateRangeChanged: (_, __) {},
-      onClearFilters: () {},
-    )));
+  testWidgets('the menu picks a game type, and "All" removes the filter', (
+    tester,
+  ) async {
+    final picked = <GameType?>[];
+    await tester.pumpWidget(_wrap(_bar(onType: picked.add)));
+    await tester.tap(find.text('Game type'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(MenuItemButton, 'Shanghai'));
+    await tester.pumpAndSettle();
+    expect(picked, [GameType.shanghai]);
 
-    expect(find.text("Bob's 27"), findsOneWidget);
+    await tester.pumpWidget(
+      _wrap(_bar(type: GameType.shanghai, onType: picked.add)),
+    );
+    expect(find.text('Shanghai'), findsOneWidget);
+    await tester.tap(find.text('Game type'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(MenuItemButton, 'All'));
+    await tester.pumpAndSettle();
+    expect(picked, [GameType.shanghai, null]);
   });
 
-  testWidgets('Clear button shows only when a filter is active',
-      (tester) async {
-    // Inactive: no clear icon.
-    await tester.pumpWidget(_wrap(HistoryFilterBarWidget(
-      selectedGameType: null,
-      selectedDateFrom: null,
-      selectedDateTo: null,
-      onGameTypeChanged: (_) {},
-      onDateRangeChanged: (_, __) {},
-      onClearFilters: () {},
-    )));
-    expect(find.byIcon(Icons.clear), findsNothing);
-
-    // Active: clear icon shown.
-    await tester.pumpWidget(_wrap(HistoryFilterBarWidget(
-      selectedGameType: GameType.cricket,
-      selectedDateFrom: null,
-      selectedDateTo: null,
-      onGameTypeChanged: (_) {},
-      onDateRangeChanged: (_, __) {},
-      onClearFilters: () {},
-    )));
-    expect(find.byIcon(Icons.clear), findsOneWidget);
-  });
-
-  for (final (locale, expected) in const [
-    (Locale('en'), '3 Nov – 10 Nov'),
-    (Locale('fr'), '3 nov. – 10 nov.'),
+  for (final (locale, from, to, expected) in [
+    (
+      const Locale('en'),
+      DateTime(2026, 11, 3),
+      DateTime(2026, 11, 10),
+      '3–10 Nov',
+    ),
+    (
+      const Locale('fr'),
+      DateTime(2026, 11, 3),
+      DateTime(2026, 11, 10),
+      '3–10 nov.',
+    ),
+    (
+      const Locale('fr'),
+      DateTime(2026, 11, 28),
+      DateTime(2026, 12, 3),
+      '28 nov. – 3 déc.',
+    ),
+    (
+      const Locale('fr'),
+      DateTime(2026, 12, 3),
+      DateTime(2026, 12, 3),
+      '3 déc.',
+    ),
   ]) {
-    testWidgets('date-range chip formats months in ${locale.languageCode}',
-        (tester) async {
-      await tester.pumpWidget(_wrap(
-        HistoryFilterBarWidget(
-          selectedGameType: null,
-          selectedDateFrom: DateTime(2026, 11, 3),
-          selectedDateTo: DateTime(2026, 11, 10),
-          onGameTypeChanged: (_) {},
-          onDateRangeChanged: (_, __) {},
-          onClearFilters: () {},
-        ),
-        locale: locale,
-      ));
-      await tester.pumpAndSettle();
-
+    testWidgets('a range reads $expected (${locale.languageCode})', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_wrap(_bar(from: from, to: to), locale: locale));
       expect(find.text(expected), findsOneWidget);
     });
   }
 
-  testWidgets(
-      'an active range shows both ends in a chip; the button keeps its '
-      'short label (fr)', (tester) async {
-    await tester.pumpWidget(_wrap(
-      HistoryFilterBarWidget(
-        selectedGameType: null,
-        selectedDateFrom: DateTime(2026, 12, 14),
-        selectedDateTo: DateTime(2026, 12, 16),
-        onGameTypeChanged: (_) {},
-        onDateRangeChanged: (_, _) {},
-        onClearFilters: () {},
-      ),
-      locale: const Locale('fr'),
-    ));
-    await tester.pumpAndSettle();
-
-    final chipText = find.descendant(
-      of: find.byType(InputChip),
-      matching: find.text('14 déc. – 16 déc.'),
-    );
-    expect(chipText, findsOneWidget);
-    // Not ellipsized.
-    final paragraph = tester.renderObject<RenderParagraph>(chipText);
-    expect(paragraph.didExceedMaxLines, isFalse);
-    expect(
-      find.descendant(
-        of: find.byType(OutlinedButton),
-        matching: find.text('Période'),
-      ),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('no range chip without a range', (tester) async {
-    await tester.pumpWidget(_wrap(HistoryFilterBarWidget(
-      selectedGameType: GameType.cricket,
-      selectedDateFrom: null,
-      selectedDateTo: null,
-      onGameTypeChanged: (_) {},
-      onDateRangeChanged: (_, _) {},
-      onClearFilters: () {},
-    )));
-
-    expect(find.byType(InputChip), findsNothing);
-  });
-
-  testWidgets('deleting the range chip clears only the date range',
-      (tester) async {
-    DateTime? from = DateTime(2000);
-    DateTime? to = DateTime(2000);
-    var cleared = false;
-    await tester.pumpWidget(_wrap(HistoryFilterBarWidget(
-      selectedGameType: GameType.cricket,
-      selectedDateFrom: DateTime(2026, 11, 3),
-      selectedDateTo: DateTime(2026, 11, 10),
-      onGameTypeChanged: (_) {},
-      onDateRangeChanged: (f, t) {
-        from = f;
-        to = t;
-      },
-      onClearFilters: () => cleared = true,
-    )));
-
-    await tester.tap(find.byIcon(Icons.close));
-    await tester.pump();
-
-    expect(from, isNull);
-    expect(to, isNull);
-    expect(cleared, isFalse);
-  });
-
-  testWidgets('fr at 2.0x with a range set does not overflow',
-      (tester) async {
-    tester.view.physicalSize = const Size(412, 915);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-
-    await tester.pumpWidget(MaterialApp(
-      locale: const Locale('fr'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: kSupportedLocales,
-      home: Builder(
-        builder: (context) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: const TextScaler.linear(2.0)),
-          child: Scaffold(
-            body: HistoryFilterBarWidget(
-              selectedGameType: GameType.checkoutPractice,
-              selectedDateFrom: DateTime(2026, 12, 14),
-              selectedDateTo: DateTime(2026, 12, 16),
-              onGameTypeChanged: (_) {},
-              onDateRangeChanged: (_, _) {},
-              onClearFilters: () {},
-            ),
-          ),
+  testWidgets('the cross clears the date range only', (tester) async {
+    final ranges = <(DateTime?, DateTime?)>[];
+    await tester.pumpWidget(
+      _wrap(
+        _bar(
+          type: GameType.cricket,
+          from: DateTime(2026, 11, 3),
+          to: DateTime(2026, 11, 10),
+          onType: (_) => fail('the game type must stay'),
+          onRange: (from, to) => ranges.add((from, to)),
         ),
       ),
-    ));
+    );
+    expect(
+      tester.getSize(find.byType(IconButton)).shortestSide,
+      greaterThanOrEqualTo(48),
+    );
+
+    await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
 
-    // The test font's square glyphs are far wider than a real font, so
-    // only the absence of a RenderFlex overflow is asserted at this scale.
-    expect(tester.takeException(), isNull);
-    expect(find.text('14 déc. – 16 déc.'), findsOneWidget);
+    expect(ranges, [(null, null)]);
+    expect(find.byType(DateRangePickerDialog), findsNothing);
+  });
+
+  group('with the font of the app at 360 dp', () {
+    setUpAll(loadAppFont);
+
+    Future<(Rect, Rect)> pump(
+      WidgetTester tester, {
+      required DateTime from,
+      GameType type = GameType.cricket,
+      double scale = 1,
+    }) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _wrap(
+          _bar(
+            type: type,
+            from: from,
+            to: DateTime(2026, 12, 16),
+          ),
+          locale: const Locale('fr'),
+          scale: scale,
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      return (
+        tester.getRect(find.text('Type de jeu')),
+        tester.getRect(find.text('Période')),
+      );
+    }
+
+    testWidgets('the fields share a row', (tester) async {
+      final (type, period) = await pump(tester, from: DateTime(2026, 12, 14));
+      expect(period.top, type.top);
+      expect(find.text('14–16 déc.'), findsOneWidget);
+    });
+
+    testWidgets('a value that does not fit stacks them', (tester) async {
+      final (type, period) = await pump(
+        tester,
+        from: DateTime(2026, 11, 28),
+        type: GameType.checkoutPractice,
+        scale: 2,
+      );
+      expect(period.top, greaterThan(type.bottom));
+      expect(find.text('28 nov. – 16 déc.'), findsOneWidget);
+    });
   });
 }
