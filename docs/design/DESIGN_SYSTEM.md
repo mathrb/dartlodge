@@ -134,7 +134,7 @@ The font is **bundled** in `assets/fonts/barlow_semi_condensed/` with its SIL OF
 |---|---|---|---|---|
 | `headlineMedium` | 30 (26 in the header of a short screen, §7.1) | 600 | 1.1 | Page title in the header, dialog and sheet title (28 to 30) |
 | `headlineLarge` | 40 | 600 | 1.0 | Winner's name, category title |
-| `headlineSmall` | 28 | 600 | 1.1 | Choice tile, configuration summary |
+| `headlineSmall` | 28 | 600 | 1.1 | Configuration summary |
 | `titleLarge` | 24 | 600 | 1.2 | Player name in the line-up, home entry |
 | `titleMedium` | 20 | 600 | 1.2 | Section title |
 | `titleSmall` | 19 | 600 | 1.2 | Setting name, list row |
@@ -287,7 +287,9 @@ When a main and a secondary button share a row, the secondary comes first with i
 
 **List row** — 60 dp or more, divider between rows. A list of tappable cards (choices, history) uses outlined cards 12 dp apart instead.
 
-**Home entry** — outlined card, 76 dp, drawing of the game family, name in `titleLarge`, content in `bodyMedium` secondary, chevron. The pages below are plain 50 dp rows: 20 dp icon, name in `titleSmall`, descriptor in secondary text on the right.
+**Home entry** — outlined card, 76 dp, drawing of the game family, name in `titleLarge`, content in `bodyMedium` secondary, chevron in the text colour. The page has 24 dp margins and no bottom padding, so that it fits 360 × 640. The pages below are plain 50 dp rows: 20 dp icon, name in `titleSmall`, descriptor in secondary text on the right.
+
+**Game choice** — page title in `headlineLarge`, then outlined cards: a starting score in `scoreMedium` (88 dp) or a name in `headlineMedium` (80 dp), rules button, chevron in secondary text. X01 and Cricket start with the latest played configuration, in a tone block.
 
 **Configuration summary** — tone block, 56 dp, variant name then settings, edit icon. It opens the configuration sheet.
 

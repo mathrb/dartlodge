@@ -16,7 +16,7 @@ The app uses a **hub-and-spoke** pattern.
 
 - **Home** is the single hub. All other screens are spokes reachable from Home.
 - There is **no persistent bottom navigation bar** anywhere in the app.
-- **Settings** is accessed via the settings icon in the Home header only.
+- **Settings** is accessed via the settings icon in the header of Home, Variant Selection and Player Selection, from the board menus and from the post-game summary.
 - Every sub-screen has only a back button in its AppBar — no other persistent nav chrome.
 - **Game boards** (X01, Cricket, Count Up, Practice) are full-screen with no AppBar navigation chrome.
 - Sub-screen state does not need to be preserved between visits — reload-on-entry is acceptable.
@@ -132,7 +132,7 @@ For full layout details, typography, and color usage see `docs/design/SCREEN_SPE
 - A single `Column` that fits a 360 × 640 screen; it scrolls (`SingleChildScrollView`) only at large system text. There is **no** 2×2 grid and **no** "coming soon" block.
 - **Four game cards**, in order: X01 (→ `variant-selection/x01`), Cricket (→ `.../cricket`), Casual (→ `.../casual`), Practice (→ `.../practice`). Each is outlined, 76dp tall, full-width, with a line drawing (`GameCategoryIcon`), a sentence-case name, a subtitle, and a trailing chevron. Tapping resets `gameSetupProvider` then `context.push`es the matching Variant Selection.
 - **Three nav rows** below the cards: Statistics (→ `/stats`), History (→ `/history`), Players (→ `/players`). These are plain `InkWell` rows (icon + name + right-aligned descriptor, which goes under the name at large text), NOT game cards — Statistics is a nav row, not a game card.
-- The settings icon (`Icons.tune`, tooltip "Settings") is the `AppHeader` trailing action and is the **only** entry point to Settings.
+- The settings icon (`Icons.tune`, tooltip "Settings") is the `AppHeader` trailing action. Variant Selection and Player Selection carry the same action.
 
 ---
 
@@ -140,23 +140,25 @@ For full layout details, typography, and color usage see `docs/design/SCREEN_SPE
 
 ```
 ┌─────────────────────────────┐
-│  AppBar: "[Category]"       │
-├─────────────────────────────┤
-│  [501 — Double Out]         │  ← tappable variant tiles
-│  [301 — Double Out]         │    minimum 64dp height
-│  [Standard Cricket]         │    single tap → Player Selection
+│  ← DartLodge             ⚙ │
+│  X01                        │  ← category title
+│  [Latest played            ] │  ← tone card, X01 and Cricket only
+│  [501   In  Out  Legs      ] │
+│  [501                  ⓘ ›] │  ← outlined cards, 88dp (numbers) or 80dp (names)
+│  [301                  ⓘ ›] │    ⓘ → rules sheet; tap → Player Selection
 │  …                          │
 └─────────────────────────────┘
 ```
 
 - The path parameter is **`:category`**, not a game type. Valid values: `x01`, `cricket`, `casual`, `practice` (one per Home game card).
-  - `x01` — 301 / 501 / 701 variants.
+  - `x01` — 501 / 301 / 701 / 901.
   - `cricket` — standard / cut-throat / no-score × fixed / random / crazy target modes.
   - **`casual`** — Shanghai and Count-Up.
   - `practice` — Around the Clock, Bob's 27, Catch-40, Checkout Practice.
 - A single tap pre-selects the variant and navigates directly to Player Selection — no confirm button.
-- Reached via `context.go` from Home; the page wraps its body in `PopScope(canPop: false)` so the hardware back button redirects to Home instead of doing nothing.
-- Selected tile: `colorPrimaryContainer` background, 3dp `colorPrimary` left border.
+- Reached via `context.push` from Home; the page wraps its body in `PopScope(canPop: false)`, which pops, or goes to Home when the stack is empty (deep link).
+- When the user comes back from Player Selection, the chosen variant has a heavier outline in the text colour.
+- **Rules sheet** (`showRules`) — bottom sheet, 85 % of the height at most: title, tagline in secondary text, sections, then the related variants in a tone block.
 
 ---
 
@@ -514,7 +516,7 @@ The **Delete player** button runs the delete-player flow (Screen 8). For a playe
 └─────────────────────────────┘
 ```
 
-- Accessed via the settings icon in the Home AppHeader only. Back returns to Home (`context.pop`, falling back to `context.go(home)`).
+- Entry points: see *Navigation* above. Back returns to the page that opened it (`context.pop`, falling back to `context.go(home)`).
 - **Theme** — a 3-way `SegmentedButton` (Light / System / Dark). Not a Dark-Mode toggle.
 - **Language** — locale selector (`null` = system locale); part of the i18n epic.
 - **Sound effects** — `SwitchListTile` toggling the sound-effects opt-in.

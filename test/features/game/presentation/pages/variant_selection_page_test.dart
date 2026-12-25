@@ -6,7 +6,6 @@ import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dart_lodge/core/persistence/database_provider.dart';
-import 'package:dart_lodge/core/utils/app_colors.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/features/game/domain/models/game_config.dart';
@@ -64,7 +63,6 @@ Widget _buildApp(
   GameSetupState? setupState,
   List<String>? pushedRoutes,
   Locale? locale,
-  bool dark = false,
   GameConfig? lastConfig,
 }) {
   final captured = pushedRoutes ?? [];
@@ -96,7 +94,7 @@ Widget _buildApp(
       if (lastConfig != null)
         lastGameConfigProvider.overrideWith(() => _FixedLastGameConfig(lastConfig)),
     ],
-    child: MaterialApp.router(theme: dark ? AppTheme.dark() : AppTheme.light(), locale: locale, localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: kSupportedLocales, routerConfig: router),
+    child: MaterialApp.router(theme: AppTheme.light(), locale: locale, localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: kSupportedLocales, routerConfig: router),
   );
 }
 
@@ -112,7 +110,7 @@ void main() {
       expect(find.text('301'), findsOneWidget);
       expect(find.text('701'), findsOneWidget);
       expect(find.text('901'), findsOneWidget);
-      expect(find.text('CUSTOM', skipOffstage: false), findsNothing);
+      expect(find.text('Custom', skipOffstage: false), findsNothing);
     });
 
     testWidgets('page title "X01" is displayed', (tester) async {
@@ -140,17 +138,17 @@ void main() {
       await tester.pumpWidget(_buildApp('cricket'));
       await tester.pumpAndSettle();
 
-      expect(find.text('STANDARD'), findsOneWidget);
-      expect(find.text('NO SCORE'), findsOneWidget);
-      expect(find.text('CUT THROAT', skipOffstage: false), findsOneWidget);
-      expect(find.text('CUSTOM', skipOffstage: false), findsNothing);
+      expect(find.text('Standard'), findsOneWidget);
+      expect(find.text('No Score'), findsOneWidget);
+      expect(find.text('Cut Throat', skipOffstage: false), findsOneWidget);
+      expect(find.text('Custom', skipOffstage: false), findsNothing);
     });
 
     testWidgets('page title "Cricket" is displayed', (tester) async {
       await tester.pumpWidget(_buildApp('cricket'));
       await tester.pumpAndSettle();
 
-      expect(find.text('CRICKET'), findsOneWidget);
+      expect(find.text('Cricket'), findsOneWidget);
     });
   });
 
@@ -159,14 +157,14 @@ void main() {
       await tester.pumpWidget(_buildApp('practice'));
       await tester.pumpAndSettle();
 
-      expect(find.text('AROUND THE CLOCK'), findsOneWidget);
-      expect(find.text('CATCH 40', skipOffstage: false), findsOneWidget);
-      expect(find.text("BOB'S 27", skipOffstage: false), findsOneWidget);
-      expect(find.text('CHECKOUT', skipOffstage: false), findsOneWidget);
+      expect(find.text('Around the Clock'), findsOneWidget);
+      expect(find.text('Catch 40', skipOffstage: false), findsOneWidget);
+      expect(find.text("Bob's 27", skipOffstage: false), findsOneWidget);
+      expect(find.text('Checkout', skipOffstage: false), findsOneWidget);
 
       // Shanghai and Count-Up moved to the Casual category.
-      expect(find.text('SHANGHAI', skipOffstage: false), findsNothing);
-      expect(find.text('COUNT-UP', skipOffstage: false), findsNothing);
+      expect(find.text('Shanghai', skipOffstage: false), findsNothing);
+      expect(find.text('Count-Up', skipOffstage: false), findsNothing);
     });
 
     testWidgets('no disabled rows in practice', (tester) async {
@@ -181,7 +179,7 @@ void main() {
       await tester.pumpWidget(_buildApp('practice'));
       await tester.pumpAndSettle();
 
-      expect(find.text('PRACTICE'), findsOneWidget);
+      expect(find.text('Practice'), findsOneWidget);
     });
   });
 
@@ -190,14 +188,14 @@ void main() {
       await tester.pumpWidget(_buildApp('casual'));
       await tester.pumpAndSettle();
 
-      expect(find.text('SHANGHAI'), findsOneWidget);
-      expect(find.text('COUNT-UP'), findsOneWidget);
+      expect(find.text('Shanghai'), findsOneWidget);
+      expect(find.text('Count-Up'), findsOneWidget);
 
       // Drills do not appear under Casual.
-      expect(find.text('AROUND THE CLOCK', skipOffstage: false), findsNothing);
-      expect(find.text('CATCH 40', skipOffstage: false), findsNothing);
-      expect(find.text("BOB'S 27", skipOffstage: false), findsNothing);
-      expect(find.text('170 CHECKOUT', skipOffstage: false), findsNothing);
+      expect(find.text('Around the Clock', skipOffstage: false), findsNothing);
+      expect(find.text('Catch 40', skipOffstage: false), findsNothing);
+      expect(find.text("Bob's 27", skipOffstage: false), findsNothing);
+      expect(find.text('Checkout', skipOffstage: false), findsNothing);
     });
 
     testWidgets('no disabled rows in casual', (tester) async {
@@ -212,32 +210,75 @@ void main() {
       await tester.pumpWidget(_buildApp('casual'));
       await tester.pumpAndSettle();
 
-      expect(find.text('CASUAL'), findsOneWidget);
+      expect(find.text('Casual'), findsOneWidget);
     });
   });
 
-  group('VariantSelectionPage — page header', () {
-    testWidgets('shows "GAME SELECTION" overline', (tester) async {
-      await tester.pumpWidget(_buildApp('x01'));
+  group('VariantSelectionPage — latest played', () {
+    const config = GameConfig.x01(
+      startingScore: 501,
+      inStrategy: 'straight',
+      outStrategy: 'double',
+      legsToWin: 2,
+      totalRounds: 15,
+    );
+
+    const cricketConfig = GameConfig.cricket(
+      scoring: 'cut-throat',
+      targetMode: 'random',
+      numbers: ['15', '16', '17', '18', '19', '20', 'bull'],
+      legsToWin: 3,
+    );
+
+    testWidgets('shows the last configuration and starts from it',
+        (tester) async {
+      await tester.pumpWidget(_buildApp('x01', lastConfig: config));
       await tester.pumpAndSettle();
 
-      expect(find.text('GAME SELECTION'), findsOneWidget);
+      for (final text in ['Latest played', 'In', 'Out', 'Legs', 'Rounds']) {
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
+      expect(find.text('Bo3'), findsOneWidget);
+
+      await tester.tap(find.text('Latest played'));
+      await tester.pumpAndSettle();
+      expect(find.text('player-selection'), findsOneWidget);
     });
 
-    testWidgets('shows subtitle text', (tester) async {
-      await tester.pumpWidget(_buildApp('x01'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Select your match variation to begin'), findsOneWidget);
+    testWidgets('large text wraps instead of overflowing, in every locale',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      for (final locale in kSupportedLocales) {
+        for (final category in ['x01', 'cricket', 'casual', 'practice']) {
+          await tester.pumpWidget(KeyedSubtree(
+            key: ValueKey('$locale $category'),
+            child: _buildApp(
+              category,
+              locale: locale,
+              lastConfig: switch (category) {
+                'x01' => config,
+                'cricket' => cricketConfig,
+                _ => null,
+              },
+            ),
+          ));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull, reason: '$locale $category');
+        }
+      }
     });
   });
 
   group('VariantSelectionPage — localized category title', () {
     for (final (category, locale, expected) in const [
-      ('casual', Locale('fr'), 'DÉTENTE'),
-      ('practice', Locale('fr'), 'ENTRAÎNEMENT'),
-      ('practice', Locale('es'), 'ENTRENAMIENTO'),
-      ('practice', Locale('de'), 'ÜBUNG'),
+      ('casual', Locale('fr'), 'Détente'),
+      ('practice', Locale('fr'), 'Entraînement'),
+      ('practice', Locale('es'), 'Entrenamiento'),
+      ('practice', Locale('de'), 'Übung'),
     ]) {
       testWidgets(
           '$category title is "$expected" in ${locale.languageCode} and stays '
@@ -251,7 +292,7 @@ void main() {
 
         final title = find.text(expected);
         expect(title, findsOneWidget);
-        expect(find.text(category.toUpperCase()), findsNothing);
+        expect(find.text(category == 'casual' ? 'Casual' : 'Practice'), findsNothing);
 
         // Laid out at its full one-line width (no mid-word break) and
         // painted inside the screen.
@@ -283,9 +324,9 @@ void main() {
       await tester.pumpWidget(_buildApp('cricket', pushedRoutes: pushed));
       await tester.pumpAndSettle();
 
-      // Tap the info icon next to "STANDARD".
+      // Tap the info icon next to "Standard".
       final standardRow = find.ancestor(
-        of: find.text('STANDARD'),
+        of: find.text('Standard'),
         matching: find.byType(Row),
       ).first;
       final infoIcon = find.descendant(
@@ -299,49 +340,32 @@ void main() {
       expect(find.text('player-selection'), findsNothing);
     });
   });
-  // The "LATEST PLAYED" over-line and the selected variant title used the
-  // former brand neon `primaryFixed` in both themes (~1.2:1 on the light cards).
-  // They are accent TEXT, so they go through `AppTheme.accentForeground`.
-  group('VariantSelectionPage — accent text colour', () {
-    const config501 = GameConfig.x01(
-      startingScore: 501,
-      inStrategy: 'straight',
-      outStrategy: 'double',
-      legsToWin: 1,
-    );
-    // A different last-played config, so the selected row's "501" title is
-    // the only "501" text on the page.
-    const config301 = GameConfig.x01(
-      startingScore: 301,
-      inStrategy: 'straight',
-      outStrategy: 'double',
-      legsToWin: 1,
-    );
-    const selected = GameSetupState.configuringGame(
-      gameType: GameType.x01,
-      config: config501,
-    );
+  // A selected option is not an accent (DESIGN_SYSTEM §1): a heavier outline
+  // tells it, not a colour alone.
+  testWidgets('the variant chosen before coming back has a heavier outline',
+      (tester) async {
+    await tester.pumpWidget(_buildApp(
+      'x01',
+      setupState: const GameSetupState.configuringGame(
+        gameType: GameType.x01,
+        config: GameConfig.x01(
+          startingScore: 501,
+          inStrategy: 'straight',
+          outStrategy: 'double',
+          legsToWin: 1,
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
 
-    Color? colourOf(WidgetTester tester, String text) =>
-        tester.widget<Text>(find.text(text)).style?.color;
+    double outlineOf(String title) {
+      final card = tester.widget<Container>(find
+          .ancestor(of: find.text(title), matching: find.byType(Container))
+          .first);
+      return ((card.decoration! as BoxDecoration).border! as Border).top.width;
+    }
 
-    testWidgets('light theme: latest-played over-line and selected title are '
-        'primary', (tester) async {
-      await tester.pumpWidget(
-          _buildApp('x01', setupState: selected, lastConfig: config301));
-      await tester.pumpAndSettle();
-
-      expect(colourOf(tester, '✦ LATEST PLAYED'), AppColors.primary);
-      expect(colourOf(tester, '501'), AppColors.primary);
-    });
-
-    testWidgets('dark theme: both keep the accent', (tester) async {
-      await tester.pumpWidget(_buildApp('x01',
-          setupState: selected, lastConfig: config301, dark: true));
-      await tester.pumpAndSettle();
-
-      expect(colourOf(tester, '✦ LATEST PLAYED'), AppColorsDark.primaryFixed);
-      expect(colourOf(tester, '501'), AppColorsDark.primaryFixed);
-    });
+    expect(outlineOf('501'), AppTheme.outlineWidthStrong);
+    expect(outlineOf('301'), AppTheme.outlineWidth);
   });
 }

@@ -23,6 +23,7 @@ class VariantSelectionPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
     final setupState = ref.watch(gameSetupProvider);
     final selectedConfig = setupState.maybeMap(
       configuringGame: (s) => s.config,
@@ -52,37 +53,51 @@ class VariantSelectionPage extends ConsumerWidget {
       child: Scaffold(
         body: SafeArea(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 64),
+            padding: const EdgeInsets.only(bottom: 64),
             cacheExtent: 5000,
             children: [
-              AppHeader(
-                showBack: true,
-                // Defer to PopScope's logic so visual and hardware back
-                // behave identically.
-                onBack: () => Navigator.of(context).maybePop(),
-                trailing: IconButton(
-                  icon: Icon(Icons.settings,
+              // The icons, inside their 48 dp buttons, line up with the cards.
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: AppHeader(
+                  showBack: true,
+                  // Defer to PopScope's logic so visual and hardware back
+                  // behave identically.
+                  onBack: () => Navigator.of(context).maybePop(),
+                  trailing: IconButton(
+                    icon: Icon(
+                      Icons.tune,
                       color: cs.onSurface,
-                      semanticLabel: AppLocalizations.of(context).settingsTitle),
-                  tooltip: AppLocalizations.of(context).settingsTitle,
-                  onPressed: () => context.push(GameRoutes.settings),
+                      semanticLabel: l10n.settingsTitle,
+                    ),
+                    tooltip: l10n.settingsTitle,
+                    onPressed: () => context.push(GameRoutes.settings),
+                  ),
                 ),
               ),
-              _PageHeader(category: category),
-              const SizedBox(height: 24),
-              if (lastConfig != null) ...[
-                _LastPlayedCard(
-                  config: lastConfig,
-                  onTap: () {
-                    ref
-                        .read(gameSetupProvider.notifier)
-                        .selectVariant(lastConfig);
-                    context.push(GameRoutes.playerSelection);
-                  },
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _PageTitle(category: category),
+                    const SizedBox(height: 18),
+                    if (lastConfig != null) ...[
+                      _LastPlayedCard(
+                        config: lastConfig,
+                        onTap: () {
+                          ref
+                              .read(gameSetupProvider.notifier)
+                              .selectVariant(lastConfig);
+                          context.push(GameRoutes.playerSelection);
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    ..._variantRows(context, ref, selectedConfig),
+                  ],
                 ),
-                const SizedBox(height: 16),
-              ],
-              ..._variantRows(context, ref, selectedConfig),
+              ),
             ],
           ),
         ),
@@ -105,6 +120,7 @@ class VariantSelectionPage extends ConsumerWidget {
       final v = variants[i];
       rows.add(_VariantRow(
         title: v.label,
+        isNumber: category == 'x01',
         rulesSlug: v.rulesSlug,
         isSelected: v.config != null && v.config == selectedConfig,
         onTap: v.config == null
@@ -250,10 +266,10 @@ class VariantSelectionPage extends ConsumerWidget {
       ];
 }
 
-// ── Page header ───────────────────────────────────────────────────────────────
+// ── Page title ────────────────────────────────────────────────────────────────
 
-class _PageHeader extends StatelessWidget {
-  const _PageHeader({required this.category});
+class _PageTitle extends StatelessWidget {
+  const _PageTitle({required this.category});
 
   final String category;
 
@@ -268,48 +284,22 @@ class _PageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          decoration: BoxDecoration(
-            color: cs.secondaryContainer,
-            borderRadius: BorderRadius.circular(AppTheme.radiusFull),
-          ),
-          child: Text(
-            AppLocalizations.of(context).setupGameSelection,
-            style: AppTextStyles.labelSmall.copyWith(
-              color: cs.onSecondaryContainer,
-              letterSpacing: 1.5,
-            ),
-          ),
-        ),
-        const SizedBox(height: 4),
-        // Translated category names can be far wider than the English ones
-        // ("ENTRENAMIENTO" at 64 px is wider than a phone), so the title
-        // scales down to one line instead of breaking mid-word.
-        FittedBox(
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Semantics(
+        header: true,
+        // Scales down to one line instead of breaking mid-word.
+        child: FittedBox(
           fit: BoxFit.scaleDown,
           alignment: AlignmentDirectional.centerStart,
           child: Text(
-            _title(AppLocalizations.of(context)).toUpperCase(),
+            _title(AppLocalizations.of(context)),
             maxLines: 1,
             softWrap: false,
-            style: AppTextStyles.scoreLarge.copyWith(
-              fontWeight: FontWeight.w700,
-              letterSpacing: -2.0,
-              color: cs.onSurface,
-            ),
+            style: AppTextStyles.headlineLarge.copyWith(color: cs.onSurface),
           ),
         ),
-        const SizedBox(height: 8),
-        Text(
-          AppLocalizations.of(context).setupSelectVariantHint,
-          style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -322,72 +312,47 @@ class _LastPlayedCard extends StatelessWidget {
   final GameConfig config;
   final VoidCallback onTap;
 
-  static BoxDecoration _cardDecoration(ColorScheme cs) => BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            cs.surfaceContainerHigh.withValues(alpha: 0.40),
-            cs.primaryFixed.withValues(alpha: 0.08),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
-        border: Border.all(
-          color: cs.primaryFixed.withValues(alpha: AppTheme.opacityGhostBorderStrong),
-          width: 1,
-        ),
-      );
-
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
+      color: cs.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: Container(
-          decoration: _cardDecoration(cs),
-          padding: const EdgeInsets.all(20),
-          child: Stack(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Positioned(
-                right: 0,
-                top: 0,
-                child: Semantics(
-                  excludeSemantics: true,
-                  child: Icon(
-                    Icons.adjust,
-                    size: 120,
-                    color: cs.primaryFixed.withValues(alpha: 0.06),
-                  ),
-                ),
+              Text(
+                AppLocalizations.of(context).setupLatestPlayed,
+                style: AppTextStyles.labelSmall
+                    .copyWith(color: cs.onSurfaceVariant),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    AppLocalizations.of(context).setupLatestPlayed,
-                    style: AppTextStyles.labelSmall.copyWith(
-                      color: AppTheme.accentForeground(context),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    _displayTitle,
-                    style: AppTextStyles.scoreSmall.copyWith(color: cs.onSurface),
-                  ),
-                  const SizedBox(height: 8),
-                  _MetadataRow(config: config),
-                ],
+              const SizedBox(height: 6),
+              Text(
+                _displayTitle,
+                // The rule for numerals; a Cricket variant is a name, which
+                // follows the system text size and wraps.
+                textScaler: _isNumber
+                    ? AppTheme.scoreNumeralTextScaler(context)
+                    : null,
+                maxLines: _isNumber ? 1 : null,
+                softWrap: !_isNumber,
+                style: AppTextStyles.scoreSmall.copyWith(color: cs.onSurface),
               ),
+              const SizedBox(height: 10),
+              _MetadataRow(config: config),
             ],
           ),
         ),
       ),
     );
   }
+
+  bool get _isNumber => config is X01GameConfig;
 
   String get _displayTitle => config.maybeMap(
         x01: (c) => '${c.startingScore}',
@@ -410,24 +375,19 @@ class _MetadataRow extends StatelessWidget {
     final chips = config.maybeMap(
       x01: (c) => [
         _MetaChip(label: l10n.setupChipIn, value: _strategyLabel(c.inStrategy)),
-        const SizedBox(width: 16),
         _MetaChip(label: l10n.setupChipOut, value: _strategyLabel(c.outStrategy)),
-        const SizedBox(width: 16),
         _MetaChip(
           label: l10n.setupChipLegs,
           value: c.legsToWin == 1 ? '1' : 'Bo${bestOfLegs(c.legsToWin)}',
         ),
-        if (c.totalRounds != null) ...[
-          const SizedBox(width: 16),
+        if (c.totalRounds != null)
           _MetaChip(label: l10n.setupSectionRounds, value: '${c.totalRounds}'),
-        ],
       ],
       cricket: (c) => [
         _MetaChip(
           label: l10n.setupSectionRounds,
           value: c.totalRounds == null ? '∞' : '${c.totalRounds}',
         ),
-        const SizedBox(width: 16),
         _MetaChip(
           label: l10n.setupChipLegs,
           value: c.legsToWin == 1 ? '1' : 'Bo${bestOfLegs(c.legsToWin)}',
@@ -435,7 +395,7 @@ class _MetadataRow extends StatelessWidget {
       ],
       orElse: () => <Widget>[],
     );
-    return Row(children: chips);
+    return Wrap(spacing: 28, runSpacing: 8, children: chips);
   }
 
   static String _strategyLabel(String strategy) => switch (strategy) {
@@ -464,7 +424,7 @@ class _MetaChip extends StatelessWidget {
         ),
         Text(
           value,
-          style: AppTextStyles.bodyMedium.copyWith(color: cs.onSurface),
+          style: AppTextStyles.titleSmall.copyWith(color: cs.onSurface),
         ),
       ],
     );
@@ -476,12 +436,17 @@ class _MetaChip extends StatelessWidget {
 class _VariantRow extends StatelessWidget {
   const _VariantRow({
     required this.title,
+    required this.isNumber,
     this.rulesSlug,
     this.isSelected = false,
     this.onTap,
   });
 
   final String title;
+
+  /// A starting score, shown larger than a name and never scaled by the system
+  /// text size.
+  final bool isNumber;
   final String? rulesSlug;
   final bool isSelected;
   final VoidCallback? onTap;
@@ -491,58 +456,69 @@ class _VariantRow extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
 
-    final row = Semantics(
+    return Semantics(
       label: title,
       button: true,
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
+      selected: isSelected,
+      child: Container(
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 64),
-            decoration: isSelected
-                ? AppTheme.outlinedCardDecoration(cs).copyWith(
-                    border: Border(
-                      left: BorderSide(color: cs.primaryFixed, width: 4),
-                    ),
-                  )
-                : AppTheme.outlinedCardDecoration(cs),
-            padding: const EdgeInsets.fromLTRB(32, 20, 16, 20),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title.toUpperCase(),
-                    style: AppTextStyles.scoreMedium.copyWith(
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -2.4,
-                      color: isSelected
-                          ? AppTheme.accentForeground(context)
-                          : cs.onSurface,
-                    ),
-                  ),
+        decoration: isSelected
+            ? AppTheme.outlinedCardDecoration(cs).copyWith(
+                border: Border.all(
+                  color: cs.onSurface,
+                  width: AppTheme.outlineWidthStrong,
                 ),
-                if (rulesSlug != null)
-                  IconButton(
-                    icon: Icon(Icons.info_outline, color: cs.onSurfaceVariant),
-                    tooltip: l10n.setupHowToPlay(title),
-                    onPressed: () => showRules(context, rulesSlug!),
-                  ),
-                Icon(
-                  Icons.chevron_right,
-                  color: cs.onSurfaceVariant,
-                  semanticLabel: l10n.setupSelectVariant(title),
+              )
+            : AppTheme.outlinedCardDecoration(cs),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            child: ConstrainedBox(
+              // The outline is part of the 88 / 80 dp.
+              constraints: BoxConstraints(
+                minHeight: (isNumber ? 88 : 80) - 2 * AppTheme.outlineWidth,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 12, 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        textScaler: isNumber
+                            ? AppTheme.scoreNumeralTextScaler(context)
+                            : null,
+                        maxLines: isNumber ? 1 : null,
+                        softWrap: !isNumber,
+                        style: (isNumber
+                                ? AppTextStyles.scoreMedium
+                                : AppTextStyles.headlineMedium)
+                            .copyWith(
+                          color: cs.onSurface,
+                        ),
+                      ),
+                    ),
+                    if (rulesSlug != null)
+                      IconButton(
+                        icon:
+                            Icon(Icons.info_outline, color: cs.onSurfaceVariant),
+                        tooltip: l10n.setupHowToPlay(title),
+                        onPressed: () => showRules(context, rulesSlug!),
+                      ),
+                    Icon(
+                      Icons.chevron_right,
+                      color: cs.onSurfaceVariant,
+                      semanticLabel: l10n.setupSelectVariant(title),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
       ),
     );
-
-    return row;
   }
 }
 
