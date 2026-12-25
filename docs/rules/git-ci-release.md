@@ -15,6 +15,9 @@ Pushing a tag triggers `release.yml`. A pre-release tag `vX.Y.Z-rcN` builds the 
 ### Android builds in CI go through `tools/retry-on-network-error.sh`
 Maven Central rate-limits CI runners (HTTP 429), and `flutter build` only retries after 100 ms. The wrapper in `build-apk.yml` and `release.yml` retries after 30 s, then 90 s, only on download errors; a compilation error still fails at once. The Gradle cache lowers the risk but does not remove it: only `main` writes it, from a release build, so debug-only dependencies of PR builds are never cached.
 
+### Redesign integration branch
+The visual redesign (`docs/design/DESIGN_SYSTEM.md`) is collected on `feat/redesign`, because every green merge to `main` is sent to Play closed testing. Its PRs branch off `feat/redesign`, target it, and follow the usual rules (review, green CI, squash). `.github/workflows/redesign.yml` runs the tests and builds an APK with its own application id; nothing is published. Fixes unrelated to the redesign still go to `main`, which is merged into `feat/redesign` regularly with a merge commit. The final PR into `main` deletes `redesign.yml` and this paragraph.
+
 ### Version bumps
 When asked to bump the version, edit only `pubspec.yaml`'s `version:` field (e.g. `1.0.0+0` → `1.1.0+0`) in a `chore: bump version to X.Y.Z` PR. The `+N` suffix is a placeholder; CI overrides `versionCode` from `github.run_number` on tag builds.
 

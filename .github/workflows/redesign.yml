@@ -1,0 +1,162 @@
+name: Redesign
+
+# CI of the `feat/redesign` integration branch: tests, plus an APK to try on a
+# phone. It never publishes anything. Releases start from `main` only
+# (auto-rc.yml) or from a `v*` tag (release.yml), and this workflow has neither
+# secrets nor write access.
+#
+# The APK is a separate app (`app.dartlodge.redesign`, "DartLodge Redesign"):
+# it installs next to the real one and does not share its data.
+#
+# Delete this file in the PR that merges `feat/redesign` into `main`.
+
+on:
+  pull_request:
+    branches: [feat/redesign]
+  push:
+    branches: [feat/redesign]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: redesign-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (${{ matrix.shard }}/3)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: 'stable'
+
+      - name: Cache pub-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-cache-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-cache-
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # Same gates as test.yml.
+      - name: Analyze
+        if: matrix.shard == 1
+        run: flutter analyze --no-fatal-infos
+
+      - name: Stats UI formatter gate
+        if: matrix.shard == 1
+        run: |
+          if grep -rn "toStringAsFixed" lib/features/*/presentation/ 2>/dev/null; then
+            echo "Error: toStringAsFixed found in lib/features/*/presentation/. Use StatFormatter instead."
+            exit 1
+          fi
+
+      - name: Play release notes gate
+        if: matrix.shard == 1
+        run: bash tools/release/check-whatsnew.sh distribution/whatsnew
+
+      - name: Run tests
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: flutter test --total-shards 3 --shard-index "$((SHARD - 1))"
+
+  apk:
+    name: APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: 'stable'
+
+      - name: Cache pub-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-cache-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-cache-
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v6
+
+      # The scaffolded release build is signed with the debug key. Keep one key
+      # across runs so that a new APK updates the previous one. If the cache is
+      # evicted, a new key is made and the test app has to be reinstalled.
+      - name: Restore the test signing key
+        uses: actions/cache@v6
+        with:
+          path: ~/.android/debug.keystore
+          key: redesign-debug-keystore-v1
+
+      - name: Create the test signing key if missing
+        run: |
+          mkdir -p ~/.android
+          if [ ! -f ~/.android/debug.keystore ]; then
+            keytool -genkeypair -keystore ~/.android/debug.keystore \
+              -storepass android -keypass android -alias androiddebugkey \
+              -dname "CN=Android Debug,O=Android,C=US" \
+              -keyalg RSA -keysize 2048 -validity 10000
+          fi
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Create Android platform
+        run: flutter create --platforms=android --org app .
+
+      - name: Apply the project's Android settings
+        run: bash tools/post-create-android.sh
+
+      # Only the application id and the label change. The namespace stays, so
+      # MainActivity is still found.
+      - name: Make it a separate app
+        run: |
+          gradle=android/app/build.gradle.kts
+          manifest=android/app/src/main/AndroidManifest.xml
+          sed -i -E 's/(applicationId *= *")app\.dartlodge"/\1app.dartlodge.redesign"/' "$gradle"
+          sed -i 's/android:label="DartLodge"/android:label="DartLodge Redesign"/' "$manifest"
+          grep -q 'applicationId *= *"app.dartlodge.redesign"' "$gradle"
+          grep -q 'android:label="DartLodge Redesign"' "$manifest"
+
+      - name: Generate launcher icons
+        run: dart run flutter_launcher_icons
+
+      # Release mode, to judge real speed. No SENTRY_DSN: test crashes are not
+      # reported. The run number is the versionCode, so each build updates the
+      # previous one.
+      - name: Build APK
+        run: bash tools/retry-on-network-error.sh flutter build apk --release --build-number "$GITHUB_RUN_NUMBER"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: dartlodge-redesign-${{ github.run_number }}
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14
