@@ -221,7 +221,7 @@ class _PlayerSelectionPageState extends ConsumerState<PlayerSelectionPage> {
                 },
                 trailing: IconButton(
                   icon: Icon(
-                    Icons.settings,
+                    Icons.tune,
                     color: cs.onSurface,
                     semanticLabel: l10n.settingsTitle,
                   ),

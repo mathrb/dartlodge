@@ -1017,7 +1017,7 @@
   "@setupSectionOutStrategy": {
     "description": "Config field label: X01 out (checkout) strategy"
   },
-  "setupSectionRounds": "ROUNDS",
+  "setupSectionRounds": "Rounds",
   "@setupSectionRounds": {
     "description": "Config field label: rounds (also the metadata chip)"
   },
@@ -1216,27 +1216,19 @@
       }
     }
   },
-  "setupGameSelection": "GAME SELECTION",
-  "@setupGameSelection": {
-    "description": "Variant selection breadcrumb label"
-  },
-  "setupSelectVariantHint": "Select your match variation to begin",
-  "@setupSelectVariantHint": {
-    "description": "Variant selection instruction line"
-  },
-  "setupLatestPlayed": "✦ LATEST PLAYED",
+  "setupLatestPlayed": "Latest played",
   "@setupLatestPlayed": {
     "description": "Badge on the last-played config card"
   },
-  "setupChipIn": "IN",
+  "setupChipIn": "In",
   "@setupChipIn": {
     "description": "Metadata chip label: in (opening) strategy"
   },
-  "setupChipOut": "OUT",
+  "setupChipOut": "Out",
   "@setupChipOut": {
     "description": "Metadata chip label: out (checkout) strategy"
   },
-  "setupChipLegs": "LEGS",
+  "setupChipLegs": "Legs",
   "@setupChipLegs": {
     "description": "Metadata chip label: legs (darts loanword)"
   },

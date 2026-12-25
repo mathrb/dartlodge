@@ -455,7 +455,7 @@ void main() {
       // re-select 7 after editing.
       await _openPanel(tester, initial: const GameConfig.shanghai());
 
-      expect(find.text('ROUNDS'), findsOneWidget);
+      expect(find.text('Rounds'), findsOneWidget);
       // Open the dropdown. `_RoundsDropdown` wraps `DropdownButton<int?>`.
       await tester.tap(find.byType(DropdownButton<int?>));
       await tester.pumpAndSettle();

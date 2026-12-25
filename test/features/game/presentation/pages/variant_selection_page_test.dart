@@ -112,7 +112,7 @@ void main() {
       expect(find.text('301'), findsOneWidget);
       expect(find.text('701'), findsOneWidget);
       expect(find.text('901'), findsOneWidget);
-      expect(find.text('CUSTOM', skipOffstage: false), findsNothing);
+      expect(find.text('Custom', skipOffstage: false), findsNothing);
     });
 
     testWidgets('page title "X01" is displayed', (tester) async {
@@ -140,17 +140,17 @@ void main() {
       await tester.pumpWidget(_buildApp('cricket'));
       await tester.pumpAndSettle();
 
-      expect(find.text('STANDARD'), findsOneWidget);
-      expect(find.text('NO SCORE'), findsOneWidget);
-      expect(find.text('CUT THROAT', skipOffstage: false), findsOneWidget);
-      expect(find.text('CUSTOM', skipOffstage: false), findsNothing);
+      expect(find.text('Standard'), findsOneWidget);
+      expect(find.text('No Score'), findsOneWidget);
+      expect(find.text('Cut Throat', skipOffstage: false), findsOneWidget);
+      expect(find.text('Custom', skipOffstage: false), findsNothing);
     });
 
     testWidgets('page title "Cricket" is displayed', (tester) async {
       await tester.pumpWidget(_buildApp('cricket'));
       await tester.pumpAndSettle();
 
-      expect(find.text('CRICKET'), findsOneWidget);
+      expect(find.text('Cricket'), findsOneWidget);
     });
   });
 
@@ -159,14 +159,14 @@ void main() {
       await tester.pumpWidget(_buildApp('practice'));
       await tester.pumpAndSettle();
 
-      expect(find.text('AROUND THE CLOCK'), findsOneWidget);
-      expect(find.text('CATCH 40', skipOffstage: false), findsOneWidget);
-      expect(find.text("BOB'S 27", skipOffstage: false), findsOneWidget);
-      expect(find.text('CHECKOUT', skipOffstage: false), findsOneWidget);
+      expect(find.text('Around the Clock'), findsOneWidget);
+      expect(find.text('Catch 40', skipOffstage: false), findsOneWidget);
+      expect(find.text("Bob's 27", skipOffstage: false), findsOneWidget);
+      expect(find.text('Checkout', skipOffstage: false), findsOneWidget);
 
       // Shanghai and Count-Up moved to the Casual category.
-      expect(find.text('SHANGHAI', skipOffstage: false), findsNothing);
-      expect(find.text('COUNT-UP', skipOffstage: false), findsNothing);
+      expect(find.text('Shanghai', skipOffstage: false), findsNothing);
+      expect(find.text('Count-Up', skipOffstage: false), findsNothing);
     });
 
     testWidgets('no disabled rows in practice', (tester) async {
@@ -181,7 +181,7 @@ void main() {
       await tester.pumpWidget(_buildApp('practice'));
       await tester.pumpAndSettle();
 
-      expect(find.text('PRACTICE'), findsOneWidget);
+      expect(find.text('Practice'), findsOneWidget);
     });
   });
 
@@ -190,14 +190,14 @@ void main() {
       await tester.pumpWidget(_buildApp('casual'));
       await tester.pumpAndSettle();
 
-      expect(find.text('SHANGHAI'), findsOneWidget);
-      expect(find.text('COUNT-UP'), findsOneWidget);
+      expect(find.text('Shanghai'), findsOneWidget);
+      expect(find.text('Count-Up'), findsOneWidget);
 
       // Drills do not appear under Casual.
-      expect(find.text('AROUND THE CLOCK', skipOffstage: false), findsNothing);
-      expect(find.text('CATCH 40', skipOffstage: false), findsNothing);
-      expect(find.text("BOB'S 27", skipOffstage: false), findsNothing);
-      expect(find.text('170 CHECKOUT', skipOffstage: false), findsNothing);
+      expect(find.text('Around the Clock', skipOffstage: false), findsNothing);
+      expect(find.text('Catch 40', skipOffstage: false), findsNothing);
+      expect(find.text("Bob's 27", skipOffstage: false), findsNothing);
+      expect(find.text('170 Checkout', skipOffstage: false), findsNothing);
     });
 
     testWidgets('no disabled rows in casual', (tester) async {
@@ -212,32 +212,64 @@ void main() {
       await tester.pumpWidget(_buildApp('casual'));
       await tester.pumpAndSettle();
 
-      expect(find.text('CASUAL'), findsOneWidget);
+      expect(find.text('Casual'), findsOneWidget);
     });
   });
 
-  group('VariantSelectionPage — page header', () {
-    testWidgets('shows "GAME SELECTION" overline', (tester) async {
-      await tester.pumpWidget(_buildApp('x01'));
+  group('VariantSelectionPage — latest played', () {
+    const config = GameConfig.x01(
+      startingScore: 501,
+      inStrategy: 'straight',
+      outStrategy: 'double',
+      legsToWin: 2,
+      totalRounds: 15,
+    );
+
+    testWidgets('shows the last configuration and starts from it',
+        (tester) async {
+      await tester.pumpWidget(_buildApp('x01', lastConfig: config));
       await tester.pumpAndSettle();
 
-      expect(find.text('GAME SELECTION'), findsOneWidget);
+      for (final text in ['Latest played', 'In', 'Out', 'Legs', 'Rounds']) {
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
+      expect(find.text('Bo3'), findsOneWidget);
+
+      await tester.tap(find.text('Latest played'));
+      await tester.pumpAndSettle();
+      expect(find.text('player-selection'), findsOneWidget);
     });
 
-    testWidgets('shows subtitle text', (tester) async {
-      await tester.pumpWidget(_buildApp('x01'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Select your match variation to begin'), findsOneWidget);
+    testWidgets('large text wraps instead of overflowing, in every locale',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      for (final locale in kSupportedLocales) {
+        for (final category in ['x01', 'cricket', 'casual', 'practice']) {
+          await tester.pumpWidget(KeyedSubtree(
+            key: ValueKey('$locale $category'),
+            child: _buildApp(
+              category,
+              locale: locale,
+              lastConfig: category == 'x01' ? config : null,
+            ),
+          ));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull, reason: '$locale $category');
+        }
+      }
     });
   });
 
   group('VariantSelectionPage — localized category title', () {
     for (final (category, locale, expected) in const [
-      ('casual', Locale('fr'), 'DÉTENTE'),
-      ('practice', Locale('fr'), 'ENTRAÎNEMENT'),
-      ('practice', Locale('es'), 'ENTRENAMIENTO'),
-      ('practice', Locale('de'), 'ÜBUNG'),
+      ('casual', Locale('fr'), 'Détente'),
+      ('practice', Locale('fr'), 'Entraînement'),
+      ('practice', Locale('es'), 'Entrenamiento'),
+      ('practice', Locale('de'), 'Übung'),
     ]) {
       testWidgets(
           '$category title is "$expected" in ${locale.languageCode} and stays '
@@ -251,7 +283,7 @@ void main() {
 
         final title = find.text(expected);
         expect(title, findsOneWidget);
-        expect(find.text(category.toUpperCase()), findsNothing);
+        expect(find.text(category == 'casual' ? 'Casual' : 'Practice'), findsNothing);
 
         // Laid out at its full one-line width (no mid-word break) and
         // painted inside the screen.
@@ -283,9 +315,9 @@ void main() {
       await tester.pumpWidget(_buildApp('cricket', pushedRoutes: pushed));
       await tester.pumpAndSettle();
 
-      // Tap the info icon next to "STANDARD".
+      // Tap the info icon next to "Standard".
       final standardRow = find.ancestor(
-        of: find.text('STANDARD'),
+        of: find.text('Standard'),
         matching: find.byType(Row),
       ).first;
       final infoIcon = find.descendant(
@@ -299,9 +331,8 @@ void main() {
       expect(find.text('player-selection'), findsNothing);
     });
   });
-  // The "LATEST PLAYED" over-line and the selected variant title used the
-  // former brand neon `primaryFixed` in both themes (~1.2:1 on the light cards).
-  // They are accent TEXT, so they go through `AppTheme.accentForeground`.
+  // The variant chosen before coming back to this page keeps the accent. It is
+  // accent TEXT, so it goes through `AppTheme.accentForeground`.
   group('VariantSelectionPage — accent text colour', () {
     const config501 = GameConfig.x01(
       startingScore: 501,
@@ -325,22 +356,19 @@ void main() {
     Color? colourOf(WidgetTester tester, String text) =>
         tester.widget<Text>(find.text(text)).style?.color;
 
-    testWidgets('light theme: latest-played over-line and selected title are '
-        'primary', (tester) async {
+    testWidgets('light theme: the selected title is primary', (tester) async {
       await tester.pumpWidget(
           _buildApp('x01', setupState: selected, lastConfig: config301));
       await tester.pumpAndSettle();
 
-      expect(colourOf(tester, '✦ LATEST PLAYED'), AppColors.primary);
       expect(colourOf(tester, '501'), AppColors.primary);
     });
 
-    testWidgets('dark theme: both keep the accent', (tester) async {
+    testWidgets('dark theme: it keeps the accent', (tester) async {
       await tester.pumpWidget(_buildApp('x01',
           setupState: selected, lastConfig: config301, dark: true));
       await tester.pumpAndSettle();
 
-      expect(colourOf(tester, '✦ LATEST PLAYED'), AppColorsDark.primaryFixed);
       expect(colourOf(tester, '501'), AppColorsDark.primaryFixed);
     });
   });
