@@ -100,9 +100,10 @@ class _TurnTable extends StatelessWidget {
       (row, style) => Text(
         row.darts.isEmpty
             ? '—'
-            : row.darts
-                  .map((d) => d == 'MISS' ? l10n.gameSegmentMiss : d)
-                  .join(' '),
+            : _pairDarts([
+                for (final d in row.darts)
+                  d == 'MISS' ? l10n.gameSegmentMiss : d,
+              ]),
         style: style,
       ),
       isDarts: true,
@@ -201,6 +202,14 @@ class _TurnTable extends StatelessWidget {
   static Widget _text(String text, TextStyle style) =>
       Text(text, maxLines: 1, softWrap: false, style: style);
 
+  /// The darts of a visit on one line, breaking only after every second dart:
+  /// a column too narrow for two darts makes the table give way to the stacked
+  /// layout instead of piling the darts up.
+  static String _pairDarts(List<String> darts) => [
+    for (var i = 0; i < darts.length; i += 2)
+      darts.skip(i).take(2).join('\u00A0'),
+  ].join(' ');
+
   /// Widest share of the row the player column may take before the name
   /// ellipsizes in the table layout (the stacked layout shows it in full).
   static const double _playerColumnMaxFraction = 0.28;
@@ -263,7 +272,7 @@ class _TurnTable extends StatelessWidget {
           columnWidths: {
             for (var i = 0; i < count; i++)
               i: i == dartsIndex
-                  // Never narrower than its widest dart.
+                  // Never narrower than its widest pair of darts.
                   ? const MaxColumnWidth(
                       FlexColumnWidth(),
                       IntrinsicColumnWidth(),
