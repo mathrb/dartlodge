@@ -237,7 +237,7 @@ Segment input grid:
 - Active player: spotlight card with a 4dp `primaryFixed` left accent bar; opponents are chips in seat order without the active player.
 - Singles: `colorSurface`; doubles: `colorPrimaryContainer`; triples: `colorPrimary` background.
 
-**Camera-first variant.** When auto-scoring is on and a camera preview is available (`cameraFirst = autoScoringOn && cameraPreview != null`, #477), the board switches to an alternate at-distance-readable layout: a `HeroMetricWidget` for the active player's score (with the visit total in its trailing TURN slot), an `X01OtherPlayersStripWidget` for opponents, and a `ProminentDartBandWidget` carrying the dart indicator (the status bar hides its darts). The manual segment grid above is the `else` layout.
+**Camera-first variant.** When auto-scoring is on and a camera preview is available (`cameraFirst = autoScoringOn && cameraPreview != null`, #477), the board switches to an alternate at-distance-readable layout: a `HeroMetricWidget` for the active player's score (name above, visit total on the right), a `CheckoutBandWidget`, an `X01OtherPlayersStripWidget` for opponents, and a `ProminentDartBandWidget` carrying the dart indicator (the status bar hides its darts). The manual segment grid above is the `else` layout.
 
 ---
 

@@ -311,8 +311,9 @@ The phone is mounted near the board and read from the oche, 2.4 m away. The layo
 
 - **Hero** (`HeroMetricWidget`) — active player's name, the main value in `scoreActive`, and a trailing slot to its right: a small label above the visit total in `scoreMedium`, accent, or `BUST` in `error`. The numeral is one line and never scales on its own.
 - **Dart band** (`ProminentDartBandWidget`) — three slots 110 dp high. Thrown: tone fill, `scoreSlot`; a long label (`MISS`) may scale down. Empty: dashed, with a plus sign when a missed dart can be entered.
-- **Other players** — X01: one chip for one opponent, a row of equal chips for more. Cricket: one row per player with the marks, in the order of the targets of the game, never a hard-coded 15 to 20. Practice: chips.
+- **Other players** — X01: one chip for one opponent, a row of equal chips for more; the live PPR is shown up to three opponents, and not in the compact size with several of them. Cricket: one row per player with the marks, in the order of the targets of the game, never a hard-coded 15 to 20. Practice: chips.
 - **Camera** — takes what is left, 140 dp at least. Frame 3 dp: `success` when the board is recognised, `onSurfaceVariant` otherwise, `error` when it is lost. "beta" tag in a corner. Below, a dot and a sentence that say what the camera sees, and its menu.
+- **Compact size** — when the body between status bar and bottom bar is under 530 dp (`kCompactBodyHeight`), hero, checkout band, chips and dart band (70 dp slots) switch to a smaller size through `CameraFirstDensity`, instead of shrinking touch targets and outlines.
 - **Giving way** — nothing scrolls. The camera shrinks first, down to 140 dp; past that, the block above it scales down as a whole (`CameraFirstBody`, #801).
 
 ### 7.6 Heatmap / dartboard widget
@@ -435,5 +436,7 @@ Material `Icons.*`, outlined variants, 24 dp, text colour (secondary text for an
 | `lib/core/utils/app_text_styles.dart` | `AppTextStyles`: the scale of §3.2 |
 | `lib/core/utils/app_theme.dart` | `AppTheme.light()` / `AppTheme.dark()`, component themes, radii, helpers of §2.6 |
 | `lib/core/utils/app_spacing.dart` | Spacing constants |
-| `lib/core/widgets/` | Shared components of §7: `AppHeader`, `AppDialogWidget`, `BottomSheetFrameWidget`, `SegmentedChoiceWidget`, `LabeledFieldWidget`, `DropdownFieldWidget`, `FilterChipRowWidget`, `StatsTableWidget`, `EmptyStateWidget`, `ErrorRetryWidget`, `LoadingSpinnerWidget` |
+| `lib/core/widgets/` | Shared components of §7: `AppHeader`, `AppDialogWidget`, `BottomSheetFrameWidget`, `SegmentedChoiceWidget`, `LabeledFieldWidget`, `DropdownFieldWidget`, `FilterChipRowWidget`, `StatsTableWidget`, `EmptyStateWidget`, `ErrorRetryWidget`, `LoadingSpinnerWidget`, `DashedOutlineWidget` |
+| `lib/features/game/presentation/widgets/` | Board components of §7.1 and §7.5: `ActivePlayerNameWidget`, `CheckoutBandWidget`, `GameBottomBarWidget`, `HeroMetricWidget`, `ProminentDartBandWidget`, `CameraFirstBody`, `CameraFirstDensity` |
+| `lib/features/auto_scorer/presentation/widgets/camera_preview_frame_widget.dart` | `CameraPreviewFrame`: the camera image with its "beta" tag |
 | `lib/app/app.dart` | `themeMode` read from `settingsProvider`; falls back to `ThemeMode.system` if it fails |

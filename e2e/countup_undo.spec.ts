@@ -53,7 +53,7 @@ test.describe('Count Up undo preserves round (#656)', { tag: ['@countup', '@corr
     await page.waitForTimeout(2000);
 
     // Round 1 starts.
-    await expect(page.getByText(/ROUND 1 \//)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(/Round 1 \//)).toBeVisible({ timeout: 10000 });
 
     // Round 1: three T20s (=180), then advance to round 2.
     await sim(page, "emit('T20')");
@@ -66,12 +66,12 @@ test.describe('Count Up undo preserves round (#656)', { tag: ['@countup', '@corr
     await page.waitForTimeout(400);
 
     // We are now in round 2.
-    await expect(page.getByText(/ROUND 2 \//)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(/Round 2 \//)).toBeVisible({ timeout: 10000 });
 
     // Throw one dart in round 2, then UNDO it.
     await sim(page, "emit('T20')");
     await page.waitForTimeout(300);
-    await expect(page.getByText(/ROUND 2 \//)).toBeVisible();
+    await expect(page.getByText(/Round 2 \//)).toBeVisible();
 
     await page.getByRole('button', { name: /Undo last dart/i }).click();
     await page.waitForTimeout(500);
@@ -79,8 +79,8 @@ test.describe('Count Up undo preserves round (#656)', { tag: ['@countup', '@corr
     // Correct behaviour: removing one dart keeps us in ROUND 2.
     // (Under bug #656 the round collapses to ROUND 1, so this assertion fails
     // today — which is exactly what the expected-to-fail annotation captures.)
-    await expect(page.getByText(/ROUND 2 \//)).toBeVisible({ timeout: 10000 });
-    await expect(page.getByText(/ROUND 1 \//)).toHaveCount(0);
+    await expect(page.getByText(/Round 2 \//)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(/Round 1 \//)).toHaveCount(0);
 
     await context.close();
   });

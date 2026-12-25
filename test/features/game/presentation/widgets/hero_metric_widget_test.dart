@@ -24,13 +24,13 @@ void main() {
     expect(find.text('341'), findsOneWidget);
   });
 
-  testWidgets('renders the label uppercased above the value', (tester) async {
+  testWidgets('renders the label above the value', (tester) async {
     await tester.pumpWidget(_wrap(const HeroMetricWidget(
       value: '14',
       label: 'Target',
     )));
 
-    expect(find.text('TARGET'), findsOneWidget);
+    expect(find.text('Target'), findsOneWidget);
     expect(find.text('14'), findsOneWidget);
   });
 
@@ -60,23 +60,32 @@ void main() {
     final text = tester.widget<Text>(find.text('1001'));
     expect(text.maxLines, 1);
   });
-  // The over-line used the former brand neon `primaryFixed` in both themes (~1.2:1
-  // on the light board surfaces); it is accent text, so it goes through
-  // `AppTheme.boardAccent`.
-  testWidgets('over-line is primary on light and on dark',
+  testWidgets('the player name is accent text on dark, white on a badge on light',
+      (tester) async {
+    const hero = HeroMetricWidget(value: '84', playerName: 'Luke');
+    Color? color() => tester.widget<Text>(find.text('Luke')).style?.color;
+
+    await tester.pumpWidget(_wrap(hero));
+    expect(color(), AppColors.onPrimary);
+    await tester.pumpWidget(_wrap(hero, dark: true));
+    await tester.pumpAndSettle();
+    expect(color(), AppColorsDark.primary);
+  });
+
+  testWidgets('the over-line is secondary text in both themes',
       (tester) async {
     Color? overline() =>
-        tester.widget<Text>(find.text('TARGET')).style?.color;
+        tester.widget<Text>(find.text('Target')).style?.color;
 
     await tester.pumpWidget(
         _wrap(const HeroMetricWidget(value: '14', label: 'Target')));
-    expect(overline(), AppColors.primary);
+    expect(overline(), AppColors.onSurfaceVariant);
 
     await tester.pumpWidget(_wrap(
         const HeroMetricWidget(value: '14', label: 'Target'),
         dark: true));
     await tester.pumpAndSettle();
-    expect(overline(), AppColorsDark.primaryFixed);
+    expect(overline(), AppColorsDark.onSurfaceVariant);
   });
 
   group('trailing slot (camera-first X01 visit total)', () {
@@ -87,7 +96,7 @@ void main() {
         trailingValue: '34',
       )));
       expect(find.text('467'), findsOneWidget);
-      expect(find.text('TURN'), findsOneWidget);
+      expect(find.text('Turn'), findsOneWidget);
       expect(find.text('34'), findsOneWidget);
     });
 

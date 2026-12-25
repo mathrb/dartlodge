@@ -14,15 +14,15 @@ import 'package:dart_lodge/features/game/presentation/widgets/x01_opponent_chips
 
 const _names = ['Bob', 'Charlotte', 'Dmitri', 'Eve', 'Farid'];
 
-List<({String name, int score, String? legs})> _opponents(
+List<({String name, int score, String? ppr, String? legs})> _opponents(
   int n, {
   int score = 501,
   String? legs,
-}) => [for (var i = 0; i < n; i++) (name: _names[i], score: score, legs: legs)];
+}) => [for (var i = 0; i < n; i++) (name: _names[i], score: score, legs: legs, ppr: null)];
 
 Future<void> _pump(
   WidgetTester tester,
-  List<({String name, int score, String? legs})> opponents, {
+  List<({String name, int score, String? ppr, String? legs})> opponents, {
   double width = 412,
 }) async {
   tester.view.physicalSize = Size(width, 915);
@@ -49,7 +49,7 @@ Future<void> _pump(
 }
 
 double _top(WidgetTester tester, String name) =>
-    tester.getTopLeft(find.text(name.toUpperCase())).dy;
+    tester.getTopLeft(find.text(name)).dy;
 
 void main() {
   testWidgets('chips keep the given (seat) order, left to right', (
@@ -58,7 +58,7 @@ void main() {
     await _pump(tester, _opponents(3));
     final xs = [
       for (final n in _names.take(3))
-        tester.getTopLeft(find.text(n.toUpperCase())).dx,
+        tester.getTopLeft(find.text(n)).dx,
     ];
     expect(xs, orderedEquals([...xs]..sort()));
   });
@@ -109,8 +109,8 @@ void main() {
 
   testWidgets('the legs line shows only in a match', (tester) async {
     await _pump(tester, _opponents(2));
-    expect(find.text('LEGS 1'), findsNothing);
-    await _pump(tester, _opponents(2, legs: 'LEGS 1'));
-    expect(find.text('LEGS 1'), findsNWidgets(2));
+    expect(find.text('Legs 1'), findsNothing);
+    await _pump(tester, _opponents(2, legs: 'Legs 1'));
+    expect(find.text('Legs 1'), findsNWidgets(2));
   });
 }

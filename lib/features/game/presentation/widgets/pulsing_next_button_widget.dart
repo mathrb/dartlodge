@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/utils/app_theme.dart';
-
-/// Primary "NEXT PLAYER / NEXT ROUND / NEXT TARGET" button.
+/// Primary "Next player / Next round / Next target" button.
 ///
 /// When [pulse] is true, the button breathes (its scale oscillates) to
 /// signal that pressing it is the user's next required action — typically
@@ -78,25 +76,8 @@ class _PulsingNextButtonWidgetState extends State<PulsingNextButtonWidget>
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final button = FilledButton.icon(
-      style: FilledButton.styleFrom(
-        backgroundColor: cs.primaryFixed,
-        foregroundColor: cs.onPrimaryFixed,
-        // Material 3 disabled state — neutral tint on `onSurface` rather
-        // than a faded primary. Faded primary (0.38 alpha) still read as
-        // a slightly muted "GO" green at glance, so users tapped the
-        // disabled NEXT TARGET / NEXT ROUND button expecting it to fire
-        // (#261). Neutral tint clearly communicates "not actionable yet".
-        disabledBackgroundColor:
-            cs.onSurface.withValues(alpha: AppTheme.opacityDisabledContainer),
-        disabledForegroundColor:
-            cs.onSurface.withValues(alpha: AppTheme.opacityDisabled),
-        minimumSize: const Size.fromHeight(56),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        ),
-      ),
+      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
       onPressed: widget.onPressed,
       icon: const Icon(Icons.arrow_forward, semanticLabel: ''),
       label: Text(widget.label),

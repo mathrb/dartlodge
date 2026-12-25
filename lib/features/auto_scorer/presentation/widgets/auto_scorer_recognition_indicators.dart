@@ -66,7 +66,7 @@ class RecognitionHalo extends StatelessWidget {
     super.key,
     required this.grade,
     required this.child,
-    this.borderRadius = 8,
+    this.borderRadius = AppTheme.radiusMedium,
   });
 
   /// Null paints the neutral border instead of a grade colour — see
@@ -81,7 +81,7 @@ class RecognitionHalo extends StatelessWidget {
         decoration: _haloDecoration(context, grade, borderRadius),
         child: ClipRRect(
           // Clip a hair inside the stroke so the child can't paint over it.
-          borderRadius: BorderRadius.circular(borderRadius - 1),
+          borderRadius: BorderRadius.circular(borderRadius - kRecognitionHaloWidth),
           child: child,
         ),
       );

@@ -5,6 +5,8 @@ import 'package:dart_lodge/core/providers/auto_scorer_providers.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_theme.dart';
+import '../../../../core/widgets/dashed_outline_widget.dart';
+import 'camera_first_density.dart';
 
 /// Large, at-distance-readable version of the 3-dart turn indicator, for
 /// auto-scoring mode (#441 / epic #440).
@@ -59,7 +61,9 @@ class ProminentDartBandWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: CameraFirstDensity.compactOf(context)
+          ? const EdgeInsets.fromLTRB(16, 8, 16, 8)
+          : const EdgeInsets.fromLTRB(16, 12, 16, 10),
       child: _ContributionFlash(
         child: Row(
           children: [
@@ -261,85 +265,62 @@ class _DartSlot extends StatelessWidget {
   /// the oche (~2.4 m), per docs/plans/2026-06-12-camera-first-distance-
   /// readability-design.md §3.
   static const double _height = 110;
+  static const double _compactHeight = 70;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
+    final compact = CameraFirstDensity.compactOf(context);
     final radius = BorderRadius.circular(AppTheme.radiusMedium);
 
-    Widget tappable(Widget child) => onTap == null
-        ? child
-        : InkWell(
-            onTap: onTap,
-            borderRadius: radius,
-            child: child,
-          );
+    Widget slot({Color? color, Widget? child}) => Material(
+      color: color ?? Colors.transparent,
+      borderRadius: radius,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: SizedBox(
+          height: compact ? _compactHeight : _height,
+          width: double.infinity,
+          child: child,
+        ),
+      ),
+    );
 
     if (segment.isNotEmpty) {
-      return tappable(
-        Container(
-          height: _height,
-          decoration: BoxDecoration(
-            color:
-                cs.primaryFixed.withValues(alpha: AppTheme.opacityGhostBorderLight),
-            borderRadius: radius,
-            border: Border.all(
-              color: cs.primaryFixed
-                  .withValues(alpha: AppTheme.opacityGhostBorderStrong),
-            ),
-          ),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Text(
-                segment,
-                maxLines: 1,
-                // Score-numeral token (DESIGN_SYSTEM §3): segments are
-                // score-like numerals; the FittedBox above only ever scales
-                // DOWN long segments (MISS), it never inflates short ones.
-                style: AppTextStyles.scoreMedium.copyWith(
-                  color: cs.primaryFixed,
-                ),
-              ),
+      return slot(
+        color: cs.surfaceContainer,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Text(
+              segment,
+              maxLines: 1,
+              textScaler: AppTheme.scoreNumeralTextScaler(context),
+              // The FittedBox only ever scales DOWN long segments (MISS), it
+              // never inflates short ones.
+              style:
+                  (compact ? AppTextStyles.scoreSmall : AppTextStyles.scoreSlot)
+                      .copyWith(color: cs.onSurface),
             ),
           ),
         ),
       );
     }
 
-    // Empty slot — tappable manual entry, or inert placeholder.
-    final tappableEmpty = tapEmptySlots && onTap != null;
-    return tappable(
-      Container(
-        height: _height,
-        decoration: BoxDecoration(
-          color: tappableEmpty
-              ? cs.surfaceContainer
-              : cs.surfaceContainer
-                  .withValues(alpha: AppTheme.opacityGhostBorderLight),
-          borderRadius: radius,
-          border: Border.all(
-            color: cs.outlineVariant.withValues(
-              alpha: tappableEmpty
-                  ? AppTheme.opacityGhostBorderStrong
-                  : AppTheme.opacityGhostBorderLight,
-            ),
-          ),
-        ),
-        child: tappableEmpty
+    // Empty slot: manual entry when it can be tapped, a placeholder otherwise.
+    return DashedOutlineWidget(
+      child: slot(
+        child: tapEmptySlots && onTap != null
             ? Icon(
-                Icons.add_circle_outline,
-                size: 40,
-                color: cs.onSurfaceVariant.withValues(alpha: 0.6),
-                semanticLabel: AppLocalizations.of(context).gameEnterDartHint,
-              )
-            : Icon(
-                Icons.more_horiz,
+                Icons.add,
                 size: 32,
-                color: cs.onSurfaceVariant.withValues(alpha: 0.3),
-                semanticLabel: AppLocalizations.of(context).gameDartNotThrown,
-              ),
+                color: cs.onSurfaceVariant,
+                semanticLabel: l10n.gameEnterDartHint,
+              )
+            : Semantics(label: l10n.gameDartNotThrown),
       ),
     );
   }

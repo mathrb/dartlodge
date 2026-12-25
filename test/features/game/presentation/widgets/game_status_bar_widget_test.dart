@@ -161,7 +161,7 @@ void main() {
 
     // Metadata still present.
     expect(find.text('501'), findsOneWidget);
-    expect(find.text('ROUND 3'), findsOneWidget);
+    expect(find.text('Round 3'), findsOneWidget);
     // Darts, placeholders and the turn-sum cluster are gone.
     expect(find.text('T20'), findsNothing);
     expect(find.bySemanticsLabel('dart not thrown'), findsNothing);

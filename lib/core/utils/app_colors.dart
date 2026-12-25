@@ -70,6 +70,7 @@ abstract final class AppColors {
 
   // Game-specific semantic tokens (§2.6)
   static const cameraArea = Color(0xFFDFE9E5);
+  static const checkoutHighlight = Color(0xFFFFE27A);
   static const success = Color(0xFF1F6B4F);
   static const onSuccess = surface;
   static const award = primary;
@@ -128,6 +129,7 @@ abstract final class AppColorsDark {
 
   // Game-specific semantic tokens (§2.6)
   static const cameraArea = Color(0xFF1B2725);
+  static const checkoutHighlight = primary;
   static const success = Color(0xFF8FD6B4);
   static const onSuccess = surface;
   static const award = primary;
