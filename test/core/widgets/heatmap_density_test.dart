@@ -110,39 +110,18 @@ void main() {
     });
   });
 
-  group('heatColor — colormap stops', () {
-    test('t=0 is blue and fully transparent', () {
-      final c = heatColor(0.0);
-      expect((c.r, c.g, c.b), (0, 0, 255));
-      expect(c.a, 0);
-    });
-
-    test('t=1 is red and near-opaque', () {
-      final c = heatColor(1.0);
-      expect((c.r, c.g, c.b), (255, 0, 0));
-      expect(c.a, greaterThan(200));
-    });
-
-    test('mid ramp passes through cyan-ish then yellow-ish', () {
-      final cyan = heatColor(0.40);
-      expect((cyan.r, cyan.g, cyan.b), (0, 255, 255));
-      final yellow = heatColor(0.65);
-      expect((yellow.r, yellow.g, yellow.b), (255, 255, 0));
-    });
-
-    test('alpha is monotonically non-decreasing with density', () {
-      var prev = -1;
-      for (var i = 0; i <= 10; i++) {
-        final a = heatColor(i / 10).a;
-        expect(a, greaterThanOrEqualTo(prev));
-        prev = a;
+  group('heatAlpha', () {
+    test('goes from transparent to near-opaque, never down', () {
+      expect(heatAlpha(0), 0);
+      expect(heatAlpha(1), greaterThan(200));
+      for (var i = 0; i < 10; i++) {
+        expect(heatAlpha((i + 1) / 10), greaterThan(heatAlpha(i / 10)));
       }
     });
 
-    test('out-of-range t is clamped', () {
-      expect(heatColor(-1.0).a, heatColor(0.0).a);
-      final hi = heatColor(2.0);
-      expect((hi.r, hi.g, hi.b), (255, 0, 0));
+    test('out-of-range density is clamped', () {
+      expect(heatAlpha(-1), heatAlpha(0));
+      expect(heatAlpha(2), heatAlpha(1));
     });
   });
 
@@ -153,38 +132,12 @@ void main() {
       expect(rgba.length, 16 * 16 * 4);
     });
 
-    test('packs premultiplied alpha (no colour channel exceeds alpha)', () {
-      // decodeImageFromPixels(rgba8888) reads premultiplied pixels, so a
-      // straight (0, 0, 255, 0) would add full blue to the board.
-      final grid = computeHeatGrid(
-        const [(x: 0.0, y: 0.0), (x: 0.3, y: -0.2)],
-        resolution: 32,
-      );
+    test('each pixel is white, premultiplied by the alpha of its cell', () {
+      // decodeImageFromPixels(rgba8888) reads premultiplied pixels.
+      final grid = computeHeatGrid(const [(x: 0.0, y: 0.0)], resolution: 16);
       final rgba = heatGridToRgba(grid);
-      var sawPartial = false;
-      for (var o = 0; o < rgba.length; o += 4) {
-        final a = rgba[o + 3];
-        expect(rgba[o], lessThanOrEqualTo(a));
-        expect(rgba[o + 1], lessThanOrEqualTo(a));
-        expect(rgba[o + 2], lessThanOrEqualTo(a));
-        if (a > 0 && a < 255) sawPartial = true;
-      }
-      expect(sawPartial, isTrue);
-    });
-
-    test('each pixel is the colormap colour scaled by its alpha', () {
-      final grid = computeHeatGrid(
-        const [(x: 0.0, y: 0.0)],
-        resolution: 16,
-      );
-      final rgba = heatGridToRgba(grid);
-      for (var i = 0; i < grid.values.length; i++) {
-        final c = heatColor(grid.values[i]);
-        final o = i * 4;
-        expect(rgba[o + 3], c.a);
-        expect(rgba[o], (c.r * c.a / 255).round());
-        expect(rgba[o + 1], (c.g * c.a / 255).round());
-        expect(rgba[o + 2], (c.b * c.a / 255).round());
+      for (final (i, value) in grid.values.indexed) {
+        expect(rgba.sublist(i * 4, i * 4 + 4), everyElement(heatAlpha(value)));
       }
     });
 

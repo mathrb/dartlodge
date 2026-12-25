@@ -47,7 +47,7 @@ abstract final class AppTheme {
   static const double opacityBottomBarTopEdge    = 0.30; // surfaceContainer top edge divider
 
   // Chart area fill (data visualisation)
-  static const double opacityChartAreaFill = 0.30; // trend chart background area
+  static const double opacityChartGrid = 0.45; // trend chart grid lines
 
   static ThemeData light() => _build(Brightness.light);
   static ThemeData dark()  => _build(Brightness.dark);
@@ -325,6 +325,7 @@ abstract final class AppTheme {
         labelColor: cs.onSurface,
         unselectedLabelColor: cs.onSurfaceVariant,
         indicatorColor: cs.onSurface,
+        indicatorSize: TabBarIndicatorSize.tab,
         dividerColor: cs.outline,
         labelStyle: tt.labelMedium?.copyWith(fontWeight: FontWeight.w700),
         unselectedLabelStyle: tt.labelMedium,

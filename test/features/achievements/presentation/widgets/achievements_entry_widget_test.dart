@@ -62,9 +62,8 @@ void main() {
       }),
     );
     expect(find.text('Achievements'), findsOneWidget);
-    expect(find.text('3 / $total unlocked · Latest: First Win'),
+    expect(find.text('3 / $total unlocked, latest: First Win'),
         findsOneWidget);
-    expect(find.byIcon(Icons.emoji_events), findsOneWidget);
   });
 
   testWidgets('with nothing unlocked it still shows the row, at 0',
@@ -86,7 +85,7 @@ void main() {
       locale: const Locale('fr'),
     );
     expect(find.text('Succès'), findsOneWidget);
-    expect(find.text('1 / $total débloqués · Dernier : Premier 180'),
+    expect(find.text('1 / $total débloqués, dernier : Premier 180'),
         findsOneWidget);
   });
 
@@ -98,7 +97,7 @@ void main() {
       containsSemantics(
         isButton: true,
         hasTapAction: true,
-        label: 'Achievements\n1 / $total unlocked · Latest: First 180',
+        label: 'Achievements\n1 / $total unlocked, latest: First 180',
       ),
     );
     handle.dispose();

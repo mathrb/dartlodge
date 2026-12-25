@@ -26,9 +26,9 @@ import 'package:dart_lodge/features/statistics/presentation/providers/player_sta
         filteredPlayerStatsProvider,
         playerLegHistoryProvider,
         playerX01StartingScoresProvider;
-import 'package:dart_lodge/features/statistics/presentation/widgets/stats_card_row_widget.dart';
-import 'package:dart_lodge/features/statistics/presentation/widgets/stats_card_widget.dart';
+import 'package:dart_lodge/features/statistics/presentation/widgets/stats_figures_widget.dart';
 import 'package:dart_lodge/features/statistics/presentation/widgets/summary_cards_row_widget.dart';
+import 'package:dart_lodge/features/statistics/presentation/widgets/time_range_selector_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
 
@@ -213,7 +213,7 @@ void main() {
           // Tabs may scroll horizontally; each label is whole.
           _expectTextIntact(tester, find.byType(TabBar), checkBounds: false);
           _expectTextIntact(tester, find.byType(SummaryCardsRowWidget));
-          _expectTextIntact(tester, find.byWidgetPredicate((w) => w is SegmentedButton));
+          _expectTextIntact(tester, find.byType(TimeRangeSelectorWidget));
           final l10n = await AppLocalizations.delegate.load(locale);
           // The header rows of the detail table (data-row labels may wrap
           // at word boundaries; data values are numerals).
@@ -252,14 +252,14 @@ void main() {
             // Unbounded height, as on the stats page.
             body: SingleChildScrollView(
               padding: EdgeInsets.all(16),
-              child: StatsCardRowWidget(
-                cards: [
-                  StatsCardWidget(label: 'Legs', value: '128'),
-                  StatsCardWidget(
+              child: StatsFiguresWidget(
+                figures: [
+                  (label: 'Legs', value: '128'),
+                  (
                     label: 'Games played this season',
                     value: '104',
                   ),
-                  StatsCardWidget(label: 'Won', value: '12'),
+                  (label: 'Won', value: '12'),
                 ],
               ),
             ),
@@ -279,9 +279,27 @@ void main() {
 
     testWidgets('stacks the summary cards when one cannot fit its share',
         (tester) async {
-      await _pumpPage(tester, locale: const Locale('de'), scale: 2.0);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: const Scaffold(
+            body: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 220,
+                child: StatsFiguresWidget(
+                  figures: [
+                    (label: 'Average', value: '100.5'),
+                    (label: 'Checkoutquote', value: '42.5%'),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
       final values = ['100.5', '42.5%']
-          .map((v) => tester.getRect(find.text(v).first))
+          .map((v) => tester.getRect(find.text(v)))
           .toList();
       expect(values[1].top, greaterThan(values[0].bottom));
     });

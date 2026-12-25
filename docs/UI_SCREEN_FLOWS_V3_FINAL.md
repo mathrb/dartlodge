@@ -378,7 +378,7 @@ The **Delete player** button runs the delete-player flow (Screen 8). For a playe
 
 ### 12. Stats Root (`/stats`) — Player Picker
 
-`StatsTabPage`. Reached from the Home **Statistics** nav row. Presents a player picker; selecting a player pushes their Player Statistics (Screen 14). (No longer "deferred".)
+`StatsTabPage`. Reached from the Home **Statistics** nav row. One row per player (name, chevron); a tap pushes their Player Statistics (Screen 14). Without players, an empty state offers to create one.
 
 ---
 
@@ -386,36 +386,33 @@ The **Delete player** button runs the delete-player flow (Screen 8). For a playe
 
 ```
 ┌─────────────────────────────┐
-│  [←]                  ✏  🏆 │  ← AppHeader: back + Edit + trophy → Achievements
-│  ALICE                      │
-│  🏆 Achievements          › │  ← achievements row → Achievements
-│     3 / 15 unlocked · Latest: First Win
+│  [←]  Alice           ✏  🏆 │  ← AppHeader: player name, Edit, trophy → Achievements
 ├─────────────────────────────┤
-│  [X01] [Cricket] [Practice] │  ← 3 game-type tabs
+│   X01     Cricket  Practice │  ← 3 game-type tabs
 ├─────────────────────────────┤
-│  [PPR 51.8] [Checkout % 30%]│  ← 2 headline cards (Cricket: MPR, Hit Rate)
-│  Legs won 7/14 · 5 games    │
-├─────────────────────────────┤
-│  [All X01▾][501][301] …    │  ← variant chip selector (X01 tab only)
-├─────────────────────────────┤
-│  [Last 10] [Last 100] [All] │  ← time range segmented button
-├─────────────────────────────┤
-│  PPR trend (line chart)     │  ← one-line "Need ≥2 games" note below 2 games
-├─────────────────────────────┤
-│  Detail table               │
-│  PPR | First9 PPR | CO% | … │
-├─────────────────────────────┤
+│  🏆 Achievements          › │  ← achievements row (X01 tab only) → Achievements
+│     3 / 15 unlocked, latest: First Win
+│  [All X01] [501] [301] …    │  ← variant chips
+│  [Last 10|Last 100|All]     │  ← time range (segmented choice)
+│  ┌ Avg PPR ───┬ Checkout % ┐│  ← headline: one block of figures
+│  │ 51.8       │ 30%        ││
+│  └────────────┴────────────┘│
+│  Legs won 7/14       5 games│
+│  PPR per leg (line chart)   │  ← one-line "Need ≥2 games" note below 2 points
+│  Stats detail (table)       │
 │  Impact heatmap (all-time)  │  ← StatsHeatmapSectionWidget
 └─────────────────────────────┘
 ```
 
 - **Three tabs:** X01, Cricket, Practice, each rendering full stats (headline, selectors, trend chart, detail table). There is no placeholder tab. (The Cricket tab adds a target-mode + variant chip selector; the Practice tab adds a game-type chip selector and an annotated dartboard for Around the Clock.)
-- **Headline first:** X01 opens on the 3-dart average (PPR) and checkout %; Cricket on MPR and hit rate; a line below gives legs won / played and the game count. Practice keeps its three per-drill cards.
-- **No games for the selection:** the headline, trend, table and heatmap give way to one line ("No Cricket games to show"); the selectors stay so the filter can be widened. Win % shows "—" without games and has no BEST value.
+- **Headline** (`StatsFiguresWidget`): X01 gives the 3-dart average (PPR) and checkout %, Cricket MPR and hit rate; a line below gives legs won / played and the game count. Practice gives three figures per drill.
+- **Order of the filters:** on X01 they come before the headline, on Cricket after it, on Practice the drill chips come first and the time range follows the figures.
+- **Trend chart** (`TrendChartWidget`): one figure, one value per leg (X01, Cricket) or per drill (Practice). A rate keeps a 0–100 % axis; any other figure gets three round grid values around its data.
+- **No games for the selection:** the headline, trend, table and heatmap give way to an empty state ("No Cricket games to show"); the selectors stay so the filter can be widened. Win % shows "—" without games and has no BEST value.
 - **Edit** (✏) in the AppHeader trailing actions, left of the trophy → `context.push` Edit Player (Screen 11) with the current name as `extra`. Disabled while the player loads, on a load error, and when the player does not exist. If the player is deleted on the Edit page, this page closes too.
 - **Back** pops; when the page is the only route (deep link, web reload, app restoration) it goes to the Player List instead.
 - **Achievements trophy** (🏆) in the AppHeader trailing actions → `/achievements/:playerId` (Screen 14a).
-- **Achievements row** under the player name: "Achievements", "3 / 15 unlocked · Latest: First Win" and a chevron; tapping it pushes `/achievements/:playerId` (Screen 14a). It shows "0 / 15 unlocked" when nothing is unlocked yet, so new players see that achievements exist. The statistics feature renders it through the `playerAchievementsEntryBuilder` core seam, wired in `main.dart`.
+- **Achievements row** at the top of the X01 tab: "Achievements", "3 / 15 unlocked, latest: First Win" and a chevron; tapping it pushes `/achievements/:playerId` (Screen 14a). It shows "0 / 15 unlocked" when nothing is unlocked yet, so new players see that achievements exist. The statistics feature renders it through the `playerAchievementsEntryBuilder` core seam, wired in `main.dart`.
 - **All-time impact heatmap** (`StatsHeatmapSectionWidget`) at the bottom of the X01 / Cricket / Practice tabs — see "Heatmap surfaces" below. It is **aggregated all-time per gameType** and explicitly **ignores** the Last 10 / Last 100 / All time-range selector. Auto-hidden when the player has no located darts for that gameType.
 - Reached from a Player List row tap or the Home Statistics row (via the `/stats` player picker).
 

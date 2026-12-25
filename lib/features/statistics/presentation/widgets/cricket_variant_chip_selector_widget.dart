@@ -29,7 +29,7 @@ class CricketVariantChipSelectorWidget extends ConsumerWidget {
     if (pageState.activeTab != StatsTabIndex.cricket) return const SizedBox.shrink();
 
     return asyncVariants.when(
-      loading: () => const SizedBox(height: 40),
+      loading: () => const SizedBox(height: 56),
       error: (_, __) => const SizedBox.shrink(),
       data: (variants) {
         if (variants.isEmpty) return const SizedBox.shrink();

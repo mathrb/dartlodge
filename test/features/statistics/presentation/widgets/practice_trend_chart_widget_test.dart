@@ -91,8 +91,6 @@ void main() {
 
     final data = tester.widget<LineChart>(find.byType(LineChart)).data;
     expect(data.lineBarsData.single.isCurved, isFalse);
-    // No pinned bounds (stored as NaN): fl_chart fits the axis to the data.
-    expect(data.minY.isNaN, isTrue);
-    expect(data.maxY.isNaN, isTrue);
+    expect((data.minY, data.maxY), (-200, 200));
   });
 }

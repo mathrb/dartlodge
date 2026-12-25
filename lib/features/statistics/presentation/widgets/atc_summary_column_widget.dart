@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
+import '../../../../core/utils/app_spacing.dart';
 import '../../../../core/utils/app_text_styles.dart';
-import '../../../../core/utils/app_theme.dart';
 import '../../../../core/utils/stat_formatter.dart';
 
+/// Overall hit rate in Around the Clock, then the best and weakest numbers.
+/// Sits beside the board, in a narrow column.
 class AtcSummaryColumnWidget extends StatelessWidget {
   const AtcSummaryColumnWidget({
     super.key,
@@ -17,8 +19,7 @@ class AtcSummaryColumnWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
 
     final totalAttempts = attempts.values.fold(0, (a, b) => a + b);
@@ -45,105 +46,71 @@ class AtcSummaryColumnWidget extends StatelessWidget {
         .take(3)
         .toList();
 
-    final colorSuccess = AppTheme.success(context);
-
     String fmtRate(double v) => StatFormatter.fmtPct(v, decimals: 0);
 
-    // Scale down rather than wrap: in the ~70 px column of a phone the
-    // upper-case "WEAKEST" broke mid-word ("WEAKES" / "T"), and longer
-    // locales ("PLUS FAIBLES", "SCHWÄCHSTE") are wider still.
-    Widget sectionHeader(String text) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
-            child: Text(
-              text,
-              maxLines: 1,
-              softWrap: false,
-              style: AppTextStyles.labelSmall
-                  .copyWith(color: colorScheme.onSurfaceVariant),
-            ),
-          ),
-        );
+    // One line, scaled down when the column is too narrow: a long single word
+    // ("Meilleurs", "Schwächste") would otherwise break.
+    Widget oneLine(String text, TextStyle style) => FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Text(text, maxLines: 1, softWrap: false, style: style),
+    );
+    final secondary = AppTextStyles.labelSmall.copyWith(
+      color: cs.onSurfaceVariant,
+      height: 1.2,
+    );
 
-    Widget rateRow(int segment, double rate, Color labelColor) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2),
-          child: Row(
-            children: [
-              Text(
-                '$segment',
-                style: AppTextStyles.labelMedium
-                    .copyWith(color: labelColor, fontWeight: FontWeight.w700),
-              ),
-              const Spacer(),
-              Text(
-                fmtRate(rate),
-                style: AppTextStyles.labelMedium
-                    .copyWith(color: colorScheme.onSurface),
-              ),
-            ],
-          ),
-        );
-
-    Widget emptyState(String msg) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Text(
-            msg,
-            style: AppTextStyles.bodySmall
-                .copyWith(color: colorScheme.onSurfaceVariant),
-          ),
-        );
-
-    return Card(
-      color: colorScheme.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            sectionHeader(l10n.summaryOverall.toUpperCase()),
-            // The OVERALL value uses scoreSmall (36pt). On a 412px-wide
-            // screen this column gets ~82px (Row flex 4:1 split), and
-            // "100%" overflows — it wraps into "10\n0\n%" across three
-            // lines. FittedBox(scaleDown) keeps the headline value on
-            // one line by shrinking to fit; smaller values render at
-            // the natural size (#261).
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: overall != null
-                  ? Text(
-                      fmtRate(overall),
-                      maxLines: 1,
-                      style: AppTextStyles.scoreSmall
-                          .copyWith(color: colorScheme.primary),
-                    )
-                  : Text(
-                      '—',
-                      maxLines: 1,
-                      style: AppTextStyles.scoreSmall
-                          .copyWith(color: colorScheme.onSurfaceVariant),
+    List<Widget> section(String title, List<MapEntry<int, double>> entries) => [
+      const SizedBox(height: AppSpacing.space3),
+      oneLine(title, secondary),
+      const SizedBox(height: AppSpacing.space1),
+      if (entries.isEmpty)
+        Text(l10n.summaryNoData, style: secondary)
+      else
+        for (final e in entries)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: Row(
+              children: [
+                Text(
+                  '${e.key}',
+                  style: AppTextStyles.titleSmall.copyWith(
+                    color: cs.onSurface,
+                    height: 1.2,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.space1),
+                Expanded(
+                  child: Text(
+                    fmtRate(e.value),
+                    textAlign: TextAlign.end,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: AppTextStyles.titleSmall.copyWith(
+                      color: cs.onSurfaceVariant,
+                      height: 1.2,
                     ),
+                  ),
+                ),
+              ],
             ),
-            Divider(color: colorScheme.outline, height: 16),
-            sectionHeader(l10n.summaryBest.toUpperCase()),
-            if (best3.isEmpty)
-              emptyState(l10n.summaryNoData)
-            else
-              for (final e in best3) rateRow(e.key, e.value, colorSuccess),
-            Divider(color: colorScheme.outline, height: 16),
-            sectionHeader(l10n.summaryWeakest.toUpperCase()),
-            if (worst3.isEmpty)
-              emptyState(l10n.summaryNoData)
-            else
-              for (final e in worst3)
-                rateRow(e.key, e.value, colorScheme.error),
-          ],
+          ),
+    ];
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        oneLine(l10n.summaryOverall, secondary),
+        oneLine(
+          overall != null ? fmtRate(overall) : StatFormatter.fmtInt(null),
+          AppTextStyles.headlineMedium.copyWith(
+            color: overall != null ? cs.onSurface : cs.onSurfaceVariant,
+          ),
         ),
-      ),
+        ...section(l10n.summaryBest, best3),
+        ...section(l10n.summaryWeakest, worst3),
+      ],
     );
   }
 }

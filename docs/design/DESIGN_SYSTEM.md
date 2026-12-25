@@ -155,7 +155,7 @@ The font is **bundled** in `assets/fonts/barlow_semi_condensed/` with its SIL OF
 | `scoreSlot` | 54 | Dart slot in the camera-first band, visit total on the manual card |
 | `scoreMedium` | 52 | Visit total in the camera-first hero, end-of-game figure |
 | `scoreSmall` | 40 | Single opponent, history result |
-| `scoreCompact` | 28 | Opponent chips with 2 or more opponents (32 on the manual X01 board up to four) |
+| `scoreCompact` | 28 | Opponent chips with 2 or more opponents (32 on the manual X01 board up to four), statistics figures when 40 does not fit (32) |
 | `scoreChip` | 24 | Floor of the X01 opponent chips |
 | `segmentButton` | 20 | Keypad figure (23 on the Cricket keypad) |
 
@@ -299,6 +299,8 @@ When a main and a secondary button share a row, the secondary comes first with i
 
 **Summary block** — outlined, split by vertical dividers; label in `labelSmall`, figure in a score token.
 
+**Statistics headline** (`StatsFiguresWidget`) — a summary block of two figures in `scoreInactive`, or three in `scoreSmall`. When a figure does not fit its share, they all step down to `scoreSmall`, then to 32; past that, or when a label word does not fit, they go one above the other.
+
 **Table** — header in `labelSmall`; rows 40 to 46 dp with dividers; row label in secondary text; the winner's or main column in the text colour, the others in secondary text.
 
 **Result card** (`PostGameHeroCard`) — outlined; badge, name in `headlineLarge` and a secondary line on the left; the figures on the right behind an outline, the first one in `scoreMedium`, the next in `scoreSmall`. With more than two figures, or when a word would break, they go below in two columns. In the history, a first line names the game and its date, and the figures are always below. Only the first figure takes the accent, and none does when there is nothing to celebrate (draw, stopped early, eliminated, score below 0).
@@ -313,11 +315,11 @@ When a main and a secondary button share a row, the secondary comes first with i
 
 **Snack bar** — text-colour fill, background-colour text and icon, floating above the footer.
 
-**Tabs** — text, 3 dp text-colour bar under the selected one.
+**Tabs** — text, 3 dp text-colour bar under the selected one, as wide as the tab.
 
 ### 7.3 Trend Chart
 
-One series: 2.5 dp line in the text colour, round points of 4 dp with a ring in the background colour. The last point is larger, in the accent, with its value written above it. Three horizontal grid lines at 45 % opacity, with their values on the left. The x axis names the first and last game. No fill under the line, no second axis. Tapping a point gives its value.
+One series: 2.5 dp line in the text colour, round points of 4 dp with a ring in the background colour. The last point is larger, in the accent, with its value written above it, or below it when the line comes down to it. Three horizontal grid lines at 45 % opacity, with their values on the left. The x axis names the first and last point (a leg or a drill). No fill under the line, no second axis. Tapping a point gives its value.
 
 ### 7.4 Overlays & Modals
 
@@ -448,7 +450,7 @@ Material `Icons.*`, outlined variants, 24 dp, text colour (secondary text for an
   - Game-board score numerals are already large: they ignore the text scale (`AppTheme.scoreNumeralTextScaler`, max 1.0) and render `maxLines: 1, softWrap: false`.
   - Narrow key labels (Cricket keys, X01 keypad, 25 and 50) scale down on one line (`FittedBox(scaleDown)`). They are not score numerals.
   - In the game status bar, the metadata scales down first, so that the dart badges stay on screen.
-  - Player statistics: tabs keep equal widths while their labels fit, and scroll otherwise; summary cards stack when one cannot show its label without breaking a word; time-range labels and table values scale down on one line, with a `space2` gap between columns.
+  - Player statistics: tabs keep equal widths while their labels fit, and scroll otherwise; headline figures stack when one cannot show its label without breaking a word; time-range labels and table values scale down on one line, with a `space2` gap between columns.
   - Achievements: one full-width card per row, sized to its content; texts wrap without a line limit.
   - Settings and game setup: segment labels and the sheet title scale down on one line; the configuration summary wraps to two lines at most and keeps its edit icon.
 

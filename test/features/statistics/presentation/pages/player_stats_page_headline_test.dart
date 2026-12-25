@@ -15,7 +15,6 @@ import 'package:dart_lodge/core/providers/players_providers.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/core/widgets/stats_table_widget.dart';
-import 'package:dart_lodge/core/widgets/trend_chart_shell_widget.dart';
 import 'package:dart_lodge/features/players/domain/entities/player.dart';
 import 'package:dart_lodge/features/statistics/domain/entities/dart_position.dart';
 import 'package:dart_lodge/features/statistics/domain/entities/player_leg_snapshot.dart';
@@ -35,6 +34,7 @@ import 'package:dart_lodge/features/statistics/presentation/providers/player_sta
         practiceDrillHistoryProvider;
 import 'package:dart_lodge/features/statistics/presentation/widgets/summary_cards_row_widget.dart';
 import 'package:dart_lodge/features/statistics/presentation/widgets/time_range_selector_widget.dart';
+import 'package:dart_lodge/features/statistics/presentation/widgets/trend_chart_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
 
@@ -164,7 +164,7 @@ List<String> _rowTexts(WidgetTester tester, String label) {
 
 void main() {
   group('PlayerStatsPage achievements entry', () {
-    testWidgets('renders the seam row for this player, above the tabs',
+    testWidgets('renders the seam row for this player, at the top of the X01 tab only',
         (tester) async {
       final asked = <String>[];
       await _pumpPage(tester, achievementsEntry: (context, playerId) {
@@ -174,9 +174,11 @@ void main() {
       expect(asked, isNotEmpty);
       expect(asked.toSet(), {'p1'});
       expect(
-        tester.getRect(find.text('ACHIEVEMENTS ENTRY')).bottom,
-        lessThanOrEqualTo(tester.getRect(find.byType(TabBar)).top),
+        tester.getRect(find.text('ACHIEVEMENTS ENTRY')).top,
+        greaterThanOrEqualTo(tester.getRect(find.byType(TabBar)).bottom),
       );
+      await _openTab(tester, 'Cricket');
+      expect(find.text('ACHIEVEMENTS ENTRY'), findsNothing);
     });
 
     testWidgets('without the seam wired there is no row', (tester) async {
@@ -191,8 +193,8 @@ void main() {
         (tester) async {
       await _pumpPage(tester);
       final headline = find.byType(SummaryCardsRowWidget);
-      for (final text in ['PPR', '51.8', 'Checkout %', '30.4%',
-          'Legs won 7/14 · 5 games']) {
+      for (final text in ['Avg PPR', '51.8', 'Checkout %', '30.4%',
+          'Legs won 7/14', '5 games']) {
         expect(find.descendant(of: headline, matching: find.text(text)),
             findsOneWidget, reason: text);
       }
@@ -201,7 +203,7 @@ void main() {
       // The average sits above the trend note.
       expect(
         tester.getRect(find.text('51.8').first).bottom,
-        lessThan(tester.getRect(find.byType(TrendChartShellWidget)).top),
+        lessThan(tester.getRect(find.byType(TrendChartWidget)).top),
       );
     });
 
@@ -210,8 +212,8 @@ void main() {
       await _pumpPage(tester);
       await _openTab(tester, 'Cricket');
       final headline = find.byType(SummaryCardsRowWidget);
-      for (final text in ['MPR', '3.14', 'Hit Rate', '59.5%',
-          'Legs won 1/2 · 2 games']) {
+      for (final text in ['Avg MPR', '3.14', 'Hit rate', '59.5%',
+          'Legs won 1/2', '2 games']) {
         expect(find.descendant(of: headline, matching: find.text(text)),
             findsOneWidget, reason: text);
       }
@@ -219,7 +221,8 @@ void main() {
 
     testWidgets('the legs line reads in the app locale (fr)', (tester) async {
       await _pumpPage(tester, locale: const Locale('fr'));
-      expect(find.text('Legs gagnés 7/14 · 5 parties'), findsOneWidget);
+      expect(find.text('Legs gagnés 7/14'), findsOneWidget);
+      expect(find.text('5 parties'), findsOneWidget);
     });
 
     testWidgets('one game reads in the singular', (tester) async {
@@ -227,7 +230,8 @@ void main() {
         tester,
         x01: _x01.copyWith(totalGames: 1, legsPlayed: 1, legsWon: 1),
       );
-      expect(find.text('Legs won 1/1 · 1 game'), findsOneWidget);
+      expect(find.text('Legs won 1/1'), findsOneWidget);
+      expect(find.text('1 game'), findsOneWidget);
     });
   });
 
@@ -237,8 +241,8 @@ void main() {
       await _pumpPage(tester);
       expect(find.text('Need ≥2 games for a trend'), findsOneWidget);
       expect(
-        tester.getSize(find.byType(TrendChartShellWidget)).height,
-        lessThan(60),
+        tester.getSize(find.byType(TrendChartWidget)).height,
+        lessThan(70),
       );
     });
 
@@ -251,8 +255,8 @@ void main() {
       await _openTab(tester, 'Cricket');
       expect(find.text('Need ≥2 games for a trend'), findsOneWidget);
       expect(
-        tester.getSize(find.byType(TrendChartShellWidget)).height,
-        lessThan(60),
+        tester.getSize(find.byType(TrendChartWidget)).height,
+        lessThan(70),
       );
     });
   });
@@ -272,7 +276,7 @@ void main() {
       expect(find.text('No Cricket games to show'), findsOneWidget);
       expect(find.byType(SummaryCardsRowWidget), findsNothing);
       expect(find.byType(StatsTableWidget), findsNothing);
-      expect(find.byType(TrendChartShellWidget), findsNothing);
+      expect(find.byType(TrendChartWidget), findsNothing);
       expect(find.text('0%'), findsNothing);
       // The filters stay, so a narrowed selection can be widened again.
       expect(find.byType(TimeRangeSelectorWidget), findsOneWidget);

@@ -1,10 +1,10 @@
 /// Shared dartboard-face geometry and painting.
 ///
-/// Two unrelated screens draw a board backdrop from code rather than from an
-/// image asset: the statistics heatmap (`HeatmapDartboardWidget`, #571) and the
-/// auto-assist calibration-marker diagram (`CalibrationMarkerDiagram`, #740).
-/// The geometry lives here so both share one definition of the wedge order,
-/// the ring radii and the display rotation.
+/// The statistics boards (`HeatmapDartboardWidget`, #571, and
+/// `AtcAnnotatedDartboardWidget`) draw lines in theme colours; the auto-assist
+/// calibration-marker diagram (`CalibrationMarkerDiagram`, #740) draws a real
+/// board with [paintDartboardFace]. The geometry lives here so all share one
+/// definition of the wedge order, the ring radii and the display rotation.
 ///
 /// Architecture note: this lives in `lib/core/`, which must not import
 /// `lib/features/`. `DartboardHighlightWidget` (`features/game`) draws its own
@@ -73,7 +73,7 @@ const double kBoardRDoubleOuter = 0.900;
 // proportions the auto-scorer classifies with (`dartboard_scorer.dart`:
 // double 170 mm, treble 107.4 mm, ring width 10 mm, bulls 15.9 / 6.35 mm),
 // scaled so the double ring's outer edge sits at [kBoardRDoubleOuter]. The
-// heatmap plots scorer positions over this face, so a dart scored T20 must land
+// heatmap plots scorer positions over these rings, so a dart scored T20 must land
 // on the painted treble. The millimetre values are duplicated here because
 // `lib/core/` must not import `lib/features/`; a test pins them to the scorer
 // (`test/core/widgets/heatmap_board_alignment_test.dart`).
