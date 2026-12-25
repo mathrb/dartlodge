@@ -182,35 +182,35 @@
   },
   "homeSubtitleCricket": "Strategic Play",
   "@homeSubtitleCricket": {
-    "description": "Home Cricket card subtitle (rendered upper-case)"
+    "description": "Home Cricket card subtitle"
   },
   "homeSubtitleCasual": "Shanghai, Count-Up",
   "@homeSubtitleCasual": {
-    "description": "Home Casual card subtitle (rendered upper-case)"
+    "description": "Home Casual card subtitle"
   },
   "homeSubtitlePractice": "Improve Skills",
   "@homeSubtitlePractice": {
-    "description": "Home Practice card subtitle (rendered upper-case)"
+    "description": "Home Practice card subtitle"
   },
   "homeNavStatistics": "Analyze Data",
   "@homeNavStatistics": {
-    "description": "Home Statistics nav-row descriptor (rendered upper-case)"
+    "description": "Home Statistics nav-row descriptor"
   },
   "homeNavHistory": "Sessions",
   "@homeNavHistory": {
-    "description": "Home History nav-row descriptor (rendered upper-case)"
+    "description": "Home History nav-row descriptor"
   },
   "homeNavPlayers": "Roster",
   "@homeNavPlayers": {
-    "description": "Home Players nav-row descriptor (rendered upper-case)"
+    "description": "Home Players nav-row descriptor"
   },
   "homeCategoryCasual": "Casual",
   "@homeCategoryCasual": {
-    "description": "Casual game category (Shanghai, Count-Up): Home card title and variant selection header (rendered upper-case)"
+    "description": "Casual game category (Shanghai, Count-Up): Home card title and variant selection header"
   },
   "homeCategoryPractice": "Practice",
   "@homeCategoryPractice": {
-    "description": "Practice drill category: Home card title and variant selection header (rendered upper-case)"
+    "description": "Practice drill category: Home card title and variant selection header"
   },
   "statisticsBreakdown": "Statistics breakdown",
   "@statisticsBreakdown": {
@@ -784,7 +784,7 @@
   "summaryRound": "Round",
   "bobs27BustedBadge": "Busted",
   "@bobs27BustedBadge": {
-    "description": "Post-game badge when a Bob's 27 drill ends on a score of zero or below (shown upper-case)"
+    "description": "Post-game badge when a Bob's 27 drill ends on a score of zero or below"
   },
   "bobs27BustedSubline": "Bob's 27: drill ended",
   "@bobs27BustedSubline": {
@@ -865,15 +865,15 @@
   },
   "gameNextPlayer": "Next player",
   "@gameNextPlayer": {
-    "description": "Bottom-bar button: hand the turn to the next player (uppercase)"
+    "description": "Bottom-bar button: hand the turn to the next player"
   },
   "gameNextRound": "Next round",
   "@gameNextRound": {
-    "description": "Bottom-bar button: advance to the next round (uppercase)"
+    "description": "Bottom-bar button: advance to the next round"
   },
   "gameNextTarget": "Next target",
   "@gameNextTarget": {
-    "description": "Bottom-bar button: advance to the next Catch 40 target (uppercase)"
+    "description": "Bottom-bar button: advance to the next Catch 40 target"
   },
   "gameNotFound": "Game not found",
   "@gameNotFound": {
@@ -921,7 +921,7 @@
   },
   "gameRound": "Round {round}",
   "@gameRound": {
-    "description": "Status bar round indicator without a total (uppercase)",
+    "description": "Status bar round indicator without a total",
     "placeholders": {
       "round": {
         "type": "int"
@@ -939,7 +939,7 @@
   },
   "gameRoundOf": "Round {round} / {total}",
   "@gameRoundOf": {
-    "description": "Status bar round indicator with a total (uppercase)",
+    "description": "Status bar round indicator with a total",
     "placeholders": {
       "round": {
         "type": "int"
@@ -951,7 +951,7 @@
   },
   "gameLegOf": "Leg {leg} / {total}",
   "@gameLegOf": {
-    "description": "Status bar leg indicator (uppercase); LEG kept as the darts loanword",
+    "description": "Status bar leg indicator; Leg kept as the darts loanword",
     "placeholders": {
       "leg": {
         "type": "int"
@@ -963,7 +963,7 @@
   },
   "gameLegsWon": "Legs {count}",
   "@gameLegsWon": {
-    "description": "Per-player legs-won readout on the X01/Cricket board in multi-leg matches (uppercase); LEGS kept as the darts loanword. count is pre-formatted.",
+    "description": "Per-player legs-won readout on the X01/Cricket board in multi-leg matches; Legs kept as the darts loanword. count is pre-formatted.",
     "placeholders": {
       "count": {
         "type": "String"
@@ -2836,7 +2836,7 @@
   },
   "gameTurnTotalLabel": "Turn",
   "@gameTurnTotalLabel": {
-    "description": "Over-line above the running total of the current visit on the X01 board (shown uppercased). Use the word the app uses for a visit (historyColTurn)."
+    "description": "Over-line above the running total of the current visit on the X01 board. Use the word the app uses for a visit (historyColTurn)."
   },
   "gameCheckoutBandLabel": "Checkout",
   "@gameCheckoutBandLabel": {

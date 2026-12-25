@@ -8,7 +8,5 @@ abstract final class AppSpacing {
   static const double space5  = 20;
   static const double space6  = 24;
   static const double space8  = 32;
-  static const double space10 = 40;
   static const double space12 = 48;
-  static const double space16 = 64;
 }

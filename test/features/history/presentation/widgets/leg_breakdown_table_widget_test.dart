@@ -241,7 +241,7 @@ void main() {
       // No leg row.
       expect(find.text('Leg 1'), findsNothing);
       // The turn row itself is there.
-      expect(find.text('T20 T20 DB'), findsOneWidget);
+      expect(find.text('T20\u00A0T20 DB'), findsOneWidget);
     });
 
     testWidgets(

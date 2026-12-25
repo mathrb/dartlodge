@@ -1,5 +1,9 @@
 # Axis 3 — Visual design — detailed test plan
 
+> **Superseded by the redesign.** This is the record of the 2026-06 verification
+> cycle: its checklists describe the previous design, including tokens that no
+> longer exist. Check a screen against `docs/design/DESIGN_SYSTEM.md` instead.
+
 > **Status: pass 1 (checklists per dimension).** Axis 3 is fundamentally *visual*:
 > pass 1 produces the **compliance checklists** + the **gallery of surfaces to capture**;
 > **pass 2** (deferred) captures each surface in Pixel 6a portrait and inspects it against the checklists.

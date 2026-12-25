@@ -7,6 +7,8 @@ import 'package:dart_lodge/features/history/presentation/widgets/turn_breakdown_
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
 
+import '../../../../helpers/app_font.dart';
+
 Widget _wrap(Widget child) => MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: kSupportedLocales,
@@ -143,7 +145,7 @@ void _expectNoTextSqueezed(WidgetTester tester, {Set<String> names = const {}}) 
     final rp = element.renderObject! as RenderParagraph;
     final text = rp.text.toPlainText();
     if (names.contains(text)) continue;
-    // The darts of a turn may take two lines, between two darts.
+    // The darts of a turn may take two lines, after the second dart.
     final isDarts = _darts.hasMatch(text);
     final needed = isDarts
         ? rp.getMinIntrinsicWidth(double.infinity)
@@ -159,7 +161,7 @@ void _expectNoTextSqueezed(WidgetTester tester, {Set<String> names = const {}}) 
   }
 }
 
-final _darts = RegExp(r'^\w+ \w+ \w+$');
+final _darts = RegExp(r'^\w+\u00A0\w+ \w+$');
 
 const _longNames = {'Alexandra', 'Bartholomew'};
 
@@ -208,9 +210,9 @@ void main() {
               locale: locale,
               scale: scale);
           _expectNoTextSqueezed(tester, names: _longNames);
-          expect(find.text('T20 T20 T20'), findsOneWidget);
-          expect(find.text('20 20 20'), findsOneWidget);
-          expect(find.text('T20 T19 D2'), findsOneWidget);
+          expect(find.text('T20\u00A0T20 T20'), findsOneWidget);
+          expect(find.text('20\u00A020 20'), findsOneWidget);
+          expect(find.text('T20\u00A0T19 D2'), findsOneWidget);
         });
       }
     }
@@ -237,7 +239,7 @@ void main() {
       expect(find.text('Left'), findsNWidgets(3));
       expect(find.text('Bartholomew'), findsOneWidget);
       expect(find.text('Alexandra'), findsNWidgets(2));
-      expect(find.text('T20 T20 T20'), findsOneWidget);
+      expect(find.text('T20\u00A0T20 T20'), findsOneWidget);
       _expectNoTextSqueezed(tester);
     });
 
@@ -248,8 +250,27 @@ void main() {
           breakdown: _cricketTwoPlayer(),
           scale: 2.0);
       expect(find.text('Marks'), findsWidgets);
-      expect(find.text('T20 Miss D19'), findsOneWidget);
+      expect(find.text('T20\u00A0Miss D19'), findsOneWidget);
       _expectNoTextSqueezed(tester, names: _longNames);
+    });
+
+    testWidgets('a visit never takes more than two lines on a small phone',
+        (tester) async {
+      await loadAppFont();
+      for (final locale in kSupportedLocales) {
+        await _pumpPhone(tester,
+            gameType: GameType.x01,
+            breakdown: _x01LongNames(),
+            locale: locale,
+            width: 360);
+        final darts = tester.renderObject<RenderParagraph>(find.descendant(
+          of: find.text('T20\u00A0T20 T20'),
+          matching: find.byType(RichText),
+        ));
+        // 17 px text on 1.2 lines: between two lines and three.
+        expect(darts.size.height, lessThan(2.5 * 17 * 1.2),
+            reason: '$locale');
+      }
     });
   });
 }

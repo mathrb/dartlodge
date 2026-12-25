@@ -23,7 +23,8 @@ HeatPoint _on20(double r) {
   return (x: r * math.cos(a), y: -r * math.sin(a));
 }
 
-Future<Uint8List> _render(WidgetTester tester, List<HeatPoint> pts) async {
+Future<Uint8List> _render(WidgetTester tester, List<HeatPoint> pts,
+    {int kernelRadiusCells = 1}) async {
   final key = GlobalKey();
   await tester.pumpWidget(MaterialApp(
     home: Center(
@@ -32,7 +33,8 @@ Future<Uint8List> _render(WidgetTester tester, List<HeatPoint> pts) async {
         child: SizedBox(
           width: _size,
           height: _size,
-          child: HeatmapDartboardWidget(points: pts, kernelRadiusCells: 1),
+          child: HeatmapDartboardWidget(
+              points: pts, kernelRadiusCells: kernelRadiusCells),
         ),
       ),
     ),
@@ -168,6 +170,23 @@ void main() {
         expect(pixelAt(bytes, r, deg), faceColour,
             reason: 'pixel at $deg degrees');
       }
+    });
+
+    testWidgets('a blob beyond the double ring fades out before the edge',
+        (tester) async {
+      final bytes = await _render(tester, List.filled(40, _on20(1.02)),
+          kernelRadiusCells: 4);
+      int alphaAt(double fraction) {
+        // 4 degrees off the wedge centre, beside the painted number.
+        const a = 4 * math.pi / 180;
+        const c = _size / 2;
+        final col = (c + fraction * c * math.sin(a)).floor();
+        final row = (c - fraction * c * math.cos(a)).floor();
+        return bytes[(row * _size.toInt() + col) * 4 + 3];
+      }
+
+      expect(alphaAt(0.92), greaterThan(80), reason: 'visible past the ring');
+      expect(alphaAt(0.985), lessThan(20), reason: 'gone at the edge');
     });
   });
 }

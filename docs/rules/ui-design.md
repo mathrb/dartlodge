@@ -14,11 +14,9 @@ Entering and correcting a dart use the same picker within a scoring mode:
 Always use themed color tokens from `docs/design/DESIGN_SYSTEM.md`. Never hardcode color values directly in widgets.
 
 ### DESIGN_SYSTEM specifics the review repeatedly catches
-The app is moving to the design in `docs/design/DESIGN_SYSTEM.md` screen by screen. On a screen that has not moved yet, a small fix keeps its current look; never mix both in one screen. In both cases:
 - Waiting players' scores use `cs.onSurfaceVariant`, the active one `cs.onSurface`, except on a solid accent fill (DESIGN_SYSTEM §2.4). Accent text goes through `AppTheme.accentForeground(context)` / `AppTheme.boardAccent(context)`.
 - Score numerals never scale or wrap: constrain the container, never wrap a score in `FittedBox(scaleDown)`. They also ignore the user's text scale (`textScaler: AppTheme.scoreNumeralTextScaler(context)`, `maxLines: 1`, `softWrap: false`, DESIGN_SYSTEM §13). One sanctioned exception (#801), which scales a whole block, never a numeral on its own: `CameraFirstBody` scales its content block as a last resort once the camera is at its floor (scores never scroll off).
-
-On a screen that has moved: the accent is reserved for the uses listed in DESIGN_SYSTEM P4; a selected option uses the solid text colour; sentence case; no shadow, gradient or avatar.
+- The accent is reserved for the uses listed in DESIGN_SYSTEM P4; a selected option uses the solid text colour; sentence case; no shadow, gradient or avatar.
 
 ### Navigation — `context.go()` vs `context.push()`
 `context.go()` REPLACES the entire route stack — Android's physical back button then has nothing to pop and exits the app. Use `context.push()` for any forward navigation that should be back-poppable (Home → Stats/History/Players/Settings, list → detail, etc.). Reserve `context.go()` for intentional stack resets: game completion → home, post-deletion redirects, deep-link landing pages. If a screen MUST be reached via `go()` (e.g. the variant selection flow), wrap its body in `PopScope(canPop: false, onPopInvokedWithResult: (didPop, _) { if (!didPop) context.go(GameRoutes.home); })` like `variant_selection_page.dart` does, so the Android back button still works.
