@@ -208,7 +208,7 @@ class _Headline extends StatelessWidget {
   final Widget Function(PlayerStats) builder;
 
   /// Height of the block with labels on one line, kept while it loads.
-  static const double _loadingHeight = 124;
+  static const double _loadingHeight = 155;
 
   @override
   Widget build(BuildContext context) => stats.when(
@@ -337,8 +337,8 @@ class _CricketTabContent extends ConsumerWidget {
           stats: asyncStats,
           builder: (stats) => SummaryCardsRowWidget(stats: stats),
         ),
-        // The variants below only exist for the fixed targets: in this order,
-        // choosing a mode never moves the chip under the finger.
+        // Modes first: the variants only exist for the fixed targets, and a
+        // row that comes and goes above the modes would move them.
         CricketTargetModeChipSelectorWidget(playerId: playerId),
         CricketVariantChipSelectorWidget(playerId: playerId),
         TimeRangeSelectorWidget(playerId: playerId),

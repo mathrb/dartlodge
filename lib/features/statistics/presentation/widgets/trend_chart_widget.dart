@@ -26,7 +26,12 @@ class TrendScale {
     final high = values.reduce(math.max);
     final span = high - low;
     // A flat series still needs some height around it.
-    final needed = span > 0 ? span / 2 : math.max(high.abs() / 10, 0.1);
+    if (span == 0) {
+      if (high == 0) return const TrendScale(0, 0.5);
+      final margin = high.abs() / 10;
+      return TrendScale.fit([low - margin, high + margin]);
+    }
+    final needed = span / 2;
     var magnitude = math.pow(10, (math.log(needed) / math.ln10).floor());
     while (true) {
       for (final factor in const [1, 2, 3, 4, 5]) {
@@ -87,8 +92,6 @@ class TrendChartWidget extends StatelessWidget {
 
   static const double _plotHeight = 128;
 
-  /// Room above the highest line for the value of the last point.
-  static const double _valueSpace = 28;
   static const double _pointRadius = 4;
 
   /// More points than this and only the last one is drawn.
@@ -160,9 +163,20 @@ class TrendChartWidget extends StatelessWidget {
       textScaler: textScaler,
       textDirection: direction,
       // Coming down to the last point, the line is above it.
-      below: points[points.length - 2].value > last &&
-          (last - axis.min) / (axis.max - axis.min) > 0.25,
+      below: points[points.length - 2].value > last,
     );
+    // The value may go past the plot, by an amount that depends on the text
+    // size: the title and the labels below make room for it.
+    final labelPainter = paint(label.text, label.style);
+    final labelReach = _LastPointPainter.reach + labelPainter.height;
+    labelPainter.dispose();
+    final height = _plotHeight * (last - axis.min) / (axis.max - axis.min);
+    final topSpace = label.below
+        ? AppSpacing.space3
+        : math.max(AppSpacing.space3, labelReach - (_plotHeight - height));
+    final bottomSpace = label.below
+        ? math.max(AppSpacing.space3, labelReach - height + AppSpacing.space1)
+        : AppSpacing.space3;
     final locale = Localizations.localeOf(context).toLanguageTag();
 
     return Semantics(
@@ -173,8 +187,8 @@ class TrendChartWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.only(
-                top: _valueSpace,
+              padding: EdgeInsets.only(
+                top: topSpace,
                 right: AppSpacing.space3,
               ),
               child: SizedBox(
@@ -185,7 +199,7 @@ class TrendChartWidget extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: AppSpacing.space3),
+            SizedBox(height: bottomSpace),
             Padding(
               padding: EdgeInsets.only(left: axisWidth),
               child: Row(
@@ -351,6 +365,9 @@ class _LastPointPainter extends FlDotPainter {
   static const double _overhang = 12;
   static const double _gap = 3;
 
+  /// From the centre of the point to its value.
+  static const double reach = _radius + _ringWidth + _gap;
+
   @override
   void draw(Canvas canvas, FlSpot spot, Offset offsetInCanvas) {
     canvas
@@ -362,7 +379,6 @@ class _LastPointPainter extends FlDotPainter {
       textDirection: label.textDirection,
       maxLines: 1,
     )..layout();
-    const reach = _radius + _ringWidth + _gap;
     painter
       ..paint(
         canvas,

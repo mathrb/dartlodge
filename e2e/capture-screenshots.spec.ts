@@ -297,7 +297,7 @@ test.describe('Store screenshots — stats page', { tag: '@screenshots' }, () =>
     await page.getByText(/STATISTICS/i).first().click({ force: true });
     await page.waitForTimeout(1200);
 
-    // /stats is a "SELECT A PLAYER" list → re-activate semantics on this fresh
+    // /stats is a player list → re-activate semantics on this fresh
     // page (CanvasKit drops it per navigation), then open Luke's stats.
     await page.evaluate(() =>
       document.querySelector('flt-semantics-placeholder')
