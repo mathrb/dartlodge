@@ -70,17 +70,17 @@ class AppDialogWidget extends StatelessWidget {
       insetPadding: const EdgeInsets.all(_margin),
       // Large text scrolls instead of pushing the buttons off the screen.
       scrollable: true,
-      titlePadding: const EdgeInsets.fromLTRB(_padding, _padding, _padding, 0),
-      title: title == null ? null : Text(title!),
-      contentPadding: EdgeInsets.fromLTRB(
-        _padding,
-        title == null ? _padding : AppSpacing.space3,
-        _padding,
-        0,
-      ),
+      // The padding is inside the title and the content: AlertDialog shrinks
+      // its own at large text sizes, but not the one around the buttons.
+      titlePadding: EdgeInsets.zero,
+      title: title == null
+          ? null
+          : _padded(top: _padding, width: width, child: Text(title!)),
+      contentPadding: EdgeInsets.zero,
       content: body.isEmpty
           ? null
-          : SizedBox(
+          : _padded(
+              top: title == null ? _padding : AppSpacing.space3,
               width: width,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -107,6 +107,17 @@ class AppDialogWidget extends StatelessWidget {
       ],
     );
   }
+
+  /// Every part has the same width, so a long title cannot widen the dialog
+  /// past its buttons.
+  static Widget _padded({
+    required double top,
+    required double width,
+    required Widget child,
+  }) => Padding(
+    padding: EdgeInsets.fromLTRB(_padding, top, _padding, 0),
+    child: SizedBox(width: width, child: child),
+  );
 }
 
 class _DialogActions extends StatelessWidget {

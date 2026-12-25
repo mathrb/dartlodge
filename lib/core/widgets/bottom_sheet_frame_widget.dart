@@ -40,14 +40,21 @@ class BottomSheetFrameWidget extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(
-            child: Container(
-              width: 48,
-              height: 5,
-              margin: const EdgeInsets.only(top: _handleGap),
-              decoration: BoxDecoration(
-                color: cs.outline,
-                borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+          // Screen readers cannot drag the sheet: for them the handle closes it.
+          Semantics(
+            container: true,
+            button: true,
+            label: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+            onTap: () => Navigator.maybePop(context),
+            child: Center(
+              child: Container(
+                width: 48,
+                height: 5,
+                margin: const EdgeInsets.only(top: _handleGap),
+                decoration: BoxDecoration(
+                  color: cs.outline,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+                ),
               ),
             ),
           ),

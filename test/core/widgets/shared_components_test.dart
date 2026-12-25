@@ -118,6 +118,32 @@ void main() {
         expect(next.width, undo.width);
       });
 
+      for (final scale in [1.0, 2.0]) {
+        testWidgets('dialog: a title wider than the dialog wraps and stays '
+            'aligned with the buttons (text x$scale)', (tester) async {
+          const title = 'Impossible to delete Christopher-Alexander right now';
+          await _pump(
+            tester,
+            theme,
+            AppDialogWidget(
+              title: title,
+              content: 'Text',
+              actions: [
+                DialogAction(label: 'No', onPressed: () {}, autoClose: false),
+                DialogAction(label: 'Yes', onPressed: () {}, autoClose: false),
+              ],
+            ),
+            width: 915,
+            textScale: scale,
+          );
+          final left = tester.getRect(find.byType(OutlinedButton)).left;
+          final right = tester.getRect(find.byType(FilledButton)).right;
+          expect(right - left, 400 - 2 * 22);
+          expect(tester.getRect(find.text(title)).left, left);
+          expect(tester.getRect(find.text('Text')).left, left);
+        });
+      }
+
       testWidgets('dialog: a null action is disabled', (tester) async {
         await _pump(tester, theme, _dialog());
         expect(
@@ -382,4 +408,34 @@ void main() {
       });
     });
   }
+
+  testWidgets('bottom sheet: a screen reader can close it from the handle', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      AppTheme.light(),
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () => showModalBottomSheet<void>(
+            context: context,
+            builder: (_) => const BottomSheetFrameWidget(
+              title: 'Rules',
+              child: Text('Body'),
+            ),
+          ),
+          child: const Text('Open'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    final handle = find.descendant(
+      of: find.byType(BottomSheetFrameWidget),
+      matching: find.bySemanticsLabel('Dismiss'),
+    );
+    tester.widget<Semantics>(handle).properties.onTap!();
+    await tester.pumpAndSettle();
+    expect(find.text('Body'), findsNothing);
+  });
 }

@@ -298,8 +298,8 @@ One series: 2.5 dp line in the text colour, round points of 4 dp with a ring in 
 
 ### 7.4 Overlays & Modals
 
-- **Dialog** — background colour, 1.5 dp outline, radius 10 dp, padding 22 dp, 24 dp side margins. Title `headlineMedium`, text in `bodyLarge` secondary, then the buttons: side by side while both labels fit (§7.2), stacked otherwise with the main one on top. A dialog that only informs has one outlined button. Always `AppDialogWidget`.
-- **Bottom sheet** — background colour, outline on top, radius 12 dp, handle 48 × 5 dp. Always `BottomSheetFrameWidget`.
+- **Dialog** — background colour, 1.5 dp outline, radius 10 dp, padding 22 dp, 24 dp side margins. Title `headlineMedium`, text in `bodyLarge` secondary, then the buttons: side by side while both labels fit (§7.2), stacked otherwise with the main one on top. A dialog that only informs has one outlined button. Always `AppDialogWidget`, except the language list (`SimpleDialog`).
+- **Bottom sheet** — background colour, outline on top, radius 12 dp, handle 48 × 5 dp. Always `BottomSheetFrameWidget`; the "New player" sheet still has its own layout.
 - **Menu** — background colour, outline, 48 dp rows with an icon.
 - **Snack bar** — text-colour fill, background-colour text, radius 6 dp, above the footer.
 - **Empty state** — icon in secondary text, one sentence in `titleMedium`, and the action that fills the page when there is one. **Error** — same, with a filled retry button. **Loading** — centred spinner, 44 dp, 5 dp stroke, text colour on a tone track.

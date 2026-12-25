@@ -1245,7 +1245,7 @@ void main() {
     expect(find.byIcon(Icons.arrow_back), findsOneWidget);
   });
 
-  // ── 33. Loading spinner with primary color ────────────────────────────────────
+  // ── 33. Loading spinner ───────────────────────────────────────────────────────
 
   testWidgets('33. Loading state shows CircularProgressIndicator', (tester) async {
     final router = GoRouter(
@@ -1269,10 +1269,12 @@ void main() {
     await tester.pump();
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    final indicator = tester.widget<CircularProgressIndicator>(
-      find.byType(CircularProgressIndicator),
+    // The colour is the theme's: text colour, not the accent.
+    final spinner = tester.element(find.byType(CircularProgressIndicator));
+    expect(
+      ProgressIndicatorTheme.of(spinner).color,
+      Theme.of(spinner).colorScheme.onSurface,
     );
-    expect(indicator.color, AppColors.primary);
   });
 
   // ── 34. Retry triggers provider rebuild ──────────────────────────────────────

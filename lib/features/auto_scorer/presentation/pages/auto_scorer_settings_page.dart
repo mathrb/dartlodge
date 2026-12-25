@@ -589,6 +589,7 @@ class _AutoScorerSettingsPageState
             label: l10n.autoScorerClearConfirm,
             onPressed: () => Navigator.of(dialogContext).pop(true),
             autoClose: false,
+            isDestructive: true,
           ),
         ],
       ),

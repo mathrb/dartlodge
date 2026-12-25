@@ -379,7 +379,7 @@ void main() {
         AsyncValue.error(Exception('DB error'), StackTrace.empty);
     await tester.pump();
 
-    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
     expect(find.text('Failed to load drill.'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
   });

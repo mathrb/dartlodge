@@ -51,7 +51,7 @@ void main() {
 
     expect(find.text('No completed games yet'), findsOneWidget);
     expect(find.text('No games match these filters'), findsNothing);
-    expect(find.widgetWithText(TextButton, 'Clear filters'), findsNothing);
+    expect(find.widgetWithText(OutlinedButton, 'Clear filters'), findsNothing);
   });
 
   testWidgets(
@@ -65,7 +65,7 @@ void main() {
     expect(find.text('No games match these filters'), findsOneWidget);
     expect(find.text('No completed games yet'), findsNothing);
 
-    await tester.tap(find.widgetWithText(TextButton, 'Clear filters'));
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Clear filters'));
     await tester.pumpAndSettle();
 
     expect(fake.clearCalls, 1);

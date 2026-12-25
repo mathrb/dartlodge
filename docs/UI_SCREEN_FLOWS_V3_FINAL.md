@@ -559,25 +559,14 @@ Dart-impact heatmaps render located dart positions on a mock dartboard. There ar
 
 | Context | Pattern |
 |---|---|
-| Full page error | Centered `error_outline` icon (48dp) + message + "Retry" `TextButton` in `colorPrimary` |
+| Full page error | `ErrorRetryWidget` (DESIGN_SYSTEM.md §7.4) |
 | Snackbar (transient) | `colorErrorContainer` background, `colorOnErrorContainer` text, auto-dismiss 4s |
 | Validation error (inline) | Field border `colorError`; helper text below in `colorError`, `textBodySmall` |
 
 ### Empty States
 
-All empty states:
-- Centered layout
-- Large icon (64dp) in `colorOnSurfaceVariant` at 60% opacity
-- Primary message: `textBodyLarge`, `colorOnBackground`
-- Secondary message / CTA: `textBodyMedium`, `colorOnSurfaceVariant`
-- When a creation CTA exists: `FilledButton` in `colorPrimary`
+`EmptyStateWidget` (DESIGN_SYSTEM.md §7.4): icon, one sentence, and the action that fills the page when there is one.
 
 ### Dialogs
 
-All confirmation dialogs:
-- Title: `textHeadingSmall`
-- Body: `textBodyMedium`
-- Cancel: `TextButton`, `colorOnBackground`
-- Confirm: `FilledButton`, `colorPrimary` for neutral actions; `colorError` filled for destructive actions
-- Corner radius: `radiusMedium` (12dp)
-- Minimum width: `min(screen_width − 48dp, 320dp)`
+`AppDialogWidget` (DESIGN_SYSTEM.md §7.4). The confirming action is the last one; it is filled in the accent, or in `error` when it is destructive.

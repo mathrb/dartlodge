@@ -27,8 +27,8 @@ class FilterChipRowWidget<T> extends StatelessWidget {
     }) =>
         FilterChip(
           // Colours come from the chip theme. The fill and the weight say
-          // which one is selected; without a check mark, no chip changes
-          // width and moves its neighbours.
+          // which one is selected; without a check mark, the row hardly moves
+          // when the selection changes.
           label: Text(
             label,
             style: isSelected
