@@ -132,7 +132,7 @@ The font is **bundled** in `assets/fonts/barlow_semi_condensed/` with its SIL OF
 
 | Token | Size | Weight | Line height | Usage |
 |---|---|---|---|---|
-| `headlineMedium` | 30 | 600 | 1.1 | Page title in the header, dialog and sheet title (28 to 30) |
+| `headlineMedium` | 30 (26 in the header of a short screen, §7.1) | 600 | 1.1 | Page title in the header, dialog and sheet title (28 to 30) |
 | `headlineLarge` | 40 | 600 | 1.0 | Winner's name, category title |
 | `headlineSmall` | 28 | 600 | 1.1 | Choice tile, configuration summary |
 | `titleLarge` | 24 | 600 | 1.2 | Player name in the line-up, home entry |
@@ -173,7 +173,7 @@ The earlier width measurements were made with another font: re-measure at 360 an
 - Hierarchy comes from size and weight, then from secondary text colour. Not from the accent.
 - An over-line above a hero numeral is secondary text, not the accent.
 - A name that does not fit ends with an ellipsis. It never pushes a score.
-- Game-board player names: 16 to 18, weight 700 for the active player, 600 for the others.
+- Game-board player names: 16 to 18, weight 700 for the active player, 600 for the others. On the X01 opponent chips: 15, or 14 with five opponents.
 - Tabular alignment: figures in a table column are right-aligned.
 - Minimum rendered size: 14.
 
