@@ -269,7 +269,7 @@
   "gamePracticeRound": "Tour {round}",
   "gamePracticeScore": "Score : {score}",
   "gameShanghaiProgress": "Score : {score}, tour {round}/{total}",
-  "gameCatch40Progress": "Cible {target}, visite {visit}/2, score {score}",
+  "gameCatch40Progress": "Cible {target}, volée {visit}/2, score {score}",
   "gameDartsThrown": "{count, plural, one{{count} fléchette lancée} other{{count} fléchettes lancées}}",
   "gameCheckoutSuccess": "Réussites {successes}/{target}, {dartsLine}",
   "setupGameConfig": "Configuration",

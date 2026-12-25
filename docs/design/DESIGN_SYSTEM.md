@@ -2,9 +2,9 @@
 
 **Themes:** Ardoise (dark), Encre (light)
 **Last updated:** 2026-12-25
-**Status:** Target specification, migration in progress
+**Status:** In force
 
-> **Migration.** This document describes the redesign. The code moves to it in steps: theme foundation, shared components, X01 with auto-scoring as a pilot, then the other screens. Until a screen has moved, it keeps its old layout. In every case, read colours, text styles and radii from the theme (§14), never from literals, so that a screen follows when the tokens change. Section numbers are kept because code comments cite them. Comments about a rule that no longer exists (ghost borders, kinetic card, accent over-line) are updated with the code they describe.
+> Read colours, text styles and radii from the theme (§14), never from literals. Section numbers are stable because code comments cite them.
 
 ---
 
@@ -80,7 +80,7 @@ There are two levels, and only two: background and tone. A dialog, sheet or menu
 
 An outline is below 3:1 on the tone, so an outline drawn on a tone fill cannot be the only sign that something is interactive. State indicators drawn on tone or on the camera area use `onSurfaceVariant` instead.
 
-**Other Material roles.** They must not keep an old value while screens migrate: `primaryFixed`, `primaryFixedDim` and `primaryContainer` resolve to the accent, `onPrimaryFixed` and `onPrimaryContainer` to `onPrimary`; `secondary` to `onSurface` and `onSecondary` to `surface`; `secondaryContainer` and `errorContainer` to the tone, with `onSurface` and `error` on them; `inverseSurface` to `onSurface`.
+**Other Material roles.** They have no colour of their own: `primaryFixed`, `primaryFixedDim` and `primaryContainer` resolve to the accent, `onPrimaryFixed` and `onPrimaryContainer` to `onPrimary`; `secondary` to `onSurface` and `onSecondary` to `surface`; `secondaryContainer` and `errorContainer` to the tone, with `onSurface` and `error` on them; `inverseSurface` to `onSurface`.
 
 ### 2.4 Treatments that differ between themes
 
@@ -193,9 +193,7 @@ Base unit: **4 dp**.
 | `space5` | 20 dp | Dialog or sheet padding |
 | `space6` | 24 dp | Gap between sections |
 | `space8` | 32 dp | Large gap |
-| `space10` | 40 dp | Rarely needed |
 | `space12` | 48 dp | Around an empty-state message |
-| `space16` | 64 dp | Bottom padding of a scrolling page without a footer |
 
 ---
 
@@ -213,7 +211,6 @@ Opacity is not a way to make a new colour: use a token. What remains allowed is 
 
 | Token | Value | Context |
 |---|---|---|
-| `radiusNone` | 0 | Full-width bars, Cricket active column |
 | `radiusSmall` | 4 dp | Keys, badges, small tags, status-bar dart badge |
 | `radiusMedium` | 6 dp | Buttons, cards, fields, chips, dart slots, segmented choice, camera frame |
 | `radiusLarge` | 10 dp | Dialog, menu |
@@ -353,7 +350,7 @@ The phone is mounted near the board and read from the oche, 2.4 m away. The layo
 
 Impacts are drawn over a line-drawn dartboard (`HeatmapDartboardWidget`); the density logic is in `lib/core/widgets/heatmap_density.dart`.
 
-- **Colour** — one hue: the accent, whose opacity rises with density, from transparent. The multicolour ramp goes away.
+- **Colour** — one hue: the accent, whose opacity rises with density, from transparent. The multicolour ramp goes away. Beyond the double ring the density fades out before the edge of the widget, so a miss is never cut off.
 - **Board** — circle in tone, wires in the outline colour, segment numbers around it. Numbers are needed now: without the usual black, white, red and green, they are what tells where the 20 is. This replaces the earlier decision (#617) for the numbers only. There is still no legend and no density scale: the heatmap shows where darts land, not how many.
 - **Density constants** — `kHeatGridExtent = 1.1`, `kHeatNoiseRadius = 1.5`, `kHeatGridResolution = 64`, unchanged. The blur radius adapts to the number of points.
 - The realistic dartboard colours of `dartboard_face_painter.dart` remain intentional literals wherever that painter still draws a real board. Do not flag them in audits.

@@ -178,7 +178,7 @@ class _HeatmapDartboardPainter extends CustomPainter {
     // drawn at kBoardRDoubleOuter of the widget radius (the band beyond it is
     // the number ring). The density image spans [-extent, +extent] canonical,
     // i.e. a square of side (2*extent) double-ring radii. Place it centred on
-    // the board, clipped to the board disc so off-board misses fade at the rim.
+    // the board; off-board misses fade out across the number ring.
     final img = image;
     if (img != null) {
       final half = radius * kBoardRDoubleOuter * extent;
@@ -194,15 +194,23 @@ class _HeatmapDartboardPainter extends CustomPainter {
         img.height.toDouble(),
       );
 
-      canvas.save();
-      canvas.clipPath(
-        Path()..addOval(Rect.fromCircle(center: center, radius: radius)),
-      );
+      canvas.saveLayer(dst, Paint());
       // Linear sampling smooths the coarse density grid.
       final paint = Paint()
         ..filterQuality = FilterQuality.medium
         ..colorFilter = ColorFilter.mode(accent, BlendMode.srcIn);
       canvas.drawImageRect(img, src, dst, paint);
+      // Keeps the layer where the gradient is opaque: whole up to the double
+      // ring, gone where the density image ends, so no blob is cut off.
+      canvas.drawRect(
+        dst,
+        Paint()
+          ..blendMode = BlendMode.dstIn
+          ..shader = RadialGradient(
+            colors: const [Colors.black, Colors.black, Colors.transparent],
+            stops: [0, 1 / extent, 1],
+          ).createShader(Rect.fromCircle(center: center, radius: half)),
+      );
       canvas.restore();
     }
 

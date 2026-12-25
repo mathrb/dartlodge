@@ -6,7 +6,6 @@ import 'app_text_styles.dart';
 /// Build exact-token ColorSchemes — never use ColorScheme.fromSeed.
 abstract final class AppTheme {
   // Shape tokens (DESIGN_SYSTEM.md §6). No other value.
-  static const double radiusNone = 0; // full-width bars
   static const double radiusSmall = 4; // keys, badges, small tags
   static const double radiusMedium = 6; // buttons, cards, fields, chips
   static const double radiusLarge = 10; // dialog, menu
@@ -19,35 +18,16 @@ abstract final class AppTheme {
   static const double dividerWidth = 1;
 
   // Opacity tokens — use with .withValues(alpha: AppTheme.opacityXxx).
-  // Opacity is not a way to make a new colour (DESIGN_SYSTEM.md §5). Apart
-  // from the disabled state and the ripple, these tokens belong to layouts
-  // that have not moved to the new design yet, and go away with them.
+  // Opacity is not a way to make a new colour (DESIGN_SYSTEM.md §5).
 
   /// Ripple of every tappable surface, in the text colour (§10.1).
   static const double opacityRipple = 0.08;
 
-  // Disabled state — WCAG AA / Material Design default (DESIGN_SYSTEM §10.3).
-  // `opacityDisabled` (0.38) is the foreground/text alpha; the matching
-  // container alpha (Material 3 disabled state layer) is 0.12 — used on
-  // disabled FilledButton backgrounds where a faded primary tint would
-  // otherwise still read as a "GO" affordance (#261).
+  /// Text and icons of a disabled control (§10.3).
   static const double opacityDisabled = 0.38;
-  static const double opacityDisabledContainer = 0.12;
 
-  // Ghost borders — "No-Line Rule" boundary markers (DESIGN_SYSTEM §2.4–2.5)
-  static const double opacityGhostBorderLight  = 0.10; // subtle card/panel boundary
-  static const double opacityGhostBorderStrong = 0.20; // standard boundary, dart badge border
-
-  // Game status bar (DESIGN_SYSTEM §7.1)
-  static const double opacityStatusBarBackground = 0.50; // surfaceContainerLow fill
-  static const double opacityStatusBarSeparator  = 0.30; // separator dots between labels
-
-  // Bottom action bar (DESIGN_SYSTEM §7.1)
-  static const double opacityBottomBarBackground = 0.60; // surfaceContainerHighest fill
-  static const double opacityBottomBarTopEdge    = 0.30; // surfaceContainer top edge divider
-
-  // Chart area fill (data visualisation)
-  static const double opacityChartGrid = 0.45; // trend chart grid lines
+  /// Grid lines of the trend chart (§7.3).
+  static const double opacityChartGrid = 0.45;
 
   static ThemeData light() => _build(Brightness.light);
   static ThemeData dark()  => _build(Brightness.dark);
