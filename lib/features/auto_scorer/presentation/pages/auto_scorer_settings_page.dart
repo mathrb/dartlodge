@@ -22,7 +22,11 @@ import 'package:dart_lodge/features/auto_scorer/presentation/widgets/auto_scorer
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/auto_scorer_setup_tips_view.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:dart_lodge/core/utils/app_spacing.dart';
+import 'package:dart_lodge/core/utils/app_theme.dart';
 import 'package:dart_lodge/core/widgets/app_dialog_widget.dart';
+import 'package:dart_lodge/core/widgets/segmented_choice_widget.dart';
+import 'package:dart_lodge/core/widgets/setting_group_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Web-guarded share helpers (no-op stubs on web).
@@ -74,27 +78,26 @@ class _AutoScorerSettingsPageState
             ModelUpdateStatus.upToDate;
     final downloading = status == ModelUpdateStatus.downloading;
     return ListTile(
-      leading: const Icon(Icons.model_training),
       title: Text(l10n.autoScorerModelTitle),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.autoScorerModelStatus(
-              version, _modelStateLabel(l10n, status))),
+          Text(
+            l10n.autoScorerModelStatus(version, _modelStateLabel(l10n, status)),
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
           // Closes the loop the aim-view panel describes (#743, S2.5): this
           // tile is where a retrained model actually lands, so it repeats — in
           // the fewest words — that nothing is learned on the phone.
-          Text(l10n.autoScorerModelLoopNote,
-              style: Theme.of(context).textTheme.bodySmall),
+          Text(l10n.autoScorerModelLoopNote),
         ],
       ),
       trailing: downloading
-          ? const SizedBox(
-              width: 20,
-              height: 20,
+          ? const SizedBox.square(
+              dimension: 24,
               child: CircularProgressIndicator(strokeWidth: 2),
             )
-          : TextButton(
+          : OutlinedButton(
               onPressed: () =>
                   ref.read(modelUpdateControllerProvider.notifier).checkNow(),
               child: Text(l10n.autoScorerModelCheckNow),
@@ -182,283 +185,259 @@ class _AutoScorerSettingsPageState
         leading: BackButton(
           onPressed: () => popOrGo(context, GameRoutes.settings),
         ),
-        title: Text(l10n.autoScorerTitle),
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(l10n.autoScorerTitle),
+        ),
       ),
-      body: ListView(
-        children: [
-          // Nothing below is hidden or disabled when auto-scoring is off (#790):
-          // the export, the contribution counter and the clear prompt all act on
-          // frames ALREADY on the device, and locking them behind the master
-          // switch would strand that data. State the fact once instead, so the
-          // live controls aren't read as "this is running right now".
-          if (useAuto.value == false)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.info_outline,
-                      size: 18,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      l10n.autoScorerDisabledNotice,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color:
-                                Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
+      // Rows, sliders and choices share one left edge in landscape.
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: ListView(
+          children: [
+            // Nothing below is hidden or disabled when auto-scoring is off (#790):
+            // the export, the contribution counter and the clear prompt all act on
+            // frames ALREADY on the device, and locking them behind the master
+            // switch would strand that data. State the fact once instead, so the
+            // live controls aren't read as "this is running right now".
+            if (useAuto.value == false)
+              _OffNotice(l10n.autoScorerDisabledNotice),
+            SettingGroupWidget(
+              divided: false,
+              children: [
+                // Camera setup tips first (#686): the first thing a new user
+                // should read before turning auto-scoring on. Review-only: the
+                // one-time prompt lives on the game-flow path.
+                ListTile(
+                  title: Text(l10n.autoScorerSetupTipsTile),
+                  subtitle: Text(l10n.autoScorerSetupTipsTileSubtitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          const AutoScorerSetupTipsView(reviewOnly: true),
                     ),
                   ),
-                ],
-              ),
-            ),
-          // Camera setup tips first (#686): the first thing a new user should
-          // read before turning auto-scoring on. Review-only — see the tile's
-          // note below; the one-time prompt lives on the game-flow path.
-          ListTile(
-            leading: const Icon(Icons.tips_and_updates_outlined),
-            title: Text(l10n.autoScorerSetupTipsTile),
-            subtitle: Text(l10n.autoScorerSetupTipsTileSubtitle),
-            onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(
-                builder: (_) =>
-                    const AutoScorerSetupTipsView(reviewOnly: true))),
-          ),
-          // Where camera assist stands and how to reach the project. Outside the
-          // storage block below: it only opens a page, so every platform gets it.
-          ListTile(
-            leading: const Icon(Icons.forum_outlined),
-            title: Text(l10n.autoScorerCommunityTitle),
-            subtitle: Text(l10n.autoScorerCommunitySubtitle),
-            trailing: const Icon(Icons.open_in_new),
-            onTap: () => openCommunityPage(context),
-          ),
-          const Divider(),
-          SwitchListTile(
-            secondary: const Icon(Icons.center_focus_strong),
-            title: Text(l10n.autoScorerUseTitle),
-            subtitle: Text(l10n.autoScorerUseSubtitle),
-            value: useAuto.value ?? false,
-            onChanged: useAuto.isLoading
-                ? null
-                : (v) =>
-                    ref.read(autoScoringEnabledProvider.notifier).setEnabled(v),
-          ),
-          _buildModelUpdateTile(l10n),
-          SwitchListTile(
-            secondary: const Icon(Icons.skip_next),
-            title: Text(l10n.autoScorerAutoAdvanceTitle),
-            subtitle: Text(l10n.autoScorerAutoAdvanceSubtitle),
-            value: autoAdvance.value ?? false,
-            onChanged: autoAdvance.isLoading
-                ? null
-                : (v) => ref
-                    .read(autoAdvanceOnClearEnabledProvider.notifier)
-                    .setEnabled(v),
-          ),
-          // Board-clear wait (#800): how long the board must read empty before
-          // auto-advance fires. Presets, not a slider, so nothing goes below
-          // the #499-safe floor. Only governs auto-advance, so with it off the
-          // control shows no selection rather than a wait that is not in force
-          // (same reasoning as the capture mode, #790).
-          ListTile(
-            leading: const Icon(Icons.timer_outlined),
-            title: Text(l10n.autoScorerClearWaitTitle),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.autoScorerClearWaitSubtitle),
-                const SizedBox(height: 8),
-                SegmentedButton<BoardClearWait>(
-                  segments: [
-                    ButtonSegment(
-                        value: BoardClearWait.fast,
-                        label: Text(l10n.autoScorerClearWaitFast)),
-                    ButtonSegment(
-                        value: BoardClearWait.normal,
-                        label: Text(l10n.autoScorerClearWaitNormal)),
-                    ButtonSegment(
-                        value: BoardClearWait.safe,
-                        label: Text(l10n.autoScorerClearWaitSafe)),
-                  ],
-                  emptySelectionAllowed: true,
-                  selected: autoAdvanceOn
-                      ? {clearWait.value ?? BoardClearWait.normal}
-                      : const <BoardClearWait>{},
-                  onSelectionChanged: (!autoAdvanceOn || clearWait.isLoading)
-                      ? null
-                      : (selection) {
-                          // A re-tap on the selected segment arrives empty
-                          // (emptySelectionAllowed); keep the current wait.
-                          if (selection.isEmpty) return;
-                          ref
-                              .read(boardClearWaitSettingProvider.notifier)
-                              .setWait(selection.first);
-                        },
+                ),
+                // Where camera assist stands and how to reach the project.
+                // Outside the storage block below: it only opens a page, so every
+                // platform gets it.
+                ListTile(
+                  title: Text(l10n.autoScorerCommunityTitle),
+                  subtitle: Text(l10n.autoScorerCommunitySubtitle),
+                  trailing: const Icon(Icons.open_in_new),
+                  onTap: () => openCommunityPage(context),
                 ),
               ],
             ),
-          ),
-          if (!storageUnavailable) ...[
-          const Divider(),
-          // Single "Record (debug)" opt-in (#686): one toggle drives BOTH the
-          // lightweight session trace (detections + game events, to replay a
-          // scoring bug off-device) AND the board-photo training capture (to
-          // improve detection). Off by default — we never silently store photos.
-          SwitchListTile(
-            secondary: const Icon(Icons.fiber_manual_record_outlined),
-            title: Text(l10n.autoScorerRecordTitle),
-            subtitle: Text(recordingPartial
-                ? l10n.autoScorerRecordPartial
-                : l10n.autoScorerRecordSubtitle),
-            value: recordingOn,
-            onChanged: recordingBusy ? null : _setRecording,
-          ),
-          // Capture mode (#457): "All" saves every detected dart; "Mistakes
-          // only" saves just the frames you correct (the model's errors), so the
-          // dataset isn't flooded with easy/correct examples. Only relevant —
-          // and only enabled — while data collection is on.
-          ListTile(
-            leading: const Icon(Icons.filter_alt_outlined),
-            title: Text(l10n.autoScorerCaptureModeTitle),
-            subtitle: Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: SegmentedButton<CaptureMode>(
-                segments: [
-                  ButtonSegment(
-                      value: CaptureMode.all,
-                      label: Text(l10n.autoScorerCaptureModeAll)),
-                  ButtonSegment(
-                      value: CaptureMode.partial,
-                      label: Text(l10n.autoScorerCaptureModeMistakes)),
-                ],
-                // With collection off this policy governs nothing, so it
-                // shows no selection rather than naming a mode that is not in
-                // force (#790) — greying it out alone still answered "we
-                // capture your mistakes" when the answer is "nothing".
-                emptySelectionAllowed: true,
-                selected: collectOn
-                    ? {captureMode.value ?? CaptureMode.partial}
-                    : const <CaptureMode>{},
-                onSelectionChanged: (!collectOn || captureMode.isLoading)
-                    ? null
-                    : (selection) {
-                        // emptySelectionAllowed turns a tap on the ALREADY
-                        // selected segment into a de-select, so the callback can
-                        // arrive empty — `.first` would throw. There is no
-                        // "capture nothing" mode to move to: that is what the
-                        // recording switch is for, so a re-tap confirms rather
-                        // than clears.
-                        if (selection.isEmpty) return;
-                        ref
-                            .read(captureModeSettingProvider.notifier)
-                            .setMode(selection.first);
-                      },
-              ),
+            SettingGroupWidget(
+              children: [
+                SwitchListTile(
+                  title: Text(l10n.autoScorerUseTitle),
+                  subtitle: Text(l10n.autoScorerUseSubtitle),
+                  value: useAuto.value ?? false,
+                  onChanged: useAuto.isLoading
+                      ? null
+                      : (v) => ref
+                            .read(autoScoringEnabledProvider.notifier)
+                            .setEnabled(v),
+                ),
+                _buildModelUpdateTile(l10n),
+              ],
             ),
-          ),
-          // Your contribution (#742): the in-game counter answers "did that
-          // one land?", this answers "how much have I contributed?" — the real
-          // total on the device, across sessions. Read once per visit (a
-          // directory listing), never on the capture path.
-          ListTile(
-            leading: const Icon(Icons.photo_camera_back_outlined),
-            title: Text(l10n.autoScorerContributionsTitle),
-            subtitle: Text(
-              ref.watch(captureCountProvider).when(
-                    // Null = the store could not be read (#790). Never block the
-                    // page on it, but don't dress the failure as a count still
-                    // running either: "Counting…" never resolves, so the player
-                    // waits for a number that is not coming.
-                    data: (n) => n == null
-                        ? l10n.autoScorerContributionsUnavailable
-                        : l10n.autoScorerContributionsSubtitle(n),
-                    loading: () => l10n.autoScorerContributionsLoading,
-                    error: (_, __) => l10n.autoScorerContributionsUnavailable,
-                  ),
+            SettingGroupWidget(
+              children: [
+                SwitchListTile(
+                  title: Text(l10n.autoScorerAutoAdvanceTitle),
+                  subtitle: Text(l10n.autoScorerAutoAdvanceSubtitle),
+                  value: autoAdvance.value ?? false,
+                  onChanged: autoAdvance.isLoading
+                      ? null
+                      : (v) => ref
+                            .read(autoAdvanceOnClearEnabledProvider.notifier)
+                            .setEnabled(v),
+                ),
+                // Board-clear wait (#800): how long the board must read empty
+                // before auto-advance fires. Presets, not a slider, so nothing
+                // goes below the #499-safe floor. Only governs auto-advance, so
+                // with it off the control shows no selection rather than a wait
+                // that is not in force (same reasoning as the capture mode, #790).
+                _ChoiceRow<BoardClearWait>(
+                  title: l10n.autoScorerClearWaitTitle,
+                  subtitle: l10n.autoScorerClearWaitSubtitle,
+                  values: const [
+                    BoardClearWait.fast,
+                    BoardClearWait.normal,
+                    BoardClearWait.safe,
+                  ],
+                  labels: [
+                    l10n.autoScorerClearWaitFast,
+                    l10n.autoScorerClearWaitNormal,
+                    l10n.autoScorerClearWaitSafe,
+                  ],
+                  selected: autoAdvanceOn
+                      ? clearWait.value ?? BoardClearWait.normal
+                      : null,
+                  onSelected: !autoAdvanceOn || clearWait.isLoading
+                      ? null
+                      : (wait) => ref
+                            .read(boardClearWaitSettingProvider.notifier)
+                            .setWait(wait),
+                ),
+              ],
             ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.ios_share),
-            title: Text(l10n.autoScorerExportTitle),
-            subtitle: _exporting
-                ? Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        LinearProgressIndicator(value: _exportProgress),
-                        const SizedBox(height: 4),
-                        Text(l10n.autoScorerExportProgress(
-                            StatFormatter.fmtPct(_exportProgress,
-                                decimals: 0))),
-                      ],
+            if (!storageUnavailable)
+              SettingGroupWidget(
+                children: [
+                  // Single "Record (debug)" opt-in (#686): one toggle drives BOTH
+                  // the lightweight session trace (detections + game events, to
+                  // replay a scoring bug off-device) AND the board-photo training
+                  // capture (to improve detection). Off by default — we never
+                  // silently store photos.
+                  SwitchListTile(
+                    title: Text(l10n.autoScorerRecordTitle),
+                    subtitle: Text(
+                      recordingPartial
+                          ? l10n.autoScorerRecordPartial
+                          : l10n.autoScorerRecordSubtitle,
                     ),
-                  )
-                : Text(l10n.autoScorerExportSubtitle),
-            onTap: _exporting ? null : () => _export(context),
-          ),
-          // A delete route that does not go through a share first: Export's
-          // clear prompt only shows after the share sheet, so without this the
-          // recordings could only be removed by sharing them or uninstalling.
-          ListTile(
-            leading: const Icon(Icons.delete_outline),
-            title: Text(l10n.autoScorerDeleteRecordingsTitle),
-            subtitle: Text(l10n.autoScorerDeleteRecordingsSubtitle),
-            enabled: !_exporting && !_deleting,
-            onTap: () => _deleteRecordings(context),
-          ),
+                    value: recordingOn,
+                    onChanged: recordingBusy ? null : _setRecording,
+                  ),
+                  // Capture mode (#457): "All" saves every detected dart;
+                  // "Mistakes only" saves just the frames you correct (the
+                  // model's errors), so the dataset isn't flooded with
+                  // easy/correct examples. With collection off this policy
+                  // governs nothing, so it shows no selection rather than naming
+                  // a mode that is not in force (#790) — greying it out alone
+                  // still answered "we capture your mistakes" when the answer is
+                  // "nothing".
+                  _ChoiceRow<CaptureMode>(
+                    title: l10n.autoScorerCaptureModeTitle,
+                    values: const [CaptureMode.all, CaptureMode.partial],
+                    labels: [
+                      l10n.autoScorerCaptureModeAll,
+                      l10n.autoScorerCaptureModeMistakes,
+                    ],
+                    selected: collectOn
+                        ? captureMode.value ?? CaptureMode.partial
+                        : null,
+                    onSelected: !collectOn || captureMode.isLoading
+                        ? null
+                        : (mode) => ref
+                              .read(captureModeSettingProvider.notifier)
+                              .setMode(mode),
+                  ),
+                  // Your contribution (#742): the in-game counter answers "did
+                  // that one land?", this answers "how much have I contributed?"
+                  // — the real total on the device, across sessions. Read once
+                  // per visit (a directory listing), never on the capture path.
+                  ListTile(
+                    title: Text(l10n.autoScorerContributionsTitle),
+                    subtitle: Text(
+                      ref.watch(captureCountProvider).when(
+                        // Null = the store could not be read (#790). Never block
+                        // the page on it, but don't dress the failure as a count
+                        // still running either: "Counting…" never resolves, so
+                        // the player waits for a number that is not coming.
+                        data: (n) => n == null
+                            ? l10n.autoScorerContributionsUnavailable
+                            : l10n.autoScorerContributionsSubtitle(n),
+                        loading: () => l10n.autoScorerContributionsLoading,
+                        error: (_, _) =>
+                            l10n.autoScorerContributionsUnavailable,
+                      ),
+                    ),
+                  ),
+                  ListTile(
+                    title: Text(l10n.autoScorerExportTitle),
+                    subtitle: _exporting
+                        ? Padding(
+                            padding: const EdgeInsets.only(
+                              top: AppSpacing.space2,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                LinearProgressIndicator(value: _exportProgress),
+                                const SizedBox(height: AppSpacing.space1),
+                                Text(
+                                  l10n.autoScorerExportProgress(
+                                    StatFormatter.fmtPct(
+                                      _exportProgress,
+                                      decimals: 0,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        : Text(l10n.autoScorerExportSubtitle),
+                    trailing: _exporting ? null : const Icon(Icons.ios_share),
+                    onTap: _exporting ? null : () => _export(context),
+                  ),
+                  // A delete route that does not go through a share first:
+                  // Export's clear prompt only shows after the share sheet, so
+                  // without this the recordings could only be removed by sharing
+                  // them or uninstalling.
+                  ListTile(
+                    title: Text(l10n.autoScorerDeleteRecordingsTitle),
+                    subtitle: Text(l10n.autoScorerDeleteRecordingsSubtitle),
+                    trailing: const Icon(Icons.delete_outline),
+                    enabled: !_exporting && !_deleting,
+                    onTap: () => _deleteRecordings(context),
+                  ),
+                ],
+              ),
+            SettingGroupWidget(
+              children: [
+                // Detection thresholds (#377 §3). The model's recall is measured
+                // at a near-zero eval threshold, so a lower operating threshold
+                // recovers borderline cal points / darts; expose both so they can
+                // be tuned against the calibration overlay's per-cal confidence
+                // readout. The help (#686 4a) orients a non-expert before they
+                // touch the sliders, as the recall/false-positive trade-off.
+                ListTile(
+                  title: Text(l10n.autoScorerThresholdsTitle),
+                  subtitle: Text(l10n.autoScorerThresholdsHelp),
+                ),
+                _ConfidenceSlider(
+                  label: l10n.autoScorerCalConfidenceLabel,
+                  value: calConf.value ?? kDefaultConfidence,
+                  enabled: !calConf.isLoading,
+                  onChanged: (v) =>
+                      ref.read(autoScorerCalConfidenceProvider.notifier).set(v),
+                ),
+                _ConfidenceSlider(
+                  label: l10n.autoScorerDartConfidenceLabel,
+                  value: dartConf.value ?? kDefaultConfidence,
+                  enabled: !dartConf.isLoading,
+                  onChanged: (v) =>
+                      ref.read(autoScorerDartConfidenceProvider.notifier).set(v),
+                ),
+                // Technical display (#738): the plugin paints its own boxes
+                // labelled with the raw class name and confidence (`cal1 82.4`),
+                // which is debugging output, not something a player should read on
+                // top of their board. Off by default; grouped here with the other
+                // detection-tuning controls because it is what you turn on to see
+                // what the sliders are doing.
+                SwitchListTile(
+                  title: Text(l10n.autoScorerTechnicalDisplayTitle),
+                  subtitle: Text(l10n.autoScorerTechnicalDisplaySubtitle),
+                  value: technical.value ?? false,
+                  onChanged: technical.isLoading
+                      ? null
+                      : (v) => ref
+                            .read(autoScorerTechnicalDisplayProvider.notifier)
+                            .setEnabled(v),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.space4),
           ],
-          const Divider(),
-          // Detection thresholds (#377 §3). The model's recall is measured at a
-          // near-zero eval threshold, so a lower operating threshold recovers
-          // borderline cal points / darts; expose both so they can be tuned
-          // against the calibration overlay's per-cal confidence readout.
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Text(l10n.autoScorerThresholdsTitle,
-                style: const TextStyle(fontWeight: FontWeight.bold)),
-          ),
-          // Plain-language help (#686 4a): orient a non-expert before they touch
-          // the sliders, framed as the recall/false-positive trade-off.
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: Text(l10n.autoScorerThresholdsHelp),
-          ),
-          _ConfidenceSlider(
-            icon: Icons.crop_free,
-            label: l10n.autoScorerCalConfidenceLabel,
-            value: calConf.value ?? kDefaultConfidence,
-            enabled: !calConf.isLoading,
-            onChanged: (v) =>
-                ref.read(autoScorerCalConfidenceProvider.notifier).set(v),
-          ),
-          _ConfidenceSlider(
-            icon: Icons.my_location,
-            label: l10n.autoScorerDartConfidenceLabel,
-            value: dartConf.value ?? kDefaultConfidence,
-            enabled: !dartConf.isLoading,
-            onChanged: (v) =>
-                ref.read(autoScorerDartConfidenceProvider.notifier).set(v),
-          ),
-          // Technical display (#738): the plugin paints its own boxes labelled
-          // with the raw class name and confidence (`cal1 82.4`), which is
-          // debugging output, not something a player should read on top of
-          // their board. Off by default; grouped here with the other
-          // detection-tuning controls because it is what you turn on to see
-          // what the sliders are doing.
-          SwitchListTile(
-            secondary: const Icon(Icons.developer_mode_outlined),
-            title: Text(l10n.autoScorerTechnicalDisplayTitle),
-            subtitle: Text(l10n.autoScorerTechnicalDisplaySubtitle),
-            value: technical.value ?? false,
-            onChanged: technical.isLoading
-                ? null
-                : (v) => ref
-                    .read(autoScorerTechnicalDisplayProvider.notifier)
-                    .setEnabled(v),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -690,14 +669,12 @@ class _AutoScorerSettingsPageState
 /// SharedPreferences on every pixel of movement.
 class _ConfidenceSlider extends StatefulWidget {
   const _ConfidenceSlider({
-    required this.icon,
     required this.label,
     required this.value,
     required this.enabled,
     required this.onChanged,
   });
 
-  final IconData icon;
   final String label;
   final double value;
   final bool enabled;
@@ -722,24 +699,129 @@ class _ConfidenceSliderState extends State<_ConfidenceSlider> {
   @override
   Widget build(BuildContext context) {
     final value = _dragValue ?? widget.value;
-    return ListTile(
-      leading: Icon(widget.icon),
-      title: Text('${widget.label}: ${StatFormatter.fmtDouble(value, decimals: 2)}'),
-      subtitle: Slider(
-        value: value.clamp(0.05, 0.9),
-        min: 0.05,
-        max: 0.9,
-        divisions: 17, // 0.05 steps
-        label: StatFormatter.fmtDouble(value, decimals: 2),
-        onChanged: widget.enabled
-            ? (v) => setState(() => _dragValue = v)
-            : null,
-        onChangeEnd: widget.enabled
-            ? (v) {
-                setState(() => _dragValue = null);
-                widget.onChanged(v);
-              }
-            : null,
+    final style = Theme.of(context).textTheme.titleSmall;
+    String percent(double v) => StatFormatter.fmtPct(v, decimals: 0);
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.space4,
+          AppSpacing.space2,
+          AppSpacing.space4,
+          0,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              spacing: AppSpacing.space4,
+              children: [
+                Expanded(child: Text(widget.label, style: style)),
+                // The slider already reads its value out.
+                ExcludeSemantics(child: Text(percent(value), style: style)),
+              ],
+            ),
+            Slider(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.space3),
+              value: value.clamp(0.05, 0.9),
+              min: 0.05,
+              max: 0.9,
+              divisions: 17, // 0.05 steps
+              semanticFormatterCallback: percent,
+              onChanged: widget.enabled
+                  ? (v) => setState(() => _dragValue = v)
+                  : null,
+              onChangeEnd: widget.enabled
+                  ? (v) {
+                      setState(() => _dragValue = null);
+                      widget.onChanged(v);
+                    }
+                  : null,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A setting whose value is one of a few options: name, explanation, then the
+/// segmented choice on its own line.
+class _ChoiceRow<T> extends StatelessWidget {
+  const _ChoiceRow({
+    required this.title,
+    required this.values,
+    required this.labels,
+    required this.selected,
+    required this.onSelected,
+    this.subtitle,
+  });
+
+  final String title;
+  final String? subtitle;
+  final List<T> values;
+  final List<String> labels;
+  final T? selected;
+  final ValueChanged<T>? onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final subtitle = this.subtitle;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ListTile(
+          title: Text(title),
+          subtitle: subtitle == null ? null : Text(subtitle),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.space4,
+            0,
+            AppSpacing.space4,
+            AppSpacing.space2,
+          ),
+          child: SegmentedChoiceWidget<T>(
+            values: values,
+            labels: labels,
+            selected: selected,
+            onSelected: onSelected,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Tone block at the top of the page while auto-scoring is off.
+class _OffNotice extends StatelessWidget {
+  const _OffNotice(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(
+        AppSpacing.space4,
+        0,
+        AppSpacing.space4,
+        AppSpacing.space3,
+      ),
+      padding: const EdgeInsets.all(AppSpacing.space3),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainer,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.space3,
+        children: [
+          const Icon(Icons.info_outline, size: 20),
+          Expanded(
+            child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+          ),
+        ],
       ),
     );
   }

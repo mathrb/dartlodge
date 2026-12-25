@@ -206,62 +206,20 @@ class _HeatmapDartboardPainter extends CustomPainter {
       canvas.restore();
     }
 
-    _paintWires(canvas, center, radius);
+    paintDartboardWires(canvas, center, radius, colorScheme.outline);
     canvas.restore(); // display rotation
 
-    _paintNumbers(canvas, center, radius);
-  }
-
-  void _paintWires(Canvas canvas, Offset center, double radius) {
-    final wire = Paint()
-      ..color = colorScheme.outline
-      ..style = PaintingStyle.stroke;
-    for (final ring in const [
-      kBoardRDoubleBull,
-      kBoardRSingleBull,
-      kBoardRTripleInner,
-      kBoardRTripleOuter,
-      kBoardRDoubleInner,
-      kBoardRDoubleOuter,
-    ]) {
-      canvas.drawCircle(center, radius * ring, wire);
-    }
-    for (var i = 0; i < kBoardFaceClockOrder.length; i++) {
-      final direction = Offset.fromDirection(boardSegmentStartAngle(i), radius);
-      canvas.drawLine(
-        center + direction * kBoardRSingleBull,
-        center + direction * kBoardRDoubleOuter,
-        wire,
-      );
-    }
-  }
-
-  void _paintNumbers(Canvas canvas, Offset center, double radius) {
-    for (final (i, number) in kBoardFaceClockOrder.indexed) {
-      final painter = TextPainter(
-        text: TextSpan(
-          text: '$number',
-          style: AppTextStyles.labelSmall.copyWith(
-            fontSize: _numberSize,
-            height: 1,
-            color: colorScheme.onSurfaceVariant,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      final angle =
-          boardSegmentStartAngle(i) +
-          kBoardSegmentSweep / 2 +
-          kBoardDisplayRotation;
-      painter
-        ..paint(
-          canvas,
-          center +
-              Offset.fromDirection(angle, _numberRadius * radius) -
-              painter.size.center(Offset.zero),
-        )
-        ..dispose();
-    }
+    final numberStyle = AppTextStyles.labelSmall.copyWith(
+      fontSize: _numberSize,
+      height: 1,
+      color: colorScheme.onSurfaceVariant,
+    );
+    paintDartboardNumbers(
+      canvas,
+      center,
+      _numberRadius * radius,
+      (_) => numberStyle,
+    );
   }
 
   @override

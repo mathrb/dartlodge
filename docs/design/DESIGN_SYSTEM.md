@@ -190,7 +190,7 @@ Base unit: **4 dp**.
 | `space2` | 8 dp | Gap between chips, buttons, list cards |
 | `space3` | 12 dp | Gap between blocks on a board, inner padding of a small card |
 | `space4` | 16 dp | Page margin, card padding |
-| `space5` | 20 dp | Margin of a settings page, dialog or sheet padding |
+| `space5` | 20 dp | Dialog or sheet padding |
 | `space6` | 24 dp | Gap between sections |
 | `space8` | 32 dp | Large gap |
 | `space10` | 40 dp | Rarely needed |
@@ -273,7 +273,7 @@ When a main and a secondary button share a row, the secondary comes first with i
 
 **Footer** (`PageFooterWidget`) — fixed at the bottom of the page, divider above, padding 12 dp. It holds the page's actions.
 
-**Segmented choice** — one outlined box, 52 dp in a form, options of equal width, no gap. Selected: text-colour fill, background-colour text, weight 700. Label above, 8 dp gap, `labelMedium` in secondary text.
+**Segmented choice** — one outlined box, 52 dp in a form, options of equal width, no gap. Selected: text-colour fill, background-colour text, weight 700. Label above, 8 dp gap, `labelMedium` in secondary text. When it governs nothing at the moment (its own switch is off), it is disabled and shows no selection.
 
 **Chips** — tone fill, radius 6 dp, 8 dp apart, 48 dp touch height. Selected: like a segment. They share the row width.
 
@@ -283,7 +283,9 @@ When a main and a secondary button share a row, the secondary comes first with i
 
 **Switch** — on: text-colour track, background-colour thumb. Off: outlined track, secondary-text thumb. **Slider** — text-colour track and thumb, outline-colour rest, value on the right of its label.
 
-**Setting row** — name in `titleSmall`, explanation in `bodySmall`, control on the right. Groups have a small secondary-text title and a divider above.
+**Setting row** — name in `titleSmall`, explanation in `bodySmall`, control on the right, no leading icon. A chevron opens a page or a dialog, another icon says where the row leads (browser, delete). A segmented choice or a slider goes below, on the full width. Groups (`SettingGroupWidget`) have a divider above and, when needed, a small secondary-text title. The reason of a disabled row keeps its colour.
+
+**Tip** — icon in secondary text on the left, title in `titleSmall`, text in `bodyMedium` secondary.
 
 **List row** — 60 dp or more, divider between rows. A list of tappable cards (choices, history) uses outlined cards 12 dp apart instead.
 
@@ -468,7 +470,7 @@ Material `Icons.*`, outlined variants, 24 dp, text colour (secondary text for an
 | `lib/core/utils/app_text_styles.dart` | `AppTextStyles`: the scale of §3.2 |
 | `lib/core/utils/app_theme.dart` | `AppTheme.light()` / `AppTheme.dark()`, component themes, radii, helpers of §2.6 |
 | `lib/core/utils/app_spacing.dart` | Spacing constants |
-| `lib/core/widgets/` | Shared components of §7: `AppHeader`, `AppDialogWidget`, `BottomSheetFrameWidget`, `SegmentedChoiceWidget`, `LabeledFieldWidget`, `DropdownFieldWidget`, `FilterChipRowWidget`, `StatsTableWidget`, `EmptyStateWidget`, `ErrorRetryWidget`, `LoadingSpinnerWidget`, `DashedOutlineWidget`, `PageFooterWidget`, `PlayerSelectorWidget`, `PostGameHeroCard`, `PostGameStatsBreakdown` |
+| `lib/core/widgets/` | Shared components of §7: `AppHeader`, `AppDialogWidget`, `BottomSheetFrameWidget`, `SegmentedChoiceWidget`, `SettingGroupWidget`, `LabeledFieldWidget`, `DropdownFieldWidget`, `FilterChipRowWidget`, `StatsTableWidget`, `EmptyStateWidget`, `ErrorRetryWidget`, `LoadingSpinnerWidget`, `DashedOutlineWidget`, `PageFooterWidget`, `PlayerSelectorWidget`, `PostGameHeroCard`, `PostGameStatsBreakdown` |
 | `lib/features/game/presentation/widgets/` | Board components of §7.1 and §7.5: `ActivePlayerNameWidget`, `CheckoutBandWidget`, `DartboardHighlightWidget`, `GameBottomBarWidget`, `HeroMetricWidget`, `ProminentDartBandWidget`, `CameraFirstBody`, `CameraFirstDensity` |
-| `lib/features/auto_scorer/presentation/widgets/` | Camera blocks of §7.5: `CameraPreviewFrame`, `BetaTag`, `CameraIdleView`, `AimBlocksLayout`, `AimStatusBanner`, `AimControlsWidget`, `AimExplanationPanel` |
+| `lib/features/auto_scorer/presentation/widgets/` | Camera blocks of §7.5: `CameraPreviewFrame`, `BetaTag`, `CameraIdleView`, `AimBlocksLayout`, `AimStatusBanner`, `AimControlsWidget`, `AimExplanationPanel`; `SkippableFooterWidget`, `CalibrationMarkerDiagram` |
 | `lib/app/app.dart` | `themeMode` read from `settingsProvider`; falls back to `ThemeMode.system` if it fails |

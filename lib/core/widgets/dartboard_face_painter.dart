@@ -1,10 +1,10 @@
 /// Shared dartboard-face geometry and painting.
 ///
 /// The statistics boards (`HeatmapDartboardWidget`, #571, and
-/// `AtcAnnotatedDartboardWidget`) draw lines in theme colours; the auto-assist
-/// calibration-marker diagram (`CalibrationMarkerDiagram`, #740) draws a real
-/// board with [paintDartboardFace]. The geometry lives here so all share one
-/// definition of the wedge order, the ring radii and the display rotation.
+/// `AtcAnnotatedDartboardWidget`) and the auto-assist calibration-marker
+/// diagram (`CalibrationMarkerDiagram`, #740) draw lines in theme colours. The
+/// geometry lives here so all share one definition of the wedge order, the ring
+/// radii and the display rotation.
 ///
 /// Architecture note: this lives in `lib/core/`, which must not import
 /// `lib/features/`. `DartboardHighlightWidget` (`features/game`) draws its own
@@ -89,142 +89,64 @@ const double kBoardRSingleBull =
 const double kBoardRDoubleBull =
     kBoardRDoubleOuter * 6.35 / _bdoDoubleOuterMm;
 
-// ── Dartboard segment colours (canonical, NOT theme tokens) ────────────────
-// These mirror a physical board. Substituting theme colours would break recognition of the board, so the
-// board face is the standing exception to "never hardcode colors"
-// (`docs/rules/ui-design.md`) — settled in the #195 audit and not to be
-// re-raised. Everything drawn over the face uses theme tokens.
-const Color _darkBase = Color(0xFF212121); // segment black
-const Color _lightBase = Color(0xFFE0D5C1); // segment cream
-final Color _darkColored = Colors.green[800]!;
-final Color _lightColored = Colors.red[800]!;
-final Color _bullSingle = Colors.green[600]!;
-final Color _bullDouble = Colors.red[700]!;
-
-/// Paint a dartboard face — wedges, triple/double rings, bull and rim outline —
-/// centred on [center] with the given outer [radius], in the stored canonical
-/// frame.
-///
-/// The caller decides whether to apply [kBoardDisplayRotation]: rotate the
-/// canvas around [center] before calling to render a standard "20 at the top"
-/// board.
-void paintDartboardFace(Canvas canvas, Offset center, double radius) {
-  const sweep = kBoardSegmentSweep; // 18°
-
-  // 1. Outer single areas (full pie under everything).
-  for (var i = 0; i < 20; i++) {
-    final isDark = i.isEven;
-    _fillPie(
-      canvas,
-      center,
-      radius,
-      boardSegmentStartAngle(i),
-      sweep,
-      isDark ? _darkBase : _lightBase,
-    );
-  }
-
-  // 2. Triple ring.
-  for (var i = 0; i < 20; i++) {
-    final isDark = i.isEven;
-    _fillRing(
-      canvas,
-      center,
-      radius * kBoardRTripleInner,
-      radius * kBoardRTripleOuter,
-      boardSegmentStartAngle(i),
-      sweep,
-      isDark ? _darkColored : _lightColored,
-    );
-  }
-
-  // 3. Double ring.
-  for (var i = 0; i < 20; i++) {
-    final isDark = i.isEven;
-    _fillRing(
-      canvas,
-      center,
-      radius * kBoardRDoubleInner,
-      radius * kBoardRDoubleOuter,
-      boardSegmentStartAngle(i),
-      sweep,
-      isDark ? _darkColored : _lightColored,
-    );
-  }
-
-  // 4. Bull.
-  _fillRing(
-    canvas,
-    center,
-    radius * kBoardRDoubleBull,
-    radius * kBoardRSingleBull,
-    0,
-    2 * math.pi,
-    _bullSingle,
-  );
-  canvas.drawCircle(
-    center,
-    radius * kBoardRDoubleBull,
-    Paint()..color = _bullDouble,
-  );
-
-  // 5. Faint outline so the board edge reads against any background.
-  canvas.drawCircle(
-    center,
-    radius,
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(1, radius * 0.01)
-      ..color = const Color(0xFF000000).withValues(alpha: 0.25),
-  );
-}
-
-void _fillPie(
+/// Draws the rings and the wires of a board centred on [center], in the stored
+/// canonical frame: rotate the canvas by [kBoardDisplayRotation] first to get
+/// 20 at the top. [radius] is the full radius, number ring included.
+void paintDartboardWires(
   Canvas canvas,
   Offset center,
   double radius,
-  double startAngle,
-  double sweep,
   Color color,
 ) {
-  final path = Path()
-    ..moveTo(center.dx, center.dy)
-    ..arcTo(
-      Rect.fromCircle(center: center, radius: radius),
-      startAngle,
-      sweep,
-      false,
-    )
-    ..close();
-  canvas.drawPath(path, Paint()..color = color);
+  final wire = Paint()
+    ..color = color
+    ..style = PaintingStyle.stroke;
+  for (final ring in const [
+    kBoardRDoubleBull,
+    kBoardRSingleBull,
+    kBoardRTripleInner,
+    kBoardRTripleOuter,
+    kBoardRDoubleInner,
+    kBoardRDoubleOuter,
+  ]) {
+    canvas.drawCircle(center, radius * ring, wire);
+  }
+  for (var i = 0; i < kBoardFaceClockOrder.length; i++) {
+    final direction = Offset.fromDirection(boardSegmentStartAngle(i), radius);
+    canvas.drawLine(
+      center + direction * kBoardRSingleBull,
+      center + direction * kBoardRDoubleOuter,
+      wire,
+    );
+  }
 }
 
-void _fillRing(
+/// Writes the twenty numbers on a circle of [numberRadius], 20 at the top. The
+/// display rotation is already applied, so the canvas must not be rotated.
+void paintDartboardNumbers(
   Canvas canvas,
   Offset center,
-  double innerR,
-  double outerR,
-  double startAngle,
-  double sweep,
-  Color color,
-) {
-  final path = Path()
-    ..moveTo(
-      center.dx + innerR * math.cos(startAngle),
-      center.dy + innerR * math.sin(startAngle),
-    )
-    ..arcTo(
-      Rect.fromCircle(center: center, radius: outerR),
-      startAngle,
-      sweep,
-      false,
-    )
-    ..arcTo(
-      Rect.fromCircle(center: center, radius: innerR),
-      startAngle + sweep,
-      -sweep,
-      false,
-    )
-    ..close();
-  canvas.drawPath(path, Paint()..color = color);
+  double numberRadius,
+  TextStyle Function(int number) styleOf, {
+  TextScaler textScaler = TextScaler.noScaling,
+}) {
+  for (final (i, number) in kBoardFaceClockOrder.indexed) {
+    final painter = TextPainter(
+      text: TextSpan(text: '$number', style: styleOf(number)),
+      textDirection: TextDirection.ltr,
+      textScaler: textScaler,
+    )..layout();
+    final angle =
+        boardSegmentStartAngle(i) +
+        kBoardSegmentSweep / 2 +
+        kBoardDisplayRotation;
+    painter
+      ..paint(
+        canvas,
+        center +
+            Offset.fromDirection(angle, numberRadius) -
+            painter.size.center(Offset.zero),
+      )
+      ..dispose();
+  }
 }

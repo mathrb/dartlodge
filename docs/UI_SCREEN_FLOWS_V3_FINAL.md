@@ -513,31 +513,36 @@ Same layout as Create Player, with Save in the footer. The **Delete player** but
 ┌─────────────────────────────┐
 │  AppBar: "Settings"  [←]   │
 ├─────────────────────────────┤
-│  THEME                      │
-│   [Light | System | Dark]   │  ← 3-way SegmentedButton
-│  LANGUAGE                   │
-│   [Language selector]       │
-│  SOUND                      │
-│   [Sound effects]  toggle   │
-│  AUTO-SCORING               │
-│   [Camera auto-scoring  →]  │  → Auto-Scorer Settings
-│  ABOUT                      │
-│   [Version]                 │
-│  FEEDBACK                   │
-│   [Report a Bug]            │  → Sentry feedback dialog
-│  DANGER ZONE                │
-│   [Erase all data]          │  ← destructive (colorError)
+│  Theme                      │
+│   [Light | System | Dark]   │
+│  Language                   │
+│   Language     System  →    │
+│  Sound                      │
+│   Sound effects    toggle   │
+│  Scoring                    │
+│   Simplified keypad toggle  │
+│  Auto-scoring               │
+│   Camera (beta)        →    │
+│  About                      │
+│   Version          1.0.0    │
+│  Feedback                   │
+│   Crash reporting  toggle   │
+│   Contact us           →    │
+│   Report a bug         →    │
+│  Danger zone                │
+│   Erase all data            │
 └─────────────────────────────┘
 ```
 
 - Entry points: see *Navigation* above. Back returns to the page that opened it (`context.pop`, falling back to `context.go(home)`).
-- **Theme** — a 3-way `SegmentedButton` (Light / System / Dark). Not a Dark-Mode toggle.
+- **Theme** — a 3-way `SegmentedChoiceWidget` (Light / System / Dark). Not a Dark-Mode toggle.
 - **Language** — locale selector (`null` = system locale); part of the i18n epic.
 - **Sound effects** — `SwitchListTile` toggling the sound-effects opt-in.
 - **Auto-Scoring** — a `ListTile` that `context.push`es Auto-Scorer Settings (Screen 19).
 - **About** — Version (read from `appVersionProvider`).
-- **Feedback** — "Report a Bug" opens a text dialog and submits via `Sentry.captureFeedback`.
-- **Danger Zone** — "Erase all data" (destructive, `colorError`); confirms, then clears the database, the saved camera recordings (training frames + recorded sessions) and any leftover export zip, then `context.go(home)`. Settings are kept (wiping them would re-enable crash reporting and reset the recording opt-ins). Wired through the core `eraseAllDataProvider` / `localDataErasersProvider` seam; `main.dart` registers the auto-scorer eraser.
+- **Scoring** — toggle of the simplified scoring keypad.
+- **Feedback** — crash-reporting toggle, contact address, and "Report a bug", which opens a text dialog and submits via `Sentry.captureFeedback`.
+- **Danger zone** — "Erase all data" (destructive, `colorError`); confirms, then clears the database, the saved camera recordings (training frames + recorded sessions) and any leftover export zip, then `context.go(home)`. Settings are kept (wiping them would re-enable crash reporting and reset the recording opt-ins). Wired through the core `eraseAllDataProvider` / `localDataErasersProvider` seam; `main.dart` registers the auto-scorer eraser.
 
 ---
 
@@ -545,13 +550,18 @@ Same layout as Create Player, with Save in the footer. The **Delete player** but
 
 `AutoScorerSettingsPage` (in the `auto_scorer` feature). Reached from the Auto-Scoring `ListTile` in Settings. Controls:
 
+- **Notice** — shown at the top while auto-scoring is off. Nothing is hidden or locked: the rows below act on recordings already on the device.
+- **Setup tips** — review-only re-read of the camera setup tips (diagram of the four calibration points, then the tips). On the game path the same page has a footer: "Don't show this again" and "Continue to camera".
+- **Status and news (beta)** — opens the community page in the browser.
 - **Use auto-scoring** — master opt-in for camera detection during games.
-- **Auto-advance when board is cleared** — opt-in to auto-advance the turn on a confirmed board-clear.
-- **Record sessions (debug)** — log the camera detection stream for off-device replay; "Export latest recording" shares the most recent session bundle.
-- **Setup tips** — review-only re-read of the camera setup tips.
-- **Collect training data** — opt-in to store board photos + corrections; "What to capture" is a `SegmentedButton` (All / Mistakes only); "Export training data" shares a zip of captured frames (with a clear-after-export prompt).
-- **Delete recordings** — removes the saved frames and recorded sessions (and any unsent export zip) from the device without exporting them; confirms with the counts, says "Nothing to delete." when empty. Shown with the export, hidden where neither store exists (web).
-- **Detection thresholds** — two confidence sliders (Calibration confidence, Dart confidence), 0.05–0.90.
+- **Detection model** — version, state and a "Check now" button. Hidden where model updates are not supported (web, iOS).
+- **Auto-advance when board is cleared** — opt-in to auto-advance the turn on a confirmed board-clear, and the wait before it (Fast / Normal / Safe). With the opt-in off, no wait is selected.
+- **Record for debugging & training** — one opt-in for the session traces and the board photos. "What to capture" (All / Mistakes only) shows no selection while it is off.
+- **Your contribution** — number of training photos on the device.
+- **Export recordings** — one zip with the photos and the sessions. A page says what it holds and where to send it, then the share sheet opens; a prompt offers to clear afterwards.
+- **Delete recordings** — removes the saved frames and recorded sessions (and any unsent export zip) from the device without exporting them; confirms with the counts, says "Nothing to delete." when empty. The recording rows are hidden where neither store exists (web).
+- **Detection thresholds** — two confidence sliders (Calibration confidence, Dart confidence), 5% to 90%.
+- **Technical display** — draws the raw detection boxes on the camera preview.
 
 ---
 
