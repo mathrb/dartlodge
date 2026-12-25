@@ -78,6 +78,10 @@ jobs:
   apk:
     name: APK
     runs-on: ubuntu-latest
+    env:
+      # The runner sets XDG_CONFIG_HOME, so Gradle would look for the debug key
+      # in another folder and silently make its own.
+      ANDROID_USER_HOME: /home/runner/.android
 
     steps:
       - name: Checkout repository
@@ -107,13 +111,15 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       # The scaffolded release build is signed with the debug key. Keep one key
-      # across runs so that a new APK updates the previous one. If the cache is
-      # evicted, a new key is made and the test app has to be reinstalled.
+      # across runs so that a new APK updates the previous one. Install the
+      # APKs of pushes to feat/redesign: a cache made by a PR run is only
+      # visible to that PR. If the cache is evicted, a new key is made and the
+      # test app has to be reinstalled.
       - name: Restore the test signing key
         uses: actions/cache@v6
         with:
           path: ~/.android/debug.keystore
-          key: redesign-debug-keystore-v1
+          key: redesign-debug-keystore-v2
 
       - name: Create the test signing key if missing
         run: |
@@ -153,6 +159,17 @@ jobs:
       # previous one.
       - name: Build APK
         run: bash tools/retry-on-network-error.sh flutter build apk --release --build-number "$GITHUB_RUN_NUMBER"
+
+      - name: Check that the APK is signed with the cached key
+        run: |
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          signed=$("$apksigner" verify --print-certs build/app/outputs/flutter-apk/app-release.apk \
+            | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
+          cached=$(keytool -exportcert -keystore ~/.android/debug.keystore \
+            -storepass android -alias androiddebugkey | sha256sum | cut -d' ' -f1)
+          echo "APK: $signed"
+          echo "Key: $cached"
+          [ -n "$signed" ] && [ "$signed" = "$cached" ]
 
       - name: Upload APK
         uses: actions/upload-artifact@v7
