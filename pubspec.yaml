@@ -119,11 +119,15 @@ flutter_launcher_icons:
   android: true
   ios: false
   image_path: "app_icon.png"
+  # Sources and drawing rules: docs/design/icon/README.md.
+  adaptive_icon_background: "#22302E"
+  adaptive_icon_foreground: "app_icon_foreground.png"
+  adaptive_icon_monochrome: "app_icon_monochrome.png"
   web:
     generate: true
     image_path: "app_icon.png"
-    background_color: "#0D0D0D"
-    theme_color: "#0D0D0D"
+    background_color: "#22302E"
+    theme_color: "#22302E"
   remove_alpha_ios: true
 
 flutter:
