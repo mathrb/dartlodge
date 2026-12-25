@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:dart_lodge/app/app_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import '../providers/players_provider.dart';
@@ -51,7 +50,9 @@ class _CreatePlayerPageState extends ConsumerState<CreatePlayerPage> {
     ref.listen<PlayerFormState>(createPlayerProvider, (prev, next) {
       final wasSubmitting = prev?.isSubmitting ?? false;
       if (wasSubmitting && !next.isSubmitting && next.nameError == null) {
-        context.pop();
+        // Not a plain pop: Back may already have closed the page while the
+        // write was running.
+        popOrGo(context, GameRoutes.players);
       }
     });
 

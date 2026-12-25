@@ -63,7 +63,7 @@ void main() {
     expect(find.text('player stats'), findsOneWidget);
   });
 
-  testWidgets('rapid double back tap on a pushed route does not crash',
+  testWidgets('rapid double back tap leaves one page only',
       (tester) async {
     final router = GoRouter(
       routes: [
@@ -73,13 +73,19 @@ void main() {
             body: Center(
               child: Builder(
                 builder: (context) => TextButton(
-                  onPressed: () => context.push('/achievements'),
+                  onPressed: () => context
+                    ..push('/below')
+                    ..push('/achievements'),
                   child: const Text('open'),
                 ),
               ),
             ),
           ),
           routes: [
+            GoRoute(
+              path: 'below',
+              builder: (_, _) => const Text('page below'),
+            ),
             GoRoute(
               path: 'achievements',
               builder: (_, __) => const AchievementsPage(playerId: 'p1'),
@@ -105,13 +111,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(backButton(), findsOneWidget);
 
-    // Two taps within the same frame window: the first pops back to root, the
-    // second must not dispatch a pop below the root.
+    // Two taps within the same frame window: the first closes the page, the
+    // second must not close the one below too.
     await tester.tap(backButton());
     await tester.tap(backButton(), warnIfMissed: false);
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(find.text('open'), findsOneWidget);
+    expect(find.text('page below'), findsOneWidget);
   });
 }

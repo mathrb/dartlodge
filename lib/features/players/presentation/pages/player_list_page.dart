@@ -32,15 +32,17 @@ class PlayerListPage extends ConsumerWidget {
           ),
         ],
       ),
-      body: ref.watch(allPlayersProvider).when(
-        data: (players) => players.isEmpty
-            ? const _EmptyState()
-            : _PlayerList(players: players),
-        loading: () => const LoadingSpinnerWidget(),
-        error: (error, _) => ErrorRetryWidget(
-          title: l10n.playersLoadListFailed,
-          message: error.toString(),
-          onRetry: () => ref.invalidate(allPlayersProvider),
+      body: SafeArea(
+        child: ref.watch(allPlayersProvider).when(
+          data: (players) => players.isEmpty
+              ? const _EmptyState()
+              : _PlayerList(players: players),
+          loading: () => const LoadingSpinnerWidget(),
+          error: (error, _) => ErrorRetryWidget(
+            title: l10n.playersLoadListFailed,
+            message: error.toString(),
+            onRetry: () => ref.invalidate(allPlayersProvider),
+          ),
         ),
       ),
     );

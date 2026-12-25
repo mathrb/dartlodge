@@ -84,7 +84,9 @@ class _EditPlayerPageState extends ConsumerState<EditPlayerPage> {
     ref.listen<PlayerFormState>(editPlayerProvider, (prev, next) {
       final wasSubmitting = prev?.isSubmitting ?? false;
       if (wasSubmitting && !next.isSubmitting && next.nameError == null) {
-        context.pop();
+        // Not a plain pop: Back may already have closed the page while the
+        // write was running.
+        popOrGo(context, GameRoutes.players);
       }
     });
 

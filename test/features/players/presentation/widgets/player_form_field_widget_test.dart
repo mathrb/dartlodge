@@ -61,7 +61,14 @@ void main() {
   testWidgets('the field is named for screen readers', (tester) async {
     final handle = tester.ensureSemantics();
     await pump(tester);
-    expect(find.bySemanticsLabel('Player name'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'a' * 25);
+    await tester.pump();
+    final data = tester
+        .getSemantics(find.byType(TextField))
+        .getSemanticsData();
+    expect(data.flagsCollection.isTextField, isTrue);
+    // The counter is not part of the name.
+    expect(data.label, 'Player name');
     handle.dispose();
   });
 }

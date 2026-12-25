@@ -55,7 +55,6 @@ abstract final class AppColors {
   static const success = Color(0xFF1F6B4F);
   static const onSuccess = surface;
   static const award = primary;
-  static const awardForeground = primary;
   static const onAward = onPrimary;
 }
 
@@ -110,6 +109,5 @@ abstract final class AppColorsDark {
   static const success = Color(0xFF8FD6B4);
   static const onSuccess = surface;
   static const award = primary;
-  static const awardForeground = primary;
   static const onAward = onPrimary;
 }

@@ -570,8 +570,7 @@ Dart-impact heatmaps render located dart positions on a mock dartboard. There ar
 
 | Context | Pattern |
 |---|---|
-| Full page initial load | Centered `CircularProgressIndicator` in `colorPrimary` on `colorBackground` |
-| List initial load | 3 shimmer skeleton cards in `colorSurfaceVariant`, `radiusMedium` |
+| Page or list initial load | Centred spinner (`LoadingSpinnerWidget`, DESIGN_SYSTEM §7.4) |
 | List pagination | Small `CircularProgressIndicator` centered below last item |
 | Button async action | `SizedBox(20×20)` `CircularProgressIndicator(strokeWidth: 2)` replaces button text |
 

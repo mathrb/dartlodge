@@ -52,10 +52,14 @@ class PlayerFormFieldWidget extends StatelessWidget {
               (_, {required currentLength, required isFocused, maxLength}) =>
                   currentLength < _maxLength * 0.8
                   ? null
-                  : Text(
-                      '$currentLength/$maxLength',
-                      style: AppTextStyles.labelSmall.copyWith(
-                        color: cs.onSurfaceVariant,
+                  // Merged into the field, it would have the whole field read
+                  // again at each letter while an error shows.
+                  : ExcludeSemantics(
+                      child: Text(
+                        '$currentLength/$maxLength',
+                        style: AppTextStyles.labelSmall.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
                       ),
                     ),
           onChanged: onChanged,
