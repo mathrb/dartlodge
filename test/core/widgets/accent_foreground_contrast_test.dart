@@ -132,12 +132,12 @@ void main() {
 
       expect(_textColor(tester, '150.5'), AppColors.primary);
       _expectReadable(_textColor(tester, '150.5'));
-      final pill = tester.widget<Container>(
+      final pill = tester.widget<DecoratedBox>(
         find
-            .ancestor(of: find.text('Winner'), matching: find.byType(Container))
+            .ancestor(of: find.text('Winner'), matching: find.byType(DecoratedBox))
             .first,
       );
-      expect((pill.decoration! as BoxDecoration).color, AppColors.primary);
+      expect((pill.decoration as BoxDecoration).color, AppColors.primary);
     });
 
     testWidgets('dark: the main figure keeps the accent', (tester) async {
@@ -162,13 +162,13 @@ void main() {
       );
       expect(_textColor(tester, '412'), AppColors.onSurface);
       expect(_textColor(tester, 'Tie'), AppColors.onSurface);
-      final pill = tester.widget<Container>(
+      final pill = tester.widget<DecoratedBox>(
         find
-            .ancestor(of: find.text('Tie'), matching: find.byType(Container))
+            .ancestor(of: find.text('Tie'), matching: find.byType(DecoratedBox))
             .first,
       );
       expect(
-        (pill.decoration! as BoxDecoration).color,
+        (pill.decoration as BoxDecoration).color,
         AppColors.surfaceContainer,
       );
     });

@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/utils/app_theme.dart';
 
+/// How a [GameKeyWidget] is drawn on paper. On slate, [tone] and [outlined]
+/// are the same thin chalk frame: a keypad has one kind of key.
+enum GameKeyStyle { tone, outlined, selected, bare }
+
 /// One flat key of a scoring keypad (DESIGN_SYSTEM.md §7.1, "Keys").
 ///
 /// The key is drawn [inset] inside its own box and the whole box takes the
@@ -11,8 +15,8 @@ class GameKeyWidget extends StatelessWidget {
   const GameKeyWidget({
     required this.onTap,
     required this.child,
-    this.fill,
-    this.outlineWidth,
+    this.style = GameKeyStyle.tone,
+    this.outlineWidth = AppTheme.outlineWidth,
     this.inset = 2,
     this.radius = AppTheme.radiusSmall,
     super.key,
@@ -22,11 +26,10 @@ class GameKeyWidget extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget child;
 
-  /// Null leaves the key empty.
-  final Color? fill;
+  final GameKeyStyle style;
 
-  /// Null draws no outline.
-  final double? outlineWidth;
+  /// Outline of an outlined or selected key on paper.
+  final double outlineWidth;
 
   /// Half of the visible gap between two keys.
   final double inset;
@@ -35,6 +38,12 @@ class GameKeyWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final chalk = cs.brightness == Brightness.dark;
+    final framed = switch (style) {
+      GameKeyStyle.tone => chalk,
+      GameKeyStyle.outlined || GameKeyStyle.selected => true,
+      GameKeyStyle.bare => false,
+    };
     final borderRadius = BorderRadius.circular(radius);
     return Material(
       type: MaterialType.transparency,
@@ -47,19 +56,20 @@ class GameKeyWidget extends StatelessWidget {
           // Ink, not a Container: an opaque Container would hide the ripple.
           child: Ink(
             decoration: BoxDecoration(
-              color: fill,
+              color: switch (style) {
+                GameKeyStyle.tone => AppTheme.blockColor(cs),
+                GameKeyStyle.selected => cs.onSurface,
+                GameKeyStyle.outlined || GameKeyStyle.bare => null,
+              },
               borderRadius: borderRadius,
-              border: outlineWidth == null
+              border: !framed
                   ? null
                   : AppTheme.lines(
                       cs,
                       Border.all(
-                        // Dozens of white frames side by side would drown the
-                        // figures of a full keypad (§2.5).
-                        color: outlineWidth! > AppTheme.dividerWidth
-                            ? cs.outline
-                            : cs.outlineVariant,
-                        width: outlineWidth!,
+                        color: cs.outline,
+                        // Thin on slate: a full keypad has 63 frames.
+                        width: chalk ? AppTheme.dividerWidth : outlineWidth,
                       ),
                     ),
             ),

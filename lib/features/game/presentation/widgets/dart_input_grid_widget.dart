@@ -38,8 +38,7 @@ class DartInputGridWidget extends StatelessWidget {
       required String segment,
       required String semanticLabel,
       required Widget child,
-      Color? fill,
-      double? outlineWidth,
+      GameKeyStyle style = GameKeyStyle.tone,
     }) => Expanded(
       flex: flex,
       child: Semantics(
@@ -47,8 +46,8 @@ class DartInputGridWidget extends StatelessWidget {
         child: GameKeyWidget(
           onTap: enabled ? () => onSegmentTapped(segment) : null,
           inset: inset,
-          fill: fill,
-          outlineWidth: outlineWidth,
+          style: style,
+          outlineWidth: AppTheme.dividerWidth,
           // Fixed-height row: scale down at large text rather than overflow.
           child: FittedBox(fit: BoxFit.scaleDown, child: child),
         ),
@@ -89,7 +88,7 @@ class DartInputGridWidget extends StatelessWidget {
                   flex: 2,
                   segment: 'MISS',
                   semanticLabel: l10n.gameSegmentMiss,
-                  outlineWidth: AppTheme.dividerWidth,
+                  style: GameKeyStyle.outlined,
                   // The key's name is the same word: say it once.
                   child: ExcludeSemantics(
                     child: Text(
@@ -102,7 +101,6 @@ class DartInputGridWidget extends StatelessWidget {
                   flex: 3,
                   segment: 'SB',
                   semanticLabel: l10n.gameSegmentSingleBull,
-                  fill: cs.surfaceContainer,
                   child: Text(
                     '25',
                     style: specialStyle.copyWith(color: cs.onSurface),
@@ -112,7 +110,6 @@ class DartInputGridWidget extends StatelessWidget {
                   flex: 3,
                   segment: 'DB',
                   semanticLabel: l10n.gameSegmentDoubleBull,
-                  fill: cs.surfaceContainer,
                   child: Text(
                     '50',
                     style: specialStyle.copyWith(color: cs.onSurface),
@@ -163,8 +160,8 @@ class _NumberKey extends StatelessWidget {
       child: GameKeyWidget(
         onTap: onTap,
         inset: inset,
-        fill: dots == 0 ? cs.surfaceContainer : null,
-        outlineWidth: dots == 0 ? null : AppTheme.dividerWidth,
+        style: dots == 0 ? GameKeyStyle.tone : GameKeyStyle.outlined,
+        outlineWidth: AppTheme.dividerWidth,
         // Ten keys per row are narrow, so at large text the label + dots
         // scale down together on one line instead of stacking "19" as
         // "1" / "9".

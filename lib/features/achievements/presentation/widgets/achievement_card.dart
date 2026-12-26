@@ -12,8 +12,8 @@ import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
 /// A single achievement card (#526): a trophy beside the title and the full
 /// description, then the unlock date when unlocked, or a `current/target`
-/// progress bar for a still-locked counter. Unlocked cards are filled, locked
-/// ones outlined.
+/// progress bar for a still-locked counter. Unlocked cards are blocks, locked
+/// ones have a faint outline.
 ///
 /// The card is a full-width row whose height follows its content, so the
 /// description and the date wrap at any text scale instead of being cut.
@@ -40,11 +40,8 @@ class AchievementCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: _unlocked
-          ? BoxDecoration(
-              color: cs.surfaceContainer,
-              borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-            )
-          : AppTheme.outlinedCardDecoration(cs),
+          ? AppTheme.blockDecoration(cs)
+          : AppTheme.outlinedCardDecoration(cs, color: cs.outlineVariant),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

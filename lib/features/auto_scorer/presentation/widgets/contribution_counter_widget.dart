@@ -100,10 +100,11 @@ class _ContributionCounterState extends State<ContributionCounter>
                 borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
                 // A resting fill and border so the number is a countable thing
                 // rather than loose chrome (#762); the pulse rides on top of it.
-                color: Color.lerp(scheme.surfaceContainerHighest,
+                color: Color.lerp(AppTheme.blockColor(scheme),
                     highlight.withValues(alpha: 0.28), t),
-                border: Border.all(
-                  color: Color.lerp(scheme.outlineVariant, highlight, t)!,
+                border: AppTheme.lines(
+                  scheme,
+                  Border.all(color: Color.lerp(scheme.outline, highlight, t)!),
                 ),
               ),
               child: Row(

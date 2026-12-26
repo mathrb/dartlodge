@@ -2,6 +2,7 @@
 import 'package:dart_lodge/core/utils/app_colors.dart';
 import 'package:dart_lodge/core/utils/app_text_styles.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
+import 'package:dart_lodge/core/utils/chalk.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -152,4 +153,21 @@ void main() {
       });
     });
   }
+
+  // DESIGN_SYSTEM.md §2.5: a block is a chalk frame on slate, a tone on paper.
+  test('a block has a frame or a fill, never both', () {
+    final dark = AppTheme.dark();
+    expect(AppTheme.blockDecoration(dark.colorScheme).color, isNull);
+    expect(AppTheme.blockDecoration(dark.colorScheme).border,
+        isA<ChalkBorder>());
+    expect(AppTheme.blockColor(dark.colorScheme), Colors.transparent);
+    expect(dark.chipTheme.shape, isA<ChalkOutlinedBorder>());
+
+    final light = AppTheme.light();
+    expect(AppTheme.blockDecoration(light.colorScheme).color,
+        light.colorScheme.surfaceContainer);
+    expect(AppTheme.blockDecoration(light.colorScheme).border, isNull);
+    expect(AppTheme.blockShape(light.colorScheme).side, BorderSide.none);
+    expect(light.chipTheme.side, BorderSide.none);
+  });
 }

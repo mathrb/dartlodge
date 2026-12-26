@@ -249,9 +249,11 @@ class _DartSlot extends StatelessWidget {
     badge = thrown
         // Ink, not a filled Container, which would hide the ripple.
         ? Ink(
-            decoration: BoxDecoration(
-              color: cs.surfaceContainer,
-              borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
+            // The outline must not add to the size: an empty slot has the same.
+            padding: EdgeInsets.zero,
+            decoration: ShapeDecoration(
+              color: AppTheme.blockColor(cs),
+              shape: AppTheme.blockShape(cs, radius: AppTheme.radiusSmall),
             ),
             child: badge,
           )
