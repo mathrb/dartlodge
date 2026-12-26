@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../../../core/utils/app_text_styles.dart';
+import '../../../../core/utils/app_theme.dart';
 
 /// Clockwise segment order starting from 20 at the top.
 const List<int> kDartboardClockOrder = [
@@ -104,10 +105,7 @@ class _DartboardPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = size.center(Offset.zero);
     final unit = size.shortestSide / 2 / _halfWidth;
-    final stroke = Paint()
-      ..color = colorScheme.outline
-      ..strokeWidth = 1
-      ..style = PaintingStyle.stroke;
+    final stroke = AppTheme.drawingStroke(colorScheme, colorScheme.outline, 1);
     Paint fill(Color color) => Paint()..color = color;
 
     for (var i = 0; i < kDartboardClockOrder.length; i++) {

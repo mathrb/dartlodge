@@ -46,8 +46,8 @@ Color _haloColor(BuildContext context, RecognitionGrade? grade) =>
 BoxDecoration _haloDecoration(
         BuildContext context, RecognitionGrade? grade, double radius) =>
     BoxDecoration(
-      border: Border.all(
-          color: _haloColor(context, grade), width: kRecognitionHaloWidth),
+      border: AppTheme.lines(Theme.of(context).colorScheme, Border.all(
+          color: _haloColor(context, grade), width: kRecognitionHaloWidth)),
       borderRadius: BorderRadius.circular(radius),
     );
 

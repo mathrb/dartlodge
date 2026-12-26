@@ -56,10 +56,7 @@ class ConfigStepperWidget extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        side: BorderSide(color: cs.outline, width: AppTheme.outlineWidth),
-      ),
+      shape: AppTheme.outlinedShapeOf(cs),
       child: SizedBox(
         height: height,
         child: Row(

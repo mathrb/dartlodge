@@ -9,13 +9,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dart_lodge/core/utils/app_colors.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
+import 'package:dart_lodge/core/widgets/chalk_bar_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/camera_first_density.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/cricket_mark_painter.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/cricket_marks_strip_widget.dart';
 
-Widget _wrap(Widget child) {
+Widget _wrap(Widget child, {ThemeData? theme}) {
   return MaterialApp(
-    theme: AppTheme.light(),
+    theme: theme ?? AppTheme.light(),
     home: Scaffold(body: child),
   );
 }
@@ -107,6 +108,33 @@ void main() {
       AppColors.outline,
       AppColors.onPrimary,
     });
+  });
+
+  testWidgets('dark theme: a chalk bar crosses out a dead target, not its header',
+      (tester) async {
+    await tester.pumpWidget(_wrap(
+      const CricketMarksStripWidget(
+        targets: _targets,
+        rows: [
+          (name: 'Alice', marks: [3, 3, 0, 0, 0, 0, 0], score: 0, isActive: true, mpr: '0', legs: null),
+          (name: 'Bob', marks: [3, 0, 0, 0, 0, 0, 0], score: 0, isActive: false, mpr: '0', legs: null),
+        ],
+      ),
+      theme: AppTheme.dark(),
+    ));
+
+    final header = tester.widget<Text>(find.text('20')).style!;
+    expect(header.decoration, isNull);
+    expect(header.color, AppColorsDark.closed);
+
+    final bars = tester
+        .widgetList<ChalkBarWidget>(find.byType(ChalkBarWidget))
+        .map((b) => b.visible);
+    expect(bars, [true, for (final _ in _targets.skip(1)) false]);
+    // Below the header, down to the last row.
+    final bar = tester.getRect(find.byType(ChalkBarWidget).first);
+    expect(bar.top, greaterThanOrEqualTo(tester.getRect(find.text('20')).bottom));
+    expect(bar.bottom, greaterThan(tester.getRect(find.text('Bob')).bottom));
   });
 
   testWidgets('renders each player name and score', (tester) async {

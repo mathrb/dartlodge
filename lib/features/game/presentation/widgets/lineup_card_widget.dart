@@ -38,10 +38,7 @@ class LineupCardWidget extends StatelessWidget {
     // A Material, because the card is painted alone while it is dragged.
     return Material(
       color: cs.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        side: BorderSide(color: cs.outline, width: AppTheme.outlineWidth),
-      ),
+      shape: AppTheme.outlinedShapeOf(cs),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 64),
         child: Row(

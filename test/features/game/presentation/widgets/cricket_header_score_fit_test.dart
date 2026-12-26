@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dart_lodge/core/utils/app_theme.dart';
+import 'package:dart_lodge/core/utils/chalk.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/features/game/domain/models/game_state.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/cricket_mark_painter.dart';
@@ -39,13 +40,18 @@ GameState _state(List<int> scores, {int active = 0}) => GameState(
   cricketScoring: 'standard',
 );
 
-Future<void> _pump(WidgetTester tester, GameState state, double width) async {
+Future<void> _pump(
+  WidgetTester tester,
+  GameState state,
+  double width, {
+  ThemeData? theme,
+}) async {
   tester.view.physicalSize = Size(width, 915);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
-      theme: AppTheme.light(),
+      theme: theme ?? AppTheme.light(),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
@@ -133,6 +139,61 @@ RenderParagraph _paragraph(WidgetTester tester, int score) =>
 double _fontSize(RenderParagraph p) => (p.text as TextSpan).style!.fontSize!;
 
 void main() {
+  for (final width in [360.0, 412.0]) {
+    for (var players = 2; players <= 6; players++) {
+      testWidgets(
+        'dark theme: the chalk frame clears the scores, $players players at '
+        '$width dp',
+        (tester) async {
+          final scores = [for (var i = 0; i < players; i++) 188 + i];
+          await _pump(
+            tester,
+            _state(scores, active: 1),
+            width,
+            theme: AppTheme.dark(),
+          );
+          expect(tester.takeException(), isNull);
+
+          final frame = find.byWidgetPredicate(
+            (w) =>
+                w is DecoratedBox &&
+                w.decoration is BoxDecoration &&
+                (w.decoration as BoxDecoration).border is ChalkBorder &&
+                (w.decoration as BoxDecoration).border!.top.color ==
+                    AppTheme.dark().colorScheme.primary,
+          );
+          final box = tester.getRect(frame);
+          final side = players >= 5 ? 1.7 : 2.5;
+          final left = box.left + side / 2;
+          final right = box.right - side / 2;
+          // Half of the drawn line on each side of its axis.
+          final half = (side + 0.5) / 2;
+
+          double lineWidth(Finder text) {
+            final p = tester.renderObject<RenderParagraph>(
+              find.descendant(of: text, matching: find.byType(RichText)),
+            );
+            return p.getMaxIntrinsicWidth(double.infinity);
+          }
+
+          for (var i = 0; i < players; i++) {
+            final text = _scoreText(188 + i);
+            final center = tester.getCenter(text).dx;
+            final reach = lineWidth(text) / 2;
+            if (i == 1) {
+              expect(center - reach, greaterThanOrEqualTo(left + half));
+              expect(center + reach, lessThanOrEqualTo(right - half));
+            } else if (i == 0) {
+              expect(center + reach, lessThanOrEqualTo(left - half));
+            } else if (i == 2) {
+              expect(center - reach, greaterThanOrEqualTo(right + half));
+            }
+          }
+        },
+      );
+    }
+  }
+
   for (final (score, size) in [
     (120, 40),
     (1444, 28),

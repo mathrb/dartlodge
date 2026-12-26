@@ -110,12 +110,12 @@ class _PlayerRow extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 64),
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.space2),
           decoration: BoxDecoration(
-            border: Border(
+            border: AppTheme.lines(cs, Border(
               bottom: BorderSide(
                 color: cs.outline,
                 width: AppTheme.dividerWidth,
               ),
-            ),
+            )),
           ),
           child: Row(
             children: [

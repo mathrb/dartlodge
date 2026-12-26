@@ -207,9 +207,7 @@ class _LegBreakdownTableWidgetState extends State<LegBreakdownTableWidget> {
       expanded: _expandable ? isExpanded : null,
       child: Material(
         color: isExpanded ? cs.surfaceContainer : Colors.transparent,
-        shape: Border(
-          top: BorderSide(color: cs.outline, width: AppTheme.dividerWidth),
-        ),
+        shape: AppTheme.lines(cs, Border(top: AppTheme.divider(cs))),
         child: !_expandable
             ? row
             : InkWell(

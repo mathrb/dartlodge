@@ -243,10 +243,7 @@ class _FilterField extends StatelessWidget {
     final trailing = this.trailing;
     return Material(
       color: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        side: BorderSide(color: cs.outline, width: AppTheme.outlineWidth),
-      ),
+      shape: AppTheme.outlinedShapeOf(cs),
       clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: _height),

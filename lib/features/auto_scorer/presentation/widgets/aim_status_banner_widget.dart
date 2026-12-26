@@ -46,12 +46,12 @@ class AimStatusBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        border: Border.all(
+        border: AppTheme.lines(scheme, Border.all(
           color: recognition.grade == RecognitionGrade.ready
               ? AppTheme.success(context)
               : scheme.outline,
           width: kRecognitionHaloWidth,
-        ),
+        )),
       ),
       child: Row(
         children: [

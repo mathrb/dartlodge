@@ -256,7 +256,7 @@ class TrendChartWidget extends StatelessWidget {
           for (final y in axis.lines)
             HorizontalLine(
               y: y,
-              color: cs.outline.withValues(alpha: AppTheme.opacityChartGrid),
+              color: cs.outlineVariant.withValues(alpha: AppTheme.opacityChartGrid),
               strokeWidth: 1,
             ),
         ],

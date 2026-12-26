@@ -459,10 +459,10 @@ class _VariantRow extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: isSelected
             ? AppTheme.outlinedCardDecoration(cs).copyWith(
-                border: Border.all(
+                border: AppTheme.lines(cs, Border.all(
                   color: cs.onSurface,
                   width: AppTheme.outlineWidthStrong,
-                ),
+                )),
               )
             : AppTheme.outlinedCardDecoration(cs),
         child: Material(

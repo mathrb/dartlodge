@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/utils/app_colors.dart';
 
 /// Colours of one player's row (camera-first) or column (manual board) in
-/// Cricket (DESIGN_SYSTEM.md §2.4): the active player sits on an accent tint
-/// in the dark theme and on a solid accent fill in the light one.
+/// Cricket (DESIGN_SYSTEM.md §2.4): the active player is framed in yellow chalk
+/// in the dark theme and sits on a solid accent fill in the light one.
 class CricketPlayerColors {
   const CricketPlayerColors({
     required this.name,
@@ -13,6 +13,7 @@ class CricketPlayerColors {
     required this.mark,
     required this.faint,
     this.fill,
+    this.frame,
   });
 
   factory CricketPlayerColors.of(BuildContext context, {required bool active}) {
@@ -23,17 +24,17 @@ class CricketPlayerColors {
         score: cs.onSurfaceVariant,
         secondary: cs.onSurfaceVariant,
         mark: cs.onSurface,
-        faint: cs.outline,
+        faint: cs.outlineVariant,
       );
     }
     if (cs.brightness == Brightness.dark) {
       return CricketPlayerColors(
-        fill: cs.primary.withValues(alpha: 0.12),
+        frame: cs.primary,
         name: cs.primary,
         score: cs.onSurface,
         secondary: cs.onSurfaceVariant,
         mark: cs.onSurface,
-        faint: cs.outline,
+        faint: cs.outlineVariant,
       );
     }
     return CricketPlayerColors(
@@ -46,8 +47,11 @@ class CricketPlayerColors {
     );
   }
 
-  /// Null when the player is waiting.
+  /// Null when the player is waiting, and in the dark theme.
   final Color? fill;
+
+  /// Null when the player is waiting, and in the light theme.
+  final Color? frame;
   final Color name;
   final Color score;
 

@@ -3,6 +3,7 @@ import 'package:dart_lodge/features/auto_scorer/presentation/widgets/calibration
 import 'package:dart_lodge/features/auto_scorer/presentation/widgets/skippable_footer_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/line_divider_widget.dart';
 
 /// One-time setup tips shown before the first aim (#393 setup flow). Educational
 /// only — it teaches the framing that gets the most out of the detector. Pushed
@@ -90,11 +91,7 @@ class _AutoScorerSetupTipsViewState extends State<AutoScorerSetupTipsView> {
             // The markers come first: every tip below talks about them, and until
             // #740 nothing on this screen said what they were (#736 S1.4).
             _MarkerDiagramSection(l10n: l10n),
-            const Divider(
-              height: AppSpacing.space4,
-              indent: AppSpacing.space4,
-              endIndent: AppSpacing.space4,
-            ),
+            const LineDividerWidget(),
             for (final tip in _tips(l10n)) _Tip(tip.icon, tip.title, tip.body),
             const SizedBox(height: AppSpacing.space4),
           ],

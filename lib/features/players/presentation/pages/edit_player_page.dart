@@ -136,7 +136,7 @@ class _EditPlayerPageState extends ConsumerState<EditPlayerPage> {
               foregroundColor: cs.error,
               disabledForegroundColor: cs.onSurfaceVariant,
               side: BorderSide(
-                color: deleteEnabled ? cs.error : cs.outline,
+                color: deleteEnabled ? cs.error : cs.outlineVariant,
                 width: AppTheme.outlineWidth,
               ),
             ),

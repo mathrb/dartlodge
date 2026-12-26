@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../utils/app_theme.dart';
+import '../utils/chalk.dart';
 
 /// A dashed outline around [child]: an empty dart slot (DESIGN_SYSTEM.md §2.5).
 class DashedOutlineWidget extends StatelessWidget {
@@ -18,16 +19,22 @@ class DashedOutlineWidget extends StatelessWidget {
     foregroundPainter: _DashedOutlinePainter(
       color: Theme.of(context).colorScheme.outline,
       radius: radius,
+      chalk: Theme.of(context).brightness == Brightness.dark,
     ),
     child: child,
   );
 }
 
 class _DashedOutlinePainter extends CustomPainter {
-  const _DashedOutlinePainter({required this.color, required this.radius});
+  const _DashedOutlinePainter({
+    required this.color,
+    required this.radius,
+    required this.chalk,
+  });
 
   final Color color;
   final double radius;
+  final bool chalk;
 
   static const double _dash = 5;
   static const double _gap = 4;
@@ -35,6 +42,10 @@ class _DashedOutlinePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const width = AppTheme.outlineWidth;
+    if (chalk) {
+      Chalk.dashedFrame(canvas, Offset.zero & size, color, width);
+      return;
+    }
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
@@ -55,5 +66,5 @@ class _DashedOutlinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DashedOutlinePainter old) =>
-      old.color != color || old.radius != radius;
+      old.color != color || old.radius != radius || old.chalk != chalk;
 }

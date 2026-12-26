@@ -116,9 +116,9 @@ class StatsTableWidget extends StatelessWidget {
         minHeight: row.term != null ? _glossaryRowHeight : _rowHeight,
       ),
       decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: cs.outline, width: AppTheme.dividerWidth),
-        ),
+        border: AppTheme.lines(cs, Border(
+          top: AppTheme.divider(cs),
+        )),
       ),
       padding: EdgeInsets.symmetric(
         horizontal: _edge,

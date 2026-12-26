@@ -32,9 +32,7 @@ class PlayerCardWidget extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return DecoratedBox(
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: cs.outline, width: AppTheme.dividerWidth),
-        ),
+        border: AppTheme.lines(cs, Border(bottom: AppTheme.divider(cs))),
       ),
       child: Row(
         children: [

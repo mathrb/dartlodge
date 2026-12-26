@@ -50,7 +50,7 @@ class AchievementCard extends StatelessWidget {
         children: [
           Icon(
             Icons.emoji_events_outlined,
-            color: _unlocked ? AppTheme.award(context) : cs.outline,
+            color: _unlocked ? AppTheme.award(context) : cs.outlineVariant,
             size: 28,
           ),
           const SizedBox(width: 14),
@@ -114,7 +114,7 @@ class _CounterProgress extends StatelessWidget {
           child: Container(
             height: 8,
             decoration: BoxDecoration(
-              border: Border.all(color: cs.outline),
+              border: Border.all(color: cs.outlineVariant),
               borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
             ),
             child: LinearProgressIndicator(

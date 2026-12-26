@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/utils/app_theme.dart';
+
 enum GameCategoryGlyph { x01, cricket, casual, practice }
 
 /// Line drawing of a game family (board, crossed board, dice, dart). Material
@@ -13,15 +15,15 @@ class GameCategoryIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CustomPaint(
         size: Size.square(size),
-        painter: _GlyphPainter(glyph, Theme.of(context).colorScheme.onSurface),
+        painter: _GlyphPainter(glyph, Theme.of(context).colorScheme),
       );
 }
 
 class _GlyphPainter extends CustomPainter {
-  const _GlyphPainter(this.glyph, this.color);
+  const _GlyphPainter(this.glyph, this.colorScheme);
 
   final GameCategoryGlyph glyph;
-  final Color color;
+  final ColorScheme colorScheme;
 
   static const Offset _center = Offset(12, 12);
 
@@ -29,12 +31,8 @@ class _GlyphPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // Drawn on a 24-unit grid.
     canvas.scale(size.shortestSide / 24);
-    final line = Paint()
-      ..color = color
-      ..strokeWidth = 1.7
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..style = PaintingStyle.stroke;
+    final color = colorScheme.onSurface;
+    final line = AppTheme.drawingStroke(colorScheme, color, 1.7);
 
     switch (glyph) {
       case GameCategoryGlyph.x01:
@@ -81,5 +79,5 @@ class _GlyphPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GlyphPainter old) =>
-      old.glyph != glyph || old.color != color;
+      old.glyph != glyph || old.colorScheme != colorScheme;
 }

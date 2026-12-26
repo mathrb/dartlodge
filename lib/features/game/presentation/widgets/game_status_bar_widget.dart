@@ -132,9 +132,9 @@ class GameStatusBarWidget extends StatelessWidget {
           ? EdgeInsets.only(left: narrow ? 16 : 24, right: 13)
           : const EdgeInsets.fromLTRB(24, 4, 16, 4),
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: cs.outline, width: AppTheme.outlineWidth),
-        ),
+        border: AppTheme.lines(cs, Border(
+          bottom: AppTheme.outline(cs),
+        )),
       ),
       child: Row(
         children: [

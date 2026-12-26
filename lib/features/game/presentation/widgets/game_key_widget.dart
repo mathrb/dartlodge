@@ -34,6 +34,7 @@ class GameKeyWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final borderRadius = BorderRadius.circular(radius);
     return Material(
       type: MaterialType.transparency,
@@ -50,9 +51,16 @@ class GameKeyWidget extends StatelessWidget {
               borderRadius: borderRadius,
               border: outlineWidth == null
                   ? null
-                  : Border.all(
-                      color: Theme.of(context).colorScheme.outline,
-                      width: outlineWidth!,
+                  : AppTheme.lines(
+                      cs,
+                      Border.all(
+                        // Dozens of white frames side by side would drown the
+                        // figures of a full keypad (§2.5).
+                        color: outlineWidth! > AppTheme.dividerWidth
+                            ? cs.outline
+                            : cs.outlineVariant,
+                        width: outlineWidth!,
+                      ),
                     ),
             ),
             child: Center(child: child),

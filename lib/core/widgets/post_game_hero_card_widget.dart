@@ -117,7 +117,7 @@ class PostGameHeroCard extends StatelessWidget {
               _figures(
                 cs,
                 width: statsWidth,
-                border: Border(left: _line(cs)),
+                border: AppTheme.lines(cs, Border(left: _line(cs))),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -144,7 +144,7 @@ class PostGameHeroCard extends StatelessWidget {
           _header(cs, measure, width),
           _figures(
             cs,
-            border: Border(top: _line(cs)),
+            border: AppTheme.lines(cs, Border(top: _line(cs))),
             child: _grid(
               twoColumns:
                   _statWidth(context, measure, cs, largeFirst: false) * 2 +
@@ -157,8 +157,7 @@ class PostGameHeroCard extends StatelessWidget {
     },
   );
 
-  static BorderSide _line(ColorScheme cs) =>
-      BorderSide(color: cs.outline, width: AppTheme.outlineWidth);
+  static BorderSide _line(ColorScheme cs) => AppTheme.outline(cs);
 
   Widget _figures(
     ColorScheme cs, {

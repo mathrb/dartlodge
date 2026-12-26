@@ -2,8 +2,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_theme.dart';
+import '../../../../core/utils/chalk.dart';
+import '../../../../core/widgets/chalk_bar_widget.dart';
 import 'camera_first_density.dart';
 import 'cricket_mark_painter.dart';
 import 'cricket_player_colors.dart';
@@ -32,8 +35,9 @@ typedef CricketMarksRow = ({
 ///
 /// The active row is highlighted (DESIGN_SYSTEM.md §2.4). Marks use the text
 /// colour, a number without marks shows a dot. A **dead** target (closed by
-/// every player) renders its header struck through and its marks faded: at a
-/// glance, nowhere useful to aim.
+/// every player) has its marks faded and a chalk bar drawn over them in the dark
+/// theme, its header struck through in the light one: at a glance, nowhere
+/// useful to aim.
 ///
 /// Game-state-free: the board resolves `targets` (display order, 25 = Bull)
 /// and each player's per-target [marks] / score, so the widget is testable in
@@ -106,17 +110,28 @@ class CricketMarksStripWidget extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               _header(context, compact: compact, scoreWidth: scoreWidth),
-              for (final r in rows)
-                _row(
-                  context,
-                  r,
-                  compact: compact,
-                  height: rowHeight,
-                  glyphSize: glyphSize,
-                  nameSize: nameSize,
-                  scoreStyle: scoreStyle,
-                  scoreWidth: scoreWidth,
-                ),
+              Stack(
+                children: [
+                  Column(
+                    children: [
+                      for (final (i, r) in rows.indexed)
+                        _row(
+                          context,
+                          r,
+                          seat: i,
+                          compact: compact,
+                          height: rowHeight,
+                          glyphSize: glyphSize,
+                          nameSize: nameSize,
+                          scoreStyle: scoreStyle,
+                          scoreWidth: scoreWidth,
+                        ),
+                    ],
+                  ),
+                  if (targets.indexed.any((t) => _isDead(t.$1)))
+                    Positioned.fill(child: _bars(scoreWidth)),
+                ],
+              ),
             ],
           );
         },
@@ -161,6 +176,7 @@ class CricketMarksStripWidget extends StatelessWidget {
     required double scoreWidth,
   }) {
     final cs = Theme.of(context).colorScheme;
+    final chalk = cs.brightness == Brightness.dark;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         _innerPadding,
@@ -182,8 +198,12 @@ class CricketMarksStripWidget extends StatelessWidget {
                     style: AppTextStyles.segmentButton.copyWith(
                       fontSize: 22,
                       height: 1,
-                      color: _isDead(i) ? cs.outline : cs.onSurface,
-                      decoration: _isDead(i)
+                      color: !_isDead(i)
+                          ? cs.onSurface
+                          : chalk
+                          ? AppColorsDark.closed
+                          : cs.outline,
+                      decoration: _isDead(i) && !chalk
                           ? TextDecoration.lineThrough
                           : null,
                     ),
@@ -197,9 +217,32 @@ class CricketMarksStripWidget extends StatelessWidget {
     );
   }
 
+  /// One bar down the marks of each dead target, laid out as the rows are.
+  Widget _bars(double scoreWidth) => IgnorePointer(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: _innerPadding),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(width: _nameWidth),
+          for (var i = 0; i < targets.length; i++)
+            Expanded(
+              child: ChalkBarWidget(
+                visible: _isDead(i),
+                direction: Axis.vertical,
+                child: const SizedBox.expand(),
+              ),
+            ),
+          SizedBox(width: scoreWidth),
+        ],
+      ),
+    ),
+  );
+
   Widget _row(
     BuildContext context,
     CricketMarksRow r, {
+    required int seat,
     required bool compact,
     required double height,
     required double glyphSize,
@@ -226,6 +269,10 @@ class CricketMarksStripWidget extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: _innerPadding),
       decoration: BoxDecoration(
         color: colors.fill,
+        border: switch (colors.frame) {
+          final color? => ChalkBorder(Border.all(color: color, width: 2)),
+          null => null,
+        },
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
       ),
       child: Row(
@@ -278,6 +325,10 @@ class CricketMarksStripWidget extends StatelessWidget {
                           _marksAt(r, i),
                           dead: _isDead(i),
                         ),
+                        chalkSeed:
+                            Theme.of(context).brightness == Brightness.dark
+                            ? targets[i] * 10 + seat
+                            : null,
                       ),
                     ),
                   ),

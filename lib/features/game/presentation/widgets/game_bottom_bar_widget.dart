@@ -34,9 +34,9 @@ class GameBottomBarWidget extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: cs.surface,
-        border: Border(
-          top: BorderSide(color: cs.outline, width: AppTheme.outlineWidth),
-        ),
+        border: AppTheme.lines(cs, Border(
+          top: AppTheme.outline(cs),
+        )),
       ),
       child: SafeArea(
         top: false,

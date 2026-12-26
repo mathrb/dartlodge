@@ -57,9 +57,12 @@ class AimExplanationPanel extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        border: Border.all(
-          color: theme.colorScheme.outline,
-          width: AppTheme.outlineWidth,
+        border: AppTheme.lines(
+          theme.colorScheme,
+          Border.all(
+            color: theme.colorScheme.outline,
+            width: AppTheme.outlineWidth,
+          ),
         ),
       ),
       child: Padding(

@@ -96,9 +96,7 @@ class AimControlsWidget extends StatelessWidget {
                     color: scheme.outline,
                     width: AppTheme.outlineWidth,
                   ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-                  ),
+                  shape: AppTheme.outlinedShapeOf(scheme),
                 ),
                 onPressed: capturing ? null : onCapture,
                 icon: capturing

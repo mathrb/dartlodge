@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/stat_formatter.dart';
+import '../../../../core/utils/app_theme.dart';
 import '../../../../core/widgets/dartboard_face_painter.dart';
 
 /// Hit rate of each number in Around the Clock, written around a line-drawn
@@ -70,9 +71,7 @@ class _AtcBoardPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = size.center(Offset.zero);
     final unit = size.shortestSide / 2 / _halfWidth;
-    final stroke = Paint()
-      ..color = colorScheme.outline
-      ..style = PaintingStyle.stroke;
+    final stroke = AppTheme.drawingStroke(colorScheme, colorScheme.outline, 1);
 
     for (var i = 0; i < rates.length; i++) {
       final start = boardSegmentStartAngle(i) + kBoardDisplayRotation;

@@ -164,7 +164,7 @@ class _OneLineChip extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: padding),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        border: Border.all(color: cs.outline, width: AppTheme.outlineWidth),
+        border: AppTheme.lines(cs, Border.fromBorderSide(AppTheme.outline(cs))),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

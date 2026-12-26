@@ -72,18 +72,19 @@ abstract final class AppColorsDark {
   static const surfaceContainerHighest = tone;
 
   // Text
-  static const onSurface = Color(0xFFF4F3EC);
-  static const onSurfaceVariant = Color(0xFFB6C2BE);
+  static const onSurface = Color(0xFFFFFFFF);
+  static const onSurfaceVariant = Color(0xFFCBD5D1);
 
   // Outlines and dividers. Drawn at full opacity (§2.5).
-  static const outline = Color(0xFF6F827E);
-  static const outlineVariant = outline;
+  // `outlineVariant` is what must stay faint: dots, faded marks, idle tracks.
+  static const outline = onSurface;
+  static const outlineVariant = Color(0xFF6F827E);
 
   // Dialog and sheet barrier (§2.3).
   static const scrim = Color(0x990A1210);
 
   // Accent (§1, P4)
-  static const primary = Color(0xFFFFDD6E);
+  static const primary = Color(0xFFFFD94F);
   static const onPrimary = surface;
   static const primaryContainer = primary;
   static const onPrimaryContainer = onPrimary;
@@ -105,6 +106,8 @@ abstract final class AppColorsDark {
 
   // Game-specific semantic tokens (§2.6)
   static const cameraArea = Color(0xFF1B2725);
+  // Keys of a Cricket number closed by everybody (§2.6).
+  static const closed = Color(0xFF8FA09B);
   static const checkoutHighlight = primary;
   static const success = Color(0xFF8FD6B4);
   static const onSuccess = surface;

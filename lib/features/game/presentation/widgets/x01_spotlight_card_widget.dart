@@ -97,9 +97,12 @@ class X01SpotlightCardWidget extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-          border: Border.all(
-            color: Color.lerp(cs.primary, cs.error, bustFlashAnim.value)!,
-            width: AppTheme.outlineWidthStrong,
+          border: AppTheme.lines(
+            cs,
+            Border.all(
+              color: Color.lerp(cs.primary, cs.error, bustFlashAnim.value)!,
+              width: AppTheme.outlineWidthStrong,
+            ),
           ),
         ),
         child: child,
