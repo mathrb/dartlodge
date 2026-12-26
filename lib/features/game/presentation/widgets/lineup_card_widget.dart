@@ -150,9 +150,9 @@ class _HandicapButton extends StatelessWidget {
               horizontal: AppSpacing.space3,
               vertical: AppSpacing.space1,
             ),
-            decoration: BoxDecoration(
-              color: cs.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
+            decoration: AppTheme.blockDecoration(
+              cs,
+              radius: AppTheme.radiusSmall,
             ),
             child: Center(
               widthFactor: 1,

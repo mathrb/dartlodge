@@ -792,7 +792,7 @@ class _ChoiceRow<T> extends StatelessWidget {
   }
 }
 
-/// Tone block at the top of the page while auto-scoring is off.
+/// Block at the top of the page while auto-scoring is off.
 class _OffNotice extends StatelessWidget {
   const _OffNotice(this.text);
 
@@ -809,10 +809,7 @@ class _OffNotice extends StatelessWidget {
         AppSpacing.space3,
       ),
       padding: const EdgeInsets.all(AppSpacing.space3),
-      decoration: BoxDecoration(
-        color: cs.surfaceContainer,
-        borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-      ),
+      decoration: AppTheme.blockDecoration(cs),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.space3,

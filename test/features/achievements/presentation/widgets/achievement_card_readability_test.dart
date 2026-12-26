@@ -160,7 +160,7 @@ void main() {
         (tester) async {
       final c = await dateColor(tester, dark: true);
       expect(c, AppColorsDark.onSurfaceVariant);
-      expect(_contrast(c!, AppColorsDark.surfaceContainer),
+      expect(_contrast(c!, AppColorsDark.surface),
           greaterThanOrEqualTo(4.5));
     });
   });

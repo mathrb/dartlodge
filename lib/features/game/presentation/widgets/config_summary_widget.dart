@@ -25,9 +25,9 @@ class ConfigSummaryWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Material(
-      color: cs.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-      clipBehavior: Clip.antiAlias,
+      color: AppTheme.blockColor(cs),
+      shape: AppTheme.blockShape(cs),
+      clipBehavior: AppTheme.outlineClip(cs),
       child: InkWell(
         onTap: onEdit,
         child: ConstrainedBox(

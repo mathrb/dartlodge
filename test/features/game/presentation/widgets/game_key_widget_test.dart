@@ -4,6 +4,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:dart_lodge/core/utils/app_colors.dart';
+import 'package:dart_lodge/core/utils/app_theme.dart';
+import 'package:dart_lodge/core/utils/chalk.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/game_key_widget.dart';
 
 void main() {
@@ -20,7 +23,6 @@ void main() {
                   Expanded(
                     child: GameKeyWidget(
                       onTap: enabled ? () => taps.add(k) : null,
-                      fill: Colors.grey,
                       child: Text(k),
                     ),
                   ),
@@ -49,5 +51,38 @@ void main() {
     await tester.pumpWidget(twoKeys(taps, enabled: false));
     await tester.tapAt(const Offset(25, 25));
     expect(taps, isEmpty);
+  });
+
+  Future<BoxDecoration> drawn(
+    WidgetTester tester,
+    ThemeData theme,
+    GameKeyStyle style,
+  ) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: theme,
+      home: GameKeyWidget(onTap: () {}, style: style, child: const Text('20')),
+    ));
+    await tester.pumpAndSettle();
+    return tester.widget<Ink>(find.byType(Ink)).decoration! as BoxDecoration;
+  }
+
+  testWidgets('on slate, tone and outlined keys are the same chalk frame',
+      (tester) async {
+    final tone = await drawn(tester, AppTheme.dark(), GameKeyStyle.tone);
+    final outlined =
+        await drawn(tester, AppTheme.dark(), GameKeyStyle.outlined);
+    expect(tone.border, isA<ChalkBorder>());
+    expect(tone.border!.top, outlined.border!.top);
+    expect(tone.color ?? Colors.transparent, Colors.transparent);
+
+    final bare = await drawn(tester, AppTheme.dark(), GameKeyStyle.bare);
+    expect(bare.border, isNull);
+  });
+
+  testWidgets('on paper, a tone key is filled and has no outline',
+      (tester) async {
+    final tone = await drawn(tester, AppTheme.light(), GameKeyStyle.tone);
+    expect(tone.color, AppColors.surfaceContainer);
+    expect(tone.border, isNull);
   });
 }

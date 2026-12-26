@@ -42,6 +42,24 @@ void main() {
     expect(ChalkBorder(border).dimensions, border.dimensions);
   });
 
+  testWidgets('an Ink is not larger in chalk than without an outline',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: dark,
+      home: Material(
+        child: Center(
+          child: Ink(
+            decoration: ShapeDecoration(
+              shape: AppTheme.blockShape(dark.colorScheme),
+            ),
+            child: const SizedBox(width: 44, height: 30),
+          ),
+        ),
+      ),
+    ));
+    expect(tester.getSize(find.byType(Ink)), const Size(44, 30));
+  });
+
   test('a frame is drawn the same every time, wherever it is', () async {
     void frame(Canvas canvas, Offset at) =>
         Chalk.frame(canvas, at & const Size(80, 50), border);

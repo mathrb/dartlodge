@@ -54,9 +54,9 @@ class AchievementsEntryWidget extends ConsumerWidget {
   Widget _row(BuildContext context, ColorScheme cs, TextTheme tt,
       AppLocalizations l10n, bool anyUnlocked, String subtitle) {
     return Material(
-      color: cs.surfaceContainer,
-      borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-      clipBehavior: Clip.antiAlias,
+      color: AppTheme.blockColor(cs),
+      shape: AppTheme.blockShape(cs),
+      clipBehavior: AppTheme.outlineClip(cs),
       child: InkWell(
         onTap: () => context.push(GameRoutes.achievements(playerId)),
         child: Padding(

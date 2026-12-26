@@ -850,9 +850,8 @@ void main() {
           (w) => w is Semantics && w.properties.label == name);
       final key = tester.widget<GameKeyWidget>(find.descendant(
           of: semantics, matching: find.byType(GameKeyWidget)));
-      expect(key.fill, dots == 0 ? AppColors.surfaceContainer : null,
+      expect(key.style, dots == 0 ? GameKeyStyle.tone : GameKeyStyle.outlined,
           reason: name);
-      expect(key.outlineWidth, dots == 0 ? isNull : isNotNull, reason: name);
       final dotRow = find.descendant(
           of: semantics, matching: find.byType(DotRow));
       if (dots == 0) {

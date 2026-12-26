@@ -43,8 +43,8 @@ class CricketUnifiedTableWidget extends StatelessWidget {
 
   /// Correction mode (#590): keep closed-row input cells tappable so a dart
   /// that itself closed the number can be re-targeted. Live input leaves this
-  /// false (you cannot score an already-closed number). The keys keep their
-  /// fill, since they work, and still look closed.
+  /// false (you cannot score an already-closed number). The keys stay
+  /// blocks, since they work, and still look closed.
   final bool allowClosedRows;
 
   /// Render order: the active 6 numbers descending, then Bull (25) last.
@@ -288,7 +288,7 @@ class _HeaderRow extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 6, bottom: 2),
                 child: GameKeyWidget(
                   onTap: onMiss,
-                  outlineWidth: AppTheme.outlineWidth,
+                  style: GameKeyStyle.outlined,
                   radius: AppTheme.radiusMedium,
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
@@ -547,7 +547,7 @@ class _InputKey extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final chalk = cs.brightness == Brightness.dark;
-    // In a correction the key keeps its fill, where that grey is too dark.
+    // In a correction the key can be tapped, so it stays easy to read.
     final dotColor = dead && chalk && onTap == null
         ? AppColorsDark.closed
         : cs.onSurfaceVariant;
@@ -559,7 +559,7 @@ class _InputKey extends StatelessWidget {
             : '',
         child: GameKeyWidget(
           onTap: onTap,
-          fill: onTap == null ? null : cs.surfaceContainer,
+          style: onTap == null ? GameKeyStyle.bare : GameKeyStyle.tone,
           inset: _keyInset,
           // At large text the label and its dots scale down together on one
           // line instead of stacking "20" as "2" / "0".

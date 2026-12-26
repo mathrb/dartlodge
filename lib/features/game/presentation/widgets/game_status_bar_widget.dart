@@ -190,7 +190,7 @@ class GameStatusBarWidget extends StatelessWidget {
   }
 }
 
-/// One dart of the visit: a tone badge once thrown, a dashed outline before.
+/// One dart of the visit: a block once thrown, a dashed outline before.
 /// Its touch area is the whole height of the bar and half of the gap on each
 /// side.
 class _DartSlot extends StatelessWidget {
@@ -249,9 +249,9 @@ class _DartSlot extends StatelessWidget {
     badge = thrown
         // Ink, not a filled Container, which would hide the ripple.
         ? Ink(
-            decoration: BoxDecoration(
-              color: cs.surfaceContainer,
-              borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
+            decoration: ShapeDecoration(
+              color: AppTheme.blockColor(cs),
+              shape: AppTheme.blockShape(cs, radius: AppTheme.radiusSmall),
             ),
             child: badge,
           )

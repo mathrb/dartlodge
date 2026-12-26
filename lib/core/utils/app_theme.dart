@@ -77,11 +77,11 @@ abstract final class AppTheme {
         titleTextStyle: tt.headlineMedium?.copyWith(color: cs.onSurface),
       ),
       cardTheme: CardThemeData(
-        color: cs.surfaceContainer,
+        color: blockColor(cs),
         surfaceTintColor: Colors.transparent,
         shadowColor: Colors.transparent,
         elevation: 0,
-        shape: controlShape,
+        shape: blockShape(cs),
       ),
       dividerTheme: DividerThemeData(
         color: cs.outline,
@@ -90,12 +90,16 @@ abstract final class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: ButtonStyle(
           textStyle: WidgetStatePropertyAll(tt.labelLarge),
-          shape: const WidgetStatePropertyAll(controlShape),
+          shape: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.disabled)
+                ? blockShape(cs, color: cs.outlineVariant)
+                : controlShape,
+          ),
           minimumSize: const WidgetStatePropertyAll(Size(64, 48)),
           elevation: const WidgetStatePropertyAll(0),
           backgroundColor: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.disabled)
-                ? cs.surfaceContainer
+                ? blockColor(cs)
                 : cs.primary,
           ),
           foregroundColor: WidgetStateProperty.resolveWith(
@@ -157,7 +161,7 @@ abstract final class AppTheme {
         color: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
               ? cs.onSurface
-              : cs.surfaceContainer,
+              : blockColor(cs),
         ),
         checkmarkColor: cs.surface,
         labelStyle: tt.labelMedium?.copyWith(
@@ -167,8 +171,8 @@ abstract final class AppTheme {
                 : cs.onSurface,
           ),
         ),
-        side: BorderSide.none,
-        shape: controlShape,
+        side: blockShape(cs).side,
+        shape: blockShape(cs),
         elevation: 0,
         pressElevation: 0,
       ),
@@ -492,6 +496,11 @@ abstract final class AppTheme {
           side: side ?? outline(cs),
         );
 
+  /// Clip of a [Material] with an outline. It would cut the outer half of a
+  /// chalk line, whose corners are nearly square: ink needs no clip there.
+  static Clip outlineClip(ColorScheme cs) =>
+      cs.brightness == Brightness.dark ? Clip.none : Clip.antiAlias;
+
   /// Same as [lines] for the dividers between the rows of a [Table].
   static TableBorder tableLines(ColorScheme cs) =>
       cs.brightness == Brightness.dark
@@ -516,10 +525,48 @@ abstract final class AppTheme {
           ..style = PaintingStyle.stroke);
 
   /// Outlined card: a 1.5 dp outline, no fill (DESIGN_SYSTEM.md §2.5).
-  static BoxDecoration outlinedCardDecoration(ColorScheme cs) => BoxDecoration(
+  static BoxDecoration outlinedCardDecoration(
+    ColorScheme cs, {
+    Color? color,
+  }) => BoxDecoration(
     borderRadius: BorderRadius.circular(radiusMedium),
-    border: lines(cs, Border.fromBorderSide(outline(cs))),
+    border: lines(
+      cs,
+      Border.fromBorderSide(outline(cs).copyWith(color: color)),
+    ),
   );
+
+  /// A block (card, key, chip, badge) is a chalk frame on slate and a tone fill
+  /// on paper (DESIGN_SYSTEM.md §2.5). This is its fill; the frame comes from
+  /// [blockShape] or [blockDecoration].
+  static Color blockColor(ColorScheme cs) => cs.brightness == Brightness.dark
+      ? Colors.transparent
+      : cs.surfaceContainer;
+
+  /// Shape of a block for a [Material], to use with [blockColor]. [color] is
+  /// the chalk, [ColorScheme.outline] by default.
+  static OutlinedBorder blockShape(
+    ColorScheme cs, {
+    Color? color,
+    double radius = radiusMedium,
+  }) => outlinedShapeOf(
+    cs,
+    radius: radius,
+    side: cs.brightness == Brightness.dark
+        ? BorderSide(color: color ?? cs.outline, width: outlineWidth)
+        : BorderSide.none,
+  );
+
+  /// Same as [blockColor] and [blockShape] for a [Container].
+  static BoxDecoration blockDecoration(
+    ColorScheme cs, {
+    double radius = radiusMedium,
+  }) => cs.brightness == Brightness.dark
+      ? outlinedCardDecoration(cs)
+      : BoxDecoration(
+          color: cs.surfaceContainer,
+          borderRadius: BorderRadius.circular(radius),
+        );
 
   /// Filled button that confirms a deletion. Only in a confirmation dialog
   /// (DESIGN_SYSTEM.md §7.2).

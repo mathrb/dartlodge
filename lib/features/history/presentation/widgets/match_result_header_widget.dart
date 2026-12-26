@@ -86,8 +86,6 @@ class MatchResultHeaderWidget extends StatelessWidget {
                 alignment: AlignmentDirectional.centerStart,
                 child: _Badge(
                   state,
-                  color: cs.surfaceContainer,
-                  onColor: cs.onSurface,
                 ),
               ),
             ],
@@ -153,8 +151,7 @@ class MatchResultHeaderWidget extends StatelessWidget {
               isWinner
                   ? _Badge(
                       l10n.summaryWinner,
-                      color: cs.primary,
-                      onColor: cs.onPrimary,
+                      winner: true,
                     )
                   : Padding(
                       padding: const EdgeInsets.symmetric(vertical: 2),
@@ -216,11 +213,10 @@ class GameCaptionRow extends StatelessWidget {
 }
 
 class _Badge extends StatelessWidget {
-  const _Badge(this.text, {required this.color, required this.onColor});
+  const _Badge(this.text, {this.winner = false});
 
   final String text;
-  final Color color;
-  final Color onColor;
+  final bool winner;
 
   static const double padding = AppSpacing.space2;
   static final TextStyle style = AppTextStyles.labelSmall.copyWith(
@@ -228,12 +224,23 @@ class _Badge extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: padding, vertical: 2),
-    decoration: BoxDecoration(
-      color: color,
-      borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-    ),
-    child: Text(text, style: style.copyWith(color: onColor)),
-  );
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    // Not a Container, which would add the outline to its padding.
+    return DecoratedBox(
+      decoration: winner
+          ? BoxDecoration(
+              color: cs.primary,
+              borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
+            )
+          : AppTheme.blockDecoration(cs, radius: AppTheme.radiusSmall),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: padding, vertical: 2),
+        child: Text(
+          text,
+          style: style.copyWith(color: winner ? cs.onPrimary : cs.onSurface),
+        ),
+      ),
+    );
+  }
 }

@@ -32,7 +32,7 @@ class SegmentedChoiceWidget<T> extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     return Material(
       color: Colors.transparent,
-      clipBehavior: Clip.antiAlias,
+      clipBehavior: AppTheme.outlineClip(cs),
       shape: AppTheme.outlinedShapeOf(cs),
       child: SizedBox(
         height: height,

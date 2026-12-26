@@ -160,7 +160,6 @@ class _SimplifiedDartInputGridWidgetState
     label: '$n',
     child: GameKeyWidget(
       onTap: widget.enabled ? () => _tapNumber(n) : null,
-      fill: Theme.of(context).colorScheme.surfaceContainer,
       child: _dottedLabel('$n'),
     ),
   );
@@ -169,7 +168,6 @@ class _SimplifiedDartInputGridWidgetState
   /// like a number: single bull by default, double bull when Double is armed.
   /// There is no triple bull, so it is disabled while Triple is armed.
   Widget _bullKey(AppLocalizations l10n) {
-    final cs = Theme.of(context).colorScheme;
     final unavailable = _armed == _Armed.triple;
     return Semantics(
       label: l10n.gameSegmentBull,
@@ -180,7 +178,6 @@ class _SimplifiedDartInputGridWidgetState
         onTap: widget.enabled && !unavailable
             ? () => _tapSpecial(_armed == _Armed.double ? 'DB' : 'SB')
             : null,
-        fill: cs.surfaceContainer,
         child: ExcludeSemantics(
           child: unavailable
               ? Opacity(
@@ -231,7 +228,6 @@ class _SimplifiedDartInputGridWidgetState
     required VoidCallback onTap,
     bool? armed,
   }) {
-    final cs = Theme.of(context).colorScheme;
     return Semantics(
       label: label,
       button: true,
@@ -240,8 +236,7 @@ class _SimplifiedDartInputGridWidgetState
         onTap: widget.enabled ? onTap : null,
         inset: 3,
         radius: AppTheme.radiusMedium,
-        fill: armed == true ? cs.onSurface : null,
-        outlineWidth: AppTheme.outlineWidth,
+        style: armed == true ? GameKeyStyle.selected : GameKeyStyle.outlined,
         // The key's name is the same word: say it once.
         child: ExcludeSemantics(
           child: FittedBox(

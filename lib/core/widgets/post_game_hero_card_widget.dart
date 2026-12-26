@@ -222,15 +222,22 @@ class PostGameHeroCard extends StatelessWidget {
               : MainAxisAlignment.start,
           children: [
             if (badge != null) ...[
-              Container(
-                padding: _badgePadding,
-                decoration: BoxDecoration(
-                  color: muted ? cs.surfaceContainer : cs.primary,
-                  borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-                ),
-                child: Text(
-                  badge!,
-                  style: _badgeStyle(muted ? cs.onSurface : cs.onPrimary),
+              // Not a Container, which would add the outline to its padding.
+              DecoratedBox(
+                decoration: muted
+                    ? AppTheme.blockDecoration(cs, radius: AppTheme.radiusSmall)
+                    : BoxDecoration(
+                        color: cs.primary,
+                        borderRadius: BorderRadius.circular(
+                          AppTheme.radiusSmall,
+                        ),
+                      ),
+                child: Padding(
+                  padding: _badgePadding,
+                  child: Text(
+                    badge!,
+                    style: _badgeStyle(muted ? cs.onSurface : cs.onPrimary),
+                  ),
                 ),
               ),
               const SizedBox(height: AppSpacing.space4),

@@ -245,7 +245,7 @@ class _CapturedBadge extends StatelessWidget {
   }
 }
 
-/// A single large dart slot: a filled badge for a thrown dart, an "enter dart"
+/// A single large dart slot: a block for a thrown dart, an "enter dart"
 /// affordance for a tappable empty slot, or an inert placeholder otherwise.
 class _DartSlot extends StatelessWidget {
   const _DartSlot({
@@ -272,12 +272,15 @@ class _DartSlot extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
     final compact = CameraFirstDensity.compactOf(context);
-    final radius = BorderRadius.circular(AppTheme.radiusMedium);
 
-    Widget slot({Color? color, Widget? child}) => Material(
-      color: color ?? Colors.transparent,
-      borderRadius: radius,
-      clipBehavior: Clip.antiAlias,
+    Widget slot({bool thrown = false, Widget? child}) => Material(
+      color: thrown ? AppTheme.blockColor(cs) : Colors.transparent,
+      shape: thrown
+          ? AppTheme.blockShape(cs)
+          : RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
+            ),
+      clipBehavior: AppTheme.outlineClip(cs),
       child: InkWell(
         onTap: onTap,
         child: SizedBox(
@@ -290,7 +293,7 @@ class _DartSlot extends StatelessWidget {
 
     if (segment.isNotEmpty) {
       return slot(
-        color: cs.surfaceContainer,
+        thrown: true,
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Padding(

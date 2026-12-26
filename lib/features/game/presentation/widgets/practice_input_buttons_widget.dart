@@ -180,8 +180,7 @@ class _TargetKeyWidget extends StatelessWidget {
         opacity: cell.outOfPlay ? 0.38 : 1,
         child: GameKeyWidget(
           onTap: onTap,
-          fill: miss ? null : cs.surfaceContainer,
-          outlineWidth: miss ? AppTheme.outlineWidth : null,
+          style: miss ? GameKeyStyle.outlined : GameKeyStyle.tone,
           inset: 3,
           radius: AppTheme.radiusMedium,
           child: Padding(

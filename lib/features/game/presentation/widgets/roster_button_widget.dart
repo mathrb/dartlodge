@@ -46,7 +46,7 @@ class RosterButtonWidget extends StatelessWidget {
       enabled: !disabled,
       child: Material(
         color: selected ? cs.onSurface : Colors.transparent,
-        clipBehavior: Clip.antiAlias,
+        clipBehavior: AppTheme.outlineClip(cs),
         shape: AppTheme.outlinedShapeOf(
           cs,
           side: selected ? BorderSide.none : null,

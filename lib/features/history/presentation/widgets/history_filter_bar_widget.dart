@@ -244,7 +244,7 @@ class _FilterField extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       shape: AppTheme.outlinedShapeOf(cs),
-      clipBehavior: Clip.antiAlias,
+      clipBehavior: AppTheme.outlineClip(cs),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: _height),
         child: Stack(
