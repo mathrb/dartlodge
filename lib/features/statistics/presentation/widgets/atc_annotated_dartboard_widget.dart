@@ -71,7 +71,12 @@ class _AtcBoardPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = size.center(Offset.zero);
     final unit = size.shortestSide / 2 / _halfWidth;
-    final stroke = AppTheme.drawingStroke(colorScheme, colorScheme.outline, 1);
+    final stroke = AppTheme.drawingStroke(
+      colorScheme,
+      colorScheme.outline,
+      1,
+      paperWidth: 0,
+    );
 
     for (var i = 0; i < rates.length; i++) {
       final start = boardSegmentStartAngle(i) + kBoardDisplayRotation;

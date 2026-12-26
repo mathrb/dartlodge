@@ -547,7 +547,10 @@ class _InputKey extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final chalk = cs.brightness == Brightness.dark;
-    final dotColor = dead && chalk ? AppColorsDark.closed : cs.onSurfaceVariant;
+    // In a correction the key keeps its fill, where that grey is too dark.
+    final dotColor = dead && chalk && onTap == null
+        ? AppColorsDark.closed
+        : cs.onSurfaceVariant;
     return Semantics(
       label: semanticLabel,
       child: Tooltip(

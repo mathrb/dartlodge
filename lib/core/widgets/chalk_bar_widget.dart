@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../utils/chalk.dart';
 
 /// Crosses out [child] with one stroke of white chalk: a Cricket number closed
-/// by every player (DESIGN_SYSTEM.md §2.6). Dark theme only.
+/// by every player (DESIGN_SYSTEM.md §2.4). Dark theme only.
 class ChalkBarWidget extends StatelessWidget {
   const ChalkBarWidget({
     required this.visible,

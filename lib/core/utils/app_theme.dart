@@ -498,13 +498,19 @@ abstract final class AppTheme {
       ? ChalkTableBorder(between: divider(cs))
       : TableBorder(horizontalInside: divider(cs));
 
-  /// Paint for the lines of a drawing (dartboard, game icon).
-  static Paint drawingStroke(ColorScheme cs, Color color, double width) =>
+  /// Paint for the lines of a drawing (dartboard, game icon). On paper,
+  /// [paperWidth] replaces [width]; 0 is a hairline.
+  static Paint drawingStroke(
+    ColorScheme cs,
+    Color color,
+    double width, {
+    double? paperWidth,
+  }) =>
       cs.brightness == Brightness.dark
       ? Chalk.stroke(color, width)
       : (Paint()
           ..color = color
-          ..strokeWidth = width
+          ..strokeWidth = paperWidth ?? width
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round
           ..style = PaintingStyle.stroke);

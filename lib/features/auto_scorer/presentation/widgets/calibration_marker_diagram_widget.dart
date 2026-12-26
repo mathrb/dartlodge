@@ -191,12 +191,7 @@ class _CalibrationMarkerDiagramPainter extends CustomPainter {
       ..translate(center.dx, center.dy)
       ..rotate(kBoardDisplayRotation)
       ..translate(-center.dx, -center.dy);
-    final wire = chalk
-        ? Chalk.stroke(lineColor, 1)
-        : (Paint()
-            ..color = lineColor
-            ..style = PaintingStyle.stroke);
-    paintDartboardWires(canvas, center, rim / kBoardRDoubleOuter, wire);
+    paintDartboardWires(canvas, center, rim / kBoardRDoubleOuter, _linePaint());
     canvas.restore();
 
     final neighbours = {
@@ -229,11 +224,15 @@ class _CalibrationMarkerDiagramPainter extends CustomPainter {
     }
   }
 
+  Paint _linePaint() => chalk
+      ? Chalk.stroke(lineColor, 1)
+      : (Paint()
+          ..color = lineColor
+          ..style = PaintingStyle.stroke);
+
   void _paintLive(Canvas canvas, Offset center, double half) {
     final rim = half * _liveRimFraction;
-    final ring = Paint()
-      ..color = lineColor
-      ..style = PaintingStyle.stroke;
+    final ring = _linePaint();
     canvas.drawCircle(center, rim, ring..strokeWidth = half / 16);
     canvas.drawCircle(center, rim * 0.55, ring..strokeWidth = half / 24);
     canvas.drawCircle(center, half / 12, Paint()..color = lineColor);

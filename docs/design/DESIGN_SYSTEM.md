@@ -90,7 +90,7 @@ The Encre outline and the faint colour are below 3:1 on the tone, so a line draw
 | Active player's name on a board | accent text, no fill | white on an accent badge (`radiusSmall`, padding 8h / 1v) |
 | Lines | hand-drawn chalk (§2.5) | straight, rounded corners |
 | Active row or column (Cricket) | yellow chalk frame around the whole row or column, no fill; name and score in accent and text colours | solid accent fill; name `#FFDD6E`, score and marks `#FFFFFF`, secondary `#BAD0C8`, dots and faded marks `#7FA196`. No `onSurface` text or mark on this fill |
-| Number closed by everybody (Cricket) | marks faded to `outlineVariant`, one white chalk bar across them, never across the number; number and dots `#8FA09B` | marks faded, number struck through |
+| Number closed by everybody (Cricket) | marks faded to `outlineVariant`, one white chalk bar across them, never across the number; number and dots `#8FA09B`, secondary text in a correction | marks faded, number struck through |
 | Checkout route (camera-first band) | text colour, accent chalk underline | text colour on `#FFE27A`, `radiusSmall` |
 | Visit total | accent | accent |
 
@@ -104,7 +104,7 @@ Contrast: 5.0:1 for a closed number on slate; 7.5:1 for the yellow name and 6.1:
 - Empty dart slot or empty drop area: 1.5 dp dashed `outline`.
 - Divider between rows: 1 dp `outline`.
 
-**Chalk (Ardoise only).** Every line above is drawn by hand: a slightly uneven stroke with grain, the sides of a frame crossing at its corners, so radii (§6) apply to fills only. It takes the room of the straight line and is drawn a little wider, because the grain costs it weight. A stroke is one colour from end to end. It depends only on the size of its box: it never trembles, on a rebuild or a scroll. Drawings (dartboards, game icons, Cricket marks) use the same grain. Text, figures, fills, Material icons, sliders and switches do not.
+**Chalk (Ardoise only).** Every line above is drawn by hand: a slightly uneven stroke with grain, the sides of a frame crossing at its corners, so radii (§6) apply to fills only. It takes the room of the straight line and is drawn a little wider, because the grain costs it weight. A stroke is one colour from end to end. It depends only on the size of its box: it never trembles, on a rebuild or a scroll. Drawings (dartboards, game icons, Cricket marks) use the same grain. Text, figures, fills, Material icons, sliders, switches, tabs, progress bars, small camera indicators and capture flashes do not.
 
 In code, a line goes through `AppTheme.lines`, `outlinedShapeOf`, `tableLines` or `drawingStroke`, which pick the hand of the theme. A bare `Border` or `RoundedRectangleBorder` with a side stays straight in both.
 
@@ -286,7 +286,7 @@ When a main and a secondary button share a row, the secondary comes first with i
 
 **Stepper** — outlined box, minus and plus at the ends (52 dp each), value in the centre.
 
-**Switch** — on: text-colour track, background-colour thumb. Off: outlined track, secondary-text thumb. **Slider** — text-colour track and thumb, outline-colour rest, value on the right of its label.
+**Switch** — on: text-colour track, background-colour thumb. Off: track outlined in the faint colour, secondary-text thumb. **Slider** — text-colour track and thumb, rest in the faint colour, value on the right of its label.
 
 **Setting row** — name in `titleSmall`, explanation in `bodySmall`, control on the right, no leading icon. A chevron opens a page or a dialog, another icon says where the row leads (browser, delete). A segmented choice or a slider goes below, on the full width. Groups (`SettingGroupWidget`) have a divider above and, when needed, a small secondary-text title. The reason of a disabled row keeps its colour.
 

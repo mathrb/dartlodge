@@ -36,20 +36,12 @@ Color recognitionColor(BuildContext context, RecognitionGrade grade) {
 const Duration _kHaloFade = Duration(milliseconds: 250);
 
 /// Colour of a halo whose grade may be null — "say nothing" (#758): the border
-/// still frames the preview, in the ordinary chrome outline, so suppressing the
+/// still frames the preview, in the faint outline, so suppressing the
 /// alarm never shifts the layout.
 Color _haloColor(BuildContext context, RecognitionGrade? grade) =>
     grade == null
         ? Theme.of(context).colorScheme.outlineVariant
         : recognitionColor(context, grade);
-
-BoxDecoration _haloDecoration(
-        BuildContext context, RecognitionGrade? grade, double radius) =>
-    BoxDecoration(
-      border: AppTheme.lines(Theme.of(context).colorScheme, Border.all(
-          color: _haloColor(context, grade), width: kRecognitionHaloWidth)),
-      borderRadius: BorderRadius.circular(radius),
-    );
 
 /// Wraps [child] in a border whose colour grades the recognition state — for a
 /// preview that is a box on the page (the in-game band and camera-first
@@ -76,9 +68,20 @@ class RecognitionHalo extends StatelessWidget {
   final double borderRadius;
 
   @override
-  Widget build(BuildContext context) => AnimatedContainer(
+  Widget build(BuildContext context) => TweenAnimationBuilder<Color?>(
+        // The colour, not the decoration: a lerped border would lose its chalk.
+        tween: ColorTween(end: _haloColor(context, grade)),
         duration: _kHaloFade,
-        decoration: _haloDecoration(context, grade, borderRadius),
+        builder: (context, color, child) => Container(
+          decoration: BoxDecoration(
+            border: AppTheme.lines(
+              Theme.of(context).colorScheme,
+              Border.all(color: color!, width: kRecognitionHaloWidth),
+            ),
+            borderRadius: BorderRadius.circular(borderRadius),
+          ),
+          child: child,
+        ),
         child: ClipRRect(
           // Clip a hair inside the stroke so the child can't paint over it.
           borderRadius: BorderRadius.circular(borderRadius - kRecognitionHaloWidth),

@@ -62,6 +62,18 @@ GameState _cricketState() => const GameState(
     );
 
 void main() {
+  test('the keys of a closed Cricket number stay readable on slate', () {
+    // Out of play they have no fill; in a correction they sit on the tone.
+    expect(
+      _contrast(AppColorsDark.closed, AppColorsDark.surface),
+      greaterThanOrEqualTo(4.5),
+    );
+    expect(
+      _contrast(AppColorsDark.onSurfaceVariant, AppColorsDark.tone),
+      greaterThanOrEqualTo(4.5),
+    );
+  });
+
   group('AppTheme.boardAccent', () {
     testWidgets('resolves to the accent of each theme', (tester) async {
       for (final dark in [false, true]) {

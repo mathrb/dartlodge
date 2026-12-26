@@ -41,8 +41,17 @@ abstract final class Chalk {
 
   static final Map<int, ui.Shader> _grain = {};
 
-  /// Prepares the grain. Called once at start-up; strokes are solid without it.
+  /// Prepares the grain. Called once at start-up. The app must start whatever
+  /// happens here: strokes are solid without the grain.
   static Future<void> load() async {
+    try {
+      await _load().timeout(const Duration(seconds: 2));
+    } on Object catch (e) {
+      debugPrint('Chalk grain unavailable: $e');
+    }
+  }
+
+  static Future<void> _load() async {
     final mask = _grainMask();
     final scale = Matrix4.diagonal3Values(
       1 / _tileDensity,
@@ -132,7 +141,7 @@ abstract final class Chalk {
     final length = delta.distance;
     if (length == 0) return;
     final normal = Offset(-delta.dy, delta.dx) / length;
-    final random = math.Random(Object.hash(length.round(), seed));
+    final random = math.Random(length.round() * 31 + seed);
     final steps = math.max(2, (length / _step).round());
     final path = Path();
     for (var i = 0; i <= steps; i++) {

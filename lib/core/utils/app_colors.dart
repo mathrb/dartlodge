@@ -106,7 +106,7 @@ abstract final class AppColorsDark {
 
   // Game-specific semantic tokens (§2.6)
   static const cameraArea = Color(0xFF1B2725);
-  // Keys of a Cricket number closed by everybody (§2.6).
+  // Keys of a Cricket number closed by everybody (§2.4).
   static const closed = Color(0xFF8FA09B);
   static const checkoutHighlight = primary;
   static const success = Color(0xFF8FD6B4);

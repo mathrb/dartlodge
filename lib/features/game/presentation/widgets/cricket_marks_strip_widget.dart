@@ -269,12 +269,16 @@ class CricketMarksStripWidget extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: _innerPadding),
       decoration: BoxDecoration(
         color: colors.fill,
-        border: switch (colors.frame) {
-          final color? => ChalkBorder(Border.all(color: color, width: 2)),
-          null => null,
-        },
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
       ),
+      // In front, so that it takes no room: the active row stays aligned with
+      // the header and the other rows.
+      foregroundDecoration: switch (colors.frame) {
+        final color? => BoxDecoration(
+          border: ChalkBorder(Border.all(color: color, width: 2)),
+        ),
+        null => null,
+      },
       child: Row(
         children: [
           // The text lines sit in a fixed-height row: at a large system font

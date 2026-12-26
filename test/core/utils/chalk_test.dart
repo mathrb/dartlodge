@@ -87,6 +87,13 @@ void main() {
     expect(ShapeBorder.lerp(x, y, 0.5), isA<ChalkInputBorder>());
   });
 
+  test('dartboard drawings keep their hairline on paper', () {
+    Paint wire(ColorScheme cs) =>
+        AppTheme.drawingStroke(cs, cs.outline, 1, paperWidth: 0);
+    expect(wire(light.colorScheme).strokeWidth, 0);
+    expect(wire(dark.colorScheme).strokeWidth, 1);
+  });
+
   testWidgets('the bar over a closed number is for the dark theme only', (
     tester,
   ) async {

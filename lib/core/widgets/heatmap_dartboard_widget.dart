@@ -218,7 +218,12 @@ class _HeatmapDartboardPainter extends CustomPainter {
       canvas,
       center,
       radius,
-      AppTheme.drawingStroke(colorScheme, colorScheme.outline, 1),
+      AppTheme.drawingStroke(
+        colorScheme,
+        colorScheme.outline,
+        1,
+        paperWidth: 0,
+      ),
     );
     canvas.restore(); // display rotation
 

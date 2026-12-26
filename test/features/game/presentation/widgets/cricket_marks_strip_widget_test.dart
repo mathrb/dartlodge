@@ -131,6 +131,15 @@ void main() {
         .widgetList<ChalkBarWidget>(find.byType(ChalkBarWidget))
         .map((b) => b.visible);
     expect(bars, [true, for (final _ in _targets.skip(1)) false]);
+    // The frame of the active row takes no room: names and marks stay aligned.
+    expect(
+      tester.getTopLeft(find.text('Alice')).dx,
+      tester.getTopLeft(find.text('Bob')).dx,
+    );
+    expect(
+      tester.getCenter(find.bySemanticsLabel('closed').at(0)).dx,
+      tester.getCenter(find.text('20')).dx,
+    );
     // Below the header, down to the last row.
     final bar = tester.getRect(find.byType(ChalkBarWidget).first);
     expect(bar.top, greaterThanOrEqualTo(tester.getRect(find.text('20')).bottom));
