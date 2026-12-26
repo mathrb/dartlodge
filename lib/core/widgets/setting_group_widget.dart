@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../utils/app_spacing.dart';
+import 'line_divider_widget.dart';
 
 /// A group of setting rows (DESIGN_SYSTEM.md §7.2): a divider above, an
 /// optional small title, then the rows.
@@ -28,12 +29,7 @@ class SettingGroupWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (divided)
-          const Divider(
-            height: AppSpacing.space4,
-            indent: AppSpacing.space4,
-            endIndent: AppSpacing.space4,
-          ),
+        if (divided) const LineDividerWidget(),
         if (title != null)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space4),

@@ -16,6 +16,7 @@ Always use themed color tokens from `docs/design/DESIGN_SYSTEM.md`. Never hardco
 ### DESIGN_SYSTEM specifics the review repeatedly catches
 - Waiting players' scores use `cs.onSurfaceVariant`, the active one `cs.onSurface`, except on a solid accent fill (DESIGN_SYSTEM §2.4). Accent text goes through `AppTheme.accentForeground(context)` / `AppTheme.boardAccent(context)`.
 - Score numerals never scale or wrap: constrain the container, never wrap a score in `FittedBox(scaleDown)`. They also ignore the user's text scale (`textScaler: AppTheme.scoreNumeralTextScaler(context)`, `maxLines: 1`, `softWrap: false`, DESIGN_SYSTEM §13). One sanctioned exception (#801), which scales a whole block, never a numeral on its own: `CameraFirstBody` scales its content block as a last resort once the camera is at its floor (scores never scroll off).
+- Lines are chalk in the dark theme and straight in the light one: draw them with `AppTheme.lines` / `outlinedShapeOf` / `tableLines` / `drawingStroke`, never with a bare `Border` or `RoundedRectangleBorder(side: …)` (DESIGN_SYSTEM §2.5). Something faint uses `outlineVariant`; `outline` is white on slate.
 - The accent is reserved for the uses listed in DESIGN_SYSTEM P4; a selected option uses the solid text colour; sentence case; no shadow, gradient or avatar.
 
 ### Navigation — `context.go()` vs `context.push()`

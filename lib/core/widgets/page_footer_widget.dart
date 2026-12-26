@@ -14,10 +14,13 @@ class PageFooterWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      border: Border(
-        top: BorderSide(
-          color: Theme.of(context).colorScheme.outline,
-          width: AppTheme.outlineWidth,
+      border: AppTheme.lines(
+        Theme.of(context).colorScheme,
+        Border(
+          top: BorderSide(
+            color: Theme.of(context).colorScheme.outline,
+            width: AppTheme.outlineWidth,
+          ),
         ),
       ),
     ),

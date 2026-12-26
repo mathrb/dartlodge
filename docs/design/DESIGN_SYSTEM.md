@@ -1,7 +1,7 @@
 # Design System — DartLodge
 
 **Themes:** Ardoise (dark), Encre (light)
-**Last updated:** 2026-12-25
+**Last updated:** 2026-12-26
 **Status:** In force
 
 > Read colours, text styles and radii from the theme (§14), never from literals. Section numbers are stable because code comments cite them.
@@ -10,7 +10,7 @@
 
 ## 1. Overview & Principles
 
-The app looks like the scoreboard next to a dartboard: chalk on slate in the dark theme, ink on pale paper in the light one. One typeface, flat surfaces, thin outlines, large numerals. Nothing is decorative, because the main reader stands 2.4 m away with darts in hand.
+The app looks like the scoreboard next to a dartboard: chalk on slate in the dark theme, ink on pale paper in the light one. One typeface, flat surfaces, thin outlines, large numerals. The lines of the dark theme are drawn by hand, in white chalk (§2.5); its text and figures stay crisp, because the main reader stands 2.4 m away with darts in hand.
 
 Both themes have the same layout and the same roles. Only the values in §2 differ, plus the few treatments listed in §2.4. The theme preference (light, system, dark) is persisted via `settingsProvider`.
 
@@ -46,11 +46,12 @@ On a board with auto-scoring, the preview is the detector. It stays visible, at 
 |---|---|---|---|
 | Background | `surface` | `#22302E` | |
 | Tone: cards, keys, chips | `surfaceContainer` and its variants | `#2D3D3A` | |
-| Text | `onSurface` | `#F4F3EC` | 12.3 / 10.3 |
-| Secondary text | `onSurfaceVariant` | `#B6C2BE` | 7.5 / 6.2 |
-| Outline, divider | `outline`, `outlineVariant` | `#6F827E` | 3.4 / 2.8 |
-| Accent | `primary` | `#FFDD6E` | 10.3 / 8.6 |
-| Text on accent | `onPrimary` | `#22302E` | 10.3 on accent |
+| Text, chalk | `onSurface` | `#FFFFFF` | 13.7 / 11.4 |
+| Secondary text | `onSurfaceVariant` | `#CBD5D1` | 9.1 / 7.6 |
+| Outline, divider | `outline` | `#FFFFFF` | 13.7 / 11.4 |
+| Faint: dots, faded marks, idle tracks and frames, keypad outlines | `outlineVariant` | `#6F827E` | 3.4 / 2.8 |
+| Accent | `primary` | `#FFD94F` | 10.0 / 8.3 |
+| Text on accent | `onPrimary` | `#22302E` | 10.0 on accent |
 | Error, danger, Miss | `error` | `#FFB0A3` | 7.8 / 6.5 |
 | Text on error | `onError` | `#22302E` | 7.8 on error |
 | Camera area | `AppColors.cameraArea` | `#1B2725` | |
@@ -78,7 +79,7 @@ Yellow is never text, nor a thin line, on a light background: it cannot reach th
 
 There are two levels, and only two: background and tone. A dialog, sheet or menu uses the background colour with a 1.5 dp outline, over the scrim (`rgba(10, 18, 16, 0.6)`, no blur). All the `surfaceContainer*` roles resolve to the tone, so that a Material default never introduces a third grey.
 
-An outline is below 3:1 on the tone, so an outline drawn on a tone fill cannot be the only sign that something is interactive. State indicators drawn on tone or on the camera area use `onSurfaceVariant` instead.
+The Encre outline and the faint colour are below 3:1 on the tone, so a line drawn with them on a tone fill cannot be the only sign that something is interactive. State indicators drawn on tone or on the camera area use `onSurfaceVariant` instead.
 
 **Other Material roles.** They have no colour of their own: `primaryFixed`, `primaryFixedDim` and `primaryContainer` resolve to the accent, `onPrimaryFixed` and `onPrimaryContainer` to `onPrimary`; `secondary` to `onSurface` and `onSecondary` to `surface`; `secondaryContainer` and `errorContainer` to the tone, with `onSurface` and `error` on them; `inverseSurface` to `onSurface`.
 
@@ -87,18 +88,25 @@ An outline is below 3:1 on the tone, so an outline drawn on a tone fill cannot b
 | Element | Ardoise | Encre |
 |---|---|---|
 | Active player's name on a board | accent text, no fill | white on an accent badge (`radiusSmall`, padding 8h / 1v) |
-| Active row or column (Cricket) | accent at 12 % over the background; name and score in accent and text colours | solid accent fill; name `#FFDD6E`, score and marks `#FFFFFF`, secondary `#BAD0C8`, dots and faded marks `#7FA196`. No `onSurface` text or mark on this fill |
-| Checkout route (camera-first band) | text colour, 3 dp accent underline | text colour on `#FFE27A`, `radiusSmall` |
+| Lines | hand-drawn chalk (§2.5) | straight, rounded corners |
+| Active row or column (Cricket) | yellow chalk frame around the whole row or column, no fill; name and score in accent and text colours | solid accent fill; name `#FFDD6E`, score and marks `#FFFFFF`, secondary `#BAD0C8`, dots and faded marks `#7FA196`. No `onSurface` text or mark on this fill |
+| Number closed by everybody (Cricket) | marks faded to `outlineVariant`, one white chalk bar across them, never across the number; number and dots `#8FA09B`, secondary text in a correction | marks faded, number struck through |
+| Checkout route (camera-first band) | text colour, accent chalk underline | text colour on `#FFE27A`, `radiusSmall` |
 | Visit total | accent | accent |
 
-Contrast: 7.5:1 for the accent name and 5.4:1 for secondary text on the 12 % row; 7.5:1 for the yellow name and 6.1:1 for secondary text on the green row; 11.0:1 for the route on yellow.
+Contrast: 5.0:1 for a closed number on slate; 7.5:1 for the yellow name and 6.1:1 for secondary text on the green row; 11.0:1 for the route on yellow.
 
 ### 2.5 Outlines
 
 - Structural: 1.5 dp solid `outline`. Never lower its opacity.
+- Keypad keys: 1 dp `outlineVariant`. Dozens of white frames would drown the figures.
 - Active player's card: 2 dp solid accent.
 - Empty dart slot or empty drop area: 1.5 dp dashed `outline`.
 - Divider between rows: 1 dp `outline`.
+
+**Chalk (Ardoise only).** Every line above is drawn by hand: a slightly uneven stroke with grain, the sides of a frame crossing at its corners, so radii (§6) apply to fills only. It takes the room of the straight line and is drawn a little wider, because the grain costs it weight. A stroke is one colour from end to end. It depends only on the size of its box: it never trembles, on a rebuild or a scroll. Drawings (dartboards, game icons, Cricket marks) use the same grain. Text, figures, fills, Material icons, sliders, switches, tabs, progress bars, small camera indicators and capture flashes do not.
+
+In code, a line goes through `AppTheme.lines`, `outlinedShapeOf`, `tableLines` or `drawingStroke`, which pick the hand of the theme. A bare `Border` or `RoundedRectangleBorder` with a side stays straight in both.
 
 ### 2.6 Semantic Aliases (game-specific)
 
@@ -109,7 +117,7 @@ An alias with an `AppTheme` helper (`accentForeground`, `boardAccent`, `award`, 
 | `boardAccent`, `accentForeground` | `primary` | Accent text and icons |
 | `activePlayerBg` | §2.4, active row | Active player's row or column |
 | `inactiveScore` | `onSurfaceVariant` | Score of a player who is waiting |
-| `cricketClosed` | `onSurface`; `#FFFFFF` on the Encre active row | Cricket mark, closed or not. For a number closed by everybody, the marks fade to `outline` (`#7FA196` on the Encre active row) and the keys are struck through: it is out of play |
+| `cricketClosed` | `onSurface`; `#FFFFFF` on the Encre active row | Cricket mark, closed or not. For a number closed by everybody, see §2.4 (`#7FA196` for the marks on the Encre active row): it is out of play |
 | `win`, `award` | `primary` | Winner badge, trophy of an unlocked achievement |
 | `onAward` | `onPrimary` | Text and icons on that fill |
 | `success`, `onSuccess` | `AppColors.success`, `surface` | Detection OK, camera frame when calibrated |
@@ -163,7 +171,7 @@ The font is **bundled** in `assets/fonts/barlow_semi_condensed/` with its SIL OF
 
 - **X01 manual board** — `X01SpotlightCardWidget`: name on the left, `PPR 58.4` and the legs on the right; then the remaining score, and the visit total on the right (`BUST` in `error` once busted, secondary text at 0); then the checkout line, whose height is fixed so the card never jumps. On a short screen the two numerals are `scoreMedium` and `scoreSmall`. A double-in visit that never got in, or three misses, reads 0, not BUST. Below, `X01OpponentChipsWidget` in seat order without the active player: one full-width row for a single opponent, otherwise equal chips on one row (`X01ManualOpponentsWidget`; score 32 up to four opponents, 28 with five). Target: five opponents of `444` on one row at 360 dp.
 - **Count-Up manual board** — the same card and the same opponents as X01, without the checkout line. Sizes are fitted to the largest total the game can reach, 180 per round plus the handicap, so they do not change past 999.
-- **Cricket table header** — `CricketUnifiedTableWidget`: score, name, MPR and legs above each mark column. Columns are 82 dp wide with 1 or 2 players, then 64, 52, 44 and 38; they get narrower on a small phone, so that the three keys of a number keep 48 dp each (40 with 6 players). The score takes the largest size that fits, from 50 down to 24 (22 with 6 players at 360 dp; lower only for a score of 1000 or more). **From 5 players on, names are written vertically**, bottom to top, cut past 90 dp or a fifth of the table height, and the MPR is left out.
+- **Cricket table header** — `CricketUnifiedTableWidget`: score, name, MPR and legs above each mark column. Columns are 82 dp wide with 1 or 2 players, then 64, 52, 44 and 38, plus 4 dp (2 dp from 5 players on) in the dark theme for the chalk frame; they get narrower on a small phone, so that the three keys of a number keep 48 dp each (40 with 6 players). The score takes the largest size that fits, from 50 down to 24 (22 with 6 players at 360 dp; lower only for a score of 1000 or more). **From 5 players on, names are written vertically**, bottom to top, cut past 90 dp or a fifth of the table height, and the MPR is left out.
 - **Cricket camera-first strip** — `CricketMarksStripWidget`: score 46 up to 2 players, 36 up to 4, 30 beyond, one step less when the target columns would get narrower than their marks. On a short screen the legs take the place of the MPR.
 
 The earlier width measurements were made with another font: re-measure at 360 and 412 dp when a board moves, and pin the result in a test.
@@ -203,7 +211,7 @@ There is no elevation. `elevation: 0` and a transparent `surfaceTintColor` and `
 
 ### `AppTheme.opacity*` Tokens vs. Component-Local Alpha
 
-Opacity is not a way to make a new colour: use a token. What remains allowed is ripple tuning on an `InkWell`, the active-row tint (§2.4), the scrim, chart grid lines (§7.3), the heatmap (§7.6) and the disabled state (§10.3). Always start from a theme colour, never from a raw `Color(0xFF…)`. A literal that appears in three widgets with the same meaning becomes an `AppTheme.opacity*` token.
+Opacity is not a way to make a new colour: use a token. What remains allowed is ripple tuning on an `InkWell`, the scrim, chart grid lines (§7.3), the heatmap (§7.6) and the disabled state (§10.3). Always start from a theme colour, never from a raw `Color(0xFF…)`. A literal that appears in three widgets with the same meaning becomes an `AppTheme.opacity*` token.
 
 ---
 
@@ -243,7 +251,7 @@ No other value.
 
 **Simplified keypad** — seven keys per row, tone fill, text 30, 6 dp dots that follow the armed multiplier; `Bull` ends the third row and is disabled while Triple is armed. Below, Miss, Double and Triple: 60 dp high (48 dp on a short screen), 6 dp apart, 1.5 dp outline, radius 6 dp. Armed: like a selected segment.
 
-On the Cricket keypad every key has the tone fill, and dots (1, 2, 3) tell the multiplier; `25` and `50` share the last row equally. The keys of a number closed by everybody lose their fill and are struck through; in a correction they keep the fill, because they can be tapped. Miss fills the header above the keys: 1.5 dp outline, radius 6 dp.
+On the Cricket keypad every key has the tone fill, and dots (1, 2, 3) tell the multiplier; `25` and `50` share the last row equally. The keys of a number closed by everybody lose their fill (§2.4); in a correction they keep the fill, because they can be tapped. Miss fills the header above the keys: 1.5 dp outline, radius 6 dp.
 
 **Checkout** — an outlined 50 dp band in camera-first mode, the third line of the card in manual mode. Label in secondary text, route in the text colour, with the §2.4 highlight on the band only. Out of range, the label stays alone, so that nothing moves.
 
@@ -278,7 +286,7 @@ When a main and a secondary button share a row, the secondary comes first with i
 
 **Stepper** — outlined box, minus and plus at the ends (52 dp each), value in the centre.
 
-**Switch** — on: text-colour track, background-colour thumb. Off: outlined track, secondary-text thumb. **Slider** — text-colour track and thumb, outline-colour rest, value on the right of its label.
+**Switch** — on: text-colour track, background-colour thumb. Off: track outlined in the faint colour, secondary-text thumb. **Slider** — text-colour track and thumb, rest in the faint colour, value on the right of its label.
 
 **Setting row** — name in `titleSmall`, explanation in `bodySmall`, control on the right, no leading icon. A chevron opens a page or a dialog, another icon says where the row leads (browser, delete). A segmented choice or a slider goes below, on the full width. Groups (`SettingGroupWidget`) have a divider above and, when needed, a small secondary-text title. The reason of a disabled row keeps its colour.
 
@@ -288,7 +296,7 @@ When a main and a secondary button share a row, the secondary comes first with i
 
 **Player row** (`PlayerCardWidget`) — 68 dp, divider, name in `titleLarge`, last activity in `labelSmall` secondary, menu button on the right.
 
-**Achievement** (`AchievementCard`) — unlocked: tone block, trophy in the accent, date in secondary text. Locked: outlined, trophy in the outline colour, and for a counter a progress bar in the text colour with its numbers on the right.
+**Achievement** (`AchievementCard`) — unlocked: tone block, trophy in the accent, date in secondary text. Locked: outlined, trophy in the faint colour, and for a counter a progress bar in the text colour with its numbers on the right.
 
 **Home entry** — outlined card, 76 dp, drawing of the game family, name in `titleLarge`, content in `bodyMedium` secondary, chevron in the text colour. The page has 24 dp margins and no bottom padding, so that it fits 360 × 640. The pages below are plain 50 dp rows: 20 dp icon, name in `titleSmall`, descriptor in secondary text on the right.
 
@@ -322,7 +330,7 @@ When a main and a secondary button share a row, the secondary comes first with i
 
 ### 7.3 Trend Chart
 
-One series: 2.5 dp line in the text colour, round points of 4 dp with a ring in the background colour. The last point is larger, in the accent, with its value written above it, or below it when the line comes down to it. Three horizontal grid lines at 45 % opacity, with their values on the left. The x axis names the first and last point (a leg or a drill). No fill under the line, no second axis. Tapping a point gives its value.
+One series: 2.5 dp line in the text colour, round points of 4 dp with a ring in the background colour. The last point is larger, in the accent, with its value written above it, or below it when the line comes down to it. Three horizontal grid lines, straight, in the faint colour at 45 % opacity, with their values on the left. The x axis names the first and last point (a leg or a drill). No fill under the line, no second axis. Tapping a point gives its value.
 
 ### 7.4 Overlays & Modals
 
@@ -340,7 +348,7 @@ The phone is mounted near the board and read from the oche, 2.4 m away. The layo
 - **Hero** (`HeroMetricWidget`) — active player's name, the main value in `scoreActive`, and a trailing slot to its right: a small label above the visit total in `scoreMedium`, accent, or `BUST` in `error`. The numeral is one line and never scales on its own.
 - **Dart band** (`ProminentDartBandWidget`) — three slots 110 dp high. Thrown: tone fill, `scoreSlot`; a long label (`MISS`) may scale down. Empty: dashed, with a plus sign when a missed dart can be entered.
 - **Other players** — X01 and Count-Up: one chip for one opponent, a row of equal chips for more; the live PPR is shown up to three opponents, and not in the compact size with several of them. With five, names are 14 and the row reaches 10 dp from the edges (8 dp in the compact size). Cricket: one row per player with the marks, in the order of the targets of the game, never a hard-coded 15 to 20. Practice, manual board too: one centred chip per player, name and value (28) on one line, while the whole roster fits; two-line chips as above otherwise.
-- **Camera** — takes what is left, 140 dp at least. Frame 3 dp: `success` when the board is recognised, `outline` when the camera has nothing to say (never calibrated, turn full), `onSurfaceVariant` while it finds part of the board, `error` when the board is lost. "beta" tag in a corner. Below, a dot and a sentence that say what the camera sees, and its menu, which opens above that line. An alert (calibration lost, camera moved) replaces the dot by a warning sign and turns the sentence to `error`; a lost calibration adds a full-width re-aim button. A full turn is not an alert.
+- **Camera** — takes what is left, 140 dp at least. Frame 3 dp: `success` when the board is recognised, `outlineVariant` when the camera has nothing to say (never calibrated, turn full), `onSurfaceVariant` while it finds part of the board, `error` when the board is lost. "beta" tag in a corner. Below, a dot and a sentence that say what the camera sees, and its menu, which opens above that line. An alert (calibration lost, camera moved) replaces the dot by a warning sign and turns the sentence to `error`; a lost calibration adds a full-width re-aim button. A full turn is not an alert.
 - **Camera off** (`CameraIdleView`) — icon, "Auto-scoring ready" with the "beta" tag or the reason the last start failed, and the start button. The icon goes first when room is short.
 - **Aim view** — opaque blocks over the full-screen camera, 480 dp wide at most. Top, `AimStatusBanner`: a 96 dp diagram with the four markers (found = filled in `success`, seen weakly = small core, missing = hollow), the count at 30, what to do at 17. Its frame is `outline`, then `success` when ready, never `error`: a board that is not framed yet is not a fault. Bottom, `AimControlsWidget`: zoom, photo, cancel, and the way into the game, filled only when the four markers are found. After a sustained failure, `AimExplanationPanel` takes the room between the two (`AimBlocksLayout`), and its prose scrolls when it needs more.
 - **Compact size** — when the body between status bar and bottom bar is under 530 dp (`kCompactBodyHeight`), hero, checkout band, chips, Cricket marks and dart band (70 dp slots) switch to a smaller size through `CameraFirstDensity`, instead of shrinking touch targets and outlines.
@@ -466,8 +474,9 @@ Material `Icons.*`, outlined variants, 24 dp, text colour (secondary text for an
 | `lib/core/utils/app_colors.dart` | `AppColors` / `AppColorsDark`: colour constants of both themes |
 | `lib/core/utils/app_text_styles.dart` | `AppTextStyles`: the scale of §3.2 |
 | `lib/core/utils/app_theme.dart` | `AppTheme.light()` / `AppTheme.dark()`, component themes, radii, helpers of §2.6 |
+| `lib/core/utils/chalk.dart` | `Chalk`: strokes and grain of §2.5, and the borders built on them |
 | `lib/core/utils/app_spacing.dart` | Spacing constants |
-| `lib/core/widgets/` | Shared components of §7: `AppHeader`, `AppDialogWidget`, `BottomSheetFrameWidget`, `SegmentedChoiceWidget`, `SettingGroupWidget`, `LabeledFieldWidget`, `DropdownFieldWidget`, `FilterChipRowWidget`, `StatsTableWidget`, `EmptyStateWidget`, `ErrorRetryWidget`, `LoadingSpinnerWidget`, `DashedOutlineWidget`, `PageFooterWidget`, `PlayerSelectorWidget`, `PostGameHeroCard`, `PostGameStatsBreakdown` |
+| `lib/core/widgets/` | Shared components of §7: `AppHeader`, `AppDialogWidget`, `BottomSheetFrameWidget`, `SegmentedChoiceWidget`, `SettingGroupWidget`, `LabeledFieldWidget`, `DropdownFieldWidget`, `FilterChipRowWidget`, `StatsTableWidget`, `EmptyStateWidget`, `ErrorRetryWidget`, `LoadingSpinnerWidget`, `DashedOutlineWidget`, `LineDividerWidget`, `ChalkBarWidget`, `PageFooterWidget`, `PlayerSelectorWidget`, `PostGameHeroCard`, `PostGameStatsBreakdown` |
 | `lib/features/game/presentation/widgets/` | Board components of §7.1 and §7.5: `ActivePlayerNameWidget`, `CheckoutBandWidget`, `DartboardHighlightWidget`, `GameBottomBarWidget`, `HeroMetricWidget`, `ProminentDartBandWidget`, `CameraFirstBody`, `CameraFirstDensity` |
 | `lib/features/auto_scorer/presentation/widgets/` | Camera blocks of §7.5: `CameraPreviewFrame`, `BetaTag`, `CameraIdleView`, `AimBlocksLayout`, `AimStatusBanner`, `AimControlsWidget`, `AimExplanationPanel`; `SkippableFooterWidget`, `CalibrationMarkerDiagram` |
 | `lib/app/app.dart` | `themeMode` read from `settingsProvider`; falls back to `ThemeMode.system` if it fails |

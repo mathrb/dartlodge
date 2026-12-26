@@ -40,7 +40,7 @@ class StatsFiguresWidget extends StatelessWidget {
       AppTextStyles.scoreSmall,
       AppTextStyles.scoreCompact.copyWith(fontSize: 32),
     ];
-    final line = BorderSide(color: cs.outline, width: AppTheme.outlineWidth);
+    final line = AppTheme.outline(cs);
 
     return Container(
       decoration: AppTheme.outlinedCardDecoration(cs),
@@ -72,9 +72,10 @@ class StatsFiguresWidget extends StatelessWidget {
             decoration: i == 0
                 ? null
                 : BoxDecoration(
-                    border: stacked
-                        ? Border(top: line)
-                        : Border(left: line),
+                    border: AppTheme.lines(
+                      cs,
+                      stacked ? Border(top: line) : Border(left: line),
+                    ),
                   ),
             child: _Figure(
               figure: figures[i],

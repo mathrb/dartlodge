@@ -96,11 +96,8 @@ void paintDartboardWires(
   Canvas canvas,
   Offset center,
   double radius,
-  Color color,
+  Paint wire,
 ) {
-  final wire = Paint()
-    ..color = color
-    ..style = PaintingStyle.stroke;
   for (final ring in const [
     kBoardRDoubleBull,
     kBoardRSingleBull,

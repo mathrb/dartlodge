@@ -241,7 +241,7 @@ class _TurnTable extends StatelessWidget {
     // The players of a round read as one block: its number is on the first
     // line, and the divider above it.
     bool startsRound(int i) => i == 0 || turns[i].round != turns[i - 1].round;
-    final divider = BorderSide(color: cs.outline, width: AppTheme.dividerWidth);
+    final divider = AppTheme.divider(cs);
 
     // The darts come after the round, the player and the columns before them.
     final lead = showCompetitor ? 2 : 1;
@@ -301,7 +301,9 @@ class _TurnTable extends StatelessWidget {
             for (final (i, row) in turns.indexed)
               TableRow(
                 decoration: startsRound(i)
-                    ? BoxDecoration(border: Border(top: divider))
+                    ? BoxDecoration(
+                        border: AppTheme.lines(cs, Border(top: divider)),
+                      )
                     : null,
                 children: [
                   cell(
@@ -336,7 +338,9 @@ class _TurnTable extends StatelessWidget {
               Container(
                 decoration: i == 0
                     ? null
-                    : BoxDecoration(border: Border(top: divider)),
+                    : BoxDecoration(
+                        border: AppTheme.lines(cs, Border(top: divider)),
+                      ),
                 padding: const EdgeInsets.symmetric(
                   horizontal: _kLineEdge + _kCellGap,
                   vertical: AppSpacing.space2,
@@ -508,12 +512,7 @@ class _AtcSegmentTable extends StatelessWidget {
     return Table(
       columnWidths: const {0: FlexColumnWidth(1.4)},
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-      border: TableBorder(
-        horizontalInside: BorderSide(
-          color: cs.outline,
-          width: AppTheme.dividerWidth,
-        ),
-      ),
+      border: AppTheme.tableLines(cs),
       children: [
         TableRow(
           children: [

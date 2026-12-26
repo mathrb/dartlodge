@@ -3,8 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
+import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_theme.dart';
+import '../../../../core/utils/chalk.dart';
+import '../../../../core/widgets/chalk_bar_widget.dart';
 import '../../domain/models/game_state.dart';
 import 'cricket_mark_painter.dart';
 import 'cricket_player_colors.dart';
@@ -24,7 +27,7 @@ bool _isRowClosed(int n, GameState gs) =>
 
 /// Manual Cricket board (DESIGN_SYSTEM.md §7.1): one narrow column of marks
 /// per player on the left, the keys of each number on the right. The active
-/// player's column is highlighted over its whole height.
+/// player's column is highlighted over its whole height (DESIGN_SYSTEM.md §2.4).
 class CricketUnifiedTableWidget extends StatelessWidget {
   const CricketUnifiedTableWidget({
     super.key,
@@ -41,7 +44,7 @@ class CricketUnifiedTableWidget extends StatelessWidget {
   /// Correction mode (#590): keep closed-row input cells tappable so a dart
   /// that itself closed the number can be re-targeted. Live input leaves this
   /// false (you cannot score an already-closed number). The keys keep their
-  /// fill, since they work, and stay struck through.
+  /// fill, since they work, and still look closed.
   final bool allowClosedRows;
 
   /// Render order: the active 6 numbers descending, then Bull (25) last.
@@ -56,6 +59,7 @@ class CricketUnifiedTableWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final players = gameState.competitors;
+    final active = CricketPlayerColors.of(context, active: true);
     return LayoutBuilder(
       builder: (context, constraints) {
         final layout = _TableLayout.of(
@@ -72,6 +76,8 @@ class CricketUnifiedTableWidget extends StatelessWidget {
             6,
           ),
           child: Stack(
+            // The chalk frame of the first column runs over the margin.
+            clipBehavior: Clip.none,
             children: [
               // One fill for the whole column: per-cell fills would leave
               // hairline seams between the rows.
@@ -80,11 +86,7 @@ class CricketUnifiedTableWidget extends StatelessWidget {
                 top: 0,
                 bottom: 0,
                 width: layout.columnWidth,
-                child: ColoredBox(
-                  color:
-                      CricketPlayerColors.of(context, active: true).fill ??
-                      Colors.transparent,
-                ),
+                child: ColoredBox(color: active.fill ?? Colors.transparent),
               ),
               Column(
                 children: [
@@ -105,6 +107,24 @@ class CricketUnifiedTableWidget extends StatelessWidget {
                     ),
                 ],
               ),
+              if (active.frame case final color?)
+                PositionedDirectional(
+                  start:
+                      layout.columnWidth * gameState.currentTurnIndex -
+                      layout.frameOutset,
+                  top: _frameTop,
+                  bottom: 0,
+                  width: layout.columnWidth + layout.frameOutset * 2,
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        border: ChalkBorder(
+                          Border.all(color: color, width: layout.frameWidth),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
         );
@@ -114,6 +134,9 @@ class CricketUnifiedTableWidget extends StatelessWidget {
 }
 
 const double _keyInset = 2;
+
+/// Keeps the chalk frame clear of the divider above the table.
+const double _frameTop = 5;
 
 /// Sizes that depend on the number of players and on the width.
 class _TableLayout {
@@ -127,6 +150,7 @@ class _TableLayout {
     required this.scoreStyle,
     required this.nameSize,
     required this.glyphSize,
+    required this.frameWidth,
   });
 
   factory _TableLayout.of(
@@ -138,13 +162,20 @@ class _TableLayout {
     final verticalNames = n >= 5;
     final margin = verticalNames ? 8.0 : 16.0;
     final keyGap = verticalNames ? 6.0 : 8.0;
-    final ideal = switch (n) {
-      <= 2 => 82.0,
-      3 => 64.0,
-      4 => 52.0,
-      5 => 44.0,
-      _ => 38.0,
-    };
+    // Dark theme: columns are a little wider, for the chalk frame that runs
+    // between the active column and its neighbours.
+    final chalk = Theme.of(context).brightness == Brightness.dark;
+    final frameWidth = verticalNames ? 1.7 : 2.5;
+    final frameRoom = !chalk ? 0.0 : (verticalNames ? 2.0 : 4.0);
+    final ideal =
+        frameRoom +
+        switch (n) {
+          <= 2 => 82.0,
+          3 => 64.0,
+          4 => 52.0,
+          5 => 44.0,
+          _ => 38.0,
+        };
     // Three keys side by side keep a touch-sized width; six players on a
     // narrow phone go down to 40.
     final minKey = n >= 6 && size.width < 400 ? 40.0 : 48.0;
@@ -165,7 +196,7 @@ class _TableLayout {
           ladder,
           ladder.first,
           widestScoreNumeral(context, [for (final c in players) c.score]),
-          columnWidth,
+          columnWidth - frameRoom,
         ) ??
         ladder.last;
 
@@ -180,6 +211,7 @@ class _TableLayout {
       scoreStyle: scoreStyle,
       nameSize: n <= 2 ? 17 : (n == 4 ? 14 : 16),
       glyphSize: math.min(columnWidth, n <= 2 ? 34 : (n <= 4 ? 28 : 25)),
+      frameWidth: frameWidth,
     );
   }
 
@@ -199,6 +231,12 @@ class _TableLayout {
   final TextStyle scoreStyle;
   final double nameSize;
   final double glyphSize;
+
+  /// Chalk frame of the active column.
+  final double frameWidth;
+
+  /// Puts the sides of the frame on the edges of the column.
+  double get frameOutset => frameWidth / 2;
 }
 
 // ── Header row ────────────────────────────────────────────────────────────────
@@ -411,16 +449,24 @@ class _NumberRow extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (var i = 0; i < gameState.competitors.length; i++)
-          SizedBox(
-            width: layout.columnWidth,
-            child: _MarkCell(
-              marks: _marksForPlayer(gameState.competitors[i], target),
-              isActive: i == gameState.currentTurnIndex,
-              dead: dead,
-              size: layout.glyphSize,
-            ),
+        ChalkBarWidget(
+          visible: dead,
+          child: Row(
+            children: [
+              for (var i = 0; i < gameState.competitors.length; i++)
+                SizedBox(
+                  width: layout.columnWidth,
+                  child: _MarkCell(
+                    marks: _marksForPlayer(gameState.competitors[i], target),
+                    isActive: i == gameState.currentTurnIndex,
+                    dead: dead,
+                    size: layout.glyphSize,
+                    seed: target * 10 + i,
+                  ),
+                ),
+            ],
           ),
+        ),
         SizedBox(width: layout.keyGap),
         if (target == 25) ...[
           key('25', 1, 'SB', l10n.gameSegmentSingleBull),
@@ -441,12 +487,14 @@ class _MarkCell extends StatelessWidget {
     required this.isActive,
     required this.dead,
     required this.size,
+    required this.seed,
   });
 
   final int marks;
   final bool isActive;
   final bool dead;
   final double size;
+  final int seed;
 
   @override
   Widget build(BuildContext context) {
@@ -463,6 +511,9 @@ class _MarkCell extends StatelessWidget {
               painter: CricketMarkPainter(
                 marks: marks,
                 color: colors.forMark(marks, dead: dead),
+                chalkSeed: Theme.of(context).brightness == Brightness.dark
+                    ? seed
+                    : null,
               ),
             ),
           ),
@@ -485,7 +536,8 @@ class _InputKey extends StatelessWidget {
   final int dotCount;
   final String semanticLabel;
 
-  /// Closed by everybody: struck through.
+  /// Closed by everybody. Struck through in the light theme; in the dark one
+  /// the chalk bar over the marks says it.
   final bool dead;
 
   /// Null on a dead number, except in a correction.
@@ -494,6 +546,11 @@ class _InputKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final chalk = cs.brightness == Brightness.dark;
+    // In a correction the key keeps its fill, where that grey is too dark.
+    final dotColor = dead && chalk && onTap == null
+        ? AppColorsDark.closed
+        : cs.onSurfaceVariant;
     return Semantics(
       label: semanticLabel,
       child: Tooltip(
@@ -517,8 +574,10 @@ class _InputKey extends StatelessWidget {
                     label,
                     style: AppTextStyles.segmentButton.copyWith(
                       fontSize: 23,
-                      color: dead ? cs.onSurfaceVariant : cs.onSurface,
-                      decoration: dead ? TextDecoration.lineThrough : null,
+                      color: dead ? dotColor : cs.onSurface,
+                      decoration: dead && !chalk
+                          ? TextDecoration.lineThrough
+                          : null,
                     ),
                     maxLines: 1,
                     softWrap: false,
@@ -526,7 +585,7 @@ class _InputKey extends StatelessWidget {
                   const SizedBox(height: 4),
                   DotRow(
                     count: dotCount,
-                    color: cs.onSurfaceVariant,
+                    color: dotColor,
                     size: 5,
                     gap: 3,
                   ),

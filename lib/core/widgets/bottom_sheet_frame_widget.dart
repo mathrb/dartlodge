@@ -58,7 +58,7 @@ class BottomSheetFrameWidget extends StatelessWidget {
                 height: 5,
                 margin: const EdgeInsets.only(top: _handleGap),
                 decoration: BoxDecoration(
-                  color: cs.outline,
+                  color: cs.outlineVariant,
                   borderRadius: BorderRadius.circular(AppTheme.radiusFull),
                 ),
               ),

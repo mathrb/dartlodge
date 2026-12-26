@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_text_styles.dart';
+import 'chalk.dart';
 
 /// App theme factories (DESIGN_SYSTEM.md §6, §14).
 /// Build exact-token ColorSchemes — never use ColorScheme.fromSeed.
@@ -37,14 +38,12 @@ abstract final class AppTheme {
     final tt = _textTheme();
     final ripple = cs.onSurface.withValues(alpha: opacityRipple);
     final disabled = cs.onSurface.withValues(alpha: opacityDisabled);
-    final outline = BorderSide(color: cs.outline, width: outlineWidth);
+    final outline = AppTheme.outline(cs);
     const controlShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.all(Radius.circular(radiusMedium)),
     );
-    final floatingShape = RoundedRectangleBorder(
-      borderRadius: const BorderRadius.all(Radius.circular(radiusLarge)),
-      side: outline,
-    );
+    final outlinedShape = outlinedShapeOf(cs, side: BorderSide.none);
+    final floatingShape = outlinedShapeOf(cs, radius: radiusLarge);
 
     // Selected option: solid text colour, never the accent (§1, P4).
     final selectedFill = WidgetStateProperty.resolveWith<Color?>(
@@ -117,7 +116,7 @@ abstract final class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: ButtonStyle(
           textStyle: WidgetStatePropertyAll(tt.labelMedium),
-          shape: const WidgetStatePropertyAll(controlShape),
+          shape: WidgetStatePropertyAll(outlinedShape),
           side: WidgetStatePropertyAll(outline),
           minimumSize: const WidgetStatePropertyAll(Size(64, 48)),
           foregroundColor: WidgetStateProperty.resolveWith(
@@ -186,15 +185,18 @@ abstract final class AppTheme {
               : focused
               ? cs.onSurface
               : cs.outline;
-          return OutlineInputBorder(
-            borderRadius: const BorderRadius.all(
-              Radius.circular(radiusMedium),
-            ),
-            borderSide: BorderSide(
-              color: color,
-              width: focused ? outlineWidthStrong : outlineWidth,
-            ),
+          final side = BorderSide(
+            color: color,
+            width: focused ? outlineWidthStrong : outlineWidth,
           );
+          return brightness == Brightness.dark
+              ? ChalkInputBorder(borderSide: side)
+              : OutlineInputBorder(
+                  borderRadius: const BorderRadius.all(
+                    Radius.circular(radiusMedium),
+                  ),
+                  borderSide: side,
+                );
         }),
       ),
       dialogTheme: DialogThemeData(
@@ -215,14 +217,16 @@ abstract final class AppTheme {
         elevation: 0,
         modalElevation: 0,
         modalBarrierColor: cs.scrim,
-        dragHandleColor: cs.outline,
+        dragHandleColor: cs.outlineVariant,
         dragHandleSize: const Size(48, 5),
-        shape: RoundedRectangleBorder(
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(radiusXLarge),
-          ),
-          side: outline,
-        ),
+        shape: brightness == Brightness.dark
+            ? ChalkOutlinedBorder(side: outline, topOnly: true)
+            : RoundedRectangleBorder(
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(radiusXLarge),
+                ),
+                side: outline,
+              ),
       ),
       popupMenuTheme: PopupMenuThemeData(
         color: cs.surface,
@@ -275,7 +279,7 @@ abstract final class AppTheme {
         trackOutlineColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
               ? Colors.transparent
-              : cs.outline,
+              : cs.outlineVariant,
         ),
         trackOutlineWidth: const WidgetStatePropertyAll(outlineWidth),
       ),
@@ -283,7 +287,7 @@ abstract final class AppTheme {
         activeTrackColor: cs.onSurface,
         thumbColor: cs.onSurface,
         tickMarkShape: SliderTickMarkShape.noTickMark,
-        inactiveTrackColor: cs.outline,
+        inactiveTrackColor: cs.outlineVariant,
         overlayColor: ripple,
         valueIndicatorColor: cs.onSurface,
         valueIndicatorTextStyle: tt.labelMedium?.copyWith(color: cs.surface),
@@ -307,7 +311,7 @@ abstract final class AppTheme {
         unselectedLabelColor: cs.onSurfaceVariant,
         indicatorColor: cs.onSurface,
         indicatorSize: TabBarIndicatorSize.tab,
-        dividerColor: cs.outline,
+        dividerColor: cs.outlineVariant,
         labelStyle: tt.labelMedium?.copyWith(fontWeight: FontWeight.w700),
         unselectedLabelStyle: tt.labelMedium,
       ),
@@ -463,10 +467,58 @@ abstract final class AppTheme {
   static TextScaler scoreNumeralTextScaler(BuildContext context) =>
       MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.0);
 
+  /// Structural outline (DESIGN_SYSTEM.md §2.5).
+  static BorderSide outline(ColorScheme cs) =>
+      BorderSide(color: cs.outline, width: outlineWidth);
+
+  /// Divider between rows (DESIGN_SYSTEM.md §2.5).
+  static BorderSide divider(ColorScheme cs) =>
+      BorderSide(color: cs.outline, width: dividerWidth);
+
+  /// The lines of a box, in the hand of the theme: chalk on slate, straight on
+  /// paper (DESIGN_SYSTEM.md §2.5). Every [Border] goes through here.
+  static Border lines(ColorScheme cs, Border border) =>
+      cs.brightness == Brightness.dark ? ChalkBorder(border) : border;
+
+  /// Same as [lines] for a [Material]. [side] defaults to [outline].
+  static OutlinedBorder outlinedShapeOf(
+    ColorScheme cs, {
+    BorderSide? side,
+    double radius = radiusMedium,
+  }) => cs.brightness == Brightness.dark
+      ? ChalkOutlinedBorder(side: side ?? outline(cs))
+      : RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radius),
+          side: side ?? outline(cs),
+        );
+
+  /// Same as [lines] for the dividers between the rows of a [Table].
+  static TableBorder tableLines(ColorScheme cs) =>
+      cs.brightness == Brightness.dark
+      ? ChalkTableBorder(between: divider(cs))
+      : TableBorder(horizontalInside: divider(cs));
+
+  /// Paint for the lines of a drawing (dartboard, game icon). On paper,
+  /// [paperWidth] replaces [width]; 0 is a hairline.
+  static Paint drawingStroke(
+    ColorScheme cs,
+    Color color,
+    double width, {
+    double? paperWidth,
+  }) =>
+      cs.brightness == Brightness.dark
+      ? Chalk.stroke(color, width)
+      : (Paint()
+          ..color = color
+          ..strokeWidth = paperWidth ?? width
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..style = PaintingStyle.stroke);
+
   /// Outlined card: a 1.5 dp outline, no fill (DESIGN_SYSTEM.md §2.5).
   static BoxDecoration outlinedCardDecoration(ColorScheme cs) => BoxDecoration(
     borderRadius: BorderRadius.circular(radiusMedium),
-    border: Border.all(color: cs.outline, width: outlineWidth),
+    border: lines(cs, Border.fromBorderSide(outline(cs))),
   );
 
   /// Filled button that confirms a deletion. Only in a confirmation dialog

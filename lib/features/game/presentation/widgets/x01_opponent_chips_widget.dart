@@ -187,10 +187,10 @@ class _Chip extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        border: Border.all(
+        border: AppTheme.lines(cs, Border.all(
           color: cs.outline,
           width: X01OpponentChipsWidget._borderWidth,
-        ),
+        )),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -24,7 +24,7 @@ class CheckoutBandWidget extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        border: Border.all(color: cs.outline, width: AppTheme.outlineWidth),
+        border: AppTheme.lines(cs, Border.fromBorderSide(AppTheme.outline(cs))),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -70,12 +70,12 @@ class _Route extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
             )
           : BoxDecoration(
-              border: Border(
+              border: AppTheme.lines(theme.colorScheme, Border(
                 bottom: BorderSide(
                   color: AppTheme.checkoutHighlight(context),
                   width: 3,
                 ),
-              ),
+              )),
             ),
       child: Text(
         route.replaceAll(' · ', ' '),

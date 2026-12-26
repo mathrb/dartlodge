@@ -111,10 +111,7 @@ class GameSummaryCardWidget extends ConsumerWidget {
       margin: EdgeInsets.zero,
       color: Colors.transparent,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        side: BorderSide(color: cs.outline, width: AppTheme.outlineWidth),
-      ),
+      shape: AppTheme.outlinedShapeOf(cs),
       child: InkWell(
         onTap: onTap,
         child: Padding(

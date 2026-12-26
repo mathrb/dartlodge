@@ -23,6 +23,7 @@ import 'core/persistence/local_data_erasers_provider.dart';
 import 'core/providers/board_camera_preview_provider.dart';
 import 'core/providers/player_achievements_entry_provider.dart';
 import 'core/sound/sound_port_provider.dart';
+import 'core/utils/chalk.dart';
 import 'features/achievements/presentation/widgets/achievements_entry_widget.dart';
 import 'features/auto_scorer/presentation/providers/clear_recordings_provider.dart';
 import 'features/auto_scorer/presentation/widgets/auto_scorer_board_overlay.dart';
@@ -36,6 +37,8 @@ const _kAutoScorerSim = bool.fromEnvironment('AUTOSCORER_SIM');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // The chalk lines of the dark theme need their grain before the first frame.
+  await Chalk.load();
   final prefs = await SharedPreferences.getInstance();
   final crashReportingEnabled = prefs.getBool(kCrashReportingPrefKey) ?? true;
 

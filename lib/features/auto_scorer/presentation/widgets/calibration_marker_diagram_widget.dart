@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:dart_lodge/core/utils/app_text_styles.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
+import '../../../../core/utils/chalk.dart';
 import 'package:dart_lodge/core/widgets/dartboard_face_painter.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/framing/recognition_state.dart';
 import 'package:flutter/material.dart';
@@ -103,6 +104,7 @@ class CalibrationMarkerDiagram extends StatelessWidget {
             missingColor: theme.colorScheme.onSurface,
             markerOutlineColor: theme.colorScheme.surface,
             lineColor: theme.colorScheme.outline,
+            chalk: theme.brightness == Brightness.dark,
             boardColor: theme.colorScheme.surfaceContainer,
             markers: markers,
             numberStyle: AppTextStyles.labelSmall.copyWith(
@@ -124,6 +126,7 @@ class _CalibrationMarkerDiagramPainter extends CustomPainter {
     required this.missingColor,
     required this.markerOutlineColor,
     required this.lineColor,
+    required this.chalk,
     required this.boardColor,
     required this.markers,
     required this.numberStyle,
@@ -147,6 +150,7 @@ class _CalibrationMarkerDiagramPainter extends CustomPainter {
   /// Ring drawn around each dot so it stands out from the lines underneath.
   final Color markerOutlineColor;
   final Color lineColor;
+  final bool chalk;
   final Color boardColor;
   final TextStyle numberStyle;
 
@@ -187,7 +191,7 @@ class _CalibrationMarkerDiagramPainter extends CustomPainter {
       ..translate(center.dx, center.dy)
       ..rotate(kBoardDisplayRotation)
       ..translate(-center.dx, -center.dy);
-    paintDartboardWires(canvas, center, rim / kBoardRDoubleOuter, lineColor);
+    paintDartboardWires(canvas, center, rim / kBoardRDoubleOuter, _linePaint());
     canvas.restore();
 
     final neighbours = {
@@ -220,11 +224,15 @@ class _CalibrationMarkerDiagramPainter extends CustomPainter {
     }
   }
 
+  Paint _linePaint() => chalk
+      ? Chalk.stroke(lineColor, 1)
+      : (Paint()
+          ..color = lineColor
+          ..style = PaintingStyle.stroke);
+
   void _paintLive(Canvas canvas, Offset center, double half) {
     final rim = half * _liveRimFraction;
-    final ring = Paint()
-      ..color = lineColor
-      ..style = PaintingStyle.stroke;
+    final ring = _linePaint();
     canvas.drawCircle(center, rim, ring..strokeWidth = half / 16);
     canvas.drawCircle(center, rim * 0.55, ring..strokeWidth = half / 24);
     canvas.drawCircle(center, half / 12, Paint()..color = lineColor);
@@ -269,6 +277,7 @@ class _CalibrationMarkerDiagramPainter extends CustomPainter {
       old.missingColor != missingColor ||
       old.markerOutlineColor != markerOutlineColor ||
       old.lineColor != lineColor ||
+      old.chalk != chalk ||
       old.boardColor != boardColor ||
       old.numberStyle != numberStyle ||
       old.neighbourColor != neighbourColor ||

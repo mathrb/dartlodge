@@ -362,12 +362,7 @@ class _RuledTable extends StatelessWidget {
     columnWidths: {
       for (final (i, width) in widths.indexed) i: FixedColumnWidth(width),
     },
-    border: TableBorder(
-      horizontalInside: BorderSide(
-        color: Theme.of(context).colorScheme.outline,
-        width: AppTheme.dividerWidth,
-      ),
-    ),
+    border: AppTheme.tableLines(Theme.of(context).colorScheme),
     children: [
       for (final cells in [header, ...rows])
         TableRow(
@@ -415,10 +410,13 @@ class _StatLine extends StatelessWidget {
     ),
     decoration: divided
         ? BoxDecoration(
-            border: Border(
-              top: BorderSide(
-                color: Theme.of(context).colorScheme.outline,
-                width: AppTheme.dividerWidth,
+            border: AppTheme.lines(
+              Theme.of(context).colorScheme,
+              Border(
+                top: BorderSide(
+                  color: Theme.of(context).colorScheme.outline,
+                  width: AppTheme.dividerWidth,
+                ),
               ),
             ),
           )

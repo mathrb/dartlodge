@@ -16,8 +16,14 @@ void main() {
         ),
       ),
     ));
-    final container = tester.widget<AnimatedContainer>(
-        find.byType(AnimatedContainer).first);
+    await tester.pumpAndSettle(); // the colour fades from one grade to the next
+    final container = tester.widget<Container>(
+        find
+            .descendant(
+              of: find.byType(RecognitionHalo),
+              matching: find.byType(Container),
+            )
+            .first);
     final decoration = container.decoration! as BoxDecoration;
     return decoration.border!.top.color;
   }

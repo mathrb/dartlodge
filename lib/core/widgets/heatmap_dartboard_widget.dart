@@ -214,7 +214,17 @@ class _HeatmapDartboardPainter extends CustomPainter {
       canvas.restore();
     }
 
-    paintDartboardWires(canvas, center, radius, colorScheme.outline);
+    paintDartboardWires(
+      canvas,
+      center,
+      radius,
+      AppTheme.drawingStroke(
+        colorScheme,
+        colorScheme.outline,
+        1,
+        paperWidth: 0,
+      ),
+    );
     canvas.restore(); // display rotation
 
     final numberStyle = AppTextStyles.labelSmall.copyWith(

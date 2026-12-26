@@ -89,7 +89,7 @@ class _SingleOpponent extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-        border: Border.all(color: cs.outline, width: AppTheme.outlineWidth),
+        border: AppTheme.lines(cs, Border.fromBorderSide(AppTheme.outline(cs))),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

@@ -47,11 +47,9 @@ class RosterButtonWidget extends StatelessWidget {
       child: Material(
         color: selected ? cs.onSurface : Colors.transparent,
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-          side: selected
-              ? BorderSide.none
-              : BorderSide(color: cs.outline, width: AppTheme.outlineWidth),
+        shape: AppTheme.outlinedShapeOf(
+          cs,
+          side: selected ? BorderSide.none : null,
         ),
         child: InkWell(
           onTap: disabled ? null : onTap,
