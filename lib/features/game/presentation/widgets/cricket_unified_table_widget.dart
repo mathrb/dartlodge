@@ -43,8 +43,8 @@ class CricketUnifiedTableWidget extends StatelessWidget {
 
   /// Correction mode (#590): keep closed-row input cells tappable so a dart
   /// that itself closed the number can be re-targeted. Live input leaves this
-  /// false (you cannot score an already-closed number). The keys keep their
-  /// fill, since they work, and still look closed.
+  /// false (you cannot score an already-closed number). The keys stay
+  /// blocks, since they work, and still look closed.
   final bool allowClosedRows;
 
   /// Render order: the active 6 numbers descending, then Bull (25) last.

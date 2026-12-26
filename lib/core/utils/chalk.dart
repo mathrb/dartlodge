@@ -283,6 +283,11 @@ class ChalkOutlinedBorder extends RoundedRectangleBorder {
   /// Nearly square, so that the fill does not stop short of the crossing lines.
   static const _corner = BorderRadius.all(Radius.circular(2));
 
+  /// [Ink] pads its child by this much, a [Material] by nothing: without it, a
+  /// chip or a dart badge would be larger in chalk than without an outline.
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
+
   ShapeBorder? _chalked(ShapeBorder? shape) => shape is RoundedRectangleBorder
       ? copyWith(side: shape.side, borderRadius: shape.borderRadius)
       : shape;

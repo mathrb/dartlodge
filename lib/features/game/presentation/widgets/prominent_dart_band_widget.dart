@@ -245,7 +245,7 @@ class _CapturedBadge extends StatelessWidget {
   }
 }
 
-/// A single large dart slot: a filled badge for a thrown dart, an "enter dart"
+/// A single large dart slot: a block for a thrown dart, an "enter dart"
 /// affordance for a tappable empty slot, or an inert placeholder otherwise.
 class _DartSlot extends StatelessWidget {
   const _DartSlot({

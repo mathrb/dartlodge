@@ -63,13 +63,13 @@ GameState _cricketState() => const GameState(
 
 void main() {
   test('the keys of a closed Cricket number stay readable on slate', () {
-    // Out of play they have no fill; in a correction they sit on the tone.
+    // Out of play they are grey; in a correction, in secondary text.
     expect(
       _contrast(AppColorsDark.closed, AppColorsDark.surface),
       greaterThanOrEqualTo(4.5),
     );
     expect(
-      _contrast(AppColorsDark.onSurfaceVariant, AppColorsDark.tone),
+      _contrast(AppColorsDark.onSurfaceVariant, AppColorsDark.surface),
       greaterThanOrEqualTo(4.5),
     );
   });

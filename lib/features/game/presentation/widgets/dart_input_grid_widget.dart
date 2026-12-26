@@ -11,8 +11,8 @@ import 'game_key_widget.dart';
 const _row1 = [20, 19, 18, 17, 16, 15, 14, 13, 12, 11];
 const _row2 = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
 
-/// The full keypad: singles (filled), doubles and triples (outlined, `D` / `T`
-/// prefix and dots), then Miss, 25 and 50 (DESIGN_SYSTEM.md §7.1, "Keys").
+/// The full keypad: singles, doubles and triples (`D` / `T` prefix and dots),
+/// then Miss, 25 and 50 (DESIGN_SYSTEM.md §7.1, "Keys").
 class DartInputGridWidget extends StatelessWidget {
   const DartInputGridWidget({
     required this.onSegmentTapped,

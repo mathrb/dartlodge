@@ -45,11 +45,11 @@ On a board with auto-scoring, the preview is the detector. It stays visible, at 
 | Role | `ColorScheme` | Hex | Contrast on background / tone |
 |---|---|---|---|
 | Background | `surface` | `#22302E` | |
-| Tone: cards, keys, chips | `surfaceContainer` and its variants | `#2D3D3A` | |
+| Tone: drawings, progress tracks, open dropdown list | `surfaceContainer` and its variants | `#2D3D3A` | |
 | Text, chalk | `onSurface` | `#FFFFFF` | 13.7 / 11.4 |
 | Secondary text | `onSurfaceVariant` | `#CBD5D1` | 9.1 / 7.6 |
 | Outline, divider | `outline` | `#FFFFFF` | 13.7 / 11.4 |
-| Faint: dots, faded marks, idle tracks and frames, keypad outlines | `outlineVariant` | `#6F827E` | 3.4 / 2.8 |
+| Faint: dots, faded marks, idle tracks and frames | `outlineVariant` | `#6F827E` | 3.4 / 2.8 |
 | Accent | `primary` | `#FFD94F` | 10.0 / 8.3 |
 | Text on accent | `onPrimary` | `#22302E` | 10.0 on accent |
 | Error, danger, Miss | `error` | `#FFB0A3` | 7.8 / 6.5 |
@@ -101,7 +101,7 @@ Contrast: 5.0:1 for a closed number on slate; 7.5:1 for the yellow name and 6.1:
 
 - Structural: 1.5 dp solid `outline`. Never lower its opacity.
 - Keypad keys: 1 dp `outline`, all alike in the dark theme. Thinner than a card, because a full keypad has 63 of them.
-- Disabled button or locked achievement: 1.5 dp `outlineVariant`. In the dark theme a faint frame means nothing else.
+- Disabled button or locked achievement: 1.5 dp `outlineVariant`. In the dark theme a faint block is always one of these.
 - Active player's card: 2 dp solid accent.
 - Empty dart slot or empty drop area: 1.5 dp dashed `outline`.
 - Divider between rows: 1 dp `outline`.
