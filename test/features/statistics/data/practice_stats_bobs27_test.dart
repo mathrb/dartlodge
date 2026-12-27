@@ -135,6 +135,78 @@ void main() {
       expect(stats.bobs27DoubleHitRate, closeTo(1 / 3, 0.001));
     });
 
+    test('an undone round-double hit is not counted (Doubles Hit Rate, Avg)',
+        () async {
+      // Round 1 (target D1): D1 (evt-2) is undone, so UndoLastDartUseCase
+      // appends a DartCorrected pointing at it with no turn boundary to
+      // supersede. The player then throws MISS, MISS, D1. Only the three live
+      // darts count: 1 hit / 3 darts, score 27 + 2 = 29. Counting the undone
+      // dart would give 2 / 4 and 31.
+      await _setupGame([
+        {'__type': 'TurnStarted', 'player_id': playerId},
+        {'__type': 'DartThrown', 'player_id': playerId, 'segment': 1, 'multiplier': 2, 'score': 2},
+        {
+          '__type': 'DartCorrected',
+          'original_event_id': 'evt-2',
+          'corrected_dart_id': 'evt-2',
+          'superseded_event_ids': <String>[],
+        },
+        {'__type': 'DartThrown', 'player_id': playerId, 'segment': 0, 'multiplier': 1, 'score': 0},
+        {'__type': 'DartThrown', 'player_id': playerId, 'segment': 0, 'multiplier': 1, 'score': 0},
+        {'__type': 'DartThrown', 'player_id': playerId, 'segment': 1, 'multiplier': 2, 'score': 2},
+        {'__type': 'TurnEnded', 'player_id': playerId, 'reason': 'normal'},
+        {'__type': 'GameCompleted', 'winner_player_id': playerId},
+      ]);
+
+      final stats = await statsRepo.getPlayerStats(
+        playerId,
+        gameType: GameType.bobs27,
+      );
+
+      expect(stats.bobs27DoubleHitRate, closeTo(1 / 3, 0.001));
+      expect(stats.bobs27AvgScore, closeTo(29.0, 0.01));
+      expect(stats.bobs27BestScore, 29);
+    });
+
+    test('a chip correction that re-confirms a dart does not add attempts',
+        () async {
+      // Round 1 (target D1): MISS (evt-2), MISS (evt-3), D1 (evt-4). The
+      // player opens "Correct dart 2" and keeps MISS. CorrectDartUseCase
+      // rewinds the tail and the target (one DartCorrected each, newest
+      // first), then re-throws MISS and D1. The visit still has 3 live darts:
+      // 1 hit / 3, not 1 / 5.
+      await _setupGame([
+        {'__type': 'TurnStarted', 'player_id': playerId},
+        {'__type': 'DartThrown', 'player_id': playerId, 'segment': 0, 'multiplier': 1, 'score': 0},
+        {'__type': 'DartThrown', 'player_id': playerId, 'segment': 0, 'multiplier': 1, 'score': 0},
+        {'__type': 'DartThrown', 'player_id': playerId, 'segment': 1, 'multiplier': 2, 'score': 2},
+        {
+          '__type': 'DartCorrected',
+          'original_event_id': 'evt-4',
+          'corrected_dart_id': 'evt-4',
+          'superseded_event_ids': <String>[],
+        },
+        {
+          '__type': 'DartCorrected',
+          'original_event_id': 'evt-3',
+          'corrected_dart_id': 'evt-3',
+          'superseded_event_ids': <String>[],
+        },
+        {'__type': 'DartThrown', 'player_id': playerId, 'segment': 0, 'multiplier': 1, 'score': 0},
+        {'__type': 'DartThrown', 'player_id': playerId, 'segment': 1, 'multiplier': 2, 'score': 2},
+        {'__type': 'TurnEnded', 'player_id': playerId, 'reason': 'normal'},
+        {'__type': 'GameCompleted', 'winner_player_id': playerId},
+      ]);
+
+      final stats = await statsRepo.getPlayerStats(
+        playerId,
+        gameType: GameType.bobs27,
+      );
+
+      expect(stats.bobs27DoubleHitRate, closeTo(1 / 3, 0.001));
+      expect(stats.bobs27AvgScore, closeTo(29.0, 0.01));
+    });
+
     test("applies Bob's 27 scoring: hits add, misses subtract", () async {
       // Round 1 (target D1): 1 hit → score += 1*2 = 2 → score = 27 + 2 = 29
       // Round 2 (target D2): 0 hits → score -= 2*2 = 4 → score = 25
