@@ -8,8 +8,8 @@ part of 'game_scoreboard_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The scores of one finished game of the history list, null for a drill
-/// that has none to compare.
+/// The scores of one finished game of the history list, null when its result
+/// cannot be replayed.
 ///
 /// Each one replays the events of its game, so the list only asks for the
 /// cards it builds. The result is kept: a completed game never changes.
@@ -17,8 +17,8 @@ part of 'game_scoreboard_provider.dart';
 @ProviderFor(gameScoreboard)
 final gameScoreboardProvider = GameScoreboardFamily._();
 
-/// The scores of one finished game of the history list, null for a drill
-/// that has none to compare.
+/// The scores of one finished game of the history list, null when its result
+/// cannot be replayed.
 ///
 /// Each one replays the events of its game, so the list only asks for the
 /// cards it builds. The result is kept: a completed game never changes.
@@ -31,8 +31,8 @@ final class GameScoreboardProvider
           FutureOr<GameScoreboard?>
         >
     with $FutureModifier<GameScoreboard?>, $FutureProvider<GameScoreboard?> {
-  /// The scores of one finished game of the history list, null for a drill
-  /// that has none to compare.
+  /// The scores of one finished game of the history list, null when its result
+  /// cannot be replayed.
   ///
   /// Each one replays the events of its game, so the list only asks for the
   /// cards it builds. The result is kept: a completed game never changes.
@@ -80,10 +80,10 @@ final class GameScoreboardProvider
   }
 }
 
-String _$gameScoreboardHash() => r'370351d1291024bdcc2ce6c682d3b743870abafc';
+String _$gameScoreboardHash() => r'2c0bdc928e3334bba24ecdfae44e90a7241b5766';
 
-/// The scores of one finished game of the history list, null for a drill
-/// that has none to compare.
+/// The scores of one finished game of the history list, null when its result
+/// cannot be replayed.
 ///
 /// Each one replays the events of its game, so the list only asks for the
 /// cards it builds. The result is kept: a completed game never changes.
@@ -103,8 +103,8 @@ final class GameScoreboardFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The scores of one finished game of the history list, null for a drill
-  /// that has none to compare.
+  /// The scores of one finished game of the history list, null when its result
+  /// cannot be replayed.
   ///
   /// Each one replays the events of its game, so the list only asks for the
   /// cards it builds. The result is kept: a completed game never changes.

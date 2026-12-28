@@ -39,6 +39,17 @@ class GameSummaryCardWidget extends ConsumerWidget {
             .format(date);
   }
 
+  /// [dayLabel] with the time, to tell the games of one evening apart.
+  static String dateTimeLabel(BuildContext context, DateTime? date) {
+    final day = dayLabel(context, date);
+    if (date == null) return day;
+    final time = DateFormat(
+      'HH:mm',
+      Localizations.localeOf(context).toLanguageTag(),
+    ).format(date);
+    return '$day, $time';
+  }
+
   static String gameTypeName(GameType type) {
     switch (type) {
       case GameType.x01:
@@ -100,12 +111,19 @@ class GameSummaryCardWidget extends ConsumerWidget {
       winnerId: winner,
       scoreboard: scoreboard,
     );
-    final scores = scoreboard != null && scoreboard.isShownFor(ranked)
-        ? scoreboard.scores
-        : null;
+    final scores = scoreboard?.shownFor(ranked);
     // Legs between two players read as one score; points are too wide.
     final isDuel = scores != null && scoreboard!.isLegs && ranked.length == 2;
-    final variant = variantLabel(AppLocalizations.of(context), game.config);
+    final l10n = AppLocalizations.of(context);
+    final variant = variantLabel(l10n, game.config);
+    final checkouts = scoreboard?.checkouts;
+    final state =
+        scoreboard?.resultState(
+          hasWinner: ranked.any((c) => c.competitorId == winner),
+          gameType: game.gameType,
+          competitorCount: ranked.length,
+        ) ??
+        GameResultState.none;
 
     return Card(
       margin: EdgeInsets.zero,
@@ -134,7 +152,7 @@ class GameSummaryCardWidget extends ConsumerWidget {
                     ],
                   ),
                 ),
-                date: dayLabel(context, game.endTime),
+                date: dateTimeLabel(context, game.endTime),
               ),
               const SizedBox(height: AppSpacing.space1),
               Row(
@@ -161,6 +179,20 @@ class GameSummaryCardWidget extends ConsumerWidget {
                   ],
                 ],
               ),
+              if (checkouts != null)
+                Text(
+                  l10n.summaryCheckoutCount(checkouts),
+                  style: AppTextStyles.bodyMedium.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+              if (state != GameResultState.none) ...[
+                const SizedBox(height: AppSpacing.space1),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: ResultStateBadge(state),
+                ),
+              ],
             ],
           ),
         ),

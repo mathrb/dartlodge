@@ -57,7 +57,7 @@ void main() {
       );
       expect(board.scores, {'a': 412});
       expect(board.isLegs, isFalse);
-      expect(board.isShownFor(players.take(2).toList()), isFalse);
+      expect(board.shownFor(players.take(2).toList()), isNull);
     });
   });
 
@@ -80,12 +80,126 @@ void main() {
           as ShanghaiResult,
     );
     expect(board.scores, {'a': 120});
-    expect(board.isShownFor([players.first]), isTrue);
+    expect(board.shownFor([players.first]), {'a': 120});
   });
 
   test('the legs of a game played alone are not shown', () {
     const board = GameScoreboard(scores: {'a': 3}, isLegs: true);
-    expect(board.isShownFor([players.first]), isFalse);
+    expect(board.shownFor([players.first]), isNull);
+  });
+
+  group('fromResult', () {
+    test('Catch 40 shows its score', () {
+      final board = GameScoreboard.fromResult(
+        const GameResult.catch40(
+          competitorName: 'a',
+          score: 6,
+          targetsCleared: 2,
+          endedEarly: true,
+        ),
+      );
+      expect(board.shownFor([players.first]), {'a': 6});
+      expect(board.endedEarly, isTrue);
+      expect(board.checkouts, isNull);
+    });
+
+    test("Bob's 27 shows its score, negative after a bust", () {
+      final board = GameScoreboard.fromResult(
+        const GameResult.bobs27(
+          competitorName: 'a',
+          finalScore: -5,
+          roundReached: 4,
+          bustedToZero: true,
+        ),
+      );
+      expect(board.shownFor([players.first]), {'a': -5});
+      expect(board.endedEarly, isFalse);
+    });
+
+    test('Checkout Practice counts its checkouts instead of points', () {
+      final board = GameScoreboard.fromResult(
+        const GameResult.checkoutPractice(
+          competitorName: 'a',
+          attempts: 10,
+          successes: 3,
+          dartsThrown: 30,
+          fromScore: 170,
+        ),
+      );
+      expect(board.checkouts, 3);
+      expect(board.shownFor([players.first]), isNull);
+      expect(board.endedEarly, isFalse);
+    });
+
+    for (final winner in ['a', null]) {
+      test('Around the Clock, winner $winner: no figure', () {
+        final board = GameScoreboard.fromResult(
+          GameResult.aroundTheClock(
+            competitors: const [],
+            winnerCompetitorId: winner,
+            doublesOnly: false,
+          ),
+        );
+        expect(board.shownFor([players.first]), isNull);
+        expect(board.endedEarly, winner == null);
+      });
+    }
+  });
+
+  group('resultState', () {
+    for (final (name, type, early, winner, count, expected) in const [
+      ('a winner', GameType.x01, false, true, 2, GameResultState.none),
+      (
+        'a winner of a game ended early',
+        GameType.x01,
+        true,
+        true,
+        2,
+        GameResultState.none,
+      ),
+      ('ended early', GameType.x01, true, false, 2, GameResultState.endedEarly),
+      (
+        'Count-Up ended early',
+        GameType.countUp,
+        true,
+        false,
+        2,
+        GameResultState.endedEarly,
+      ),
+      ('Count-Up tie', GameType.countUp, false, false, 2, GameResultState.tie),
+      (
+        'Count-Up played alone',
+        GameType.countUp,
+        false,
+        false,
+        1,
+        GameResultState.none,
+      ),
+      (
+        'X01 without a winner',
+        GameType.x01,
+        false,
+        false,
+        2,
+        GameResultState.none,
+      ),
+    ]) {
+      test(name, () {
+        final board = GameScoreboard(
+          scores: const {},
+          isLegs: true,
+          endedEarly: early,
+        );
+        expect(
+          board.resultState(
+            hasWinner: winner,
+            gameType: type,
+            competitorCount: count,
+          ),
+          expected,
+        );
+      });
+    }
   });
 
   group('rank', () {

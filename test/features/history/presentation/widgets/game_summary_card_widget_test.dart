@@ -9,6 +9,7 @@ import 'package:dart_lodge/features/game/domain/models/game_config.dart';
 import 'package:dart_lodge/features/history/domain/game_scoreboard.dart';
 import 'package:dart_lodge/features/history/presentation/providers/game_scoreboard_provider.dart';
 import 'package:dart_lodge/features/history/presentation/widgets/game_summary_card_widget.dart';
+import 'package:dart_lodge/features/history/presentation/widgets/match_result_header_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
 
@@ -195,6 +196,109 @@ void main() {
 
       expect(find.text('Ann'), findsOneWidget);
       expect(find.text('1'), findsNothing);
+    });
+  });
+
+  group('time and result', () {
+    Future<void> pump(
+      WidgetTester tester,
+      GameType type,
+      GameConfig config,
+      GameScoreboard scoreboard, {
+      List<String> names = const ['Ann'],
+      String? winner,
+    }) async {
+      await tester.pumpWidget(
+        _wrap(
+          GameSummaryCardWidget(
+            game: _game(type, config, winner: winner),
+            competitors: [
+              for (final (i, name) in names.indexed) _competitor('c$i', name),
+            ],
+            onTap: () {},
+          ),
+          scoreboard: scoreboard,
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    const x01 = GameConfig.x01(
+      startingScore: 501,
+      inStrategy: 'straight',
+      outStrategy: 'double',
+    );
+
+    testWidgets('the caption holds the time', (tester) async {
+      await pump(
+        tester,
+        GameType.x01,
+        x01,
+        const GameScoreboard(scores: {'c0': 1}, isLegs: true),
+        winner: 'c0',
+      );
+      expect(find.text('Mar 1, 2026, 21:00'), findsOneWidget);
+    });
+
+    testWidgets('a game ended early says so, without a trophy', (tester) async {
+      await pump(
+        tester,
+        GameType.x01,
+        x01,
+        const GameScoreboard(
+          scores: {'c0': 1, 'c1': 0},
+          isLegs: true,
+          endedEarly: true,
+        ),
+        names: ['Ann', 'Bob'],
+      );
+      expect(find.text('Ended early'), findsOneWidget);
+      expect(find.text('1 – 0'), findsOneWidget);
+      expect(find.byIcon(Icons.emoji_events_outlined), findsNothing);
+    });
+
+    testWidgets('a Count-Up tie says so', (tester) async {
+      await pump(
+        tester,
+        GameType.countUp,
+        const GameConfig.countUp(),
+        const GameScoreboard(scores: {'c0': 412, 'c1': 412}, isLegs: false),
+        names: ['Ann', 'Bob'],
+      );
+      expect(find.text('Tie'), findsOneWidget);
+    });
+
+    testWidgets('a won game has no badge', (tester) async {
+      await pump(
+        tester,
+        GameType.countUp,
+        const GameConfig.countUp(),
+        const GameScoreboard(scores: {'c0': 412, 'c1': 300}, isLegs: false),
+        names: ['Ann', 'Bob'],
+        winner: 'c0',
+      );
+      expect(find.byType(ResultStateBadge), findsNothing);
+    });
+
+    testWidgets('a scored drill shows its points, even negative',
+        (tester) async {
+      await pump(
+        tester,
+        GameType.bobs27,
+        const GameConfig.bobs27(),
+        const GameScoreboard(scores: {}, isLegs: false, soloScore: -5),
+      );
+      expect(find.text('−5'), findsOneWidget);
+    });
+
+    testWidgets('Checkout Practice shows its checkouts', (tester) async {
+      await pump(
+        tester,
+        GameType.checkoutPractice,
+        const GameConfig.checkoutPractice(),
+        const GameScoreboard(scores: {}, isLegs: false, checkouts: 3),
+      );
+      expect(find.text('3 checkouts'), findsOneWidget);
     });
   });
 }

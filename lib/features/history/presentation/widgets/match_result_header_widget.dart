@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:dart_lodge/core/utils/app_spacing.dart';
 import 'package:dart_lodge/core/utils/app_text_styles.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
-import 'package:dart_lodge/core/utils/constants.dart';
 import 'package:dart_lodge/core/widgets/text_measurer.dart';
 import 'package:dart_lodge/features/game/domain/entities/competitor.dart';
 import 'package:dart_lodge/features/game/domain/entities/game.dart';
@@ -41,21 +40,18 @@ class MatchResultHeaderWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context);
     final board = scoreboard;
-    final scores = board != null && board.isShownFor(competitors)
-        ? board.scores
-        : null;
+    final scores = board?.shownFor(competitors);
     final hasWinner = competitors.any(
       (c) => c.competitorId == game.winnerCompetitorId,
     );
-    final state = hasWinner || board == null
-        ? null
-        : board.endedEarly
-        ? l10n.summaryEndedEarly
-        : game.gameType == GameType.countUp && competitors.length > 1
-        ? l10n.summaryTie
-        : null;
+    final state =
+        board?.resultState(
+          hasWinner: hasWinner,
+          gameType: game.gameType,
+          competitorCount: competitors.length,
+        ) ??
+        GameResultState.none;
 
     return MergeSemantics(
       child: Container(
@@ -80,13 +76,11 @@ class MatchResultHeaderWidget extends StatelessWidget {
                 );
               },
             ),
-            if (state != null) ...[
+            if (state != GameResultState.none) ...[
               const SizedBox(height: AppSpacing.space2),
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: _Badge(
-                  state,
-                ),
+                child: ResultStateBadge(state),
               ),
             ],
           ],
@@ -209,6 +203,24 @@ class GameCaptionRow extends StatelessWidget {
         Text(date, style: style),
       ],
     );
+  }
+}
+
+/// The badge of a game that ended without a winner. Empty for
+/// [GameResultState.none].
+class ResultStateBadge extends StatelessWidget {
+  const ResultStateBadge(this.state, {super.key});
+
+  final GameResultState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return switch (state) {
+      GameResultState.none => const SizedBox.shrink(),
+      GameResultState.endedEarly => _Badge(l10n.summaryEndedEarly),
+      GameResultState.tie => _Badge(l10n.summaryTie),
+    };
   }
 }
 

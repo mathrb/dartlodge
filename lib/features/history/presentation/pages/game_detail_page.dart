@@ -13,7 +13,6 @@ import 'package:dart_lodge/features/statistics/domain/entities/game_stats.dart';
 import 'package:dart_lodge/features/statistics/presentation/utils/post_game_routing.dart';
 import 'package:dart_lodge/features/statistics/presentation/widgets/practice_summary_widget.dart';
 import 'package:dart_lodge/features/statistics/presentation/widgets/shanghai_summary_widget.dart';
-import 'package:intl/intl.dart';
 import 'package:dart_lodge/features/history/presentation/widgets/game_summary_card_widget.dart';
 import 'package:dart_lodge/features/game/domain/entities/game_event.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
@@ -31,17 +30,6 @@ class GameDetailPage extends ConsumerWidget {
   final String gameId;
 
   const GameDetailPage({required this.gameId, super.key});
-
-  /// The day as in the list, with the time to tell games of one evening apart.
-  static String _dateTimeLabel(BuildContext context, DateTime? date) {
-    final day = GameSummaryCardWidget.dayLabel(context, date);
-    if (date == null) return day;
-    final time = DateFormat(
-      'HH:mm',
-      Localizations.localeOf(context).toLanguageTag(),
-    ).format(date);
-    return '$day, $time';
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -92,7 +80,10 @@ class GameDetailPage extends ConsumerWidget {
     final variant = GameSummaryCardWidget.variantLabel(l10n, game.config);
     final typeName = GameSummaryCardWidget.gameTypeName(game.gameType);
     final gameLabel = variant.isEmpty ? typeName : '$typeName, $variant';
-    final dateLabel = _dateTimeLabel(context, game.endTime);
+    final dateLabel = GameSummaryCardWidget.dateTimeLabel(
+      context,
+      game.endTime,
+    );
 
     // Leg Breakdown is only meaningful for the game-stats-backed types
     // (X01, Cricket, Count-Up) that play in legs. Practice drills and
