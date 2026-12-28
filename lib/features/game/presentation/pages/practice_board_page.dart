@@ -8,6 +8,7 @@ import '../../../../core/feedback/report_bug.dart';
 import '../../../../core/game/dart_input_sink.dart';
 import '../../../../core/providers/auto_scorer_providers.dart';
 import '../../../../core/providers/board_camera_preview_provider.dart';
+import '../../../../core/settings/show_checkout_route_provider.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_theme.dart';
 import '../../../../core/utils/constants.dart';
@@ -23,6 +24,7 @@ import '../state/active_practice_state.dart';
 import '../widgets/camera_first_body_widget.dart';
 import '../widgets/camera_first_density.dart';
 import '../widgets/catch40_visit_total.dart';
+import '../widgets/checkout_band_widget.dart';
 import '../widgets/checkout_practice_turn_total.dart';
 import '../widgets/dartboard_highlight_widget.dart';
 import '../widgets/end_game_dialog_widget.dart';
@@ -32,8 +34,9 @@ import '../widgets/practice_input_buttons_widget.dart';
 import '../widgets/practice_players_strip_widget.dart';
 import '../widgets/practice_target_display_widget.dart';
 import '../widgets/prominent_dart_band_widget.dart';
+import '../widgets/x01_checkout_suggestion.dart';
 
-enum _DrillAction { endDrill, settings, reportBug }
+enum _DrillAction { showCheckout, endDrill, settings, reportBug }
 
 /// Routes auto-scorer-detected darts into the active practice game (#427).
 /// `advanceTurn` backs the opt-in board-clear auto-advance; it no-ops when the
@@ -218,6 +221,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
     final asyncState = ref.watch(activePracticeProvider(widget.gameId));
     final autoScoringOn = ref.watch(autoScoringEnabledProvider).value ?? false;
     final cameraPreview = ref.watch(boardCameraPreviewBuilderProvider);
+    final showCheckout = ref.watch(showCheckoutRouteProvider).value ?? true;
 
     return asyncState.when(
       loading: () => const Scaffold(body: LoadingSpinnerWidget()),
@@ -347,6 +351,19 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
           showBust: practiceState.showBust,
         );
 
+        // The checkout drills: the route for what is left, unless the player
+        // practises from memory. Both are played double out.
+        final isCheckoutDrill = isCatch40 || isCheckout;
+        final checkoutBand = isCheckoutDrill && showCheckout
+            ? CheckoutBandWidget(
+                route: reachableCheckoutSuggestion(
+                  isCatch40 ? gs.catch40TargetRemaining : competitor.score,
+                  'double',
+                  gs.dartsThrownInTurn,
+                ),
+              )
+            : null;
+
         // Multi-player ATC / Shanghai: the non-active players' progress (ATC
         // current target, Shanghai score). Null for solo drills.
         final playersStrip = (isAtc || isShanghai) && gs.competitors.length > 1
@@ -413,6 +430,10 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
                       ),
                       onSelected: (action) async {
                         switch (action) {
+                          case _DrillAction.showCheckout:
+                            await ref
+                                .read(showCheckoutRouteProvider.notifier)
+                                .setEnabled(!showCheckout);
                           case _DrillAction.endDrill:
                             await _notifier.endDrill();
                             // After endDrill() the game is is_complete=true,
@@ -437,6 +458,12 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
                         }
                       },
                       itemBuilder: (_) => [
+                        if (isCheckoutDrill)
+                          CheckedPopupMenuItem(
+                            value: _DrillAction.showCheckout,
+                            checked: showCheckout,
+                            child: Text(l10n.gameMenuShowCheckout),
+                          ),
                         PopupMenuItem(
                           value: _DrillAction.endDrill,
                           // Multi-player ATC / Shanghai is a competitive game,
@@ -515,6 +542,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
                         camera: cameraPreview(context, widget.gameId),
                         content: [
                           targetDisplay,
+                          ?checkoutBand,
                           if (isShanghai)
                             _ShanghaiBonus(
                               show: practiceState.showShanghaiBonus,
@@ -547,7 +575,7 @@ class _PracticeBoardPageState extends ConsumerState<PracticeBoardPage> {
                       compact: AppHeader.compactOf(context),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
-                        children: [targetDisplay, ?playersStrip],
+                        children: [targetDisplay, ?checkoutBand, ?playersStrip],
                       ),
                     ),
                     if (usesKeypad) ...[

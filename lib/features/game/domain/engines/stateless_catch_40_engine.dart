@@ -27,6 +27,15 @@ bool catch40DartBusts(int remaining, int dartValue, {required bool isDouble}) {
   return next < 0 || (next == 0 && !isDouble) || next == 1;
 }
 
+/// Points for checking out [target] with the [dartsOnTarget]th dart. The single
+/// source of the scoring rule, shared with the board, which shows the points
+/// before the engine credits them on `TurnEnded`.
+int catch40CheckoutPoints(int dartsOnTarget, int target) {
+  if (dartsOnTarget <= 2) return 3;
+  if (dartsOnTarget == 3) return target == 99 ? 3 : 2;
+  return 1; // 4–6 darts
+}
+
 class StatelessCatch40Engine implements GameEngine {
   @override
   EngineResult apply(GameState state, GameEvent event) {
@@ -154,7 +163,7 @@ class StatelessCatch40Engine implements GameEngine {
     final checkedOut = state.catch40TargetRemaining == 0;
 
     final points = checkedOut
-        ? _computePoints(state.catch40DartsOnTarget, currentTarget)
+        ? catch40CheckoutPoints(state.catch40DartsOnTarget, currentTarget)
         : 0;
 
     final updatedCompetitors = List<CompetitorState>.from(state.competitors);
@@ -189,13 +198,6 @@ class StatelessCatch40Engine implements GameEngine {
       turnActive: false,
     );
   }
-
-  int _computePoints(int dartsOnTarget, int targetValue) {
-    if (dartsOnTarget <= 2) return 3;
-    if (dartsOnTarget == 3) return targetValue == 99 ? 3 : 2;
-    return 1; // 4–6 darts
-  }
-
 
   int _dartValue(int segment, int multiplier) {
     if (segment == 0) return 0;

@@ -310,11 +310,13 @@ Up to 6 players in Around the Clock and Shanghai. Games saved with more before t
 
 **7b. Bob's 27** — subtitle "Target: D{N}". Score starts at 27; can go negative. Input: `[Miss] [Double N]`. Action: next round. Ends early if score ≤ 0 after any round.
 
-**7c. Catch-40** — subtitle "Round N / {total}". Target threshold ≥40 per round. Input: full X01-style segment grid (MISS + singles + doubles + triples). Action: `NEXT ROUND`.
+**7c. Catch-40**: targets 61 to 100, up to two visits of three darts each. The hero is what is left on the target; the line under it is "Target {T}, visit {V}/2, score {S}". Input: the keypad. Action: `NEXT TARGET`, enabled once the target is checked out or its six darts are thrown. When the target is checked out, the line reads "Checked out! +{points}, score {S}" with the points already added.
 
 **7d. Shanghai** — subtitle "Round N / {total}". Input: `[Miss] [N] [DN] [TN]`. Shanghai bonus if all three hit in one turn. Action: next round (next player with 2+).
 
-**7e. Checkout Practice** — subtitle "{successes}/{attempts} checkouts". Input: full X01-style segment grid. Action: `END DRILL` (always enabled after 3 darts). No `MISS` button in bottom bar (use grid row 0). Turn advances automatically after 3 darts.
+**7e. Checkout Practice**: the hero is what is left; the line under it is "{successes} checkouts, {n} darts thrown", or "Success {successes}/{target}, {n} darts thrown" with a success target. Input: the keypad, with its MISS key. Action: `NEXT ROUND`, enabled from the first dart; the drill ends from the menu or when the success target is reached. After a checkout, the line reads "Checked out! {successes} checkouts" until `NEXT ROUND`.
+
+**Checkout route (7c, 7e).** `CheckoutBandWidget` under the target, on the manual and camera layouts, shows the double-out route for what is left, when it fits in the darts left in the visit. "Show checkout" in the menu hides it for players who practise from memory. The choice is an app preference (on by default) shared by both drills, not part of the game configuration.
 
 **Camera-first variant.** When `cameraFirst` is active (#477), the practice board uses the at-distance layout: `PracticeTargetDisplayWidget` for the current target, a `PracticePlayersStripWidget`, and `ProminentDartBandWidget` for the darts.
 

@@ -123,6 +123,39 @@ void main() {
       expect(find.text('61'), findsOneWidget);
     });
 
+    for (final (darts, round, expected) in const [
+      (2, 1, 'Checked out! +3, score 13'),
+      (3, 1, 'Checked out! +2, score 12'),
+      (3, 39, 'Checked out! +3, score 13'),
+      (6, 1, 'Checked out! +1, score 11'),
+    ]) {
+      testWidgets('target ${60 + round} out in $darts darts: "$expected"',
+          (tester) async {
+        await tester.pumpWidget(makeWidget(
+          dartsOnTarget: darts,
+          round: round,
+          score: 10,
+          remaining: 0,
+        ));
+        expect(find.text(expected), findsOneWidget);
+        expect(find.textContaining('visit'), findsNothing);
+      });
+    }
+
+    testWidgets('Checkout Practice says when the target is checked out',
+        (tester) async {
+      await tester.pumpWidget(_wrap(const PracticeTargetDisplayWidget(
+        gameType: GameType.checkoutPractice,
+        currentTarget: 0,
+        practiceRound: 1,
+        totalRounds: null,
+        score: 0,
+        practiceAttempts: 3,
+        practiceSuccesses: 1,
+      )));
+      expect(find.text('Checked out! 1 checkout'), findsOneWidget);
+    });
+
     testWidgets('non-Catch-40 game types do not show a visit indicator',
         (tester) async {
       await tester.pumpWidget(_wrap(const PracticeTargetDisplayWidget(

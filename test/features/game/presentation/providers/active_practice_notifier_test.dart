@@ -402,6 +402,42 @@ void main() {
     expect(afterAdvance.gameState.catch40DartsOnTarget, 0);
   });
 
+  test('Catch 40: End Drill on a caught target keeps its points', () async {
+    stubBuild(game: makeCatch40Game(), events: [turnStartedEvent(seq: 1)]);
+    await container.read(activePracticeProvider('g1').future);
+    final notifier = container.read(activePracticeProvider('g1').notifier);
+
+    await notifier.processDart('T7');
+    await notifier.processDart('D20');
+    await notifier.endDrill();
+
+    final s = container.read(activePracticeProvider('g1')).value!;
+    expect(s.gameState.isComplete, isTrue);
+    expect(s.wasEndedManually, isTrue);
+    expect(s.gameState.competitors[0].score, 3);
+    expect(s.gameState.competitors[0].practiceSuccesses, 1);
+    final events =
+        verify(mockEventRepo.appendEvents(captureAny)).captured.last
+            as List<GameEvent>;
+    expect(events.first.eventType, 'TurnEnded');
+    expect(events.first.payload['reason'], 'checkout');
+    expect(events.first.payload['darts_on_target'], 2);
+  });
+
+  test('Catch 40: End Drill on an open target adds no turn', () async {
+    stubBuild(game: makeCatch40Game(), events: [turnStartedEvent(seq: 1)]);
+    await container.read(activePracticeProvider('g1').future);
+    final notifier = container.read(activePracticeProvider('g1').notifier);
+
+    await notifier.processDart('T7');
+    await notifier.endDrill();
+
+    final s = container.read(activePracticeProvider('g1')).value!;
+    expect(s.gameState.isComplete, isTrue);
+    expect(s.gameState.competitors[0].score, 0);
+    verifyNever(mockEventRepo.appendEvents(any));
+  });
+
   // ── 12. Catch 40: TurnEnded payload carries reason + darts_on_target ──────
   //
   // The stats projection in `_computeCatch40Stats` reads `reason` to bucket

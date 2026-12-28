@@ -3,6 +3,7 @@ import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/constants.dart';
+import '../../domain/engines/stateless_catch_40_engine.dart';
 import 'camera_first_density.dart';
 import 'hero_metric_widget.dart';
 
@@ -58,6 +59,14 @@ class PracticeTargetDisplayWidget extends StatelessWidget {
   /// layout does not move and nothing covers Undo, NEXT or the keypad.
   final bool showBust;
 
+  /// Catch 40 / Checkout Practice: the target is checked out and the board
+  /// waits for NEXT. The caption says so, where BUST shows after a miss.
+  bool get _checkedOut => switch (gameType) {
+    GameType.catch40 => catch40DartsOnTarget > 0 && catch40TargetRemaining == 0,
+    GameType.checkoutPractice => practiceAttempts > 0 && currentTarget == 0,
+    _ => false,
+  };
+
   String get _targetLabel {
     // Catch 40: show how much is LEFT to finish the current target. This
     // updates as darts reduce remaining, so players see exactly what they
@@ -75,6 +84,18 @@ class PracticeTargetDisplayWidget extends StatelessWidget {
   }
 
   String _secondaryMetric(AppLocalizations l10n) {
+    if (_checkedOut) {
+      if (gameType == GameType.checkoutPractice) {
+        return '${l10n.summaryCheckedOut} '
+            '${l10n.summaryCheckoutCount(practiceSuccesses)}';
+      }
+      // The engine credits the points on NEXT TARGET; show them now.
+      final points = catch40CheckoutPoints(
+        catch40DartsOnTarget,
+        catch40TargetFor(practiceRound),
+      );
+      return l10n.gameCatch40CheckedOut(points, score + points);
+    }
     return switch (gameType) {
       GameType.aroundTheClock =>
         // The big number above already IS the target — labelling this
@@ -89,7 +110,7 @@ class PracticeTargetDisplayWidget extends StatelessWidget {
         totalRounds ?? 0,
       ),
       GameType.catch40 => l10n.gameCatch40Progress(
-        60 + practiceRound,
+        catch40TargetFor(practiceRound),
         _catch40Visit(),
         score,
       ),
@@ -103,11 +124,12 @@ class PracticeTargetDisplayWidget extends StatelessWidget {
     // target-successes quota is configured, surface success progress
     // alongside it ("Success 1/3 · 2 darts thrown") so the player can see
     // how close they are to completing the drill (#327). In ∞ mode
-    // (totalRounds == null) just show the dart count, matching the
-    // unbounded-attempts UX.
+    // (totalRounds == null) there is no goal, only the checkouts so far.
     final dartsLine = l10n.gameDartsThrown(practiceAttempts);
     final target = totalRounds;
-    if (target == null) return dartsLine;
+    if (target == null) {
+      return '${l10n.summaryCheckoutCount(practiceSuccesses)}, $dartsLine';
+    }
     return l10n.gameCheckoutSuccess(practiceSuccesses, target, dartsLine);
   }
 
@@ -135,7 +157,7 @@ class PracticeTargetDisplayWidget extends StatelessWidget {
         : AppTextStyles.labelLarge.copyWith(fontSize: 18, height: 1.1);
     final color = showBust || (gameType == GameType.bobs27 && score < 0)
         ? cs.error
-        : scoreDecides
+        : scoreDecides || _checkedOut
         ? cs.onSurface
         : cs.onSurfaceVariant;
 
@@ -145,7 +167,9 @@ class PracticeTargetDisplayWidget extends StatelessWidget {
       secondary: showBust ? l10n.gameTurnBust : _secondaryMetric(l10n),
       secondaryStyle: style.copyWith(
         color: color,
-        fontWeight: showBust ? FontWeight.w700 : FontWeight.w600,
+        fontWeight: showBust || _checkedOut
+            ? FontWeight.w700
+            : FontWeight.w600,
       ),
     );
   }

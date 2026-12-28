@@ -7,6 +7,7 @@ import 'package:dart_lodge/core/utils/app_text_styles.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import 'package:dart_lodge/l10n/supported_locales.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:dart_lodge/core/providers/auto_scorer_providers.dart';
 import 'package:dart_lodge/core/providers/board_camera_preview_provider.dart';
 import 'package:dart_lodge/core/sound/sound_cue.dart';
@@ -19,6 +20,7 @@ import 'package:dart_lodge/features/game/presentation/pages/practice_board_page.
 import 'package:dart_lodge/features/game/presentation/providers/active_practice_provider.dart';
 import 'package:dart_lodge/features/game/presentation/state/active_practice_state.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/camera_first_body_widget.dart';
+import 'package:dart_lodge/features/game/presentation/widgets/checkout_band_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/dart_input_grid_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/game_status_bar_widget.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/active_player_name_widget.dart';
@@ -124,13 +126,14 @@ CompetitorState _practiceCompetitor({
   int practiceRound = 3,
   int practiceAttempts = 0,
   int practiceSuccesses = 0,
+  int score = 0,
   List<String> dartThrows = const [],
 }) =>
     CompetitorState(
       competitorId: id,
       name: name,
       playerIds: const [],
-      score: 0,
+      score: score,
       dartThrows: dartThrows,
       currentTarget: currentTarget,
       practiceRound: practiceRound,
@@ -1272,7 +1275,7 @@ void main() {
     final gs = _practiceState(
       gameType: GameType.checkoutPractice,
       dartsThrownInTurn: dartsThrownInTurn,
-      competitor: _practiceCompetitor(dartThrows: dartThrows),
+      competitor: _practiceCompetitor(score: 50, dartThrows: dartThrows),
     );
     final notifier =
         _FakeActivePracticeNotifier(_activeState(gameState: gs));
@@ -1345,6 +1348,7 @@ void main() {
       checkoutTargetSuccesses: 3,
       dartsThrownInTurn: 0,
       competitor: _practiceCompetitor(
+        score: 50,
         dartThrows: const ['T20', 'T20', 'DB', 'T20', 'T20', 'DB'],
       ),
     );
@@ -1383,6 +1387,7 @@ void main() {
       checkoutTargetSuccesses: 3,
       dartsThrownInTurn: 1,
       competitor: _practiceCompetitor(
+        score: 50,
         dartThrows: const ['T20', 'T20', 'DB', 'T20'],
         practiceSuccesses: 1,
       ),
@@ -1417,6 +1422,7 @@ void main() {
       // checkoutTargetSuccesses left null → ∞ mode
       dartsThrownInTurn: 2,
       competitor: _practiceCompetitor(
+        score: 50,
         dartThrows: const ['T20', 'T20'],
       ),
     );
@@ -1437,7 +1443,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('2 darts thrown'), findsOneWidget);
+    expect(find.text('0 checkouts, 2 darts thrown'), findsOneWidget);
     expect(find.textContaining('Success'), findsNothing);
   });
 
@@ -1455,8 +1461,8 @@ void main() {
       dartsThrownInTurn: 1,
       dartThrows: const ['T20', 'T20', 'DB', 'T20'],
     );
-    expect(find.text('1 dart thrown'), findsOneWidget);
-    expect(find.text('4 darts thrown'), findsNothing,
+    expect(find.text('0 checkouts, 1 dart thrown'), findsOneWidget);
+    expect(find.textContaining('4 darts thrown'), findsNothing,
         reason: 'must NOT show session-cumulative count');
   });
 
@@ -1470,7 +1476,7 @@ void main() {
       dartsThrownInTurn: 0,
       dartThrows: const ['T20', 'T20', 'DB'],
     );
-    expect(find.text('0 darts thrown'), findsOneWidget);
+    expect(find.text('0 checkouts, 0 darts thrown'), findsOneWidget);
   });
 
   testWidgets(
@@ -1483,8 +1489,8 @@ void main() {
       dartsThrownInTurn: 3,
       dartThrows: const ['T20', '', ''],
     );
-    expect(find.text('1 dart thrown'), findsOneWidget);
-    expect(find.text('3 darts thrown'), findsNothing,
+    expect(find.text('0 checkouts, 1 dart thrown'), findsOneWidget);
+    expect(find.textContaining('3 darts thrown'), findsNothing,
         reason: 'sentinel pads must not inflate the per-round count (#261)');
   });
 
@@ -2411,6 +2417,115 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(container.read(activeTurnSignalProvider), 0);
+    });
+  });
+
+  group('checkout route of the checkout drills', () {
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    String? route(WidgetTester tester) =>
+        tester.widget<CheckoutBandWidget>(find.byType(CheckoutBandWidget)).route;
+
+    GameState checkout({required int score, int dartsThrownInTurn = 0}) =>
+        _practiceState(
+          gameType: GameType.checkoutPractice,
+          dartsThrownInTurn: dartsThrownInTurn,
+          competitor: _practiceCompetitor(
+            score: score,
+            dartThrows: List.filled(dartsThrownInTurn, '1'),
+          ),
+        );
+
+    for (final cameraFirst in [false, true]) {
+      final layout = cameraFirst ? 'camera-first' : 'manual';
+      Future<void> pump(WidgetTester tester, GameState gs) async {
+        _setTallViewport(tester);
+        final notifier = _FakeActivePracticeNotifier(
+          _activeState(gameState: gs),
+        );
+        await tester.pumpWidget(
+          cameraFirst ? _buildAppCameraFirst(notifier) : _buildApp(notifier),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('$layout: Catch 40 shows the route of the remaining',
+          (tester) async {
+        await pump(tester, _catch40State(targetRemaining: 40));
+        expect(route(tester), 'D20');
+      });
+
+      testWidgets('$layout: Checkout Practice shows the route of the score',
+          (tester) async {
+        await pump(tester, checkout(score: 170));
+        expect(route(tester), 'T20 · T20 · DB');
+      });
+
+      testWidgets('$layout: no route when it needs more darts than are left',
+          (tester) async {
+        await pump(tester, checkout(score: 170, dartsThrownInTurn: 1));
+        expect(route(tester), isNull);
+      });
+
+      testWidgets('$layout: the other drills have no band', (tester) async {
+        await pump(tester, _practiceState());
+        expect(find.byType(CheckoutBandWidget), findsNothing);
+      });
+    }
+
+    testWidgets('the menu hides the route, and the choice is saved',
+        (tester) async {
+      _setTallViewport(tester);
+      final notifier = _FakeActivePracticeNotifier(
+        _activeState(gameState: _catch40State()),
+      );
+      await tester.pumpWidget(_buildApp(notifier));
+      await tester.pumpAndSettle();
+      expect(find.byType(CheckoutBandWidget), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      // The entry itself takes the tap; its tile ignores pointers.
+      await tester.tap(find.text('Show checkout'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CheckoutBandWidget), findsNothing);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('practice_show_checkout_route'), isFalse);
+    });
+
+    testWidgets('the menu of the other drills has no route entry',
+        (tester) async {
+      await tester.pumpWidget(
+        _buildApp(_FakeActivePracticeNotifier(_activeState())),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      expect(find.text('Show checkout'), findsNothing);
+    });
+
+    testWidgets('camera-first 320x568 at font x1.5: the band stays on screen',
+        (tester) async {
+      tester.view.physicalSize = const Size(320, 568) * 3;
+      tester.view.devicePixelRatio = 3.0;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(
+        _buildAppCameraFirst(
+          _FakeActivePracticeNotifier(
+            _activeState(gameState: checkout(score: 170)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      for (final type in [CheckoutBandWidget, ProminentDartBandWidget]) {
+        final rect = tester.getRect(find.byType(type));
+        expect(rect.top, greaterThanOrEqualTo(0), reason: '$type');
+        expect(rect.bottom, lessThanOrEqualTo(568), reason: '$type');
+      }
     });
   });
 
