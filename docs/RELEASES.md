@@ -23,13 +23,13 @@ Slugs are short, dash-separated: `feat/cricket-stats-export`, `fix/x01-bust-dete
 
 ### Merge strategy
 
-- **Squash-merge only.** Repo is configured to disallow merge commits and rebase-merge. The PR title becomes the squash commit message — title hygiene matters more than commit hygiene inside the branch.
+- **Squash-merge only.** The PR title becomes the squash commit message — title hygiene matters more than commit hygiene inside the branch. In the repo settings (General → Pull Requests), allow squash merging only, with the pull request title as the default message: otherwise a one-commit PR takes the title of its commit, which CI does not check.
 - Branches are auto-deleted on merge. Don't reuse branch names across PRs.
 - Stale branches over 30 days: rebase or close.
 
-### PR title format (soft convention)
+### PR title format
 
-[Conventional Commits](https://www.conventionalcommits.org/) style, not enforced by CI:
+[Conventional Commits](https://www.conventionalcommits.org/) style, checked by `pr-title.yml` (types `feat`, `fix`, `docs`, `chore`, `hotfix`, with an optional lowercase scope):
 
 ```
 feat(cricket): add per-leg MPR stat
@@ -38,7 +38,7 @@ docs: clarify android keystore setup
 chore(deps): bump drift to 2.20
 ```
 
-The prefix groups PRs in GitHub's auto-generated release notes and makes the changelog scannable. CI doesn't reject titles that don't match — convention is enforced socially until a contributor's PR motivates adding [`amannn/action-semantic-pull-request`](https://github.com/amannn/action-semantic-pull-request).
+The tester notes on Google Play list the `feat`, `fix` and `hotfix` commits of `main` by this prefix.
 
 ### Branch protection rules for `main`
 
@@ -58,11 +58,12 @@ Set in GitHub repo settings → Branches → Add rule for `main`:
 
 ## CI gating
 
-Four workflows in `.github/workflows/`:
+Workflows in `.github/workflows/`:
 
 | Workflow | Trigger | What it does |
 |---|---|---|
 | `test.yml` | PR + push to `main` | `flutter analyze` + `flutter test --coverage`. Matrix is ubuntu-only on PRs; ubuntu + macos on push to main. Codecov upload on push only. |
+| `pr-title.yml` | PR, also when its title changes | Fails when the title has no type prefix. |
 | `build-apk.yml` | PR + push to `main` + manual | PRs build a debug APK as a compile check (no upload). Push to main builds a release APK signed with the upload key and uploads it as a 7-day artifact for internal testing. |
 | `auto-rc.yml` | `Test` run on a push to `main` completes | If that run passed, creates tag `v<pubspec-version>-rc<N>` (N = next-available rc number for the current version) on the tested merge commit and dispatches `release.yml` to publish a pre-release. |
 | `release.yml` | Tag push `v*` + manual | Pre-release tag (`v1.0.0-rc5`): builds a signed APK **and AAB**, publishes both as a GitHub pre-release, uploads the AAB to the Play closed testing track with generated release notes. Stable tag (`v1.0.0`): builds nothing; checks the curated release notes, republishes the APK + AAB of the RC on the same commit as the stable GitHub release and promotes that RC's versionCode to Play production with those notes. See "Google Play tracks". |

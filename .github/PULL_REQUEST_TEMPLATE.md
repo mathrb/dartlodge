@@ -18,7 +18,7 @@
 
 ## Checklist
 
-- [ ] Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/)
+- [ ] The PR title follows [Conventional Commits](https://www.conventionalcommits.org/): `feat`, `fix`, `docs`, `chore` or `hotfix`, with an optional scope
 - [ ] If schema or repository code changed: both the sqflite and drift implementations are in sync, and tests pass on both
 - [ ] If a new game event type was added: documented in `docs/GAME-EVENT-SPECIFICATIONS.md`
 - [ ] If statistics logic changed: both statistics repositories (sqflite + drift) and `ComputeLegStatsUseCase` were updated together

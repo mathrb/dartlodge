@@ -1,0 +1,28 @@
+name: PR title
+
+# The PR title becomes the squash commit on main, and the release notes for
+# testers list those commits by their prefix (tools/release/rc-whatsnew.sh): a
+# title without one would drop out of them. Own workflow, because a title can
+# change without a new commit ("edited").
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  title:
+    name: PR title
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the type prefix
+        env:
+          # Through the environment: a title is untrusted text.
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|docs|chore|hotfix)(\([a-z0-9-]+\))?!?: [^ ]'
+          if [[ ! $TITLE =~ $pattern ]]; then
+            echo "::error::The PR title must start with a type: feat, fix, docs, chore or hotfix, with an optional scope. Example: fix(x01): correct bust detection. See docs/RELEASES.md."
+            exit 1
+          fi
