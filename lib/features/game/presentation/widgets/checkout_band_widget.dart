@@ -60,37 +60,30 @@ class _Route extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final light = theme.brightness == Brightness.light;
-    return Container(
-      padding: light
-          ? const EdgeInsets.symmetric(horizontal: 8, vertical: 2)
-          : EdgeInsets.zero,
-      decoration: light
-          ? BoxDecoration(
-              color: AppTheme.checkoutHighlight(context),
-              borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-            )
-          : BoxDecoration(
-              border: AppTheme.lines(theme.colorScheme, Border(
-                bottom: BorderSide(
-                  color: AppTheme.checkoutHighlight(context),
-                  width: 3,
-                ),
-              )),
-            ),
-      child: Text(
-        route.replaceAll(' · ', ' '),
-        semanticsLabel: route,
-        maxLines: 1,
-        softWrap: false,
-        textScaler: AppTheme.scoreNumeralTextScaler(context),
-        style:
-            (compact ? AppTextStyles.scoreChip : AppTextStyles.headlineMedium)
-                .copyWith(
-                  height: 1.1,
-                  wordSpacing: 9,
-                  color: theme.colorScheme.onSurface,
-                ),
+    final highlight = AppTheme.checkoutHighlight(context);
+    final text = Text(
+      route.replaceAll(' · ', ' '),
+      semanticsLabel: route,
+      maxLines: 1,
+      softWrap: false,
+      textScaler: AppTheme.scoreNumeralTextScaler(context),
+      style: AppTextStyles.scoreRoute.copyWith(
+        // On a 360 dp screen the longest routes scale down to about 39.
+        // Both sizes fit the band's minimum height, so it never grows.
+        fontSize: compact ? 36 : null,
+        wordSpacing: 9,
+        // Yellow is unreadable on paper: there it goes behind the text.
+        color: light ? theme.colorScheme.onSurface : highlight,
       ),
+    );
+    if (!light) return text;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      decoration: BoxDecoration(
+        color: highlight,
+        borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
+      ),
+      child: text,
     );
   }
 }
