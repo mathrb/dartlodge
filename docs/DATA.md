@@ -149,7 +149,7 @@ Every variant supports an optional `startingPlayerId` (UUID, nullable). Only the
 
 * `startingScore` is any value from 201 to 1501 in steps of 100 (`GameConfigurationConstants.isValidX01StartingScore`). The setup sheet offers 301 / 501 / 701 / 901 as presets and the rest through Custom.
 * `handicaps` is a per-competitor signed offset applied to the starting score (e.g. `-50` means that competitor starts at `startingScore - 50`).
-* `totalRounds` is a per-leg round cap. When the cap is reached without a winner, the leg is decided by current standing (see `CLAUDE.md` — Per-leg round cap).
+* `totalRounds` is a per-leg round cap. When the cap is reached without a winner, the leg is decided by current standing (see `.claude/rules/game-engine.md` — Per-leg round cap).
 
 ### Cricket (`game_type = "cricket"`)
 

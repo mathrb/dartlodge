@@ -96,7 +96,7 @@ class CorrectDartUseCase {
     // handles by camera emissions, so demoting it to 'manual' would shift every
     // later dart's camera ordinal down and point a subsequent correction at the
     // wrong sidecar (#788). Its position is NOT carried over: the detected x/y
-    // no longer matches the segment the user settled on (docs/rules/game-engine.md).
+    // no longer matches the segment the user settled on (.claude/rules/game-engine.md).
     final targetInputMethod = _inputMethodOf(liveDarts[targetIdx]);
     final correctedSegment =
         Segment.fromBoardHit(segment, multiplier).toCanonicalString();

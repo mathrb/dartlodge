@@ -200,5 +200,5 @@ The project migrated from the deprecated `WebDatabase` (IndexedDB-only) to the
 **Implementation outcome:**
 - Web factory uses `package:drift/wasm.dart` with the `WasmDatabase(...)` factory constructor on the main thread, not `WasmDatabase.open()` (its worker handshake hangs in Firefox and Edge during development)
 - Identical schema and behaviour across platforms
-- Requires the `sqlite3.wasm` asset to be served; the one-time web asset setup in `CLAUDE.md` also builds `drift_worker.dart.js`, which the current factory does not load
+- Requires the `sqlite3.wasm` asset to be served; the one-time web asset setup in `docs/BUILD.md` also builds `drift_worker.dart.js`, which the current factory does not load
 - All repository implementations wrap engine errors in `DriftWrappedException`

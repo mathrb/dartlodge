@@ -1,6 +1,16 @@
+---
+paths:
+  - "lib/**/presentation/**"
+  - "lib/core/widgets/**"
+  - "lib/app/**"
+  - "test/**/presentation/**"
+  - "docs/design/**"
+  - "docs/UI_SCREEN_FLOWS*.md"
+---
+
 # UI, design tokens & navigation rules
 
-> Loaded on demand. CLAUDE.md's Rules Index points here before touching UI, design tokens, game-config UI, or navigation.
+> Loaded automatically by Claude Code when a file matching `paths` is opened. Other agents: open it from CLAUDE.md's Rules Index.
 
 ### Game config is edited in a bottom sheet, not a page
 X01/Cricket in/out strategy, legs-to-win, and starting score are set via the configuration summary → `GameConfigPanel` bottom sheet on the player-selection screen (`Apply` commits). `GameConfigPage` exists but is unwired (and there is no "Custom" variant tile — it was removed pre-1.0, #684). The `Legs to win` `ConfigStepperWidget` +/- icon buttons carry localized `semanticLabel`s (`setupLegsIncrement`/`setupLegsDecrement`, #666 fixed); the X01 configuration summary surfaces `legsToWin` as a localized `setupLegsCount` segment, matching Cricket (#667 fixed). (E2E driving notes: `docs/E2E_REGRESSION.md` § Authoring specs.) Option names come from the ARB files, through `presentation/utils/config_labels.dart` when several places show them; darts terms that players use in English (Straight, Double, Master, Standard and Reverse of Around the Clock, Cut-Throat, Crazy) keep that value in every language, as in the rules texts. The Cricket variant name (`cricketVariantLabel()`) is a game name and stays English.

@@ -1,10 +1,24 @@
+---
+paths:
+  - ".github/**"
+  - "tools/**"
+  - "distribution/**"
+  - "pubspec.yaml"
+  - "analysis_options.yaml"
+  - ".gitignore"
+  - ".claude/settings.json"
+  - "lib/main.dart"
+  - "docs/RELEASES.md"
+  - "docs/BUILD.md"
+---
+
 # Git, CI, release & build-tooling rules
 
-> Loaded on demand. CLAUDE.md's Rules Index points here for release/version/CI/build-tooling detail.
+> Loaded automatically by Claude Code when a file matching `paths` is opened. Other agents: open it from CLAUDE.md's Rules Index.
 > The everyday workflow rules (branch-first, PR titles, squash-merge, stage explicit paths, commit generated files, analyze-before-push) are inline in CLAUDE.md's *Workflow essentials* — this file holds the longer-form detail and the rarer gotchas.
 
-### PR reviews (full pipeline)
-Every PR — including small or "obvious" ones — gets reviewed via the `code-review:code-review` skill before merge. Self-review via `gh pr diff` is not sufficient. The skill runs an 8-step pipeline (eligibility → CLAUDE.md fetch → summary → 5 parallel Sonnet reviews covering CLAUDE.md compliance / bugs / git history / prior PR comments / in-code comments → confidence scoring at 0/25/50/75/100 → filter ≥80 → post). Issues that score below 80 should still be fixed by the author if real (just not posted as inline comments). CI must be green before merging.
+### PR reviews
+Every PR — including small or "obvious" ones — gets reviewed via the `code-review:code-review` skill before merge. Self-review via `gh pr diff` is not sufficient. The skill's own command file describes its pipeline; don't restate it here. It checks compliance against `CLAUDE.md` files only, so a rule that the review must enforce belongs in `CLAUDE.md`, not only in `.claude/rules/`. Fix every real finding, including those the skill does not post. CI must be green before merging.
 
 ### Analyze in CI (full detail)
 `test.yml` runs `flutter analyze --no-fatal-infos`. Warnings block CI; infos are advisory. ~190 info-level lints are tolerated (deprecated `overrideWith`, `curly_braces_in_flow_control_structures`, `avoid_print` in test infra). Cleaning them is optional polish — never tighten this flag without raising it. Claude Code agents are gated by the `git push` PreToolUse hook in `.claude/settings.json` (`tools/agent-hooks/git_guard.py push`, same grep as below; blocks on warnings/errors or a failed analyze run). **Everyone else: always run project-wide `flutter analyze --no-fatal-infos` before pushing — `flutter analyze <path>` may not surface unused-import / unused-variable warnings that the project-wide variant catches.** For a fast pre-push check that filters out the info noise, grep: `flutter analyze --no-fatal-infos 2>&1 | grep -E '^\s*(warning|error) •'` — empty output means CI-clean. Run this **after** your last file change, not just once early in the session: warnings introduced by later test/import edits will otherwise slip through.

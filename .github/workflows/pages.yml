@@ -46,7 +46,7 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      # web/ and android/ are gitignored (see CLAUDE.md "Web — one-time asset
+      # web/ and android/ are gitignored (see docs/BUILD.md "One-time web asset
       # setup" and "Building Android APKs"). Scaffold both fresh on every CI
       # run. android/ isn't deployed to Pages but flutter_launcher_icons reads
       # `android: true` from pubspec.yaml and needs android/AndroidManifest.xml

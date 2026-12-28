@@ -1,6 +1,17 @@
+---
+paths:
+  - "lib/features/game/domain/**"
+  - "lib/features/game/presentation/providers/**"
+  - "lib/core/game/**"
+  - "test/features/game/domain/**"
+  - "test/features/game/presentation/providers/**"
+  - "docs/GAME-EVENT-SPECIFICATIONS.md"
+  - "docs/games/**"
+---
+
 # Game engine rules (events, rounds, payloads, RNG)
 
-> Loaded on demand. CLAUDE.md's Rules Index points here before touching game events, rounds, dart payloads, RNG, or game lifecycle.
+> Loaded automatically by Claude Code when a file matching `paths` is opened. Other agents: open it from CLAUDE.md's Rules Index.
 
 ### GameConfig dispatch
 Use `maybeMap` (not `maybeWhen`) — callbacks receive typed subclass instances: `config.maybeMap(x01: (c) => c.startingScore, orElse: () => '')`. Requires explicit `import 'game_config.dart'`; not available via transitive import.

@@ -1,6 +1,24 @@
+---
+paths:
+  - "lib/core/persistence/**"
+  - "lib/features/*/data/**"
+  - "lib/features/*/domain/repositories/**"
+  - "test/contracts/**"
+  - "test/drift_schemas/**"
+  - "test/fixtures/**"
+  - "test/**/*repository*"
+  - "test/drift_test_base.dart"
+  - "test/hybrid_*.dart"
+  - "test/test_data.dart"
+  - "drift_schemas/**"
+  - "docs/DATABASE_DDL.md"
+  - "docs/DATA.md"
+  - "docs/REPOSITORY_INTERFACES.md"
+---
+
 # Database, drift & repository rules
 
-> Loaded on demand. CLAUDE.md's Rules Index points here before touching the drift schema, DB, repositories, or test fixtures.
+> Loaded automatically by Claude Code when a file matching `paths` is opened. Other agents: open it from CLAUDE.md's Rules Index.
 
 ### Repository exceptions
 All exceptions extend `RepositoryException` (`lib/core/error/repository_exception.dart`). Never throw raw `Exception` from a repository implementation.

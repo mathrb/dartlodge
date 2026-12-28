@@ -1,6 +1,18 @@
+---
+paths:
+  - "lib/features/auto_scorer/**"
+  - "test/features/auto_scorer/**"
+  - "test/fixtures/auto_scorer_sessions/**"
+  - "lib/**/*camera*"
+  - "lib/**/*dart_input_sink*"
+  - "lib/**/*board_page.dart"
+  - "test/**/*board_page*_test.dart"
+  - "docs/AUTO_SCORER*.md"
+---
+
 # Auto-scorer / camera / capture rules
 
-> Loaded on demand. CLAUDE.md's Rules Index points here before touching the auto-scorer, camera preview, capture pipeline, or camera-first board layout.
+> Loaded automatically by Claude Code when a file matching `paths` is opened. Other agents: open it from CLAUDE.md's Rules Index.
 
 ### Auto-scorer camera preview
 The preview is `YOLOView` (a native platform view from `ultralytics_yolo`; the app has no `package:camera` / `CameraPreview`). It fills its parent — a `Stack(fit: StackFit.expand)` sized by the board's `Expanded` (#760); no `AspectRatio` wrapper is needed. Detection runs on YOLOView's native analysis frame (the raw landscape sensor buffer), **served as-is — the app does not rotate it**. The model needs the board roughly upright, so a portrait-held phone (board sideways in the landscape buffer) detects poorly until the model is trained for that orientation (#393); the app-side fix is **not** rotation (a rotation auto-detect was tried and dropped — it can't tell upright from upside-down). Preview-display orientation and detection-input orientation are independent — don't conflate them.

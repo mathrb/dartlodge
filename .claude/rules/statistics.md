@@ -1,6 +1,18 @@
+---
+paths:
+  - "lib/features/statistics/**"
+  - "lib/features/history/**"
+  - "test/features/statistics/**"
+  - "test/features/history/**"
+  - "lib/**/*projection*"
+  - "test/**/*projection*"
+  - "lib/core/utils/stat_formatter.dart"
+  - "docs/statistics/**"
+---
+
 # Statistics & projections rules
 
-> Loaded on demand. CLAUDE.md's Rules Index points here before touching stats, projections, or formatters.
+> Loaded automatically by Claude Code when a file matching `paths` is opened. Other agents: open it from CLAUDE.md's Rules Index.
 
 ### Statistics scope resets
 Turn resets on `TurnStarted`, Leg resets on `LegCompleted`, Match resets on `GameCompleted`. A `game_id` change also resets Leg + Match (before the new game's first event): games closed by the old lazy-abandon path have no terminating event (#280). No other reset points. Hand-rolled practice loops in the assembler reset their per-drill state on a `game_id` change for the same reason.

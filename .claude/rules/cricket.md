@@ -1,6 +1,16 @@
+---
+paths:
+  - "lib/**/*cricket*"
+  - "test/**/*cricket*"
+  - "lib/features/game/presentation/rules/**"
+  - "lib/features/game/presentation/pages/variant_selection_page.dart"
+  - "lib/features/game/domain/usecases/undo_last_dart_use_case.dart"
+  - "docs/games/cricket*.md"
+---
+
 # Cricket rules
 
-> Loaded on demand. CLAUDE.md's Rules Index points here before any cricket work.
+> Loaded automatically by Claude Code when a file matching `paths` is opened. Other agents: open it from CLAUDE.md's Rules Index.
 
 ### Adding a cricket variant
 Four coordinated edits — (1) `_cricketVariants()` entry in `variant_selection_page.dart`, (2) a `cricketXxxRules` content block in `rules/content/cricket_rules.dart`, (3) the slug → rules entry in `kGameRules` (`rules_registry.dart`), (4) the slug in `expectedSlugs` in `rules_registry_test.dart` (the registry test fails CI if you miss this). The info-icon shows "Rules unavailable." silently if (3) is missing — only the test enforces coverage.
