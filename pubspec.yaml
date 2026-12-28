@@ -24,10 +24,11 @@ dependencies:
   # Database (drift everywhere: NativeDatabase on mobile/desktop, WasmDatabase on web)
   # sqlite3 3.x bundles the native SQLite library itself via Dart build hooks
   # (native assets) — no sqlite3_flutter_libs, no Android load workaround (#126).
-  # 2.35.1 is the first release that flushes committed transactions to IndexedDB
-  # on web.
+  # On web, drift < 2.35.1 never flushes a committed transaction to IndexedDB, and
+  # the flush of sqlite3 3.5.2 returns while a write is still running: with either
+  # one, a page reload right after a game ends loses that game.
   drift: ^2.36.0
-  sqlite3: ^3.3.3
+  sqlite3: ^3.9.4
   path: ^1.8.3
   path_provider: ^2.1.1
   
