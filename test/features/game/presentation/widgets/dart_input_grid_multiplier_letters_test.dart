@@ -101,4 +101,29 @@ void main() {
     expect(letterColours(),
         {AppColorsDark.onSurface});
   });
+
+  for (final scale in [1.0, 1.3, 2.0]) {
+    testWidgets('numbers of a block have one size at text scale $scale',
+        (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(360, 640);
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(_wrap());
+      await tester.pumpAndSettle();
+
+      double height(String label) => tester
+          .getRect(find.descendant(
+              of: _cell(label), matching: find.text(label.split(' ').last)))
+          .height;
+
+      for (final block in ['Single', 'Double', 'Triple']) {
+        for (final n in [1, 11, 17]) {
+          expect(height('$block $n'), closeTo(height('$block 20'), 0.01),
+              reason: '$block $n');
+        }
+      }
+    });
+  }
 }

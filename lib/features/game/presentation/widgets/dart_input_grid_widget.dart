@@ -29,6 +29,11 @@ class DartInputGridWidget extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final compact = AppHeader.compactOf(context);
     final inset = compact ? 1.5 : 2.0;
+    // Every key of a block is fitted as if it held its widest label, so at
+    // large text D20 and D11 shrink by the same amount.
+    final numberStyle = _numberStyle(cs, compact);
+    final singleWidth = _textWidth(context, '20', numberStyle);
+    final prefixedWidth = _textWidth(context, 'D20', numberStyle);
     final specialStyle = AppTextStyles.segmentButton.copyWith(
       fontWeight: FontWeight.w700,
     );
@@ -71,6 +76,9 @@ class DartInputGridWidget extends StatelessWidget {
                           prefix: prefix,
                           inset: inset,
                           compact: compact,
+                          labelWidth: prefix.isEmpty
+                              ? singleWidth
+                              : prefixedWidth,
                           onTap: enabled
                               ? () => onSegmentTapped('$prefix$n')
                               : null,
@@ -124,12 +132,33 @@ class DartInputGridWidget extends StatelessWidget {
   }
 }
 
+TextStyle _numberStyle(ColorScheme cs, bool compact) => AppTextStyles
+    .segmentButton
+    .copyWith(fontSize: compact ? 18 : null, color: cs.onSurface);
+
+/// Width of [text] as a [Text] of [style] lays it out here.
+double _textWidth(BuildContext context, String text, TextStyle style) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: DefaultTextStyle.of(context).style.merge(style),
+    ),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
+}
+
 class _NumberKey extends StatelessWidget {
   const _NumberKey({
     required this.number,
     required this.prefix,
     required this.inset,
     required this.compact,
+    required this.labelWidth,
     required this.onTap,
   });
 
@@ -140,6 +169,9 @@ class _NumberKey extends StatelessWidget {
   final String prefix;
   final double inset;
   final bool compact;
+
+  /// Least width the label is fitted at: the widest label of its block.
+  final double labelWidth;
   final VoidCallback? onTap;
 
   @override
@@ -151,10 +183,7 @@ class _NumberKey extends StatelessWidget {
       'D' => (l10n.gameSegmentDouble(number), 2),
       _ => (l10n.gameSegmentTriple(number), 3),
     };
-    final style = AppTextStyles.segmentButton.copyWith(
-      fontSize: compact ? 18 : null,
-      color: cs.onSurface,
-    );
+    final style = _numberStyle(cs, compact);
     return Semantics(
       label: semanticLabel,
       child: GameKeyWidget(
@@ -169,32 +198,35 @@ class _NumberKey extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 2),
           child: FittedBox(
             fit: BoxFit.scaleDown,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (prefix.isNotEmpty)
-                      // Visual only: the key's Semantics label already
-                      // says "Double 12" / "Triple 19", and the e2e suite
-                      // selects keys by that name ("Triple 20 20").
-                      ExcludeSemantics(
-                        child: Text(prefix, maxLines: 1, style: style),
-                      ),
-                    Text('$number', maxLines: 1, style: style),
-                  ],
-                ),
-                if (dots > 0) ...[
-                  SizedBox(height: compact ? 1 : 4),
-                  DotRow(
-                    count: dots,
-                    color: cs.onSurfaceVariant,
-                    size: 5,
-                    gap: 3,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minWidth: labelWidth),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (prefix.isNotEmpty)
+                        // Visual only: the key's Semantics label already
+                        // says "Double 12" / "Triple 19", and the e2e suite
+                        // selects keys by that name ("Triple 20 20").
+                        ExcludeSemantics(
+                          child: Text(prefix, maxLines: 1, style: style),
+                        ),
+                      Text('$number', maxLines: 1, style: style),
+                    ],
                   ),
+                  if (dots > 0) ...[
+                    SizedBox(height: compact ? 1 : 4),
+                    DotRow(
+                      count: dots,
+                      color: cs.onSurfaceVariant,
+                      size: 5,
+                      gap: 3,
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

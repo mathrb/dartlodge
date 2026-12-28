@@ -53,7 +53,14 @@ class GameDetailPage extends ConsumerWidget {
         leading: BackButton(
           onPressed: () => popOrGo(context, GameRoutes.history),
         ),
-        title: Text(l10n.historyGameDetailTitle),
+        // Scaled down rather than cut, at large text.
+        title: Padding(
+          padding: const EdgeInsetsDirectional.only(end: 16),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(l10n.historyGameDetailTitle),
+          ),
+        ),
       ),
       body: SafeArea(
         child: asyncState.when(

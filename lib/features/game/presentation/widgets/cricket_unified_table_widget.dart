@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
+
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_theme.dart';
@@ -397,14 +398,18 @@ class _PlayerHeaderCell extends StatelessWidget {
         children: [
           score,
           const SizedBox(height: 4),
-          // Only the name needs a margin: the score is fitted to the column.
+          // Margins keep the labels of two players apart at large text. The
+          // score needs none: it is fitted to the column.
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 1),
             child: name,
           ),
           const SizedBox(height: 4),
-          secondary('MPR $mpr'),
-          if (legsWon != null) secondary(legsWon!),
+          for (final text in ['MPR $mpr', ?legsWon])
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              child: secondary(text),
+            ),
         ],
       ),
     );
@@ -583,12 +588,7 @@ class _InputKey extends StatelessWidget {
                     softWrap: false,
                   ),
                   const SizedBox(height: 4),
-                  DotRow(
-                    count: dotCount,
-                    color: dotColor,
-                    size: 5,
-                    gap: 3,
-                  ),
+                  DotRow(count: dotCount, color: dotColor, size: 5, gap: 3),
                 ],
               ),
             ),
