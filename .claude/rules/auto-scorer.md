@@ -8,6 +8,14 @@ paths:
   - "lib/**/*board_page.dart"
   - "test/**/*board_page*_test.dart"
   - "docs/AUTO_SCORER*.md"
+  - "lib/core/**/*auto_scorer*"
+  - "lib/core/game/capture_correction_sink.dart"
+  - "lib/features/game/presentation/widgets/prominent_dart_band_widget.dart"
+  - "lib/features/game/presentation/widgets/game_status_bar_widget.dart"
+  - "lib/features/game/presentation/widgets/hero_metric_widget.dart"
+  - "lib/features/game/presentation/widgets/cricket_marks_strip_widget.dart"
+  - "lib/features/game/presentation/widgets/practice_players_strip_widget.dart"
+  - "lib/features/game/presentation/widgets/practice_target_display_widget.dart"
 ---
 
 # Auto-scorer / camera / capture rules

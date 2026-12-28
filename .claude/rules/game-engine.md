@@ -7,6 +7,11 @@ paths:
   - "test/features/game/presentation/providers/**"
   - "docs/GAME-EVENT-SPECIFICATIONS.md"
   - "docs/games/**"
+  - "lib/app/app_router.dart"
+  - "lib/**/*board_page.dart"
+  - "lib/core/utils/constants.dart"
+  - "lib/features/statistics/domain/**"
+  - "lib/core/persistence/drift/repositories/**"
 ---
 
 # Game engine rules (events, rounds, payloads, RNG)

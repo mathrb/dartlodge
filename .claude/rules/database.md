@@ -14,6 +14,8 @@ paths:
   - "docs/DATABASE_DDL.md"
   - "docs/DATA.md"
   - "docs/REPOSITORY_INTERFACES.md"
+  - "lib/core/error/repository_exception.dart"
+  - "test/core/persistence/**"
 ---
 
 # Database, drift & repository rules

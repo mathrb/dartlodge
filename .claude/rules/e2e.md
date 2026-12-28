@@ -2,6 +2,10 @@
 paths:
   - "e2e/**"
   - "docs/E2E*.md"
+  - "lib/features/game/domain/engines/**"
+  - "lib/**/*projection*"
+  - "lib/**/*dart_input_sink*"
+  - "lib/l10n/arb/*.arb"
 ---
 
 # E2E / Playwright rules

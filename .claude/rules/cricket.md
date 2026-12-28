@@ -6,6 +6,11 @@ paths:
   - "lib/features/game/presentation/pages/variant_selection_page.dart"
   - "lib/features/game/domain/usecases/undo_last_dart_use_case.dart"
   - "docs/games/cricket*.md"
+  - "test/features/game/presentation/rules/**"
+  - "lib/features/game/domain/usecases/create_game_use_case.dart"
+  - "lib/features/statistics/domain/assemblers/player_stats_assembler.dart"
+  - "lib/features/game/presentation/pages/player_selection_page.dart"
+  - "lib/features/history/presentation/widgets/game_summary_card_widget.dart"
 ---
 
 # Cricket rules

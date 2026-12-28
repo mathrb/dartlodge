@@ -8,6 +8,8 @@ paths:
   - "test/**/*projection*"
   - "lib/core/utils/stat_formatter.dart"
   - "docs/statistics/**"
+  - "lib/core/persistence/drift/repositories/statistics_repository_drift.dart"
+  - "lib/core/providers/statistics_providers.dart"
 ---
 
 # Statistics & projections rules

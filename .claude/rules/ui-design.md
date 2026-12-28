@@ -6,6 +6,9 @@ paths:
   - "test/**/presentation/**"
   - "docs/design/**"
   - "docs/UI_SCREEN_FLOWS*.md"
+  - "lib/core/utils/app_*.dart"
+  - "lib/core/utils/chalk.dart"
+  - "test/core/widgets/**"
 ---
 
 # UI, design tokens & navigation rules
