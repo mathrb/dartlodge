@@ -5278,16 +5278,19 @@ class $$AccountsTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (playersRefs)
-                    await $_getPrefetchedData<Account, $AccountsTable, Player>(
+                    await $_getPrefetchedDataByColumns<
+                      Account,
+                      $AccountsTable,
+                      Player,
+                      $PlayersTable
+                    >(
                       currentTable: table,
                       referencedTable: $$AccountsTableReferences
                           ._playersRefsTable(db),
                       managerFromTypedResult: (p0) =>
                           $$AccountsTableReferences(db, table, p0).playersRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where(
-                            (e) => e.accountId == item.accountId,
-                          ),
+                      currentColumn: 'account_id',
+                      referencedColumn: 'account_id',
                       typedResults: items,
                     ),
                 ];
@@ -6012,10 +6015,11 @@ class $$PlayersTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (competitorPlayersRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Player,
                           $PlayersTable,
-                          CompetitorPlayer
+                          CompetitorPlayer,
+                          $CompetitorPlayersTable
                         >(
                           currentTable: table,
                           referencedTable: $$PlayersTableReferences
@@ -6026,17 +6030,16 @@ class $$PlayersTableTableManager
                                 table,
                                 p0,
                               ).competitorPlayersRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.playerId == item.playerId,
-                              ),
+                          currentColumn: 'player_id',
+                          referencedColumn: 'player_id',
                           typedResults: items,
                         ),
                       if (dartThrowsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Player,
                           $PlayersTable,
-                          DartThrow
+                          DartThrow,
+                          $DartThrowsTable
                         >(
                           currentTable: table,
                           referencedTable: $$PlayersTableReferences
@@ -6047,17 +6050,16 @@ class $$PlayersTableTableManager
                                 table,
                                 p0,
                               ).dartThrowsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.playerId == item.playerId,
-                              ),
+                          currentColumn: 'player_id',
+                          referencedColumn: 'player_id',
                           typedResults: items,
                         ),
                       if (hostedSessions)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Player,
                           $PlayersTable,
-                          GameSession
+                          GameSession,
+                          $GameSessionsTable
                         >(
                           currentTable: table,
                           referencedTable: $$PlayersTableReferences
@@ -6068,17 +6070,16 @@ class $$PlayersTableTableManager
                                 table,
                                 p0,
                               ).hostedSessions,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.hostPlayerId == item.playerId,
-                              ),
+                          currentColumn: 'player_id',
+                          referencedColumn: 'host_player_id',
                           typedResults: items,
                         ),
                       if (currentTurnSessions)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Player,
                           $PlayersTable,
-                          GameSession
+                          GameSession,
+                          $GameSessionsTable
                         >(
                           currentTable: table,
                           referencedTable: $$PlayersTableReferences
@@ -6089,17 +6090,16 @@ class $$PlayersTableTableManager
                                 table,
                                 p0,
                               ).currentTurnSessions,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.currentTurnPlayerId == item.playerId,
-                              ),
+                          currentColumn: 'player_id',
+                          referencedColumn: 'current_turn_player_id',
                           typedResults: items,
                         ),
                       if (unlockedAchievementsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Player,
                           $PlayersTable,
-                          UnlockedAchievement
+                          UnlockedAchievement,
+                          $UnlockedAchievementsTable
                         >(
                           currentTable: table,
                           referencedTable: $$PlayersTableReferences
@@ -6110,10 +6110,8 @@ class $$PlayersTableTableManager
                                 table,
                                 p0,
                               ).unlockedAchievementsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.playerId == item.playerId,
-                              ),
+                          currentColumn: 'player_id',
+                          referencedColumn: 'player_id',
                           typedResults: items,
                         ),
                     ];
@@ -6768,10 +6766,11 @@ class $$GamesTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (competitorsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Game,
                           $GamesTable,
-                          Competitor
+                          Competitor,
+                          $CompetitorsTable
                         >(
                           currentTable: table,
                           referencedTable: $$GamesTableReferences
@@ -6782,14 +6781,17 @@ class $$GamesTableTableManager
                                 table,
                                 p0,
                               ).competitorsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.gameId == item.gameId,
-                              ),
+                          currentColumn: 'game_id',
+                          referencedColumn: 'game_id',
                           typedResults: items,
                         ),
                       if (dartThrowsRefs)
-                        await $_getPrefetchedData<Game, $GamesTable, DartThrow>(
+                        await $_getPrefetchedDataByColumns<
+                          Game,
+                          $GamesTable,
+                          DartThrow,
+                          $DartThrowsTable
+                        >(
                           currentTable: table,
                           referencedTable: $$GamesTableReferences
                               ._dartThrowsRefsTable(db),
@@ -6799,14 +6801,17 @@ class $$GamesTableTableManager
                                 table,
                                 p0,
                               ).dartThrowsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.gameId == item.gameId,
-                              ),
+                          currentColumn: 'game_id',
+                          referencedColumn: 'game_id',
                           typedResults: items,
                         ),
                       if (gameEventsRefs)
-                        await $_getPrefetchedData<Game, $GamesTable, GameEvent>(
+                        await $_getPrefetchedDataByColumns<
+                          Game,
+                          $GamesTable,
+                          GameEvent,
+                          $GameEventsTable
+                        >(
                           currentTable: table,
                           referencedTable: $$GamesTableReferences
                               ._gameEventsRefsTable(db),
@@ -6816,17 +6821,16 @@ class $$GamesTableTableManager
                                 table,
                                 p0,
                               ).gameEventsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.gameId == item.gameId,
-                              ),
+                          currentColumn: 'game_id',
+                          referencedColumn: 'game_id',
                           typedResults: items,
                         ),
                       if (gameSessionsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Game,
                           $GamesTable,
-                          GameSession
+                          GameSession,
+                          $GameSessionsTable
                         >(
                           currentTable: table,
                           referencedTable: $$GamesTableReferences
@@ -6837,17 +6841,16 @@ class $$GamesTableTableManager
                                 table,
                                 p0,
                               ).gameSessionsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.gameId == item.gameId,
-                              ),
+                          currentColumn: 'game_id',
+                          referencedColumn: 'game_id',
                           typedResults: items,
                         ),
                       if (unlockedAchievementsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Game,
                           $GamesTable,
-                          UnlockedAchievement
+                          UnlockedAchievement,
+                          $UnlockedAchievementsTable
                         >(
                           currentTable: table,
                           referencedTable: $$GamesTableReferences
@@ -6858,10 +6861,8 @@ class $$GamesTableTableManager
                                 table,
                                 p0,
                               ).unlockedAchievementsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.gameId == item.gameId,
-                              ),
+                          currentColumn: 'game_id',
+                          referencedColumn: 'game_id',
                           typedResults: items,
                         ),
                     ];
@@ -7329,10 +7330,11 @@ class $$CompetitorsTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (competitorPlayersRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Competitor,
                           $CompetitorsTable,
-                          CompetitorPlayer
+                          CompetitorPlayer,
+                          $CompetitorPlayersTable
                         >(
                           currentTable: table,
                           referencedTable: $$CompetitorsTableReferences
@@ -7343,17 +7345,16 @@ class $$CompetitorsTableTableManager
                                 table,
                                 p0,
                               ).competitorPlayersRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.competitorId == item.competitorId,
-                              ),
+                          currentColumn: 'competitor_id',
+                          referencedColumn: 'competitor_id',
                           typedResults: items,
                         ),
                       if (dartThrowsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           Competitor,
                           $CompetitorsTable,
-                          DartThrow
+                          DartThrow,
+                          $DartThrowsTable
                         >(
                           currentTable: table,
                           referencedTable: $$CompetitorsTableReferences
@@ -7364,10 +7365,8 @@ class $$CompetitorsTableTableManager
                                 table,
                                 p0,
                               ).dartThrowsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.competitorId == item.competitorId,
-                              ),
+                          currentColumn: 'competitor_id',
+                          referencedColumn: 'competitor_id',
                           typedResults: items,
                         ),
                     ];

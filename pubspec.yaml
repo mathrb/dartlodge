@@ -24,7 +24,9 @@ dependencies:
   # Database (drift everywhere: NativeDatabase on mobile/desktop, WasmDatabase on web)
   # sqlite3 3.x bundles the native SQLite library itself via Dart build hooks
   # (native assets) — no sqlite3_flutter_libs, no Android load workaround (#126).
-  drift: ^2.34.0
+  # 2.35.1 is the first release that flushes committed transactions to IndexedDB
+  # on web.
+  drift: ^2.36.0
   sqlite3: ^3.3.3
   path: ^1.8.3
   path_provider: ^2.1.1
@@ -103,9 +105,8 @@ dev_dependencies:
   riverpod_generator: ^4.0.10
   freezed: ^4.0.3
   json_serializable: ^6.15.2
-  # Kept on the 2.34 line to match the drift runtime (drift ^2.34.0 above);
-  # 2.34.6 is the first 2.34 patch that accepts analyzer 14.
-  drift_dev: ">=2.34.6 <2.35.0"
+  # Kept on the 2.36 line to match the drift runtime (drift ^2.36.0 above).
+  drift_dev: ">=2.36.0 <2.37.0"
   
   # Linting
   flutter_lints: ^6.0.0

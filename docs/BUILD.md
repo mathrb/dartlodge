@@ -57,11 +57,11 @@ curl -L -o web/sqlite3.wasm \
   "https://github.com/simolus3/sqlite3.dart/releases/download/sqlite3-<VERSION>/sqlite3.wasm"
 ```
 
-Example for version `3.3.3`:
+Example for version `3.5.2`:
 
 ```bash
 curl -L -o web/sqlite3.wasm \
-  "https://github.com/simolus3/sqlite3.dart/releases/download/sqlite3-3.3.3/sqlite3.wasm"
+  "https://github.com/simolus3/sqlite3.dart/releases/download/sqlite3-3.5.2/sqlite3.wasm"
 ```
 
 Repeat this step whenever `sqlite3` is upgraded in `pubspec.lock`.
