@@ -52,6 +52,15 @@ abstract final class AppTextStyles {
     letterSpacing: 0,
   );
 
+  /// Checkout route in the camera-first band, read from the oche.
+  static const TextStyle scoreRoute = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 46,
+    fontWeight: FontWeight.w600,
+    height: 1.0,
+    letterSpacing: 0,
+  );
+
   static const TextStyle scoreSmall = TextStyle(
     fontFamily: fontFamily,
     fontSize: 40,

@@ -1360,7 +1360,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final suggestion = tester.widget<Text>(find.text('D20'));
-    expect(suggestion.style?.fontSize, AppTextStyles.headlineMedium.fontSize);
+    expect(suggestion.style?.fontSize, AppTextStyles.scoreRoute.fontSize);
   });
 
   // ── 40. Manual entry captures the frame as labelled training data (#537) ─────

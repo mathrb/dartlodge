@@ -13,8 +13,9 @@ Future<void> _pump(
   bool dark = false,
   bool compact = false,
   double textScale = 1,
+  double width = 360,
 }) async {
-  tester.view.physicalSize = const Size(360, 640);
+  tester.view.physicalSize = Size(width, 640);
   tester.view.devicePixelRatio = 1;
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.view.reset);
@@ -42,15 +43,43 @@ BoxDecoration _behind(WidgetTester tester, String text) => tester
     .decoration! as BoxDecoration;
 
 void main() {
-  testWidgets('the route is on yellow in the light theme, underlined in the '
-      'accent in the dark one', (tester) async {
+  testWidgets('the route is on yellow in the light theme, in the accent in '
+      'the dark one', (tester) async {
     await _pump(tester, route: 'T20 · D12');
     expect(_behind(tester, 'T20 D12').color, AppColors.checkoutHighlight);
 
     await _pump(tester, route: 'T20 · D12', dark: true);
-    final dark = _behind(tester, 'T20 D12');
-    expect(dark.color, isNull);
-    expect((dark.border! as Border).bottom.color, AppColorsDark.primary);
+    final text = tester.widget<Text>(find.text('T20 D12'));
+    expect(text.style!.color, AppColorsDark.primary);
+  });
+
+  testWidgets('the longest route is drawn at full size on a 412 dp screen, '
+      'stays well above 30 on a 360 dp one, and never grows the band', (
+    tester,
+  ) async {
+    for (final dark in [false, true]) {
+      for (final (compact, size, height) in [(false, 46, 62), (true, 36, 48)]) {
+        for (final (width, smallest) in [(412.0, size), (360.0, 35)]) {
+          await _pump(
+            tester,
+            route: 'T20 · T20 · D20',
+            dark: dark,
+            compact: compact,
+            width: width,
+          );
+          final route = find.text('T20 T20 D20');
+          // getRect includes the FittedBox scale, getSize does not.
+          final drawn = size *
+              tester.getRect(route).width /
+              tester.getSize(route).width;
+          expect(drawn, greaterThanOrEqualTo(smallest - 0.1));
+          expect(
+            tester.getSize(find.byType(CheckoutBandWidget)).height,
+            height,
+          );
+        }
+      }
+    }
   });
 
   testWidgets('without a route the label stays alone, at the same height', (

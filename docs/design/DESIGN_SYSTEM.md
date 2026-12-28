@@ -92,10 +92,10 @@ The Encre outline and the faint colour are below 3:1 on the tone, so a line draw
 | Block: highlighted card, key, chip, badge, thrown dart | chalk frame, no fill | tone fill, no outline |
 | Active row or column (Cricket) | yellow chalk frame around the whole row or column, no fill; name and score in accent and text colours | solid accent fill; name `#FFDD6E`, score and marks `#FFFFFF`, secondary `#BAD0C8`, dots and faded marks `#7FA196`. No `onSurface` text or mark on this fill |
 | Number closed by everybody (Cricket) | marks faded to `outlineVariant`, one white chalk bar across them, never across the number; number and dots `#8FA09B`, secondary text in a correction | marks faded, number struck through |
-| Checkout route (camera-first band) | text colour, accent chalk underline | text colour on `#FFE27A`, `radiusSmall` |
+| Checkout route (camera-first band) | accent text | text colour on `#FFE27A`, `radiusSmall` |
 | Visit total | accent | accent |
 
-Contrast: 5.0:1 for a closed number on slate; 7.5:1 for the yellow name and 6.1:1 for secondary text on the green row; 11.0:1 for the route on yellow.
+Contrast: 5.0:1 for a closed number on slate; 7.5:1 for the yellow name and 6.1:1 for secondary text on the green row; 11.0:1 for the route on yellow, 10.0:1 for the yellow route on slate.
 
 ### 2.5 Outlines
 
@@ -164,6 +164,7 @@ The font is **bundled** in `assets/fonts/barlow_semi_condensed/` with its SIL OF
 | `scoreInactive` | 60 | Statistics headline |
 | `scoreSlot` | 54 | Dart slot in the camera-first band, visit total on the manual card |
 | `scoreMedium` | 52 | Visit total in the camera-first hero, end-of-game figure |
+| `scoreRoute` | 46 | Checkout route in the camera-first band (36 in the compact size) |
 | `scoreSmall` | 40 | Single opponent, history result |
 | `scoreCompact` | 28 | Opponent chips with 2 or more opponents (32 on the manual X01 board up to four), statistics figures when 40 does not fit (32) |
 | `scoreChip` | 24 | Floor of the X01 opponent chips |
@@ -257,7 +258,7 @@ In the dark theme every key has the same frame, 1 dp and no fill (§2.5). The fi
 
 On the Cricket keypad every key is a block, and dots (1, 2, 3) tell the multiplier; `25` and `50` share the last row equally. The keys of a number closed by everybody lose their frame or fill (§2.4); in a correction they keep it, because they can be tapped. Miss fills the header above the keys: 1.5 dp outline, radius 6 dp.
 
-**Checkout** — an outlined 50 dp band in camera-first mode, the third line of the card in manual mode. Label in secondary text, route in the text colour, with the §2.4 highlight on the band only. Out of range, the label stays alone, so that nothing moves.
+**Checkout** — an outlined 50 dp band in camera-first mode, the third line of the card in manual mode. Label in secondary text, route in the text colour. On the band the route is in `scoreRoute` (36 in the compact size) with the §2.4 colours: it is read from the oche. It is not a score numeral: the longest routes scale down to fit a narrow screen (about 39 at 360 dp). Out of range, the label stays alone, so that nothing moves.
 
 **Bottom bar** — divider above, padding 12 dp. Undo: 56 × 56 dp, outlined, icon. Next player: filled accent, 56 dp high, takes the rest of the width.
 

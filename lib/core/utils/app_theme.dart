@@ -448,8 +448,8 @@ abstract final class AppTheme {
           ? AppColorsDark.cameraArea
           : AppColors.cameraArea;
 
-  /// `checkoutHighlight`: what marks the checkout route (§2.4), the underline
-  /// in the dark theme and the background in the light one.
+  /// `checkoutHighlight`: what marks the checkout route (§2.4), its text
+  /// in the dark theme and its background in the light one.
   static Color checkoutHighlight(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark
           ? AppColorsDark.checkoutHighlight
