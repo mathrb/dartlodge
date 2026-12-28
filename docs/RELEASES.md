@@ -131,10 +131,11 @@ Android refuses to install a lower versionCode over a higher one. GitHub counts 
 
 To recover, in that step of `release.yml`:
 
-1. Read the versionCode of the newest RC: the number after `+` in the app's version line, or the highest one in Play Console.
-2. Set both `VERSION_CODE_OFFSET` and `VERSION_CODE_FLOOR` to that number.
+1. Read the versionCode of the newest RC: the number after `+` in the app's version line.
+2. Set both `VERSION_CODE_OFFSET` and `VERSION_CODE_FLOOR` to that number. The next RC continues from there.
+3. After a few RCs, raise `VERSION_CODE_FLOOR` to the versionCode of the newest one. While the floor equals the offset, a second restart goes unnoticed.
 
-The next RC then continues from there. The floor does not need an update otherwise. The step does not compare with Play or with the previous RC: it only catches a restarted counter.
+The floor does not need an update otherwise. The step does not compare with Play or with the previous RC: it only catches a restarted counter.
 
 ### Cutting a release — step by step
 
