@@ -14,6 +14,7 @@ import 'package:dart_lodge/features/statistics/domain/entities/game_stats.dart';
 import 'package:dart_lodge/features/statistics/presentation/pages/post_game_summary_page.dart';
 import 'package:dart_lodge/features/statistics/presentation/widgets/practice_summary_widget.dart';
 import 'package:dart_lodge/features/statistics/presentation/widgets/shanghai_summary_widget.dart';
+import 'package:dart_lodge/core/providers/drill_rounds_provider.dart';
 import 'package:dart_lodge/core/providers/statistics_providers.dart';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -207,6 +208,41 @@ void main() {
     // and verified manually; covering it here would require wiring a fake
     // game repository, which the lightweight router shim deliberately
     // avoids (#337).
+  });
+
+  group('PostGameSummaryPage drill table seam', () {
+    Future<void> pump(WidgetTester tester, GameType type) async {
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          gameStatsProvider('game-1')
+              .overrideWith((_) async => _statsForGameType(type)),
+          gameResultProvider('game-1').overrideWith((_) async => null),
+          drillRoundsBuilderProvider
+              .overrideWithValue((context, gameId) => Text('table $gameId')),
+        ],
+        child: MaterialApp.router(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: kSupportedLocales,
+          theme: AppTheme.light(),
+          routerConfig: GoRouter(
+            initialLocation: '/post-game/game-1',
+            routes: _routes,
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Catch 40 shows the table given by the composition root',
+        (tester) async {
+      await pump(tester, GameType.catch40);
+      expect(find.text('table game-1'), findsOneWidget);
+    });
+
+    testWidgets("Bob's 27 has no table", (tester) async {
+      await pump(tester, GameType.bobs27);
+      expect(find.text('table game-1'), findsNothing);
+    });
   });
 
   group('PostGameSummaryPage sticky footer', () {

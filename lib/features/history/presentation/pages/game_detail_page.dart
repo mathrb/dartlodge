@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dart_lodge/app/app_router.dart';
 import 'package:dart_lodge/core/providers/statistics_providers.dart';
 import 'package:dart_lodge/features/game/domain/entities/competitor.dart';
-import 'package:dart_lodge/features/game/domain/entities/game.dart';
 import 'package:dart_lodge/features/game/domain/models/game_result.dart';
 import 'package:dart_lodge/core/widgets/error_retry_widget.dart';
 import 'package:dart_lodge/core/widgets/loading_spinner_widget.dart';
@@ -15,16 +14,13 @@ import 'package:dart_lodge/features/statistics/presentation/widgets/practice_sum
 import 'package:dart_lodge/features/statistics/presentation/widgets/shanghai_summary_widget.dart';
 import 'package:intl/intl.dart';
 import 'package:dart_lodge/features/history/presentation/widgets/game_summary_card_widget.dart';
-import 'package:dart_lodge/features/game/domain/entities/game_event.dart';
 import 'package:dart_lodge/core/utils/constants.dart';
-import 'package:dart_lodge/features/history/domain/turn_breakdown.dart';
 import 'package:dart_lodge/features/history/domain/game_scoreboard.dart';
 import 'package:dart_lodge/features/history/presentation/widgets/competitor_score_rows_widget.dart';
 import 'package:dart_lodge/features/history/presentation/widgets/match_result_header_widget.dart';
 import 'package:dart_lodge/features/history/presentation/widgets/leg_breakdown_table_widget.dart';
-import 'package:dart_lodge/features/history/presentation/widgets/turn_breakdown_table_widget.dart';
+import 'package:dart_lodge/features/history/presentation/widgets/drill_rounds_widget.dart';
 import 'package:dart_lodge/core/widgets/game_summary_section_widget.dart';
-import 'package:dart_lodge/core/widgets/post_game_stats_breakdown_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
 class GameDetailPage extends ConsumerWidget {
@@ -101,12 +97,13 @@ class GameDetailPage extends ConsumerWidget {
     // chrome is dead weight (#294).
     final showLegBreakdown = isGameStatsBacked(game.gameType.name);
 
-    // Checkout Practice has no legs but does have meaningful per-attempt
-    // rows (Turn / Start / Darts / Total / End — see
-    // `turn_breakdown_table_widget.dart`'s `checkoutPractice` column list).
-    // Render the turn breakdown directly as "Round Breakdown" so users
-    // can see what each attempt did (#343).
-    final showCheckoutRounds = game.gameType == GameType.checkoutPractice;
+    // The checkout drills have no legs but do have meaningful rows: one per
+    // attempt for Checkout Practice, one per target for Catch 40 (see their
+    // columns in `turn_breakdown_table_widget.dart`). Render them directly as
+    // "Round Breakdown" so users can see what each one did (#343).
+    final showDrillRounds =
+        game.gameType == GameType.checkoutPractice ||
+        game.gameType == GameType.catch40;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
@@ -148,11 +145,9 @@ class GameDetailPage extends ConsumerWidget {
               events: detail.events,
             ),
           ],
-          if (showCheckoutRounds) ...[
+          if (showDrillRounds) ...[
             const SizedBox(height: 24),
-            PostGameSectionLabel(l10n.historyRoundBreakdown),
-            const SizedBox(height: 4),
-            _CheckoutRoundsBreakdown(
+            DrillRoundsWidget(
               game: game,
               competitors: detail.competitors,
               events: detail.events,
@@ -222,44 +217,6 @@ class _DrillResult extends ConsumerWidget {
         ),
         _ => PracticeSummaryWidget(result: result, caption: caption),
       },
-    );
-  }
-}
-
-/// Per-attempt breakdown for Checkout Practice. Builds the same
-/// `LegTurnBreakdown` the X01/Cricket leg breakdown uses and feeds it
-/// straight to [TurnBreakdownTableWidget], since the engine never emits
-/// `LegCompleted` for checkout practice and the per-leg widget would
-/// otherwise render "No legs completed" (#343).
-class _CheckoutRoundsBreakdown extends StatelessWidget {
-  const _CheckoutRoundsBreakdown({
-    required this.game,
-    required this.competitors,
-    required this.events,
-  });
-
-  final Game game;
-  final List<Competitor> competitors;
-  final List<GameEvent> events;
-
-  @override
-  Widget build(BuildContext context) {
-    final breakdown = const TurnBreakdownBuilder().build(
-      game: game,
-      competitors: competitors,
-      events: events,
-    );
-    final leg = breakdown[1];
-    if (leg == null || leg.turns.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Text(AppLocalizations.of(context).historyNoAttempts),
-      );
-    }
-    return TurnBreakdownTableWidget(
-      gameType: game.gameType,
-      breakdown: leg,
-      singleCompetitor: competitors.length == 1,
     );
   }
 }

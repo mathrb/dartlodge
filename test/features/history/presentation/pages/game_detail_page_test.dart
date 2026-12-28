@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:dart_lodge/features/history/presentation/widgets/drill_rounds_widget.dart';
 
 import 'package:dart_lodge/core/providers/statistics_providers.dart';
 import 'package:dart_lodge/core/utils/app_theme.dart';
@@ -258,6 +259,7 @@ void main() {
       expect(find.byType(GameSummarySectionWidget), findsNothing);
       expect(find.text('Score'), findsOneWidget);
       expect(find.text('Targets'), findsOneWidget);
+      expect(find.byType(DrillRoundsWidget), findsOneWidget);
       // Practice drills don't play in legs — the "Leg Breakdown / No legs
       // completed" section must be hidden (#294).
       expect(find.text('Leg breakdown', skipOffstage: false), findsNothing);

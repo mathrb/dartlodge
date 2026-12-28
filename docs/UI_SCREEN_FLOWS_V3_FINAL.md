@@ -449,7 +449,7 @@ Same layout as Create Player, with Save in the footer. The **Delete player** but
 
 - The header and the footer are fixed; the body scrolls. Back and "Done" go to Home, "Play again" to the player selection with the same configuration.
 - Every player is in the breakdown; the result card shows the winner. A Count-Up draw, or a game ended from the menu, shows "No winner" with a neutral badge. X01, Cricket and Count-Up games ended from the menu return to Home: that state is seen from the history.
-- Practice drills played alone show the result card only.
+- Practice drills played alone show the result card only. Catch 40 adds the per-target table of the game detail (Screen 17), through the `drillRoundsBuilder` seam in `core/`.
 - **Per-game impact heatmap** (`GameHeatmapSectionWidget`): renders detected dart impacts for the game on a mock dartboard. A player selector chooses whose impacts to show (games with several players). The whole section is **auto-hidden** when the game has no located darts (e.g. a fully-manual game).
 
 ---
@@ -503,7 +503,7 @@ Same layout as Create Player, with Save in the footer. The **Delete player** but
 
 - X01, Cricket and Count-Up: the result, then the figures of the players in the same order. One line per player when they are more than two or when their names do not fit. A game without a winner has an "Ended early" or a "Tie" badge.
 - A tap on a leg opens its turns, then its figures. A game of one leg shows its turns directly, under "Turn breakdown".
-- Drills and Shanghai: the result card of the post-game summary, with the game and its date on its first line. Checkout Practice adds its rounds.
+- Drills and Shanghai: the result card of the post-game summary, with the game and its date on its first line. Checkout Practice adds its rounds, Catch 40 one line per target: darts, points, running total, caught or not.
 
 ---
 
