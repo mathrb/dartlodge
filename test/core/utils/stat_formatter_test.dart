@@ -7,8 +7,32 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dart_lodge/core/utils/stat_formatter.dart';
+import 'package:intl/intl.dart';
 
 void main() {
+  group('StatFormatter in the app language', () {
+    tearDown(() => Intl.defaultLocale = null);
+
+    for (final (locale, decimal, percent) in const [
+      ('en', '78.2', '78.2%'),
+      ('fr', '78,2', '78,2\u00A0%'),
+      ('de', '78,2', '78,2\u00A0%'),
+      ('es', '78,2', '78,2\u00A0%'),
+      ('it', '78,2', '78,2%'),
+      ('nl', '78,2', '78,2%'),
+      ('pt', '78,2', '78,2%'),
+    ]) {
+      test(locale, () {
+        Intl.defaultLocale = locale;
+        expect(StatFormatter.fmtDouble(78.2), decimal);
+        expect(StatFormatter.fmtPerLeg(782, 10), decimal);
+        expect(StatFormatter.fmtPct(0.782), percent);
+        // Still no trailing zero, and no thousands separator.
+        expect(StatFormatter.fmtDouble(1170.0), '1170');
+      });
+    }
+  });
+
   group('StatFormatter.fmtDouble', () {
     test('null returns the em-dash placeholder', () {
       expect(StatFormatter.fmtDouble(null), '—');

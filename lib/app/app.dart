@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import '../core/persistence/database_provider.dart';
 import '../core/utils/app_theme.dart';
@@ -83,18 +84,24 @@ class DartsApp extends ConsumerWidget {
           // The host (below MaterialApp → has Localizations + ScaffoldMessenger)
           // listens to the achievement watcher, which also activates the
           // keepAlive watcher for the app lifetime (#525/#527).
-          builder: (context, child) => AchievementNotificationHost(
-            messengerKey: _achievementMessengerKey,
-            // The toast's "View" action. The host sits above the router's
-            // navigator, so it navigates through the router itself.
-            onViewAchievements: (playerId) =>
-                router.push(GameRoutes.achievements(playerId)),
-            // Nested host (#715): kicks off the one-time launch check for an OTA
-            // auto-scorer model update (gated on the master switch + unmetered).
-            child: AutoScorerModelUpdateHost(
-              child: child ?? const SizedBox.shrink(),
-            ),
-          ),
+          builder: (context, child) {
+            // StatFormatter writes its decimals in the default locale of intl.
+            // Set here, above every page, so a language change reaches it
+            // before they rebuild.
+            Intl.defaultLocale = Localizations.localeOf(context).toLanguageTag();
+            return AchievementNotificationHost(
+              messengerKey: _achievementMessengerKey,
+              // The toast's "View" action. The host sits above the router's
+              // navigator, so it navigates through the router itself.
+              onViewAchievements: (playerId) =>
+                  router.push(GameRoutes.achievements(playerId)),
+              // Nested host (#715): kicks off the one-time launch check for an OTA
+              // auto-scorer model update (gated on the master switch + unmetered).
+              child: AutoScorerModelUpdateHost(
+                child: child ?? const SizedBox.shrink(),
+              ),
+            );
+          },
         );
       },
     );

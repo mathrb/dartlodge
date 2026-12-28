@@ -41,4 +41,6 @@ Top level keyed by `engine.descriptor.id` (e.g. `'x01.doubleOut'`), inner map ke
 Use `StatFormatter` (`lib/core/utils/stat_formatter.dart`) for all statistics display — `fmtDouble`, `fmtPct`, `fmtPerLeg`. Never use inline `toStringAsFixed()` in statistics UI. `test.yml`'s "Stats UI formatter gate" greps `lib/features/*/presentation/` for `toStringAsFixed` and fails CI on ANY match (not just stats) — route every number through `StatFormatter` (it wraps `toStringAsFixed` in `core/utils`, outside the gate), even non-stat labels like a `2.5×` zoom readout.
 
 ### Widget test finders (stat literals)
+`StatFormatter` writes decimals and percentages in the app language (`78,2`, `50 %` in fr) through `Intl.defaultLocale`, which `DartsApp` sets. A widget test that pumps a page without `DartsApp` gets the English format, whatever its `locale`.
+
 `StatFormatter.fmtDouble` strips trailing zeros — e.g. `170.0` → `'170'`, which collides with raw `int` values rendered the same way. Prefer `findsNWidgets(n)` or more specific finders (`find.descendant`) over `findsOneWidget` when stat rows may share literals.

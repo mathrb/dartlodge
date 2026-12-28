@@ -4,6 +4,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:dart_lodge/app/app.dart';
@@ -22,6 +23,7 @@ void main() {
   });
 
   tearDown(() async {
+    Intl.defaultLocale = null;
     await db.close();
   });
 
@@ -95,6 +97,8 @@ void main() {
 
     expect(seen, isNotEmpty);
     expect(seen, everyElement((ThemeMode.dark, const Locale('de'))));
+    // The decimals of StatFormatter follow it.
+    expect(Intl.defaultLocale, 'de');
 
     await unmount(tester);
   });
