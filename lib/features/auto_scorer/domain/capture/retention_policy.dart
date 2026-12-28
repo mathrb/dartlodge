@@ -9,20 +9,24 @@ class CaptureMeta {
   final DateTime timestamp;
   final bool wasCorrected;
 
+  /// The frame shows a dart hidden by a newer one (`occluded_darts`).
+  final bool hasOcclusion;
+
   const CaptureMeta({
     required this.gameId,
     required this.handle,
     required this.sizeBytes,
     required this.timestamp,
     required this.wasCorrected,
+    this.hasOcclusion = false,
   });
 }
 
 /// Caps total capture storage (#381 §6, a tuning knob per #377 §11).
 ///
-/// Corrected captures are the most valuable training data, so they are pruned
-/// last: the policy first drops un-corrected captures oldest-first, and only if
-/// still over the cap falls back to dropping corrected ones oldest-first. The
+/// Corrected and occlusion captures are the most valuable training data, so they
+/// are pruned last: the policy first drops the other captures oldest-first, and
+/// only if still over the cap falls back to dropping these oldest-first. The
 /// `local-first privacy` story means we never silently hoard unbounded frames.
 class RetentionPolicy {
   final int maxBytes;
@@ -37,11 +41,12 @@ class RetentionPolicy {
 
     int byOldest(CaptureMeta a, CaptureMeta b) =>
         a.timestamp.compareTo(b.timestamp);
-    final unCorrected = all.where((c) => !c.wasCorrected).toList()..sort(byOldest);
-    final corrected = all.where((c) => c.wasCorrected).toList()..sort(byOldest);
+    bool isValuable(CaptureMeta c) => c.wasCorrected || c.hasOcclusion;
+    final ordinary = all.where((c) => !isValuable(c)).toList()..sort(byOldest);
+    final valuable = all.where(isValuable).toList()..sort(byOldest);
 
     final toDelete = <CaptureMeta>[];
-    for (final c in [...unCorrected, ...corrected]) {
+    for (final c in [...ordinary, ...valuable]) {
       if (total <= maxBytes) break;
       toDelete.add(c);
       total -= c.sizeBytes;

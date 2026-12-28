@@ -1,5 +1,6 @@
 import 'package:dart_lodge/features/auto_scorer/domain/capture/capture_handle.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/capture/corrected_dart.dart';
+import 'package:dart_lodge/features/auto_scorer/domain/capture/occluded_dart.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/capture/predicted_dart.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/entities/board_point.dart';
 
@@ -84,6 +85,11 @@ class CaptureRecord {
   /// re-deriving the condition from `calPoints.length`. Defaults false.
   final bool uncalibrated;
 
+  /// Earlier darts of the visit a newer dart most likely hides in this frame,
+  /// at their last detected position. Empty on every other capture. They are
+  /// not in [predictedDarts]: the model does not see them here.
+  final List<OccludedDart> occludedDarts;
+
   const CaptureRecord({
     required this.predictedDarts,
     required this.calPoints,
@@ -98,6 +104,7 @@ class CaptureRecord {
     this.frameHeight = 800,
     this.trigger = CaptureTrigger.auto,
     this.uncalibrated = false,
+    this.occludedDarts = const [],
   });
 
   Map<String, dynamic> toJson() => {
@@ -116,6 +123,7 @@ class CaptureRecord {
         'frame_height': frameHeight,
         'trigger': trigger.wire,
         'uncalibrated': uncalibrated,
+        'occluded_darts': [for (final d in occludedDarts) d.toJson()],
       };
 
   factory CaptureRecord.fromJson(Map<String, dynamic> json) {
@@ -151,6 +159,11 @@ class CaptureRecord {
               : CaptureTrigger.auto),
       // Pre-existing sidecars carry no `uncalibrated` flag → false.
       uncalibrated: json['uncalibrated'] as bool? ?? false,
+      // Older sidecars carry no `occluded_darts` → none.
+      occludedDarts: [
+        for (final d in (json['occluded_darts'] as List? ?? const []))
+          OccludedDart.fromJson((d as Map).cast<String, dynamic>())
+      ],
     );
   }
 
@@ -171,5 +184,6 @@ class CaptureRecord {
         frameHeight: frameHeight,
         trigger: trigger,
         uncalibrated: uncalibrated,
+        occludedDarts: occludedDarts,
       );
 }

@@ -556,7 +556,7 @@ Same layout as Create Player, with Save in the footer. The **Delete player** but
 - **Use auto-scoring** — master opt-in for camera detection during games.
 - **Detection model** — version, state and a "Check now" button. Hidden where model updates are not supported (web, iOS).
 - **Auto-advance when board is cleared** — opt-in to auto-advance the turn on a confirmed board-clear, and the wait before it (Fast / Normal / Safe). With the opt-in off, no wait is selected.
-- **Record for debugging & training** — one opt-in for the session traces and the board photos. "What to capture" (All / Mistakes only) shows no selection while it is off.
+- **Record for debugging & training** — one opt-in for the session traces and the board photos. "What to capture" (All / Mistakes only) shows no selection while it is off. Both modes also save a photo when a new dart most likely hides an earlier one of the visit.
 - **Your contribution** — number of training photos on the device.
 - **Export recordings** — one zip with the photos and the sessions. A page says what it holds and where to send it, then the share sheet opens; a prompt offers to clear afterwards.
 - **Delete recordings** — removes the saved frames and recorded sessions (and any unsent export zip) from the device without exporting them; confirms with the counts, says "Nothing to delete." when empty. The recording rows are hidden where neither store exists (web).

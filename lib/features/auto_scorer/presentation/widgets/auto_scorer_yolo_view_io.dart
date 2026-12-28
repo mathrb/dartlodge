@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dart_lodge/core/feedback/community_link.dart';
 import 'package:dart_lodge/core/game/capture_correction_sink.dart';
 import 'package:dart_lodge/core/providers/auto_scorer_providers.dart';
+import 'package:dart_lodge/features/auto_scorer/domain/capture/occluded_dart.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/detection/dart_detector.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/detection/detection_mapping.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/detection/raw_detection.dart';
@@ -722,13 +723,18 @@ class _AutoScorerYoloPreviewState extends ConsumerState<AutoScorerYoloPreview>
       sink?.submitDart(d.segment, x: d.x, y: d.y);
     }
     // Auto-capture on emission only in "all" mode; in "partial" mode captures
-    // happen only at correction time (#457, see [correctDart]).
-    if (result.emittedDarts.isNotEmpty &&
-        (ref.read(dataCollectionEnabledProvider).value ?? false) &&
-        (ref.read(captureModeSettingProvider).value ?? CaptureMode.partial) ==
-            CaptureMode.all) {
-      unawaited(_captureEmitted(frame, result.firstEmittedDartOrdinal!,
-          result.emittedDarts.length));
+    // happen at correction time (#457, see [correctDart]). A dart hidden by a
+    // newer one is captured in both modes, on the photo of the emission when
+    // there is one.
+    if (ref.read(dataCollectionEnabledProvider).value ?? false) {
+      if (result.emittedDarts.isNotEmpty &&
+          (ref.read(captureModeSettingProvider).value ?? CaptureMode.partial) ==
+              CaptureMode.all) {
+        unawaited(_captureEmitted(frame, result.firstEmittedDartOrdinal!,
+            result.emittedDarts.length, result.occludedDarts));
+      } else if (result.occludedDarts.isNotEmpty) {
+        unawaited(_captureOcclusion(frame, result.occludedDarts));
+      }
     }
     // Auto-advance-on-clear (opt-in): the session reports a board-clear after
     // darts the camera emitted this turn (#805 — its gate owns the arming, so a
@@ -765,8 +771,23 @@ class _AutoScorerYoloPreviewState extends ConsumerState<AutoScorerYoloPreview>
     }
   }
 
-  Future<void> _captureEmitted(
-      DetectionFrame frame, int firstOrdinal, int count) async {
+  Future<void> _captureOcclusion(
+      DetectionFrame frame, List<OccludedDart> occludedDarts) async {
+    try {
+      // Full-resolution still without the baked-in overlay (see `_capture`).
+      final bytes = await _controller.capturePhoto(withOverlays: false);
+      if (!mounted || bytes == null) return;
+      await widget.session.persistOcclusionCapture(frame, bytes,
+          turnOrdinal: widget.currentTurnOrdinal(),
+          gameId: widget.gameId,
+          occludedDarts: occludedDarts);
+    } catch (_) {
+      // A missed training capture must never disrupt scoring.
+    }
+  }
+
+  Future<void> _captureEmitted(DetectionFrame frame, int firstOrdinal,
+      int count, List<OccludedDart> occludedDarts) async {
     try {
       // Full-resolution still without the baked-in overlay (see `_capture`).
       final bytes = await _controller.capturePhoto(withOverlays: false);
@@ -775,7 +796,8 @@ class _AutoScorerYoloPreviewState extends ConsumerState<AutoScorerYoloPreview>
           turnOrdinal: widget.currentTurnOrdinal(),
           firstDartOrdinal: firstOrdinal,
           gameId: widget.gameId,
-          count: count);
+          count: count,
+          occludedDarts: occludedDarts);
     } catch (_) {
       // A missed training capture must never disrupt scoring.
     }

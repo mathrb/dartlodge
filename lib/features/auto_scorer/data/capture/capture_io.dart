@@ -82,6 +82,7 @@ class FileCaptureStore implements CaptureStore {
         sizeBytes: size,
         timestamp: record.timestamp,
         wasCorrected: record.wasCorrected,
+        hasOcclusion: record.occludedDarts.isNotEmpty,
       ));
     }
     for (final meta in policy.selectForPruning(metas)) {

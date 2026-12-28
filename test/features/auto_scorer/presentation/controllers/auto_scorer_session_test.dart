@@ -4,6 +4,7 @@ import 'package:dart_lodge/features/auto_scorer/domain/capture/capture_handle.da
 import 'package:dart_lodge/features/auto_scorer/domain/capture/capture_record.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/capture/capture_store.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/capture/corrected_dart.dart';
+import 'package:dart_lodge/features/auto_scorer/domain/capture/occluded_dart.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/capture/retention_policy.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/detection/detection_mapping.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/detection/raw_detection.dart';
@@ -365,6 +366,53 @@ void main() {
         const CaptureHandle.corrected(turnOrdinal: 3, sequence: 1));
     expect(record.trigger, CaptureTrigger.auto);
     expect(record.frameSpace, FrameSpace.raw);
+  });
+
+  group('occlusion captures', () {
+    const hidden = OccludedDart(
+        x: 0.4, y: 0.5, segment: 'T20', seenFrames: 9, missingFrames: 2);
+
+    test('each one is stored under its own handle, with the hidden dart',
+        () async {
+      final store = _FakeCaptureStore();
+      final session = AutoScorerSession(captureStore: store);
+      for (var i = 0; i < 2; i++) {
+        await session.persistOcclusionCapture(oneDartFrame, bytes,
+            turnOrdinal: 3, gameId: 'g', occludedDarts: const [hidden]);
+      }
+
+      expect(store.saved.map((r) => r.handle.key), ['t3-o1', 't3-o2']);
+      final record = store.saved.first;
+      expect(record.occludedDarts.single.toJson(), hidden.toJson());
+      // Not a prediction of this frame, and not a correction.
+      expect(record.predictedDarts, hasLength(1));
+      expect(record.wasCorrected, isFalse);
+      expect(record.trigger, CaptureTrigger.auto);
+      expect(session.capturesPersisted, 2);
+    });
+
+    test('the capture of an emission carries the darts hidden on its frame',
+        () async {
+      final store = _FakeCaptureStore();
+      final session = AutoScorerSession(captureStore: store);
+      await session.persistEmittedDarts(oneDartFrame, bytes,
+          turnOrdinal: 1,
+          firstDartOrdinal: 2,
+          gameId: 'g',
+          count: 1,
+          occludedDarts: const [hidden]);
+
+      expect(store.saved.single.handle.key, 't1-d2');
+      expect(store.saved.single.occludedDarts, hasLength(1));
+    });
+
+    test('nothing to store without a hidden dart', () async {
+      final store = _FakeCaptureStore();
+      await AutoScorerSession(captureStore: store).persistOcclusionCapture(
+          oneDartFrame, bytes,
+          turnOrdinal: 1, gameId: 'g', occludedDarts: const []);
+      expect(store.saved, isEmpty);
+    });
   });
 
   test('persistCorrectedCapture keys each correction uniquely (no overwrite)',
