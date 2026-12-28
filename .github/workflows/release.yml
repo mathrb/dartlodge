@@ -116,6 +116,24 @@ jobs:
         with:
           ref: ${{ needs.resolve.outputs.sha }}
 
+      # versionCode = run number + offset: strictly increasing across releases.
+      # Renaming or recreating this workflow restarts the run number at 1, and
+      # Android refuses to install a lower versionCode over a higher one. The
+      # floor is a versionCode already released: it only has to stay well above
+      # 1 to catch a restart. Recovery: docs/RELEASES.md, "Version codes".
+      - name: Compute the versionCode
+        id: version_code
+        env:
+          VERSION_CODE_OFFSET: 0
+          VERSION_CODE_FLOOR: 406
+        run: |
+          VERSION_CODE=$((GITHUB_RUN_NUMBER + VERSION_CODE_OFFSET))
+          if [ "$VERSION_CODE" -le "$VERSION_CODE_FLOOR" ]; then
+            echo "::error::versionCode $VERSION_CODE is not above $VERSION_CODE_FLOOR, which is already released: the run number of this workflow restarted. See 'Version codes' in docs/RELEASES.md." >&2
+            exit 1
+          fi
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+
       - name: Set up Java
         uses: actions/setup-java@v6
         with:
@@ -173,22 +191,22 @@ jobs:
       #   - AAB  → uploaded to Google Play (Play's required publishing format)
       # The release signingConfig patched in by configure-android-signing.sh
       # applies to both `build apk` and `build appbundle`.
-      # versionCode = run number: strictly increasing across releases. A
-      # stable release reuses its RC's versionCode, it never builds.
+      # A stable release reuses its RC's versionCode, it never builds.
       - name: Build signed release APK + AAB
         env:
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
           SENTRY_ENVIRONMENT: production
           VERSION: ${{ needs.resolve.outputs.version }}
+          VERSION_CODE: ${{ steps.version_code.outputs.version_code }}
         run: |
           bash tools/retry-on-network-error.sh flutter build apk --release \
             --build-name="$VERSION" \
-            --build-number="$GITHUB_RUN_NUMBER" \
+            --build-number="$VERSION_CODE" \
             --dart-define=SENTRY_DSN="$SENTRY_DSN" \
             --dart-define=SENTRY_ENVIRONMENT="$SENTRY_ENVIRONMENT"
           bash tools/retry-on-network-error.sh flutter build appbundle --release \
             --build-name="$VERSION" \
-            --build-number="$GITHUB_RUN_NUMBER" \
+            --build-number="$VERSION_CODE" \
             --dart-define=SENTRY_DSN="$SENTRY_DSN" \
             --dart-define=SENTRY_ENVIRONMENT="$SENTRY_ENVIRONMENT"
 
