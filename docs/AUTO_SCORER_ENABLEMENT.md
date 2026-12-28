@@ -88,7 +88,7 @@ detection stream for export).
 
 With auto-scoring on, the X01, Cricket, Count-Up and practice boards switch to
 a camera-first layout (`cameraFirst = autoScoringOn && cameraPreview != null`
-in each board page; see `docs/rules/auto-scorer.md`). **Start camera** opens a
+in each board page; see `.claude/rules/auto-scorer.md`). **Start camera** opens a
 one-time aim view (skipped for the rest of the app run once completed; the
 running preview's **Re-aim camera** button re-runs it), then the live `YOLOView` preview runs
 on the board. Detected darts reach the game through the core `DartInputSink`

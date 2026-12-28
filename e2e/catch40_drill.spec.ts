@@ -13,7 +13,7 @@
  * its own points.
  *
  * NEXT TARGET and the board menu are animated / overlay nodes, so they are
- * clicked with an element click (see docs/rules/e2e.md and the Flutter-web
+ * clicked with an element click (see .claude/rules/e2e.md and the Flutter-web
  * notes in docs/E2E_REGRESSION.md); the keypad keys take a normal click.
  *
  * Serve a sim-enabled web build on :6780 (see docs/E2E_REGRESSION.md):

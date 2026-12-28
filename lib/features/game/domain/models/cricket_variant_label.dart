@@ -1,6 +1,6 @@
 /// Title Case label for a cricket game's `scoring × targetMode` pair.
 ///
-/// The shared rule (see `docs/rules/cricket.md`):
+/// The shared rule (see `.claude/rules/cricket.md`):
 ///   - fixed targets → the scoring alone ("Standard", "Cut Throat",
 ///     "No Score");
 ///   - random/crazy + standard scoring → just the mode ("Random", "Crazy");

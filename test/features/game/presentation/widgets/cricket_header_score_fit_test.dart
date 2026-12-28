@@ -107,7 +107,7 @@ void _expectInsideColumn(
     reason: 'player $i ($score) is clipped inside its box',
   );
   final rect = tester.getRect(finder);
-  // Numerals never scale (docs/rules/ui-design.md): painted at full size.
+  // Numerals never scale (.claude/rules/ui-design.md): painted at full size.
   expect(
     rect.width,
     closeTo(p.size.width, 0.01),

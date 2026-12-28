@@ -1,6 +1,11 @@
+---
+paths:
+  - "test/**"
+---
+
 # Testing rules
 
-> Loaded on demand. CLAUDE.md's Rules Index points here before writing notifier or widget tests.
+> Loaded automatically by Claude Code when a file matching `paths` is opened. Other agents: open it from CLAUDE.md's Rules Index.
 > Repository contract-test rules live in `database.md`; stat-literal finder pitfalls live in `statistics.md`.
 
 ### Notifier tests
