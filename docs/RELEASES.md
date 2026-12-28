@@ -23,7 +23,7 @@ Slugs are short, dash-separated: `feat/cricket-stats-export`, `fix/x01-bust-dete
 
 ### Merge strategy
 
-- **Squash-merge only.** The PR title becomes the squash commit message — title hygiene matters more than commit hygiene inside the branch. In the repo settings (General → Pull Requests), allow squash merging only, with the pull request title as the default message: otherwise a one-commit PR takes the title of its commit, which CI does not check.
+- **Squash-merge only.** The PR title becomes the squash commit message — title hygiene matters more than commit hygiene inside the branch. The ruleset of `main` allows no other method. In the repo settings (General → Pull Requests), the default squash message must be the pull request title: otherwise a one-commit PR takes the title of its commit, which CI does not check.
 - Branches are auto-deleted on merge. Don't reuse branch names across PRs.
 - Stale branches over 30 days: rebase or close.
 
