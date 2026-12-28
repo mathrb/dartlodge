@@ -435,7 +435,10 @@ void main() {
     final s = container.read(activePracticeProvider('g1')).value!;
     expect(s.gameState.isComplete, isTrue);
     expect(s.gameState.competitors[0].score, 0);
-    verifyNever(mockEventRepo.appendEvents(any));
+    final appended = verify(mockEventRepo.appendEvents(captureAny))
+        .captured
+        .expand((batch) => batch as List<GameEvent>);
+    expect(appended.map((e) => e.eventType), ['DartThrown']);
   });
 
   // ── 12. Catch 40: TurnEnded payload carries reason + darts_on_target ──────
