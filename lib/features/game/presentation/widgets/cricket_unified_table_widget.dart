@@ -398,8 +398,7 @@ class _PlayerHeaderCell extends StatelessWidget {
         children: [
           score,
           const SizedBox(height: 4),
-          // Margins keep the labels of two players apart at large text. The
-          // score needs none: it is fitted to the column.
+          // Only the name needs a margin: the score is fitted to the column.
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 1),
             child: name,
@@ -407,7 +406,13 @@ class _PlayerHeaderCell extends StatelessWidget {
           const SizedBox(height: 4),
           for (final text in ['MPR $mpr', ?legsWon])
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 3),
+              // At large text the labels of two players would touch. At normal
+              // size a margin would shrink a 4-player MPR under 14 (§3.3).
+              padding: EdgeInsets.symmetric(
+                horizontal: MediaQuery.textScalerOf(context).scale(14) > 14
+                    ? 2
+                    : 0,
+              ),
               child: secondary(text),
             ),
         ],
