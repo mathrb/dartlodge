@@ -258,7 +258,7 @@ In the dark theme every key has the same frame, 1 dp and no fill (§2.5). The fi
 
 On the Cricket keypad every key is a block, and dots (1, 2, 3) tell the multiplier; `25` and `50` share the last row equally. The keys of a number closed by everybody lose their frame or fill (§2.4); in a correction they keep it, because they can be tapped. Miss fills the header above the keys: 1.5 dp outline, radius 6 dp.
 
-**Checkout** — an outlined 50 dp band in camera-first mode, the third line of the card in manual mode. Label in secondary text, route in the text colour. On the band the route is in `scoreRoute` (36 in the compact size) with the §2.4 colours: it is read from the oche. Out of range, the label stays alone, so that nothing moves.
+**Checkout** — an outlined 50 dp band in camera-first mode, the third line of the card in manual mode. Label in secondary text, route in the text colour. On the band the route is in `scoreRoute` (36 in the compact size) with the §2.4 colours: it is read from the oche. It is not a score numeral: the longest routes scale down to fit a narrow screen (about 39 at 360 dp). Out of range, the label stays alone, so that nothing moves.
 
 **Bottom bar** — divider above, padding 12 dp. Undo: 56 × 56 dp, outlined, icon. Next player: filled accent, 56 dp high, takes the rest of the width.
 
