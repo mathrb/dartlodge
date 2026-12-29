@@ -72,9 +72,9 @@ Workflows in `.github/workflows/`:
 
 ### Generated files in CI
 
-`*.g.dart`, `*.freezed.dart`, and `*.mocks.dart` are committed to the repo, so CI does **not** run `build_runner`. This keeps PR feedback fast (~30 s saved per job) and matches what most Flutter teams do. The tradeoff — diff noise on regenerated files — is mitigated by `.gitattributes` flagging them as `linguist-generated`, which collapses them in GitHub's diff view.
+`*.g.dart`, `*.freezed.dart`, and `*.mocks.dart` are committed to the repo, so no build or test job runs `build_runner`. A separate job of `test.yml`, "Generated files", regenerates them and fails when the result differs from the commit (`tools/check-generated-files.sh`). The tradeoff — diff noise on regenerated files — is mitigated by `.gitattributes` flagging them as `linguist-generated`, which collapses them in GitHub's diff view.
 
-If you change a `@freezed`, `@riverpod`, or `@GenerateMocks` annotation, run `dart run build_runner build --delete-conflicting-outputs` locally and commit the regenerated files in the same PR.
+If you change a `@freezed`, `@riverpod`, or `@GenerateMocks` annotation, run `dart run build_runner build` locally and commit the regenerated files in the same PR.
 
 ### Trusting `main` on tag push
 

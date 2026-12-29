@@ -74,3 +74,37 @@ jobs:
         with:
           file: coverage/lcov.info
           fail_ci_if_error: false
+
+  generated-files:
+    # Generated files are committed, so a PR can change a source and forget to
+    # regenerate: the tests stay green on the stale output. Own job, in parallel
+    # with the tests, so it does not slow them down.
+    name: Generated files
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: 'stable'
+
+      - name: Cache pub-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-cache-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-cache-
+
+      - name: Install dependencies
+        # The lock decides the generator versions, hence their output.
+        run: flutter pub get --enforce-lockfile
+
+      - name: Regenerate
+        run: dart run build_runner build
+
+      - name: Compare with the committed files
+        run: bash tools/check-generated-files.sh
