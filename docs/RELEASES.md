@@ -118,12 +118,24 @@ Tags whose name contains a hyphen are auto-detected as pre-releases on GitHub.
 Hybrid approach — `pubspec.yaml` holds the intended version name, CI overrides the build number from the tag context.
 
 - `pubspec.yaml` `version: 0.2.0+0` — the **name** (`0.2.0`) is bumped manually as part of a `chore: bump version to 0.2.0` PR before tagging. The `+0` build-number suffix is a placeholder; CI overrides it.
-- RC builds pass `--build-name=X.Y.Z` (the tag without `v` and without the `-rcN` / `-beta.N` suffix) and `--build-number=<github.run_number>`. The OS, Play and Sentry therefore see `1.0.0`, never `1.0.0-rc5`: the rc number lives only in the tag, the GitHub release title and the asset file names (`dartlodge-1.0.0-rc5.apk`). The in-app version line shows `1.0.0+<versionCode>`, and the versionCode identifies the RC.
-- `versionCode` is strictly monotonic across all release builds (run_number never repeats).
+- RC builds pass `--build-name=X.Y.Z` (the tag without `v` and without the `-rcN` / `-beta.N` suffix) and `--build-number=<versionCode>`. The OS, Play and Sentry therefore see `1.0.0`, never `1.0.0-rc5`: the rc number lives only in the tag, the GitHub release title and the asset file names (`dartlodge-1.0.0-rc5.apk`). The in-app version line shows `1.0.0+<versionCode>`, and the versionCode identifies the RC.
+- `versionCode` is the run number of `release.yml` plus `VERSION_CODE_OFFSET`, so it rises with every release run. See "Version codes" below.
 - A stable tag builds nothing, so the stable release has the RC's exact versionName and versionCode.
 - Local `flutter run -d chrome` and `tools/release-debug.sh` show the pubspec version.
 
 **Why this hybrid and not pure-tag-driven:** Flutter has had bugs ([#23811](https://github.com/flutter/flutter/issues/23811)) where `--build-name` and `--build-number` don't reliably override `pubspec.yaml` on Android. Keeping `pubspec.yaml` close to the intended version name makes the override a no-op or a minor suffix change, sidestepping the bug.
+
+### Version codes
+
+Android refuses to install a lower versionCode over a higher one. GitHub counts runs per workflow, so renaming or recreating `release.yml` restarts its run number at 1. The "Compute the versionCode" step then fails, before anything is built or published.
+
+To recover, in that step of `release.yml`:
+
+1. Read the versionCode of the newest RC: the number after `+` in the app's version line.
+2. Set both `VERSION_CODE_OFFSET` and `VERSION_CODE_FLOOR` to that number. The next RC continues from there.
+3. After a few RCs, raise `VERSION_CODE_FLOOR` to the versionCode of the newest one. While the floor equals the offset, a second restart goes unnoticed.
+
+The floor does not need an update otherwise. The step does not compare with Play or with the previous RC: it only catches a restarted counter.
 
 ### Cutting a release — step by step
 
