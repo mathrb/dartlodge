@@ -69,7 +69,7 @@ dependencies:
   # Flutter KGP warning still lists it. 0.7.x is not adopted here: it swaps
   # LiteRT and changes model export/NMS defaults, which needs its own
   # on-device validation.
-  ultralytics_yolo: ^0.6.16
+  ultralytics_yolo: ">=0.6.16 <0.10.0"
 
   # Settings / preferences
   shared_preferences: ^2.3.4
