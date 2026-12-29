@@ -576,8 +576,14 @@ class ActivePracticeNotifier extends _$ActivePracticeNotifier {
     final gs = current.gameState;
 
     state = await AsyncValue.guard(() async {
+      // Catch 40 credits a checked-out target on TurnEnded: close it first, or
+      // ending the drill before NEXT TARGET would lose its points.
+      final targetCaught = gs.gameType == GameType.catch40 &&
+          !gs.isComplete &&
+          gs.catch40TargetRemaining == 0;
+      final closed = targetCaught ? await _advanceTurn(gs) : gs;
       final newGs =
-          await ref.read(endPracticeUseCaseProvider).execute(gs);
+          await ref.read(endPracticeUseCaseProvider).execute(closed);
       return ActivePracticeState(
         gameState: newGs,
         pendingGameWinnerId: newGs.winnerCompetitorId,

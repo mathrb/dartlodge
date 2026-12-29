@@ -838,6 +838,10 @@
   "@gameMenuEndGame": {
     "description": "Board menu item / button to end (abandon) the game"
   },
+  "gameMenuShowCheckout": "Show checkout",
+  "@gameMenuShowCheckout": {
+    "description": "Checked entry of the checkout drills' menu: shows or hides the suggested checkout route"
+  },
   "gameMenuEndDrill": "End Drill",
   "@gameMenuEndDrill": {
     "description": "Board menu item to end a solo practice drill"
@@ -1023,6 +1027,18 @@
         "type": "int"
       },
       "visit": {
+        "type": "int"
+      },
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "gameCatch40CheckedOut": "Checked out! +{points}, score {score}",
+  "@gameCatch40CheckedOut": {
+    "description": "Catch 40: replaces gameCatch40Progress once the target is checked out; score already includes the points",
+    "placeholders": {
+      "points": {
         "type": "int"
       },
       "score": {
