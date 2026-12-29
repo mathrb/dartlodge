@@ -7,6 +7,7 @@ import '../../../../core/utils/app_spacing.dart';
 import '../../../../core/utils/constants.dart';
 import '../../../../core/widgets/app_header.dart';
 import '../../../../core/widgets/error_retry_widget.dart';
+import 'package:dart_lodge/core/providers/drill_rounds_provider.dart';
 import 'package:dart_lodge/core/providers/statistics_providers.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 import '../../../../core/widgets/game_summary_section_widget.dart';
@@ -94,6 +95,8 @@ class PostGameSummaryPage extends ConsumerWidget {
                           GameHeatmapSectionWidget(gameStats: gameStats),
                         ] else
                           _GameResultBody(gameId: gameId),
+                        if (gameStats.gameType == GameType.catch40.name)
+                          _DrillRounds(gameId: gameId),
                       ],
                     ),
                   ),
@@ -144,6 +147,23 @@ class _GameResultBody extends ConsumerWidget {
         ShanghaiResult() => ShanghaiSummaryWidget(result: result),
         _ => PracticeSummaryWidget(result: result),
       },
+    );
+  }
+}
+
+/// The per-target table of the drill, the one of the History game detail.
+class _DrillRounds extends ConsumerWidget {
+  const _DrillRounds({required this.gameId});
+
+  final String gameId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final builder = ref.watch(drillRoundsBuilderProvider);
+    if (builder == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.space6),
+      child: builder(context, gameId),
     );
   }
 }

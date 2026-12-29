@@ -960,6 +960,83 @@ void main() {
     });
   });
 
+  group('Catch 40 turn breakdown', () {
+    List<GameEvent> visit(
+      List<(int, int)> darts, {
+      String? reason = 'normal',
+    }) => [
+      _event('TurnStarted', {'competitor_id': 'c1', 'player_id': 'p1'}),
+      for (final (segment, multiplier) in darts)
+        _event('DartThrown', {
+          'competitor_id': 'c1',
+          'player_id': 'p1',
+          'segment': segment,
+          'multiplier': multiplier,
+          'score': segment * multiplier,
+          'input_method': 'manual',
+        }),
+      if (reason != null)
+        _event('TurnEnded', {
+          'competitor_id': 'c1',
+          'player_id': 'p1',
+          'reason': reason,
+        }),
+    ];
+
+    Map<int, LegTurnBreakdown> build(List<GameEvent> events) =>
+        const TurnBreakdownBuilder().build(
+          game: Game(
+            gameId: 'g',
+            gameType: GameType.catch40,
+            config: const GameConfig.catch40(),
+            startTime: DateTime(2024),
+            // History passes the finished row.
+            isComplete: true,
+          ),
+          competitors: [_solo('c1', 'Fay', 'p1')],
+          events: [_event('GameCreated', {}), ...events, _gameCompleted(null)],
+        );
+
+    test('one row per target, with its points and the running total', () {
+      final turns = build([
+        // 61 in 2 darts: 3 points.
+        ...visit([(15, 3), (8, 2)], reason: 'checkout'),
+        // 62 missed over two visits: 0 points.
+        ...visit([(10, 1), (0, 0), (0, 0)]),
+        ...visit([(12, 1), (0, 0), (0, 0)]),
+        // 63 in 4 darts: 1 point.
+        ...visit([(13, 1), (10, 1), (0, 0)]),
+        ...visit([(20, 2)], reason: 'checkout'),
+      ])[1]!.turns;
+
+      expect(turns.map((t) => t.targetValue), [61, 62, 63]);
+      expect(turns.map((t) => t.darts), [
+        ['T15', 'D8'],
+        ['10', 'MISS', 'MISS', '12', 'MISS', 'MISS'],
+        ['13', '10', 'MISS', 'D20'],
+      ]);
+      expect(turns.map((t) => t.turnScore), [3, 0, 1]);
+      expect(turns.map((t) => t.runningTotal), [3, 3, 4]);
+      expect(turns.map((t) => t.targetCompleted), [true, false, true]);
+    });
+
+    test('a target left open by End Drill keeps the darts thrown at it', () {
+      final turns = build([
+        ...visit([(20, 1), (0, 0), (0, 0)]),
+        ...visit([(1, 1)], reason: null),
+      ])[1]!.turns;
+
+      expect(turns, hasLength(1));
+      expect(turns.single.darts, ['20', 'MISS', 'MISS', '1']);
+      expect(turns.single.targetCompleted, isFalse);
+      expect(turns.single.turnScore, 0);
+    });
+
+    test('no dart thrown: no breakdown', () {
+      expect(build(visit([], reason: null)), isEmpty);
+    });
+  });
+
   group('Checkout Practice turn breakdown', () {
     Game practiceGame({String targetMode = 'fixed'}) => Game(
       gameId: 'g',

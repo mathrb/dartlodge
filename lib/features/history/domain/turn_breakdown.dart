@@ -58,9 +58,8 @@ class TurnRow {
   /// Canonical segment strings ('20', 'D5', 'T20', 'SB', 'DB', 'MISS').
   final List<String> darts;
 
-  /// Sum of raw segment values for the darts in this turn (or in this row,
-  /// for game types that group darts differently — e.g. Catch 40 spans up
-  /// to 6 darts per row).
+  /// Sum of raw segment values for the darts in this turn. Catch 40, whose row
+  /// is a whole target of up to 6 darts, has the points of the target instead.
   final int turnScore;
 
   // X01 / Bobs27 / Catch 40 / 170-Checkout
@@ -98,7 +97,8 @@ class TurnBreakdownBuilder {
   const TurnBreakdownBuilder();
 
   /// Returns one [LegTurnBreakdown] per `LegCompleted` event in [events],
-  /// keyed by 1-based leg number.
+  /// keyed by 1-based leg number. Checkout Practice and Catch 40 never emit
+  /// that event: their whole drill is leg 1.
   ///
   /// [events] must be sorted ascending by `localSequence`.
   Map<int, LegTurnBreakdown> build({
@@ -231,28 +231,32 @@ class TurnBreakdownBuilder {
       }
     }
 
-    // Games that never fire `LegCompleted` (Checkout Practice — the engine
-    // tracks attempts via `practiceSuccesses` and ends the drill with a
-    // bare `GameCompleted`) still want their turn rows surfaced as
-    // "leg 1". Without this flush, the per-attempt breakdown was invisible
-    // on the History → game detail page (#343).
-    if (game.gameType == GameType.checkoutPractice) {
+    // Drills that never fire `LegCompleted` (Checkout Practice and Catch 40
+    // end with a bare `GameCompleted`) still want their rows surfaced as
+    // "leg 1". Without this flush, the breakdown was invisible on the
+    // History → game detail page (#343).
+    if (game.gameType == GameType.checkoutPractice || isCatch40) {
       // End Drill writes GameCompleted without closing the open visit
       // (checkout-practice.md §5), so a visit with darts in it still gets
       // its row, the same darts the stats count.
       final open = openTurn;
       if (open != null && open.darts.isNotEmpty) {
-        turns.add(_buildTurnRow(
+        final row = _buildTurnRow(
           gameType: game.gameType,
           openTurn: open,
           postState: state,
           preTurnEndState: state,
           bust: false,
-        ));
+        );
+        if (isCatch40) {
+          _appendCatch40Row(turns, open, state, row);
+        } else {
+          turns.add(row);
+        }
       }
-    }
-    if (game.gameType == GameType.checkoutPractice && turns.isNotEmpty) {
-      result[legNumber] = LegTurnBreakdown(turns: List.unmodifiable(turns));
+      if (turns.isNotEmpty) {
+        result[legNumber] = LegTurnBreakdown(turns: List.unmodifiable(turns));
+      }
     }
 
     return result;
@@ -434,7 +438,8 @@ class TurnBreakdownBuilder {
           competitorId: openTurn.competitorId,
           competitorName: competitorName,
           darts: darts,
-          turnScore: turnScore,
+          // The points of the target, not the pin sum: the total counts them.
+          turnScore: (postComp?.score ?? 0) - (preComp?.score ?? 0),
           targetValue: target,
           hitsOnTarget: hits,
           runningTotal: postComp?.score,
