@@ -1,15 +1,28 @@
 import 'package:intl/intl.dart';
+import 'package:intl/number_symbols.dart';
 
+/// Formats every number shown in the app.
+///
+/// Decimals and percentages follow the app language (`78,2` and `50 %` in fr):
+/// `DartsApp` keeps `Intl.defaultLocale` on it. English is the default.
 class StatFormatter {
-  static String _stripTrailingZeros(String s) {
+  static NumberSymbols get _symbols => NumberFormat.decimalPattern().symbols;
+
+  /// [v] with at most [decimals] decimals, without trailing zeros.
+  static String _decimal(double v, int decimals) {
+    var s = v.toStringAsFixed(decimals);
     if (!s.contains('.')) return s;
     s = s.replaceAll(RegExp(r'0+$'), '');
     s = s.replaceAll(RegExp(r'\.$'), '');
-    return s;
+    return s.replaceFirst('.', _symbols.DECIMAL_SEP);
   }
 
+  /// `%`, after a no-break space in the languages that write one (fr, de, es).
+  static String get _percent =>
+      _symbols.PERCENT_PATTERN.contains(RegExp(r'\s')) ? '\u00A0%' : '%';
+
   static String fmtDouble(double? v, {int decimals = 1}) =>
-      v != null ? _stripTrailingZeros(v.toStringAsFixed(decimals)) : '—';
+      v != null ? _decimal(v, decimals) : '—';
 
   /// [isRatio] = true means v is 0.0–1.0 and needs ×100.
   /// false means v is already 0–100.
@@ -17,7 +30,7 @@ class StatFormatter {
   /// are always stripped, so `fmtPct(0.5, decimals: 0)` → `'50%'`.
   static String fmtPct(double? v, {bool isRatio = true, int decimals = 1}) =>
       v != null
-          ? '${_stripTrailingZeros((isRatio ? v * 100 : v).toStringAsFixed(decimals))}%'
+          ? '${_decimal(isRatio ? v * 100 : v, decimals)}$_percent'
           : '—';
 
   static String fmtInt(int? v) => v != null ? v.toString() : '—';
@@ -32,5 +45,5 @@ class StatFormatter {
 
   static String fmtPerLeg(int total, int legsPlayed) => legsPlayed == 0
       ? '—'
-      : _stripTrailingZeros((total / legsPlayed).toStringAsFixed(1));
+      : _decimal(total / legsPlayed, 1);
 }
