@@ -32,7 +32,7 @@ Verified against current Google Play policy on 2026-06-22 (target API, $25 fee, 
 
 - [x] **🤝 BOTH** — Add `flutter build appbundle --release` output. Done: `release.yml` builds the APK and the `.aab` for every RC.
 - [x] **🤝 BOTH** — ~~**Target API level 36**~~ → **already satisfied, no change needed.** Flutter 3.44.2 defaults `compileSdk = 36` and `targetSdk = 36` (FlutterExtension.kt), and the scaffold uses the floating `flutter.targetSdkVersion` placeholder ("always the latest available stable version"). That already meets Play's floor (API 35 today, API 36 from 2026-08-31) and auto-tracks future floors when Flutter is bumped. Pinning a literal would freeze it and create maintenance debt — so we leave it floating and document the rationale in `tools/post-create-android.sh`. `minSdk` floats the same way now: it was pinned to 23 until the floor was raised to Flutter's default (API 24 on Flutter 3.44.9).
-- [ ] **🤝 BOTH** — (Optional, pre-prod polish) Re-enable R8 with a tested `android/app/proguard-rules.pro` keeping Room/WorkManager, replacing the current `shrink=false` workaround. Not a blocker.
+- [ ] **🤝 BOTH** — Test a release build with R8 on a phone before it ships: startup, camera, sounds, background model download. R8 is on, with the keep rules of `tools/android-proguard-rules.pro` (Google Play asks for it above 10 MB of DEX from 2027-02-15). PR builds are debug builds and do not run R8.
 
 ## 3. Signing strategy
 

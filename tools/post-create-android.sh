@@ -53,32 +53,20 @@ if [[ -f $MANIFEST ]]; then
   sed -i 's/android:label="dart_lodge"/android:label="DartLodge"/g' "$MANIFEST"
 fi
 
-# Disable R8 shrinking on the release build. Flutter 3.44+'s Gradle plugin
-# force-enables `isMinifyEnabled = true` on the release build type by default
-# (FlutterPlugin.kt, gated by the `shrink` project property which defaults to
-# true). R8 then strips the reflection-loaded Room implementation class of
-# WorkManager (androidx.work, pulled in transitively), which crashes the
-# release APK at startup via androidx.startup.InitializationProvider:
-#   java.lang.RuntimeException: Failed to create an instance of class
-#   androidx.work.impl.WorkDatabase
-# Flutter's bundled proguard rules only keep FlutterPlugin classes, not Room,
-# and the app ships no android/app/proguard-rules.pro. Setting `shrink=false`
-# turns minification off, restoring the pre-3.44 behaviour (the last working
-# release was rc143, before the Flutter 3.41→3.44 bump in #551).
-# Follow-up: re-enable R8 with a tested android/app/proguard-rules.pro keeping
-# Room/WorkManager (and any other reflection-based libs).
+# R8 shrinks, optimizes and obfuscates the release build: Google Play asks for it
+# above 10 MB of DEX from 2027-02-15. Flutter's Gradle plugin turns it on by
+# default (`shrink` project property) and reads android/app/proguard-rules.pro.
+# The rules live in tools/ because android/ is gitignored.
+cp tools/android-proguard-rules.pro android/app/proguard-rules.pro
+
 GRADLE_PROPS="android/gradle.properties"
 if [[ ! -f $GRADLE_PROPS ]]; then
   echo "no $GRADLE_PROPS found — run 'flutter create --platforms=android --org app .' first" >&2
   exit 1
 fi
-# Upsert (not just append-if-absent) so re-running always lands on shrink=false,
-# even if a previous run or a manual edit left a different value.
-if grep -q '^shrink=' "$GRADLE_PROPS"; then
-  sed -i 's/^shrink=.*/shrink=false/' "$GRADLE_PROPS"
-else
-  printf '\n# Disable R8 shrinking: it strips WorkManager/Room reflection classes and\n# crashes the release APK at startup. See tools/post-create-android.sh.\nshrink=false\n' >> "$GRADLE_PROPS"
-fi
+# Earlier versions of this script wrote shrink=false: drop it from an existing
+# android/ folder.
+sed -i '/^# Disable R8 shrinking: /d;/^# crashes the release APK at startup\. See tools/d;/^shrink=/d' "$GRADLE_PROPS"
 
 # Opt in to Flutter's built-in Kotlin support. The Flutter 3.47 app template
 # writes `android.builtInKotlin=false`, so plugins that guard their Kotlin
@@ -89,7 +77,7 @@ fi
 # up on our schedule rather than on the next Flutter bump. `android.newDsl`
 # stays as the template writes it, per the Flutter migration guide:
 # https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers
-# Upsert, like shrink= above, so re-running always lands on true.
+# Upsert, so re-running always lands on true.
 if grep -q '^android\.builtInKotlin=' "$GRADLE_PROPS"; then
   sed -i 's/^android\.builtInKotlin=.*/android.builtInKotlin=true/' "$GRADLE_PROPS"
 else
@@ -126,4 +114,4 @@ if [[ -f test/widget_test.dart ]] && grep -q "MyApp" test/widget_test.dart; then
   rm -f test/widget_test.dart
 fi
 
-echo "android applicationId set to app.dartlodge, label set to DartLodge, minSdk left at Flutter's default, R8 shrinking disabled, built-in Kotlin enabled, launch colours set"
+echo "android applicationId set to app.dartlodge, label set to DartLodge, minSdk left at Flutter's default, R8 rules installed, built-in Kotlin enabled, launch colours set"
