@@ -6,6 +6,10 @@
 import 'dart:async' as _i5;
 
 import 'package:dart_lodge/core/utils/constants.dart' as _i6;
+import 'package:dart_lodge/features/game/domain/models/game_result.dart'
+    as _i10;
+import 'package:dart_lodge/features/game/domain/usecases/get_game_result_use_case.dart'
+    as _i9;
 import 'package:dart_lodge/features/statistics/domain/entities/dart_position.dart'
     as _i8;
 import 'package:dart_lodge/features/statistics/domain/entities/game_stats.dart'
@@ -234,4 +238,20 @@ class MockStatisticsRepository extends _i1.Mock
     }),
     returnValue: _i5.Future<List<_i8.DartPosition>>.value(<_i8.DartPosition>[]),
   ) as _i5.Future<List<_i8.DartPosition>>);
+}
+
+/// A class which mocks [GetGameResultUseCase].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockGetGameResultUseCase extends _i1.Mock
+    implements _i9.GetGameResultUseCase {
+  MockGetGameResultUseCase() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i5.Future<_i10.GameResult?> execute(String? gameId) => (super.noSuchMethod(
+    Invocation.method(#execute, [gameId]),
+    returnValue: _i5.Future<_i10.GameResult?>.value(),
+  ) as _i5.Future<_i10.GameResult?>);
 }
