@@ -86,19 +86,17 @@ If `flutter test` reports failures, a focused run helps:
 flutter test -r failures-only
 ```
 
-## Commit messages
+## PR titles
 
-This project uses [Conventional Commits](https://www.conventionalcommits.org/).
-Format: `<type>(<scope>): <subject>`.
-
-Common types in use here:
+PRs are squash-merged, so the PR title becomes the commit message on `main`.
+It follows [Conventional Commits](https://www.conventionalcommits.org/), and CI
+checks it. Format: `<type>(<scope>): <subject>`, the scope being optional.
 
 - `feat(scope): …` — new feature
 - `fix(scope): …` — bug fix
-- `refactor(scope): …` — internal change, no behaviour shift
+- `hotfix(scope): …` — urgent fix of a release
 - `docs(scope): …` — documentation only
-- `chore(scope): …` — build, tooling, dependency, repo housekeeping
-- `test(scope): …` — adding or fixing tests
+- `chore(scope): …` — build, tooling, dependencies, tests, refactoring
 
 Examples from history:
 

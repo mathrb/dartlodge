@@ -138,7 +138,7 @@ Single 20 `'20'` · Double 20 `'D20'` · Triple 20 `'T20'` · Single bull `'SB'`
 ### Workflow essentials (apply to every change)
 
 - **Branch first.** All work goes on a branch off `main` named `<type>/<slug>`, type ∈ {`feat`, `fix`, `docs`, `chore`, `hotfix`}, slug short and dash-separated (`feat/cricket-stats-export`). Never commit directly to `main`.
-- **PR titles** = soft Conventional Commits (`feat(cricket): …`, `fix(x01): …`, `docs: …`, `chore(deps): …`) — they become the squash-merge message and feed release notes.
+- **PR titles** = Conventional Commits (`feat(cricket): …`, `fix(x01): …`, `docs: …`, `chore(deps): …`), gated by `pr-title.yml` — they become the squash-merge message and feed release notes.
 - **Squash-merge only.** Never rebase-merge or merge-commit. Branches auto-delete after merge.
 - **Every PR is reviewed** via the `code-review:code-review` skill before merge (not `gh pr diff`); CI must be green. Detail → `.claude/rules/git-ci-release.md`.
 - **CI does not run `build_runner`.** Generated `.g.dart` / `.freezed.dart` / `.mocks.dart` are committed — after editing any `@freezed` / `@riverpod` / `@GenerateMocks`, regenerate locally and commit in the same PR.
