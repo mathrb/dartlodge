@@ -14,8 +14,9 @@ const _kCaptureModeKey = 'auto_scorer_capture_mode';
 
 /// Which frames the capture pipeline persists when data collection is on (#457):
 /// [all] captures every dart emission; [partial] (the default since #686) saves
-/// only frames the user corrected — the model's mistakes — so the dataset isn't
-/// flooded with easy/correct examples.
+/// only the frames worth training on, so the dataset isn't flooded with
+/// easy/correct examples: the model's mistakes (a correction or a manual entry)
+/// and the darts most likely hidden by a newer one.
 enum CaptureMode { all, partial }
 
 /// The training-photo capture opt-in (#381 §6) — distinct from the "Use

@@ -1,6 +1,7 @@
 import 'package:dart_lodge/features/auto_scorer/domain/capture/capture_handle.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/capture/capture_record.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/capture/corrected_dart.dart';
+import 'package:dart_lodge/features/auto_scorer/domain/capture/occluded_dart.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/capture/predicted_dart.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -39,7 +40,9 @@ void main() {
       'frame_height',
       'trigger',
       'uncalibrated',
+      'occluded_darts',
     }));
+    expect(json['occluded_darts'], isEmpty);
     expect(json['capture_handle'], 't3-d2');
     expect(json['was_corrected'], isFalse);
     expect(json['cal_points'], hasLength(4));
@@ -78,6 +81,42 @@ void main() {
     expect(restored.wasCorrected, isTrue);
     // No `trigger` key churn: a corrected capture is auto-triggered.
     expect(restored.trigger, CaptureTrigger.auto);
+  });
+
+  test('round-trips occluded darts, kept by a later correction', () {
+    final original = CaptureRecord(
+      predictedDarts: const [],
+      calPoints: const [],
+      modelVersion: 'm',
+      gameId: 'g',
+      handle: const CaptureHandle.occluded(turnOrdinal: 3, sequence: 1),
+      timestamp: DateTime.utc(2026, 12, 28),
+      occludedDarts: const [
+        OccludedDart(
+            x: 0.41, y: 0.52, segment: 'T20', seenFrames: 9, missingFrames: 2),
+      ],
+    ).withCorrection(const [CorrectedDart(x: 0, y: 0, segment: 'D5')]);
+    final json = original.toJson();
+    expect(json['capture_handle'], 't3-o1');
+    // The probe reads these exact keys.
+    expect(json['occluded_darts'], [
+      {
+        'x': 0.41,
+        'y': 0.52,
+        'segment': 'T20',
+        'seen_frames': 9,
+        'missing_frames': 2,
+      },
+    ]);
+    final restored = CaptureRecord.fromJson(json);
+    expect(restored.handle,
+        const CaptureHandle.occluded(turnOrdinal: 3, sequence: 1));
+    expect(restored.toJson(), json);
+  });
+
+  test('a sidecar without occluded_darts reads as none', () {
+    final json = sample().toJson()..remove('occluded_darts');
+    expect(CaptureRecord.fromJson(json).occludedDarts, isEmpty);
   });
 
   test('round-trips frame space + dims (raw capture)', () {

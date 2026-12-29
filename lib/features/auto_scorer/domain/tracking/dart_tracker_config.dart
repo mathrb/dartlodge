@@ -52,6 +52,13 @@ class DartTrackerConfig {
   /// (an arm briefly occluding a cal dot mid-throw) doesn't flash the warning.
   final int noCalibrationFramesToWarn;
 
+  /// Frames a dart must have been confirmed before it vanished to be reported
+  /// as occluded. A dart that vanishes right after its confirmation is usually
+  /// a false detection. Tuned on few examples: review the first captures before
+  /// relying on it. Observation only, it never changes the scoring, so it is not
+  /// part of the recorded session config.
+  final int minSeenFramesForOcclusion;
+
   const DartTrackerConfig({
     this.matchTolerance = 0.06,
     this.confirmFrames = 2,
@@ -60,5 +67,6 @@ class DartTrackerConfig {
     this.calShiftThreshold = 0.08,
     this.maxDartsPerTurn = 3,
     this.noCalibrationFramesToWarn = 3,
+    this.minSeenFramesForOcclusion = 4,
   });
 }

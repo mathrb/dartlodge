@@ -4,13 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   CaptureMeta meta(int day, int size,
-          {bool corrected = false, int dart = 1}) =>
+          {bool corrected = false, bool occlusion = false, int dart = 1}) =>
       CaptureMeta(
         gameId: 'g',
         handle: CaptureHandle(turnOrdinal: day, dartInTurnOrdinal: dart),
         sizeBytes: size,
         timestamp: DateTime.utc(2026, 6, day),
         wasCorrected: corrected,
+        hasOcclusion: occlusion,
       );
 
   test('returns nothing when within budget', () {
@@ -39,6 +40,15 @@ void main() {
     final pruned = policy.selectForPruning(all);
     expect(pruned, hasLength(1));
     expect(pruned.single.wasCorrected, isFalse);
+  });
+
+  test('protects occlusion captures like the corrected ones', () {
+    const policy = RetentionPolicy(maxBytes: 1000);
+    final pruned = policy.selectForPruning([
+      meta(1, 600, occlusion: true),
+      meta(2, 600),
+    ]);
+    expect(pruned.single.timestamp, DateTime.utc(2026, 6, 2));
   });
 
   test('falls back to pruning corrected captures only as a last resort', () {

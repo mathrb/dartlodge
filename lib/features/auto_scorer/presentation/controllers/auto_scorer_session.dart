@@ -4,6 +4,7 @@ import 'package:dart_lodge/features/auto_scorer/domain/capture/capture_handle.da
 import 'package:dart_lodge/features/auto_scorer/domain/capture/capture_record.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/capture/capture_store.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/capture/corrected_dart.dart';
+import 'package:dart_lodge/features/auto_scorer/domain/capture/occluded_dart.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/capture/predicted_dart.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/capture/retention_policy.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/detection/raw_detection.dart';
@@ -48,6 +49,10 @@ class SessionFrameResult {
   /// caller still checks the opt-in before advancing.
   final bool boardClearedAfterThrow;
 
+  /// Earlier darts of the visit a newer one most likely hides on this frame
+  /// ([TrackerUpdate.occludedDarts]): worth a training capture, nothing else.
+  final List<OccludedDart> occludedDarts;
+
   const SessionFrameResult({
     required this.emittedDarts,
     required this.status,
@@ -55,6 +60,7 @@ class SessionFrameResult {
     this.calConfidences = const [null, null, null, null],
     this.firstEmittedDartOrdinal,
     this.boardClearedAfterThrow = false,
+    this.occludedDarts = const [],
   });
 }
 
@@ -129,6 +135,7 @@ class AutoScorerSession {
 
   int _manualSequence = 0;
   int _correctionSequence = 0;
+  int _occlusionSequence = 0;
 
   int _capturesPersisted = 0;
 
@@ -205,6 +212,7 @@ class AutoScorerSession {
       firstEmittedDartOrdinal:
           emitted == 0 ? null : _tracker.dartsThisTurn - emitted + 1,
       boardClearedAfterThrow: cleared,
+      occludedDarts: update.occludedDarts,
     );
   }
 
@@ -213,7 +221,8 @@ class AutoScorerSession {
   /// `YOLOViewController.capturePhoto(withOverlays: false)` — no baked-in
   /// overlay, no preview-crop. Tagged `FrameSpace.raw` with dims 0 — coord-space
   /// alignment for YOLOView captures is an open question (lab precedent). No-op
-  /// without a capture store or when [count] <= 0.
+  /// without a capture store or when [count] <= 0. [occludedDarts] are the darts
+  /// hidden on this same frame: its captures carry them, no second photo needed.
   Future<void> persistEmittedDarts(
     DetectionFrame frame,
     Uint8List bytes, {
@@ -221,6 +230,7 @@ class AutoScorerSession {
     required int firstDartOrdinal,
     required String gameId,
     required int count,
+    List<OccludedDart> occludedDarts = const [],
   }) async {
     final store = _captureStore;
     if (store == null || count <= 0) return;
@@ -238,11 +248,41 @@ class AutoScorerSession {
               turnOrdinal: turnOrdinal, dartInTurnOrdinal: firstDartOrdinal + i),
           capture,
           trigger: CaptureTrigger.auto,
+          occludedDarts: occludedDarts,
         ),
         bytes,
       );
       _countPersisted();
     }
+  }
+
+  /// Store a training frame where a newer dart hides [occludedDarts]. [frame] is
+  /// the one they were reported on, not the latest: the still is taken a moment
+  /// later. Keyed by a per-session sequence (`t<turn>-o<seq>`), like the
+  /// corrected captures. No-op without a capture store or an occluded dart.
+  Future<void> persistOcclusionCapture(
+    DetectionFrame frame,
+    Uint8List bytes, {
+    required int turnOrdinal,
+    required String gameId,
+    required List<OccludedDart> occludedDarts,
+  }) async {
+    final store = _captureStore;
+    if (store == null || occludedDarts.isEmpty) return;
+    _occlusionSequence += 1;
+    await store.save(
+      _recordFor(
+        frame,
+        gameId,
+        CaptureHandle.occluded(
+            turnOrdinal: turnOrdinal, sequence: _occlusionSequence),
+        _Capture(bytes: bytes, space: FrameSpace.raw, width: 0, height: 0),
+        trigger: CaptureTrigger.auto,
+        occludedDarts: occludedDarts,
+      ),
+      bytes,
+    );
+    _countPersisted();
   }
 
   /// Manual training capture for the YOLOView path (the "capture photo" button):
@@ -387,9 +427,11 @@ class AutoScorerSession {
 
   CaptureRecord _recordFor(DetectionFrame frame, String gameId,
           CaptureHandle handle, _Capture capture,
-          {required CaptureTrigger trigger}) =>
+          {required CaptureTrigger trigger,
+          List<OccludedDart> occludedDarts = const []}) =>
       CaptureRecord(
         trigger: trigger,
+        occludedDarts: occludedDarts,
         // Record the model's real per-detection confidence, index-aligned with
         // the dart candidates (carried through DetectionFrame, #501). Falls
         // back to 1.0 only for synthetic frames that omit dartConfidences.

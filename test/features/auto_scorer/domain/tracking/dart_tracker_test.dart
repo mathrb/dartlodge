@@ -45,6 +45,92 @@ void main() {
   const rTreble = 0.61;
   const rDouble = 0.97;
 
+  group('occluded darts', () {
+    final first = seg(20, rTreble);
+    final second = seg(3, rTreble);
+
+    // Feeds the same darts [count] times and returns the updates.
+    List<TrackerUpdate> feed(
+            DartTracker tracker, List<BoardPoint> darts, int count) =>
+        [
+          for (var i = 0; i < count; i++) tracker.processFrame(frame(darts)),
+        ];
+    int reported(Iterable<TrackerUpdate> updates) =>
+        updates.fold(0, (n, u) => n + u.occludedDarts.length);
+
+    test('a dart that vanishes as a newer one lands is reported once', () {
+      final tracker = DartTracker();
+      feed(tracker, [first], 2); // confirmed on frame 2
+      feed(tracker, [first], 3);
+      // Last seen a little off: the image position follows the detections.
+      final nudged = (x: first.x + 0.002, y: first.y);
+      feed(tracker, [nudged], 1);
+      final arrival = feed(tracker, [second], 2); // vanishes, then confirms
+
+      expect(arrival.first.occludedDarts, isEmpty);
+      expect(arrival.last.newDarts, hasLength(1));
+      final occluded = arrival.last.occludedDarts.single;
+      expect((x: occluded.x, y: occluded.y), nudged);
+      expect(occluded.segment, 'T20');
+      expect(occluded.seenFrames, 5);
+      expect(occluded.missingFrames, 2);
+      expect(reported(feed(tracker, [second], 10)), 0);
+    });
+
+    test('vanishing on the confirmation frame is reported on the next one', () {
+      final tracker = DartTracker();
+      feed(tracker, [first], 8);
+      feed(tracker, [first, second], 1);
+      final updates = feed(tracker, [second], 2);
+
+      expect(updates[0].newDarts, hasLength(1));
+      expect(updates[0].occludedDarts, isEmpty);
+      expect(updates[1].occludedDarts, hasLength(1));
+    });
+
+    test('a dart confirmed under 4 frames before is a likely phantom', () {
+      final tracker = DartTracker();
+      feed(tracker, [first], 4); // confirmed on frame 2, vanishes on frame 5
+      expect(reported(feed(tracker, [second], 6)), 0);
+    });
+
+    test('a dart that vanishes with no arrival is not reported', () {
+      final tracker = DartTracker();
+      feed(tracker, [first, second], 8);
+      expect(reported(feed(tracker, [second], 6)), 0);
+    });
+
+    test('a dart gone well before the arrival is not reported', () {
+      final tracker = DartTracker();
+      final other = seg(11, rTreble);
+      feed(tracker, [first, other], 8);
+      feed(tracker, [other], 3);
+      expect(reported(feed(tracker, [other, second], 6)), 0);
+    });
+
+    test('a one-frame flicker is not reported', () {
+      final tracker = DartTracker();
+      feed(tracker, [first], 8);
+      feed(tracker, [first, second], 1);
+      feed(tracker, [second], 1);
+      expect(reported(feed(tracker, [first, second], 6)), 0);
+    });
+
+    test('a dart of the previous visit is not reported', () {
+      final tracker = DartTracker();
+      feed(tracker, [first], 8);
+      tracker.onTurnAdvanced();
+      expect(reported(feed(tracker, [second], 6)), 0);
+    });
+
+    test('a dart held back by the 3-dart cap reports nothing', () {
+      final tracker = DartTracker(
+          config: const DartTrackerConfig(maxDartsPerTurn: 1));
+      feed(tracker, [first], 8);
+      expect(reported(feed(tracker, [second], 6)), 0);
+    });
+  });
+
   group('confirm-before-emit', () {
     test('a dart emits only after persisting confirmFrames frames', () {
       final tracker = DartTracker();

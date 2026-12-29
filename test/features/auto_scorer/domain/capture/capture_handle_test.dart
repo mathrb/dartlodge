@@ -44,13 +44,19 @@ void main() {
     expect(parsed, h);
   });
 
-  test('dart, manual, and corrected handles are mutually distinct', () {
+  test('dart, manual, corrected and occluded handles are mutually distinct', () {
     const dart = CaptureHandle(turnOrdinal: 3, dartInTurnOrdinal: 2);
     const manual = CaptureHandle.manual(turnOrdinal: 3, sequence: 2);
     const corrected = CaptureHandle.corrected(turnOrdinal: 3, sequence: 2);
     expect(manual, isNot(dart));
     expect(corrected, isNot(dart));
     expect(corrected, isNot(manual));
+    const occluded = CaptureHandle.occluded(turnOrdinal: 3, sequence: 2);
+    expect(occluded.key, 't3-o2');
+    expect(CaptureHandle.parse('t3-o2'), occluded);
+    for (final other in const [dart, manual, corrected]) {
+      expect(occluded, isNot(other));
+    }
   });
 
   test('equality is by (turn, dart)', () {

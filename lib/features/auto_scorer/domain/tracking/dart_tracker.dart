@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:dart_lodge/features/auto_scorer/domain/capture/occluded_dart.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/entities/board_point.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/scoring/dartboard_scorer.dart';
 import 'package:dart_lodge/features/auto_scorer/domain/scoring/homography.dart';
@@ -16,7 +17,16 @@ class TrackerUpdate {
   final List<TrackedDart> newDarts;
   final TrackerStatus status;
 
-  const TrackerUpdate({required this.newDarts, required this.status});
+  /// Earlier darts of the visit reported this frame as hidden by a newer one,
+  /// each at most once. Only for the training captures: it changes neither
+  /// [newDarts] nor [status].
+  final List<OccludedDart> occludedDarts;
+
+  const TrackerUpdate({
+    required this.newDarts,
+    required this.status,
+    this.occludedDarts = const [],
+  });
 }
 
 /// Per-dart **arrival** tracker (#377 §3, #380) — the heart of auto-scoring.
@@ -87,6 +97,16 @@ class DartTracker {
   int _noCalFrames = 0;
   int _dartsThisTurn = 0;
   int _nextHandle = 0;
+
+  /// Where and when each dart of [_confirmed] was last detected, by handle, for
+  /// [_reportOcclusions]. Never read by the scoring.
+  final Map<int, _Sighting> _sightings = {};
+
+  /// Frames that went through the matching (an empty board does not count).
+  int _matchedFrames = 0;
+
+  /// [_matchedFrames] at the last emission of this visit, null before it.
+  int? _lastArrivalFrame;
 
   /// Last FULLY-visible cal set (only frames with all 4 cals update it) —
   /// the phone-bump baseline. Deliberately preserved through cal occlusion
@@ -195,6 +215,7 @@ class DartTracker {
     // swallowed — it falls through to pending below and confirms as its own
     // dart (#454). Without the one-to-one claim a single confirmed dart soaks up
     // every nearby detection and the grouping is under-counted.
+    _matchedFrames++;
     final claimedCandidates = <int>{};
     for (final confirmed in _confirmed) {
       int? nearest;
@@ -207,7 +228,12 @@ class DartTracker {
           nearest = i;
         }
       }
-      if (nearest != null) claimedCandidates.add(nearest); // same dart
+      if (nearest != null) {
+        claimedCandidates.add(nearest); // same dart
+        _sightings[confirmed.handle]
+          ?..imagePosition = frame.dartCandidates[nearest]
+          ..lastSeenFrame = _matchedFrames;
+      }
     }
 
     // Pass 2: every candidate not claimed by a confirmed dart is a new or
@@ -229,11 +255,12 @@ class DartTracker {
       if (nearest != null) {
         _pending[nearest]
           ..position = cand
+          ..imagePosition = frame.dartCandidates[c]
           ..seenCount += 1
           ..missCount = 0;
         seenPending.add(nearest);
       } else {
-        _pending.add(_Pending(cand));
+        _pending.add(_Pending(cand, frame.dartCandidates[c]));
         seenPending.add(_pending.length - 1);
       }
     }
@@ -257,14 +284,59 @@ class DartTracker {
       );
       _confirmed.add(dart);
       if (canEmit) {
+        // Only the darts of the visit can be reported as occluded, so the ones
+        // held back by the cap have no sighting.
+        _sightings[dart.handle] = _Sighting(p.imagePosition, _matchedFrames);
+        _lastArrivalFrame = _matchedFrames;
         _dartsThisTurn++;
         newDarts.add(dart);
       }
     }
     _pending.removeWhere((p) => p.seenCount >= _config.confirmFrames);
 
-    return TrackerUpdate(newDarts: newDarts, status: _status(_occupiedPhase()));
+    return TrackerUpdate(
+      newDarts: newDarts,
+      status: _status(_occupiedPhase()),
+      occludedDarts: _reportOcclusions(),
+    );
   }
+
+  /// The darts of this visit most likely hidden by the last one emitted: they
+  /// went missing on the frame it was confirmed or at most
+  /// [_maxFramesBeforeArrival] before, for [_minMissingFrames] frames in a row,
+  /// after [DartTrackerConfig.minSeenFramesForOcclusion] frames on the board.
+  ///
+  /// A dart that vanishes with no arrival is not reported: it was pulled, or
+  /// the model missed it.
+  List<OccludedDart> _reportOcclusions() {
+    final arrival = _lastArrivalFrame;
+    if (arrival == null) return const [];
+    final occluded = <OccludedDart>[];
+    for (final dart in _confirmed) {
+      final sighting = _sightings[dart.handle];
+      if (sighting == null || sighting.reported) continue;
+      final vanished = sighting.lastSeenFrame + 1;
+      final missing = _matchedFrames - sighting.lastSeenFrame;
+      final seen = vanished - sighting.confirmedFrame;
+      if (missing < _minMissingFrames ||
+          vanished > arrival ||
+          arrival - vanished > _maxFramesBeforeArrival ||
+          seen < _config.minSeenFramesForOcclusion) {
+        continue;
+      }
+      sighting.reported = true;
+      occluded.add(OccludedDart.at(
+        sighting.imagePosition,
+        segment: dart.score.segment,
+        seenFrames: seen,
+        missingFrames: missing,
+      ));
+    }
+    return occluded;
+  }
+
+  static const int _maxFramesBeforeArrival = 2;
+  static const int _minMissingFrames = 2;
 
   /// Manual "remove darts" button: clear the baseline and re-derive the
   /// homography from the next calibrated frame — eagerly on an empty frame
@@ -278,11 +350,20 @@ class DartTracker {
   /// Called when the user presses the manual next-turn button. Resets only the
   /// per-turn cap counter; physical darts on the board are untouched (they stay
   /// tracked until pulled / re-baselined).
-  void onTurnAdvanced() => _dartsThisTurn = 0;
+  void onTurnAdvanced() {
+    _dartsThisTurn = 0;
+    _forgetSightings();
+  }
+
+  void _forgetSightings() {
+    _sightings.clear();
+    _lastArrivalFrame = null;
+  }
 
   void _rebaseline() {
     _confirmed.clear();
     _pending.clear();
+    _forgetSightings();
     _transform = null;
     _emptyFrames = 0;
     // See [_lastCals]: a fresh baseline means a fresh bump-reference too.
@@ -332,9 +413,25 @@ class DartTracker {
 /// A candidate dart seen but not yet confirmed: its latest canonical position,
 /// how many frames it has been sighted, and how many it has gone unseen.
 class _Pending {
-  _Pending(this.position);
+  _Pending(this.position, this.imagePosition);
 
   BoardPoint position;
+
+  /// [position] before the rectification, as the detector gave it.
+  BoardPoint imagePosition;
   int seenCount = 1;
   int missCount = 0;
+}
+
+/// When and where a confirmed dart of the visit was detected, counted in
+/// matched frames.
+class _Sighting {
+  _Sighting(this.imagePosition, this.confirmedFrame)
+      : lastSeenFrame = confirmedFrame;
+
+  /// Last detected position, image-space.
+  BoardPoint imagePosition;
+  final int confirmedFrame;
+  int lastSeenFrame;
+  bool reported = false;
 }

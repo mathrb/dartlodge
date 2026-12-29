@@ -31,6 +31,9 @@ The in-game preview + aim view run a live `YOLOView` with native streaming infer
 ### Auto-scorer capture sidecar is a probe contract
 The `CaptureRecord` JSON shape (`capture_record.dart`) is the `ddp-preprocess` ingest contract. Adding a key = coordinated edit: `toJson` + `fromJson` (with a backward-compat default for old sidecars) + `withCorrection` (preserve it) + the `unorderedEquals` key-set test in `capture_record_test.dart` (fails CI otherwise). Probe-side consumption needs a reciprocal change in the probe repo.
 
+### Occlusion captures
+`DartTracker` reports the earlier darts of a visit that a newer one most likely hides (`TrackerUpdate.occludedDarts`, rule in `_reportOcclusions`). Observation only: it must never change `newDarts` or `status`, which the replay fixtures check. The preview stores the frame in both capture modes (`t<turn>-o<seq>`, or the emission's own capture in "All" mode) with the last detected position under `occluded_darts`, never under `predicted_darts`.
+
 ### Device-session regression fixtures (#488)
 `SessionReplayer` rebuilds the tracker from the fixture's EMBEDDED `TrackerSegment` config, so a raw capture replays with its original (possibly buggy) config — its recorded outcomes ARE the bug. To use a capture as a regression test for a fix, hand-edit the embedded config in the fixture to the fixed value and assert `isFaithful == false` (the fixed replay must diverge from the buggy recording) + the corrected invariants on `frame.replayed` — never assert against the recorded outcomes.
 
