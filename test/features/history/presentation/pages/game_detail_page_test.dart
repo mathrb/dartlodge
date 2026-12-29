@@ -5,6 +5,7 @@
 // PracticeSummaryWidget respectively.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dart_lodge/features/history/presentation/widgets/drill_rounds_widget.dart';
@@ -114,6 +115,30 @@ Widget _pump({
 }
 
 void main() {
+  testWidgets('the title fits a narrow phone at 1.3x text in every language',
+      (tester) async {
+    await loadAppFont();
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 640);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    for (final locale in kSupportedLocales) {
+      await tester.pumpWidget(_pump(type: GameType.x01, locale: locale));
+      await tester.pumpAndSettle();
+
+      final title =
+          find.text(lookupAppLocalizations(locale).historyGameDetailTitle);
+      expect(tester.getRect(title).right, lessThanOrEqualTo(344.01),
+          reason: '$locale');
+      // Laid out whole, then scaled: no ellipsis.
+      expect(tester.renderObject<RenderParagraph>(title).didExceedMaxLines,
+          isFalse,
+          reason: '$locale');
+    }
+  });
+
   group('GameDetailPage stats branching (#255)', () {
     testWidgets('X01 renders GameSummarySectionWidget', (tester) async {
       await tester.pumpWidget(_pump(type: GameType.x01));

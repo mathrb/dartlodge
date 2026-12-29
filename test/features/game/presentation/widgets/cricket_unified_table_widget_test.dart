@@ -11,6 +11,8 @@ import 'package:dart_lodge/features/game/domain/models/game_state.dart';
 import 'package:dart_lodge/features/game/presentation/widgets/cricket_unified_table_widget.dart';
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
 
+import '../../../../helpers/app_font.dart';
+
 Widget _wrap(Widget child) => MaterialApp(
       theme: AppTheme.light(),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -297,6 +299,40 @@ void main() {
       await tester.tap(find.text('Miss'));
       expect(tapped, ['SB', 'DB', 'MISS']);
     });
+
+    for (final (width, scale) in const [(412.0, 1.0), (360.0, 1.3)]) {
+      testWidgets('four MPR labels at $width dp and text scale $scale',
+          (tester) async {
+        await loadAppFont();
+        tester.view.physicalSize = Size(width, 640);
+        tester.view.devicePixelRatio = 1.0;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        const misses = ['MISS', 'MISS', 'MISS'];
+        await tester.pumpWidget(_wrap(CricketUnifiedTableWidget(
+          gameState: players(4).copyWith(competitors: [
+            for (final name in ['Ann', 'Bob', 'Cy', 'Dee'])
+              _competitor(
+                  name: name,
+                  dartThrows: const ['T20', '20', 'MISS', ...misses, ...misses]),
+          ]),
+          onMiss: () {},
+          onSegmentTapped: (_) {},
+        )));
+
+        final labels = find.text('MPR 1.3');
+        expect(labels, findsNWidgets(4));
+        final first = tester.getRect(labels.at(0));
+        if (scale == 1.0) {
+          // Not scaled down: 14 is the smallest text size (§3.3).
+          expect(first.height, tester.getSize(labels.at(0)).height);
+        } else {
+          expect(tester.getRect(labels.at(1)).left - first.right,
+              greaterThanOrEqualTo(3.9));
+        }
+      });
+    }
 
     testWidgets('a landscape phone does not overflow', (tester) async {
       tester.view.physicalSize = const Size(800, 230);

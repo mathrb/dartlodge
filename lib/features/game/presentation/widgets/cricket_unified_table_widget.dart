@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'package:dart_lodge/l10n/gen/app_localizations.dart';
+
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_text_styles.dart';
 import '../../../../core/utils/app_theme.dart';
@@ -403,8 +404,17 @@ class _PlayerHeaderCell extends StatelessWidget {
             child: name,
           ),
           const SizedBox(height: 4),
-          secondary('MPR $mpr'),
-          if (legsWon != null) secondary(legsWon!),
+          for (final text in ['MPR $mpr', ?legsWon])
+            Padding(
+              // At large text the labels of two players would touch. At normal
+              // size a margin would shrink a 4-player MPR under 14 (§3.3).
+              padding: EdgeInsets.symmetric(
+                horizontal: MediaQuery.textScalerOf(context).scale(14) > 14
+                    ? 2
+                    : 0,
+              ),
+              child: secondary(text),
+            ),
         ],
       ),
     );
@@ -583,12 +593,7 @@ class _InputKey extends StatelessWidget {
                     softWrap: false,
                   ),
                   const SizedBox(height: 4),
-                  DotRow(
-                    count: dotCount,
-                    color: dotColor,
-                    size: 5,
-                    gap: 3,
-                  ),
+                  DotRow(count: dotCount, color: dotColor, size: 5, gap: 3),
                 ],
               ),
             ),
