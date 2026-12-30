@@ -80,7 +80,7 @@ Lessons from driving the web build in a spec (see the `x01_*`, `count_up_sim`,
   (#666) — target the "+" by name, e.g. `getByRole('button', { name: 'Increase
   legs to win' })` (English; pin `locale: 'en-US'` on the context, as
   `x01_match.spec.ts` does).
-- **Fresh worktree:** scaffold `web/` (copy from another checkout), build a sim
+- **Fresh worktree:** build the two web assets (`docs/BUILD.md`), then a sim
   build (`flutter build web --dart-define=AUTOSCORER_SIM=true`) served on `:6780`,
   and `npm install` in `e2e/`.
 - **Triage flakes before calling a red a regression.** A full-suite run can

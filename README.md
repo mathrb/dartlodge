@@ -53,8 +53,6 @@ run. Build it once, then serve the folder with any static file server.
 
 ```bash
 git clone https://github.com/mathrb/dartlodge.git && cd dartlodge
-flutter create --platforms=web .
-printf "import 'package:drift/wasm.dart';\n\nvoid main() {\n  WasmDatabase.workerMainForOpen();\n}\n" > web/drift_worker.dart
 flutter pub get
 dart compile js -O4 -o web/drift_worker.dart.js web/drift_worker.dart
 SQLITE_VERSION=$(grep -A7 "^  sqlite3:$" pubspec.lock | grep version | sed -E 's/.*"([^"]+)".*/\1/')
@@ -113,11 +111,7 @@ See [`docs/BUILD.md`](docs/BUILD.md) for full build troubleshooting.
 
 ### Android
 
-The `android/` folder is intentionally gitignored and scaffolded per machine:
-
 ```bash
-flutter create --platforms=android --org app .   # one-time, after fresh clone
-bash tools/post-create-android.sh                 # override applicationId to app.dartlodge
 flutter build apk --debug                         # or --release
 ```
 

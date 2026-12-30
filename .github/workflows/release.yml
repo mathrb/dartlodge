@@ -154,9 +154,8 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pub-cache-
 
-      # android/ is gitignored and only generated later by `flutter create`,
-      # so a key hashed from build files is a constant and actions/cache never
-      # refreshes it: every Flutter/AGP bump re-downloads from Maven (429s).
+      # Not actions/cache with a key hashed from build files: the plugins' Gradle
+      # files live in the pub cache, so such a key misses their changes.
       # setup-gradle keys per job + SHA, restores the latest entry, prunes
       # unused files and only saves from main (PRs and tags restore only). Its
       # init scripts apply to any later Gradle run, incl. `flutter build`.
@@ -164,19 +163,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Install dependencies
-        run: flutter pub get
-
-      - name: Create Android platform
-        run: flutter create --platforms=android --org app .
-
-      - name: Override applicationId to app.dartlodge
-        run: bash tools/post-create-android.sh
-
-      # android/ is scaffolded fresh each run, so launcher icons must be
-      # regenerated into android/app/src/main/res/mipmap-*/ — otherwise the
-      # released APK ships with the default Flutter icon.
-      - name: Generate launcher icons
-        run: dart run flutter_launcher_icons
+        # The APK must ship the versions the tests ran with.
+        run: flutter pub get --enforce-lockfile
 
       - name: Configure release signing
         env:
@@ -189,7 +177,7 @@ jobs:
       # Build both artifacts from the same signing config:
       #   - APK  → sideloaded from GitHub Releases (existing channel)
       #   - AAB  → uploaded to Google Play (Play's required publishing format)
-      # The release signingConfig patched in by configure-android-signing.sh
+      # The release signingConfig of android/app/build.gradle.kts
       # applies to both `build apk` and `build appbundle`.
       # A stable release reuses its RC's versionCode, it never builds.
       - name: Build signed release APK + AAB

@@ -1,9 +1,11 @@
 .dart_tool/
 build/
 .idea/
-.metadata
-web/
-android/
+# web/ and android/ are tracked. These two are built per machine (docs/BUILD.md).
+/web/drift_worker.dart.js
+/web/drift_worker.dart.js.deps
+/web/drift_worker.dart.js.map
+/web/sqlite3.wasm
 releases/
 tools/apk-server/
 .claude/*

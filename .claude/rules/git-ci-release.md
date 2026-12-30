@@ -2,6 +2,9 @@
 paths:
   - ".github/**"
   - "tools/**"
+  - "android/**"
+  - "web/**"
+  - ".metadata"
   - "distribution/**"
   - "pubspec.yaml"
   - "analysis_options.yaml"
@@ -32,8 +35,11 @@ Maven Central rate-limits CI runners (HTTP 429), and `flutter build` only retrie
 ### Version bumps
 When asked to bump the version, edit only `pubspec.yaml`'s `version:` field (e.g. `1.0.0+0` → `1.1.0+0`) in a `chore: bump version to X.Y.Z` PR. The `+N` suffix is a placeholder; CI overrides `versionCode` from `github.run_number` on tag builds.
 
+### `android/` and `web/` are tracked; CI never runs `flutter create`
+Edit the platform files directly. The Android settings that differ from the Flutter template carry a comment in `android/app/build.gradle.kts` and `android/gradle.properties`. `key.properties` and keystores stay gitignored (`android/.gitignore`): never commit them. `flutter create` also upgrades `pubspec.lock` unless it gets `--no-pub`, which is how APKs once shipped versions the tests never ran with; CI now installs with `flutter pub get --enforce-lockfile`, so a lock that does not satisfy `pubspec.yaml` fails the build. Launcher icons are committed too: after a change to `app_icon*.png` or the `flutter_launcher_icons` config, run `dart run flutter_launcher_icons` and commit the result. Flutter bump: see `docs/BUILD.md`, "Platform folders".
+
 ### `flutter create` drops a stray `test/widget_test.dart`
-Scaffolding `android/`/`web/`/`ios/` per machine re-creates a default `test/widget_test.dart` that references a non-existent `MyApp`. It's untracked so CI never sees it, but it fails local `flutter test` and trips `flutter analyze` with a phantom `MyApp isn't a class` error — don't chase it as a real regression. `rm test/widget_test.dart` after scaffolding.
+Running `flutter create` (for `ios/`, or on a Flutter bump) re-creates a default `test/widget_test.dart` that references a non-existent `MyApp`. It's untracked so CI never sees it, but it fails local `flutter test` and trips `flutter analyze` with a phantom `MyApp isn't a class` error — don't chase it as a real regression. `rm test/widget_test.dart` after scaffolding.
 
 ### "Unused" in `lib/` may be forgotten wiring
 When `flutter analyze` flags an unused field, parameter, or import in `lib/`, check whether it represents incomplete wiring (a setter that updates a field nothing reads, a constructor param never used in the body) before deleting. If unsure, ask — silent deletion can lock in a no-op user-facing control as the intended behavior.

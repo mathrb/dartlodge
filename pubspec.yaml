@@ -47,19 +47,21 @@ dependencies:
   sentry_flutter: ^10.6.0
 
   # Screen wakelock
-  wakelock_plus: ^1.6.0
+  # Floor 1.7.0: 1.6.1 does not build with android.builtInKotlin=true.
+  wakelock_plus: ^1.7.0
 
   # Auto-scorer training-data export (#381): zip the captured frames + sidecars
   # and hand them to the OS share sheet (no photo-library permission needed).
   # No existing dep covers zip archiving or the share sheet.
   # Capped below 4.0.0: capture_io.dart uses the 3.x ZipFileEncoder API
-  # (`ZipFileEncoder.STORE`), which archive 4.x removed. Without the cap the
-  # `flutter create` re-resolve in CI upgrades to 4.0.9 and the build fails
-  # (`Member not found: 'STORE'`). Migrate to the 4.x API in a separate PR.
+  # (`ZipFileEncoder.STORE`), which archive 4.x removed. Without the cap an
+  # upgrade picks 4.0.9 and the build fails (`Member not found: 'STORE'`). Migrate to
+  # the 4.x API in a separate PR.
   archive: ">=3.6.1 <4.0.0"
   # ^13.x: 10.x pins win32 ^5.5.3, conflicting with package_info_plus ^10.1.0's
   # win32 ^6.0.1 (transitive via wakelock_plus).
-  share_plus: ^13.1.0
+  # Floor 13.3.1: 13.1.0 does not build with android.builtInKotlin=true.
+  share_plus: ^13.3.1
 
   # Auto-scorer on-device detection (#378). ultralytics_yolo: the first-party
   # YOLO Flutter plugin (mobile only — the YOLOView impl is web-stubbed behind
@@ -76,7 +78,8 @@ dependencies:
   # Pinned via caret to match wakelock_plus ^1.6.0's transitive requirement
   # (package_info_plus ^10.0.0). Issue #139 originally proposed ^8.1.4 but
   # that constraint is unsolvable while wakelock_plus stays on 1.6.x.
-  package_info_plus: ^10.1.0
+  # Floor 10.2.2: 10.1.0 does not build with android.builtInKotlin=true.
+  package_info_plus: ^10.2.2
   
   # Code generation
   freezed_annotation: ^3.1.0

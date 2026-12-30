@@ -288,12 +288,10 @@ After both the keystore is backed up and these secrets are set, `release.yml` wo
 
 `release.yml` runs, in its `build-rc` job (pre-release tags only; stable tags reuse the RC's signed binaries):
 
-1. `flutter create --platforms=android --org app .` — scaffolds the gitignored `android/` folder
-2. `tools/post-create-android.sh` — applicationId/namespace overrides
-3. `tools/configure-android-signing.sh` — decodes the base64 keystore from `ANDROID_KEYSTORE_BASE64` to `android/app/release.keystore`, writes `android/key.properties`, patches `android/app/build.gradle.kts` to add a `release` `signingConfig` and switch `buildTypes.release` to use it
-4. `flutter build apk --release` and `flutter build appbundle --release` — produce a signed APK at `build/app/outputs/flutter-apk/app-release.apk` and a signed AAB at `build/app/outputs/bundle/release/app-release.aab` (same `release` signingConfig applies to both)
+1. `tools/configure-android-signing.sh` — decodes the base64 keystore from `ANDROID_KEYSTORE_BASE64` to `android/app/release.keystore` and writes `android/key.properties` (both gitignored)
+2. `flutter build apk --release` and `flutter build appbundle --release` — produce a signed APK at `build/app/outputs/flutter-apk/app-release.apk` and a signed AAB at `build/app/outputs/bundle/release/app-release.aab` (same `release` signingConfig applies to both)
 
-The signing config is regenerated every CI run since `android/` is gitignored.
+The `release` signingConfig lives in `android/app/build.gradle.kts`. It applies only when `android/key.properties` exists; otherwise a release build is signed with the debug key. In CI the script fails when a signing secret is missing, so an RC is never debug-signed.
 
 ### Android developer verification
 
