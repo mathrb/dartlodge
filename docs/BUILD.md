@@ -25,14 +25,7 @@ Flutter Web is the primary development and debug target. Game logic and UI behav
 
 ### One-time web asset setup
 
-`web/` is gitignored, so a fresh clone has no `web/` directory at all. Scaffold it once per machine, then build the two assets that `flutter build web` does **not** produce automatically. Once present in `web/`, the build copies them into `build/web/` automatically.
-
-#### 0. Scaffold `web/` (fresh clone only)
-
-```bash
-flutter create --platforms=web .                  # creates web/index.html, manifest, icons
-printf "import 'package:drift/wasm.dart';\n\nvoid main() {\n  WasmDatabase.workerMainForOpen();\n}\n" > web/drift_worker.dart
-```
+`web/` is tracked, except two assets that `flutter build web` does **not** produce: build them once per machine. Once present in `web/`, the build copies them into `build/web/` automatically.
 
 #### 1. Compile the Drift web worker
 
@@ -112,17 +105,39 @@ Mobile uses drift on native SQLite; no web asset setup is needed.
 
 ### Building Android APKs
 
-`android/` is gitignored. Each dev scaffolds it once per machine:
+`android/` is tracked, so a fresh clone builds as is:
 
 ```bash
-flutter create --platforms=android --org app .   # one-time, after fresh clone or rm -rf android/
-bash tools/post-create-android.sh                 # override applicationId to app.dartlodge (minSdk = Flutter default, 24)
 flutter build apk --debug                         # or --release
 ```
+
+A local release build is signed with the debug key, unless `android/key.properties` (gitignored) points to a keystore.
 
 Requires JDK 17 + Android SDK on `PATH` (`JAVA_HOME`, `ANDROID_HOME`). Non-interactive shells (incl. Bash tool calls) don't load `~/.bashrc` — use `tools/release-debug.sh` or prepend env exports inline. CI also produces release APKs.
 
 **Sideloading to a phone:** `tools/release-debug.sh` bumps `versionCode`, rebuilds, and copies the APK to `releases/dartlodge-debug-<version>.apk` (folder gitignored). Serve `releases/` by whichever method (Python http.server, nginx, docker — devs choose). In-place upgrades require both an increased `versionCode` AND a matching signing key; debug builds on the same machine share `~/.android/debug.keystore` so upgrades just work; mixing local debug ↔ CI release ↔ another machine forces uninstall. Android identifies apps by `applicationId` + signing key, NOT by APK filename — different filenames with the same identity all upgrade the same installed app.
+
+---
+
+## Platform folders
+
+`android/`, `web/` and `.metadata` are sources: edit them by hand and review the diff. CI builds them as committed and never runs `flutter create`.
+
+**Launcher icons** are committed. After a change to `app_icon*.png` or to the `flutter_launcher_icons` section of `pubspec.yaml`:
+
+```bash
+dart run flutter_launcher_icons   # then commit android/app/src/main/res/ and web/
+```
+
+**Flutter bump.** The folders do not follow the Flutter templates by themselves. When a bump asks for a platform change (build warning, breaking-changes page), apply the migration guide by hand. To see what the new template changed, generate it next to the project and compare:
+
+```bash
+flutter create --no-pub --platforms=android,web --org app --project-name dart_lodge /tmp/template
+diff -r /tmp/template/android android
+diff -r /tmp/template/web web
+```
+
+Do not run `flutter create .` in the project: without `--no-pub` it upgrades every dependency in `pubspec.lock`, and it adds a stray `test/widget_test.dart`.
 
 ---
 

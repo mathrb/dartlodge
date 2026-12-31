@@ -44,33 +44,7 @@ jobs:
             ${{ runner.os }}-pub-cache-
 
       - name: Install dependencies
-        run: flutter pub get
-
-      # web/ and android/ are gitignored (see docs/BUILD.md "One-time web asset
-      # setup" and "Building Android APKs"). Scaffold both fresh on every CI
-      # run. android/ isn't deployed to Pages but flutter_launcher_icons reads
-      # `android: true` from pubspec.yaml and needs android/AndroidManifest.xml
-      # to exist — without it the generator aborts and the whole job fails.
-      # --org app matches release.yml / build-apk.yml so the scaffolded layout
-      # is identical across workflows.
-      - name: Scaffold web and android platforms
-        run: flutter create --platforms=web,android --org app .
-
-      # web/ is scaffolded fresh each run, so launcher icons + manifest icons
-      # must be regenerated into web/icons/ — otherwise the deployed PWA ships
-      # with the default Flutter icon.
-      - name: Generate launcher icons
-        run: dart run flutter_launcher_icons
-
-      - name: Write Drift web worker entrypoint
-        run: |
-          cat > web/drift_worker.dart <<'EOF'
-          import 'package:drift/wasm.dart';
-
-          void main() {
-            WasmDatabase.workerMainForOpen();
-          }
-          EOF
+        run: flutter pub get --enforce-lockfile
 
       - name: Compile Drift web worker
         run: dart compile js -O4 -o web/drift_worker.dart.js web/drift_worker.dart
@@ -118,9 +92,6 @@ jobs:
           cp -r web_extra/landing/. _site/
           # Guard against locally-generated render-verify previews being published.
           rm -f _site/_preview-*.png
-          # Favicon: copy from the scaffolded web/ dir — the authoritative source
-          # (created earlier this job by `flutter create --platforms=web` +
-          # `flutter_launcher_icons`), always present since the build step needs it.
           cp web/favicon.png _site/favicon.png
           cp web_extra/privacy.html _site/privacy.html
           cp build/web/index.html _site/404.html

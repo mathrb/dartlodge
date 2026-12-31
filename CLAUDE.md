@@ -22,7 +22,7 @@ flutter analyze                 # static analysis
 
 **Mobile debugging:** No USB connection available. APKs can be built locally (see `docs/BUILD.md`) or via GitHub Actions CI. To debug mobile-only issues, surface errors in the UI (e.g. timeouts with step labels) rather than relying on `flutter logs` or console output.
 
-**One-time setup per machine:** `web/` and `android/` are gitignored; never commit them. Scaffold them, and build the two web assets, as described in `docs/BUILD.md` — a missing web asset is a silent 404 that breaks the database provider.
+**One-time setup per machine:** build the two web assets (`web/drift_worker.dart.js`, `web/sqlite3.wasm`, both gitignored) as described in `docs/BUILD.md` — a missing one is a silent 404 that breaks the database provider. The rest of `web/` and `android/` is tracked: edit it like any source.
 
 ## Spec Document Index
 
@@ -100,7 +100,7 @@ All state classes use `freezed`. Never mutate state in place. Always use `copyWi
 
 Platform selection (native SQLite vs WASM) happens once in the Drift factory. Everywhere else sees only the repository interface.
 
-**Platform-only plugins (camera, ultralytics_yolo, etc.):** put the impl behind a `domain` interface and conditionally import it — `import 'x_stub.dart' if (dart.library.io) 'x_io.dart';` — with a web no-op stub. Verify no `lib/` file imports the `_io` impl unconditionally (`grep`) or `flutter run -d chrome` breaks. Native Android/iOS permissions a plugin needs are merged from the plugin's own manifest (no edit to the gitignored `android/`); iOS `Info.plist` strings are added per-machine.
+**Platform-only plugins (camera, ultralytics_yolo, etc.):** put the impl behind a `domain` interface and conditionally import it — `import 'x_stub.dart' if (dart.library.io) 'x_io.dart';` — with a web no-op stub. Verify no `lib/` file imports the `_io` impl unconditionally (`grep`) or `flutter run -d chrome` breaks. Native Android/iOS permissions a plugin needs are merged from the plugin's own manifest (no edit to `android/`); iOS `Info.plist` strings are added per-machine.
 
 ## Riverpod Conventions
 

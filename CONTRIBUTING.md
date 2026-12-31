@@ -50,11 +50,7 @@ See [`docs/BUILD.md`](docs/BUILD.md) for full build troubleshooting.
 
 ### Android
 
-`android/` is intentionally gitignored and scaffolded per machine:
-
 ```bash
-flutter create --platforms=android --org app .
-bash tools/post-create-android.sh
 flutter build apk --debug
 ```
 

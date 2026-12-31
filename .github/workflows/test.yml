@@ -40,7 +40,7 @@ jobs:
             ${{ runner.os }}-pub-cache-
 
       - name: Install dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
       - name: Analyze
         # --no-fatal-infos: info-level lints (style, deprecated APIs) don't
